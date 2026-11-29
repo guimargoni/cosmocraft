@@ -440,5 +440,6 @@
   "screen.cosmocraft.dungeon_death.text": "Você voltou ao último ponto da Ilha. Pode tentar de novo ou desistir e voltar para casa. Desistindo, a chave usada para entrar é perdida.",
   "screen.cosmocraft.dungeon_death.stay": "Continuar na Ilha",
   "screen.cosmocraft.dungeon_death.leave": "Desistir e voltar para casa",
-  "message.cosmocraft.dungeon_gave_up": "Você desistiu da Ilha da Rainha da Morte. Volte quando estiver mais forte!"
+  "message.cosmocraft.dungeon_gave_up": "Você desistiu da Ilha da Rainha da Morte. Volte quando estiver mais forte!",
+  "hud.cosmocraft.mob_level": "Nv. %s"
 }

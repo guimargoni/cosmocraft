@@ -412,4 +412,24 @@ public final class SelfTests {
         helper.assertTrue(total >= 1250 && total <= 1270, "potions worth " + total + " instead of 1260");
         helper.succeed();
     }
+
+    /** Monster levels: rings around the spawn give the right level, and the level makes the mob stronger. */
+    @GameTest(template = TEMPLATE)
+    public static void mobLevels(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var spawn = level.getSharedSpawnPos();
+        int near = com.cosmocraft.entity.MobLevels.levelAt(level, new Vec3(spawn.getX() + 10, 0, spawn.getZ()));
+        int mid = com.cosmocraft.entity.MobLevels.levelAt(level, new Vec3(spawn.getX() + 1000, 0, spawn.getZ()));
+        int far = com.cosmocraft.entity.MobLevels.levelAt(level, new Vec3(spawn.getX() + 100000, 0, spawn.getZ()));
+        helper.assertTrue(near >= 1 && near <= 2, "near spawn level " + near);
+        helper.assertTrue(mid >= 15 && mid <= 28, "middle ring level " + mid);
+        helper.assertTrue(far == 50, "far level " + far);
+        Zombie zombie = helper.spawn(EntityType.ZOMBIE, new BlockPos(2, 2, 2));
+        com.cosmocraft.entity.MobLevels.apply(zombie, 11);
+        helper.assertTrue(com.cosmocraft.entity.MobLevels.level(zombie) == 11, "level not saved");
+        helper.assertTrue(Math.abs(zombie.getMaxHealth() - 20 * 1.8f) < 0.01f, "health not scaled: " + zombie.getMaxHealth());
+        helper.assertTrue(Math.abs(zombie.getHealth() - zombie.getMaxHealth()) < 0.01f, "not healed");
+        helper.assertTrue(Math.abs(com.cosmocraft.entity.MobLevels.damageMultiplier(zombie) - 1.5f) < 0.01f, "damage not scaled");
+        helper.succeed();
+    }
 }

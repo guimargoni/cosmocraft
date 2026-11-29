@@ -42,6 +42,12 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue XP_MOD_MOB_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue XP_BOSS_MULTIPLIER;
     public static final ModConfigSpec.IntValue XP_MIN_PER_KILL;
+    public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> MOB_REGIONS;
+    public static final ModConfigSpec.IntValue MOB_LEVEL_OTHER_DIMENSIONS;
+    public static final ModConfigSpec.DoubleValue MOB_HEALTH_PER_LEVEL;
+    public static final ModConfigSpec.DoubleValue MOB_DAMAGE_PER_LEVEL;
+    public static final ModConfigSpec.DoubleValue MOB_XP_PER_LEVEL;
+    public static final ModConfigSpec.IntValue DUNGEON_TIER1_LEVEL;
     public static final ModConfigSpec.BooleanValue XP_AS_POTIONS;
     public static final ModConfigSpec.IntValue[] XP_POTION_VALUES = new ModConfigSpec.IntValue[4];
 
@@ -145,7 +151,7 @@ public final class CosmoConfig {
         B.pop();
 
         B.comment("Levels and experience").push("leveling");
-        MAX_LEVEL = B.defineInRange("maxLevel", 100, 1, 10000);
+        MAX_LEVEL = B.comment("Level cap. Rises with each saga: 50 up to the 12 Houses, 65 Asgard, 80 Poseidon, 100 Hades").defineInRange("maxLevel", 50, 1, 10000);
         POINTS_PER_LEVEL = B.defineInRange("pointsPerLevel", 3, 0, 1000);
         XP_BASE = B.comment("XP to go from level n to n+1 = base * n^exponent").defineInRange("xpBase", 40.0, 1, 1e9);
         XP_EXPONENT = B.defineInRange("xpExponent", 1.5, 0, 5);
@@ -159,6 +165,17 @@ public final class CosmoConfig {
         for (int i = 0; i < 4; i++) {
             XP_POTION_VALUES[i] = B.comment("XP of one " + potionNames[i] + " experience potion").defineInRange("xpPotion_" + potionNames[i], potionXp[i], 1, 10_000_000);
         }
+        B.pop();
+
+        B.comment("Monster levels by region (rings around the spawn, one per arc)").push("mobLevels");
+        MOB_REGIONS = B.comment("minDistance,maxDistance,minLevel,maxLevel - beyond the last ring monsters have the highest level")
+                .defineListAllowEmpty("regions", java.util.List.of("0,350,1,8", "350,800,6,15", "800,1400,15,28", "1400,2400,28,50"),
+                        () -> "0,100,1,5", o -> o instanceof String s && s.split(",").length == 4);
+        MOB_LEVEL_OTHER_DIMENSIONS = B.comment("Level of monsters in the Nether, the End and other dimensions").defineInRange("otherDimensions", 25, 1, 1000);
+        MOB_HEALTH_PER_LEVEL = B.comment("Extra health per level above 1 (0.08 = +8%)").defineInRange("healthPerLevel", 0.08, 0, 10);
+        MOB_DAMAGE_PER_LEVEL = B.comment("Extra damage per level above 1").defineInRange("damagePerLevel", 0.05, 0, 10);
+        MOB_XP_PER_LEVEL = B.comment("Extra XP per level above 1").defineInRange("xpPerLevel", 0.10, 0, 10);
+        DUNGEON_TIER1_LEVEL = B.comment("Level of the monsters of the Death Queen Island").defineInRange("dungeonTier1", 10, 1, 1000);
         B.pop();
 
         B.comment("Attributes bought with points").push("attributes");

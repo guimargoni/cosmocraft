@@ -303,7 +303,7 @@ Poucos inimigos aparecem de dia também, em grupos pequenos nas rotas entre as q
 
 A taxa de spawn de dia fica baixa e configurável, para não virar incômodo.
 
-**Regiões por arco e nível dos mobs (proposta, 29/11/2026, aguardando confirmação do usuário)**
+**Regiões por arco e nível dos mobs (aprovado pelo usuário em 29/11/2026)**
 
 O mundo final será enorme e cresce a cada saga. Ele é dividido em regiões, uma por arco, cada vez mais longe do Santuário. Cada região tem seus "mobs comuns" e uma faixa de nível. O mod constrói as estruturas principais nos mesmos lugares em toda seed (abordagem "seed oficial + o mod constrói"), e estruturas novas aparecem sozinhas em mundos antigos.
 
@@ -321,7 +321,7 @@ O mundo final será enorme e cresce a cada saga. Ele é dividido em regiões, um
 - Assim o grind acontece andando pelo mapa da história, como pedem as diretrizes da campanha, e quem volta a uma região fácil não upa nela.
 - As sagas futuras podem ser regiões distantes no mesmo mundo ou dimensões próprias. As duas formas cabem nesse modelo.
 
-**Nível máximo por saga (proposta)**
+**Nível máximo por saga (aprovado)**
 
 O teto de nível sobe a cada saga, como as expansões de um MMO: o jogador nunca fica muito acima do conteúdo que existe.
 

@@ -26,6 +26,7 @@ public final class ModNetwork {
         r.playToClient(Payloads.RouletteResult.TYPE, Payloads.RouletteResult.CODEC, (p, c) -> ClientPayloadHandler.rouletteResult(p));
         r.playToClient(Payloads.OpenDialog.TYPE, Payloads.OpenDialog.CODEC, (p, c) -> ClientPayloadHandler.openDialog(p));
         r.playToClient(Payloads.OpenMap.TYPE, Payloads.OpenMap.CODEC, (p, c) -> ClientPayloadHandler.openMap(p));
+        r.playToClient(Payloads.MobLevel.TYPE, Payloads.MobLevel.CODEC, (p, c) -> com.cosmocraft.client.ClientData.MOB_LEVELS.put(p.entityId(), p.level()));
         r.playToClient(Payloads.DungeonDeath.TYPE, Payloads.DungeonDeath.CODEC, (p, c) -> ClientPayloadHandler.dungeonDeath());
 
         // client -> server

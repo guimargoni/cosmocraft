@@ -51,7 +51,11 @@ public final class ClientData {
         marker = client.contains("marker") ? BlockPos.of(client.getLong("marker")) : null;
     }
 
+    /** Levels of the monsters around, by entity id (sent by the server). */
+    public static final java.util.Map<Integer, Integer> MOB_LEVELS = new java.util.HashMap<>();
+
     public static void reset() {
+        MOB_LEVELS.clear();
         data = new PlayerData();
         statues = List.of();
         marker = null;

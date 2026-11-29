@@ -55,6 +55,10 @@ public final class ModRegistries {
     public static final Supplier<AttachmentType<PlayerData>> PLAYER_DATA = ATTACHMENTS.register("player_data",
             () -> AttachmentType.serializable(PlayerData::new).copyOnDeath().build());
 
+    /** Level of a monster (by region or dungeon), saved with it. */
+    public static final Supplier<AttachmentType<Integer>> MOB_LEVEL = ATTACHMENTS.register("mob_level",
+            () -> AttachmentType.builder(() -> 1).serialize(Codec.INT).build());
+
     // ---------------- data components ----------------
 
     /** Rolled bonuses of a Cosmo item. */

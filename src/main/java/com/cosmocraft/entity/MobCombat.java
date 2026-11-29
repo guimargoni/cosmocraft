@@ -23,6 +23,7 @@ public final class MobCombat {
             return;
         }
         target.invulnerableTime = 0;
+        damage *= MobLevels.damageMultiplier(mob);
         if (target.hurt(mob.damageSources().mobAttack(mob), damage)) {
             Vec3 push = target.position().subtract(from);
             push = new Vec3(push.x, 0, push.z);

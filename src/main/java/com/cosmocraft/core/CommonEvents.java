@@ -200,6 +200,7 @@ public final class CommonEvents {
         if (entity.getType().is(Tags.EntityTypes.BOSSES)) {
             xp *= CosmoConfig.XP_BOSS_MULTIPLIER.get();
         }
+        xp *= com.cosmocraft.entity.MobLevels.xpMultiplier(entity);
         return Math.max(CosmoConfig.XP_MIN_PER_KILL.get(), Math.round(xp));
     }
 

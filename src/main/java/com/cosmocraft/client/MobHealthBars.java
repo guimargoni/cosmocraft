@@ -62,7 +62,11 @@ public final class MobHealthBars {
 
         // name and numbers above the bar
         Font font = mc.font;
-        Component text = entity.getDisplayName().copy().append(" " + Math.round(health) + "/" + Math.round(max));
+        Integer mobLevel = ClientData.MOB_LEVELS.get(entity.getId());
+        Component text = (mobLevel != null
+                ? Component.translatable("hud.cosmocraft.mob_level", mobLevel).withStyle(net.minecraft.ChatFormatting.GOLD).append(" ")
+                : Component.empty()).append(entity.getDisplayName().copy().withStyle(net.minecraft.ChatFormatting.WHITE))
+                .append(Component.literal(" " + Math.round(health) + "/" + Math.round(max)).withStyle(net.minecraft.ChatFormatting.WHITE));
         float scale = 0.9f;
         pose.pushPose();
         pose.scale(scale, scale, scale);

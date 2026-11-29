@@ -287,6 +287,18 @@ public final class Payloads {
     }
 
     /** Take off the Cosmo item of a slot (0 amulet, 1 bracelet, 2 relic). */
+    /** Server -> client: level of a monster, shown on its health bar. */
+    public record MobLevel(int entityId, int level) implements CustomPacketPayload {
+        public static final Type<MobLevel> TYPE = typeOf("mob_level");
+        public static final StreamCodec<ByteBuf, MobLevel> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, MobLevel::entityId, ByteBufCodecs.VAR_INT, MobLevel::level, MobLevel::new);
+
+        @Override
+        public Type<MobLevel> type() {
+            return TYPE;
+        }
+    }
+
     public record UnequipGear(int slot) implements CustomPacketPayload {
         public static final Type<UnequipGear> TYPE = typeOf("unequip_gear");
         public static final StreamCodec<ByteBuf, UnequipGear> CODEC = ByteBufCodecs.VAR_INT.map(UnequipGear::new, UnequipGear::slot);

@@ -440,5 +440,6 @@
   "screen.cosmocraft.dungeon_death.text": "You are back at the last point of the Island. You can try again or give up and go home. If you give up, the key used to enter is lost.",
   "screen.cosmocraft.dungeon_death.stay": "Stay on the Island",
   "screen.cosmocraft.dungeon_death.leave": "Give up and go home",
-  "message.cosmocraft.dungeon_gave_up": "You gave up the Death Queen Island. Come back when you are stronger!"
+  "message.cosmocraft.dungeon_gave_up": "You gave up the Death Queen Island. Come back when you are stronger!",
+  "hud.cosmocraft.mob_level": "Lv. %s"
 }

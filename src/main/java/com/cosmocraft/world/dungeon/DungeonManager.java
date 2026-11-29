@@ -395,6 +395,7 @@ public final class DungeonManager {
             mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
             mob.setPersistenceRequired();
+            com.cosmocraft.entity.MobLevels.apply(mob, com.cosmocraft.core.CosmoConfig.DUNGEON_TIER1_LEVEL.get());
             level.addFreshEntity(mob);
             run.mobs.add(mob.getUUID());
             run.mobHome.put(mob.getUUID(), center);
@@ -573,6 +574,7 @@ public final class DungeonManager {
                 run.mobHome.put(mob.getUUID(), run.at(IslandBuilder.BOSS));
                 run.mobRadius.put(mob.getUUID(), 11);
                 mob.setPersistenceRequired();
+                com.cosmocraft.entity.MobLevels.apply(mob, com.cosmocraft.core.CosmoConfig.DUNGEON_TIER1_LEVEL.get());
             }
         }
     }
