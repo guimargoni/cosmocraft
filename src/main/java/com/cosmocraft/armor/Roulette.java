@@ -81,7 +81,7 @@ public final class Roulette {
         data.setCosmo(PlayerProgress.maxCosmo(data));
         PacketDistributor.sendToPlayer(player, new Payloads.RouletteResult(armor.id(), false, "", false));
         com.cosmocraft.quest.QuestManager.onAwaken(player);
-        player.level().playSound(null, master.getX(), master.getY(), master.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.NEUTRAL, 1.0f, 0.6f);
+        player.level().playSound(null, master.getX(), master.getY(), master.getZ(), com.cosmocraft.core.ModSounds.CHARGE_ULTIMATE.get(), SoundSource.NEUTRAL, 1.0f, 1.0f);
         ServerScheduler.later(ANIMATION_TICKS, () -> {
             if (player.isAlive() && !player.isRemoved()) {
                 if (armor.tier() == ArmorTier.GOLD) {
@@ -156,7 +156,7 @@ public final class Roulette {
         PacketDistributor.sendToPlayersInDimension(player.serverLevel(),
                 VfxSender.of(VfxType.LIGHT_PILLAR).pos(where.position()).color(0xFFD54A).duration(100).build());
         for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
-            other.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.MASTER, 0.8f, 1.0f);
+            other.playNotifySound(com.cosmocraft.core.ModSounds.GOLD_FANFARE.get(), SoundSource.MASTER, 0.9f, 1.0f);
         }
     }
 }

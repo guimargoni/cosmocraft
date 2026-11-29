@@ -22,8 +22,8 @@ public class TaurusTitansNova extends Technique {
         Vec3 center = ctx.player().position();
         Fx.shockwave(ctx, center, (float) RADIUS);
         Fx.explosion(ctx, center, 2.5f);
-        Fx.sound(ctx, SoundEvents.GENERIC_EXPLODE.value(), 1.4f, 0.5f);
-        Fx.sound(ctx, SoundEvents.WARDEN_ATTACK_IMPACT, 1.4f, 0.6f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.EXPLOSION_COSMIC.get(), 1.6f, 0.8f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.LANDING.get(), 1.6f, 0.7f);
         for (LivingEntity target : Combat.inRadius(ctx, center, RADIUS)) {
             Combat.hit(ctx, target, ctx.damage(), center, 0.6, 1.5, 2.8f);
         }

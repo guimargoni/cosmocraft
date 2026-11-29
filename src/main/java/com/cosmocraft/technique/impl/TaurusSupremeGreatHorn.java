@@ -29,7 +29,7 @@ public class TaurusSupremeGreatHorn extends Technique {
             player.swing(wave % 2 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, true);
             Vec3 look = ctx.look();
             Fx.beam(ctx, ctx.handPos(), look, RANGE, 2.6f, 10, "horn");
-            Fx.sound(ctx, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 0.6f + wave * 0.1f);
+            Fx.sound(ctx, com.cosmocraft.core.ModSounds.BEAM_BIG.get(), 1.3f, 0.8f + wave * 0.1f);
             for (LivingEntity target : Combat.inCone(ctx, RANGE, 28)) {
                 Combat.hit(ctx, target, ctx.damage(wave == 2 ? 0.6 : 0.2), player.position(), 2.6, 0.6, wave == 2 ? 4.0f : 2.0f);
             }

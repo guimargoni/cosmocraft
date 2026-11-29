@@ -34,7 +34,7 @@ public class PhoenixPhoenixWing extends ProjectileTechnique {
 
     @Override
     protected void onLaunch(TechniqueContext ctx) {
-        Fx.sound(ctx, SoundEvents.BLAZE_SHOOT, 1.0f, 0.7f);
-        Fx.sound(ctx, SoundEvents.PARROT_IMITATE_BLAZE, 0.6f, 0.6f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.FIRE.get(), 1.2f, 1.0f);
+        Fx.sound(ctx, SoundEvents.BLAZE_SHOOT, 0.5f, 0.6f);
     }
 }

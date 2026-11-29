@@ -11,6 +11,7 @@ public final class ProjectileVisuals {
     private ProjectileVisuals() {}
 
     public static void tick(CosmoProjectile p) {
+        com.cosmocraft.client.render.CosmoProjectileRenderer.recordTrail(p);
         var player = Minecraft.getInstance().player;
         boolean own = player != null && p.getOwner() == player;
         Vec3 pos = p.position().add(0, p.getBbHeight() * 0.5, 0);

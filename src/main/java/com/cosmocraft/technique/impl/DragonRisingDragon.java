@@ -21,7 +21,7 @@ public class DragonRisingDragon extends Technique {
         ctx.player().swing(InteractionHand.MAIN_HAND, true);
         Vec3 front = ctx.player().position().add(ctx.look().multiply(1, 0, 1).normalize().scale(1.5));
         Fx.dragonRise(ctx, front);
-        Fx.sound(ctx, SoundEvents.ENDER_DRAGON_GROWL, 0.5f, 1.6f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.DRAGON_ROAR.get(), 0.8f, 1.2f);
         Fx.sound(ctx, SoundEvents.GENERIC_SPLASH, 0.8f, 1.2f);
         for (LivingEntity target : Combat.inCone(ctx, 4.5, 50)) {
             Combat.hit(ctx, target, ctx.damage(), ctx.player().position(), 0.3, 1.25, 1.8f);

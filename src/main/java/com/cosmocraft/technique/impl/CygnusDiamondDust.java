@@ -32,6 +32,6 @@ public class CygnusDiamondDust extends VolleyTechnique {
 
     @Override
     protected void onShot(TechniqueContext ctx, int index) {
-        Fx.sound(ctx, SoundEvents.POWDER_SNOW_BREAK, 0.8f, 1.4f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.ICE.get(), 0.8f, 1.1f);
     }
 }

@@ -68,6 +68,8 @@ public class PhoenixRebirth extends Technique {
         VfxSender.of(VfxType.REVIVE).entity(player).color(armor.color()).duration(40).send(player.serverLevel());
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0f, 0.8f);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.2f, 0.5f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.FIRE.get(), SoundSource.PLAYERS, 1.5f, 0.8f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.EXPLOSION_COSMIC.get(), SoundSource.PLAYERS, 1.5f, 1.2f);
         player.displayClientMessage(Component.translatable("message.cosmocraft.rebirth").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
 
         TechniqueContext ctx = new TechniqueContext(player, player.serverLevel(), data, armor, technique, PlayerProgress.cosmoDamageMultiplier(data));

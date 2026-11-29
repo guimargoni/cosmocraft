@@ -59,7 +59,7 @@ public class PegasusRollingCrash extends Technique {
             Combat.hit(ctx, target, ctx.damage(), pos.add(0, 1, 0), 0.2, 0.2, 2.6f);
             Fx.shockwave(ctx, pos, 4.0f);
             Fx.explosion(ctx, pos, 1.5f);
-            Fx.sound(ctx, pos, SoundEvents.GENERIC_EXPLODE.value(), 1.0f, 0.7f);
+            Fx.sound(ctx, pos, com.cosmocraft.core.ModSounds.IMPACT_HEAVY.get(), 1.4f, 0.8f);
         });
         ServerScheduler.repeat(RISE_TICKS, 1, 30, i -> player.fallDistance = 0);
     }

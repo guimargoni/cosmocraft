@@ -62,7 +62,7 @@ public final class ArmorManager {
         PlayerProgress.sync(player);
         VfxSender.of(VfxType.ARMOR_EQUIP).entity(player).color(armor.color()).duration(30).text(armor.id()).send(player.serverLevel());
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0f, 0.8f);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.7f, 1.5f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.ARMOR_ASSEMBLE.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
     }
 
     public static void unequip(ServerPlayer player, boolean effects) {
@@ -75,6 +75,7 @@ public final class ArmorManager {
         if (effects && armor != null) {
             VfxSender.of(VfxType.ARMOR_REMOVE).entity(player).color(armor.color()).duration(20).send(player.serverLevel());
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.PLAYERS, 1.0f, 0.7f);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.ARMOR_REMOVE.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         }
     }
 

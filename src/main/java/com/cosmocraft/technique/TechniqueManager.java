@@ -73,8 +73,8 @@ public final class TechniqueManager {
         TechniqueContext ctx = new TechniqueContext(player, player.serverLevel(), data, armor, technique, power(player, data, technique));
         technique.prepare(ctx);
         com.cosmocraft.quest.QuestManager.onTechnique(player);
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS,
-                technique.isUltimate() ? 1.2f : 0.5f, technique.isUltimate() ? 0.7f : 1.6f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), (technique.isUltimate() ? com.cosmocraft.core.ModSounds.CHARGE_ULTIMATE : com.cosmocraft.core.ModSounds.CHARGE).get(), SoundSource.PLAYERS,
+                technique.isUltimate() ? 1.4f : 0.7f, 0.95f + player.getRandom().nextFloat() * 0.1f);
 
         if (technique.windup() <= 0) {
             run(ctx);
@@ -92,7 +92,7 @@ public final class TechniqueManager {
         }
         if (ctx.technique().isUltimate()) {
             Combat.slowMotion(ctx);
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.7f, 1.3f);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.ULTIMATE_STING.get(), SoundSource.PLAYERS, 1.6f, 1.0f);
         }
         ctx.technique().execute(ctx);
     }

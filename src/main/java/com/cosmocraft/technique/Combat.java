@@ -96,6 +96,10 @@ public final class Combat {
         }
         VfxSender.of(VfxType.IMPACT).pos(target.position().add(0, target.getBbHeight() * 0.5, 0))
                 .color(ctx.color()).scale(strength).send(ctx.level());
+        // impact layer sound: heavy for strong hits, light (and quieter) for volleys
+        var sound = strength >= 1.5f ? com.cosmocraft.core.ModSounds.IMPACT_HEAVY : com.cosmocraft.core.ModSounds.IMPACT_LIGHT;
+        ctx.level().playSound(null, target.getX(), target.getY(), target.getZ(), sound.get(), net.minecraft.sounds.SoundSource.PLAYERS,
+                Math.min(1.5f, 0.35f + strength * 0.3f), 0.9f + target.getRandom().nextFloat() * 0.25f);
         return true;
     }
 

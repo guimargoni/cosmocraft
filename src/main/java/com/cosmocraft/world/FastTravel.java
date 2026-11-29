@@ -45,7 +45,7 @@ public final class FastTravel {
         }
         Vec3 pos = Vec3.atBottomCenterOf(statue.pos().pos());
         VfxSender.of(VfxType.LIGHT_PILLAR).pos(pos).color(0xFFE8A0).duration(40).send(player.serverLevel());
-        player.level().playSound(null, pos.x, pos.y, pos.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 1.2f);
+        player.level().playSound(null, pos.x, pos.y, pos.z, com.cosmocraft.core.ModSounds.STATUE.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
         player.displayClientMessage(Component.translatable("message.cosmocraft.statue_activated", Component.translatable(statue.name()))
                 .withStyle(ChatFormatting.GOLD), false);
         QuestManager.onActivate(player, id);
@@ -79,7 +79,7 @@ public final class FastTravel {
         data.setTravelCooldownEnd(target.getGameTime() + CosmoConfig.FAST_TRAVEL_COOLDOWN.get() * 20L);
         VfxSender.of(VfxType.TELEPORT).pos(player.position().add(0, 1, 0)).color(0xFFE8A0).send(target);
         VfxSender.of(VfxType.LIGHT_PILLAR).pos(player.position()).color(0xFFE8A0).duration(20).send(target);
-        target.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 1.3f);
+        target.playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.TELEPORT.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
         QuestManager.onTravel(player, id);
         PlayerProgress.sync(player);
     }

@@ -27,11 +27,11 @@ public class AndromedaThunderWave extends ProjectileTechnique {
     @Override
     protected void onHit(TechniqueContext ctx, LivingEntity target) {
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 3));
-        Fx.sound(ctx, target.position(), SoundEvents.LIGHTNING_BOLT_IMPACT, 0.6f, 1.6f);
+        Fx.sound(ctx, target.position(), com.cosmocraft.core.ModSounds.THUNDER_ZAP.get(), 0.9f, 1.2f);
     }
 
     @Override
     protected void onLaunch(TechniqueContext ctx) {
-        Fx.sound(ctx, SoundEvents.CHAIN_PLACE, 1.2f, 0.8f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.CHAIN.get(), 1.2f, 0.8f);
     }
 }

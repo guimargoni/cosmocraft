@@ -20,7 +20,7 @@ public class TaurusGreatHorn extends Technique {
         ctx.player().swing(InteractionHand.MAIN_HAND, true);
         Fx.beam(ctx, ctx.handPos(), ctx.look(), 9, 1.4f, 8, "horn");
         Fx.sound(ctx, SoundEvents.RAVAGER_ROAR, 0.9f, 1.3f);
-        Fx.sound(ctx, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.2f, 0.5f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.IMPACT_HEAVY.get(), 1.2f, 0.9f);
         for (LivingEntity target : Combat.inCone(ctx, 9, 30)) {
             Combat.hit(ctx, target, ctx.damage(), ctx.player().position(), 2.2, 0.5, 2.2f);
         }

@@ -23,12 +23,12 @@ public class AriesStarlightExtinction extends Technique {
         Vec3 point = Combat.lookPoint(ctx, 28);
         Fx.beam(ctx, ctx.handPos(), point.subtract(ctx.handPos()), point.distanceTo(ctx.handPos()), 1.2f, 16, "gold");
         Fx.vortex(ctx, point, (float) RADIUS, 30, "stars");
-        Fx.sound(ctx, SoundEvents.BEACON_DEACTIVATE, 1.5f, 0.5f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.CHARGE.get(), 1.5f, 0.6f);
         ServerScheduler.later(14, () -> {
             Fx.explosion(ctx, point, (float) RADIUS);
             Fx.shockwave(ctx, point, (float) RADIUS * 1.4f);
-            Fx.sound(ctx, point, SoundEvents.GENERIC_EXPLODE.value(), 2.0f, 0.6f);
-            Fx.sound(ctx, point, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 0.7f);
+            Fx.sound(ctx, point, com.cosmocraft.core.ModSounds.EXPLOSION_COSMIC.get(), 2.0f, 0.8f);
+            Fx.sound(ctx, point, com.cosmocraft.core.ModSounds.EXPLOSION_COSMIC.get(), 2.0f, 1.0f);
             for (LivingEntity target : Combat.inRadius(ctx, point, RADIUS)) {
                 Combat.hit(ctx, target, ctx.damage(), point, 2.4, 1.2, 4.0f);
             }

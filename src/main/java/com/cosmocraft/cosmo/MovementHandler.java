@@ -68,7 +68,7 @@ public final class MovementHandler {
         player.hurtMarked = true;
         player.fallDistance = 0;
         VfxSender.of(VfxType.DASH).entity(player).color(cosmoColor(data)).duration(7).text("dash").send(player.serverLevel());
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.7f, 1.6f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.DASH.get(), SoundSource.PLAYERS, 0.9f, 1.0f + player.getRandom().nextFloat() * 0.15f);
     }
 
     private static void cosmoJump(ServerPlayer player) {
@@ -85,7 +85,7 @@ public final class MovementHandler {
         player.hurtMarked = true;
         player.fallDistance = 0;
         VfxSender.of(VfxType.JUMP).pos(player.position()).color(cosmoColor(data)).send(player.serverLevel());
-        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.6f, 1.5f);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.JUMP.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
     }
 
     // ---------------- Phase 3 movements ----------------
@@ -149,7 +149,7 @@ public final class MovementHandler {
             net.minecraft.world.phys.Vec3 pos = player.position();
             VfxSender.of(VfxType.SHOCKWAVE).pos(pos).color(cosmoColor(data)).scale(4).send(level);
             VfxSender.of(VfxType.IMPACT).pos(pos.add(0, 0.2, 0)).color(cosmoColor(data)).scale(2).send(level);
-            level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 0.6f, 1.4f);
+            level.playSound(null, pos.x, pos.y, pos.z, com.cosmocraft.core.ModSounds.LANDING.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
             var source = com.cosmocraft.technique.Combat.cosmoSource(level, player);
             for (var target : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, player.getBoundingBox().inflate(3.5),
                     e -> com.cosmocraft.technique.Combat.canHit(player, e))) {

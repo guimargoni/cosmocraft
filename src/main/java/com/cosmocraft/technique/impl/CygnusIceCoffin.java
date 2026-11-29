@@ -21,11 +21,11 @@ public class CygnusIceCoffin extends Technique {
     public void execute(TechniqueContext ctx) {
         LivingEntity target = Combat.firstInSight(ctx, 20, 1.5);
         if (target == null) {
-            Fx.sound(ctx, SoundEvents.GLASS_BREAK, 0.5f, 1.8f);
+            Fx.sound(ctx, com.cosmocraft.core.ModSounds.FREEZE.get(), 0.4f, 1.6f);
             return;
         }
         Fx.icePrison(ctx, target, DURATION);
-        Fx.sound(ctx, target.position(), SoundEvents.GLASS_PLACE, 1.2f, 0.5f);
+        Fx.sound(ctx, target.position(), com.cosmocraft.core.ModSounds.FREEZE.get(), 1.2f, 0.9f);
         Combat.lock(target, DURATION);
         target.setTicksFrozen(target.getTicksRequiredToFreeze() + DURATION);
         ServerScheduler.later(DURATION, () -> {
@@ -33,7 +33,7 @@ public class CygnusIceCoffin extends Technique {
                 return;
             }
             Fx.explosion(ctx, target.position().add(0, 1, 0), 1.6f);
-            Fx.sound(ctx, target.position(), SoundEvents.GLASS_BREAK, 1.4f, 0.6f);
+            Fx.sound(ctx, target.position(), com.cosmocraft.core.ModSounds.SHATTER.get(), 1.3f, 0.9f);
             Combat.hit(ctx, target, ctx.damage(), target.position(), 0.2, 0.2, 2.0f);
         });
     }

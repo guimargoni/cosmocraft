@@ -35,6 +35,7 @@ public abstract class DashTechnique extends Technique {
         Vec3 dir = Double.isNaN(pitchY) ? look.normalize() : new Vec3(look.x, 0, look.z).normalize().add(0, pitchY, 0).normalize();
         Set<Integer> hit = new HashSet<>();
         Fx.dash(ctx, ticks + 4, trailStyle);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.DASH.get(), 1.2f, 0.8f);
         ctx.player().invulnerableTime = Math.max(ctx.player().invulnerableTime, ticks + 2);
         ServerScheduler.repeat(0, 1, ticks, i -> {
             var player = ctx.player();

@@ -38,7 +38,7 @@ public class CygnusAuroraThunder extends Technique {
                 }
             }
             if (i % 2 == 0) {
-                Fx.sound(ctx, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 0.6f + i * 0.08f);
+                Fx.sound(ctx, com.cosmocraft.core.ModSounds.ICE.get(), 0.6f, 0.8f + i * 0.05f);
             }
         });
     }

@@ -21,7 +21,7 @@ public class AriesCrystalNet extends Technique {
     @Override
     public void execute(TechniqueContext ctx) {
         Fx.shockwave(ctx, ctx.player().position(), (float) RADIUS);
-        Fx.sound(ctx, SoundEvents.AMETHYST_CLUSTER_PLACE, 1.4f, 0.7f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.ICE.get(), 1.2f, 0.7f);
         for (LivingEntity target : Combat.inRadius(ctx, ctx.player().position(), RADIUS)) {
             Fx.root(ctx, target, DURATION, "crystal");
             Combat.lock(target, DURATION);

@@ -23,7 +23,7 @@ public class CygnusIceHurricane extends Technique {
     public void execute(TechniqueContext ctx) {
         Fx.vortex(ctx, ctx.player().position(), (float) RADIUS, DURATION, "ice");
         Fx.linger(ctx, ctx.player().position(), (float) RADIUS, DURATION + 60, "ice");
-        Fx.sound(ctx, SoundEvents.ELYTRA_FLYING, 0.8f, 1.6f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.WIND.get(), 1.0f, 1.2f);
         ServerScheduler.repeat(0, 5, DURATION / 5, i -> {
             Vec3 center = ctx.player().position();
             for (LivingEntity target : Combat.inRadius(ctx, center, RADIUS)) {

@@ -25,7 +25,7 @@ public class AriesStardustRevolution extends VolleyTechnique {
     @Override
     protected void onShot(TechniqueContext ctx, int index) {
         if (index % 3 == 0) {
-            Fx.sound(ctx, SoundEvents.AMETHYST_BLOCK_CHIME, 1.0f, 1.2f + index * 0.05f);
+            Fx.sound(ctx, com.cosmocraft.core.ModSounds.STAR_TWINKLE.get(), 0.8f, 0.9f + index * 0.05f);
         }
     }
 }

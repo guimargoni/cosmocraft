@@ -24,13 +24,13 @@ public class GeminiGalaxianExplosion extends ProjectileTechnique {
 
     @Override
     protected void onLaunch(TechniqueContext ctx) {
-        Fx.sound(ctx, SoundEvents.WARDEN_SONIC_CHARGE, 1.4f, 0.6f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.CHARGE_ULTIMATE.get(), 1.4f, 0.9f);
     }
 
     @Override
     protected void onEndAt(TechniqueContext ctx, Vec3 pos) {
         Fx.vortex(ctx, pos, 8.0f, 30, "galaxy");
-        Fx.sound(ctx, pos, SoundEvents.WARDEN_SONIC_BOOM, 2.0f, 0.5f);
+        Fx.sound(ctx, pos, com.cosmocraft.core.ModSounds.EXPLOSION_COSMIC.get(), 2.5f, 0.8f);
         Fx.linger(ctx, pos, 6.0f, 120, "gold");
     }
 }

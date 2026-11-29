@@ -27,7 +27,7 @@ public class GeminiAnotherDimension extends Technique {
         }
         Vec3 pos = target.position();
         Fx.vortex(ctx, pos.add(0, 1, 0), 2.5f, 25, "dimension");
-        Fx.sound(ctx, pos, SoundEvents.PORTAL_TRAVEL, 0.4f, 1.6f);
+        Fx.sound(ctx, pos, com.cosmocraft.core.ModSounds.TELEPORT.get(), 1.0f, 0.6f);
         Combat.lock(target, 20);
         ServerScheduler.later(20, () -> {
             if (!target.isAlive()) {
@@ -40,7 +40,7 @@ public class GeminiAnotherDimension extends Technique {
             target.setDeltaMovement(0, -0.5, 0);
             target.hurtMarked = true;
             Fx.teleport(ctx, new Vec3(pos.x, top + 1, pos.z));
-            Fx.sound(ctx, pos, SoundEvents.ENDERMAN_TELEPORT, 1.0f, 0.5f);
+            Fx.sound(ctx, pos, com.cosmocraft.core.ModSounds.TELEPORT.get(), 1.2f, 0.8f);
         });
     }
 }

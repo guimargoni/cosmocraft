@@ -118,7 +118,7 @@ public final class PlayerProgress {
             int color = armor != null ? armor.color() : 0xFFE08A;
             VfxSender.of(VfxType.LEVEL_UP).entity(player).color(color).duration(40).send(player.serverLevel());
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 0.8f);
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 1.4f);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.LEVEL_UP.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
             player.displayClientMessage(Component.translatable("message.cosmocraft.level_up", newLevel,
                     diff * CosmoConfig.POINTS_PER_LEVEL.get()).withStyle(ChatFormatting.GOLD), false);
             player.setHealth(player.getMaxHealth());

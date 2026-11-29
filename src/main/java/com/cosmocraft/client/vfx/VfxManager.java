@@ -60,6 +60,7 @@ public final class VfxManager {
     }
 
     public static void handle(Payloads.Vfx v) {
+        rendered(v);
         Effect effect = switch (v.vfxType()) {
             case CHARGE -> new Charge(v);
             case SKY_CONSTELLATION -> new SkyConstellation(v);
@@ -106,6 +107,80 @@ public final class VfxManager {
         };
         if (effect != null) {
             EFFECTS.add(effect);
+        }
+    }
+
+    /** Rendered light layer (rings, flares, aura pillars) added on top of the particles. */
+    private static void rendered(Payloads.Vfx v) {
+        Vec3 pos = new Vec3(v.x(), v.y(), v.z());
+        int c = v.color();
+        var player = Minecraft.getInstance().player;
+        boolean own = player != null && v.entityId() == player.getId();
+        double dist = player == null ? 999 : player.position().distanceTo(pos);
+        switch (v.vfxType()) {
+            case ULTIMATE_TITLE -> {
+                ScreenFx.darken(55);
+                ScreenFx.flash(c, 0.45f);
+            }
+            case SKY_CONSTELLATION -> {
+                if (dist < 48) {
+                    ScreenFx.darken(50);
+                }
+            }
+            case CHARGE -> {
+                if (own) {
+                    ScreenFx.vignette(c, Math.max(8, v.duration() + 4));
+                }
+            }
+            case EXPLOSION -> {
+                if (dist < 24) {
+                    ScreenFx.flash(c, (float) Math.min(0.5, v.scale() * 0.07 * (1 - dist / 24)));
+                }
+            }
+            case REVIVE -> {
+                if (own) {
+                    ScreenFx.flash(0xFF9A40, 0.7f);
+                }
+            }
+            case LEVEL_UP -> {
+                if (own) {
+                    ScreenFx.flash(c, 0.3f);
+                }
+            }
+            default -> {}
+        }
+        switch (v.vfxType()) {
+            case SHOCKWAVE -> WorldFx.ring(pos, c, v.scale(), 12);
+            case EXPLOSION -> {
+                WorldFx.burst(pos, c, 2.5f + v.scale() * 1.6f, 14, 0);
+                WorldFx.ring(pos.add(0, -0.8, 0), c, v.scale() * 1.4f, 16);
+            }
+            case IMPACT -> {
+                if (v.scale() >= 1.0f) {
+                    WorldFx.burst(pos, c, 0.8f + v.scale() * 0.7f, 6, 0);
+                }
+            }
+            case CHARGE -> WorldFx.aura(v.entityId(), pos, c, 2.4f * v.scale(), 1.0f, Math.max(6, v.duration()));
+            case AURA -> WorldFx.aura(v.entityId(), pos, c, 2.3f, 0.55f, v.duration());
+            case LEVEL_UP -> {
+                WorldFx.aura(v.entityId(), pos, c, 7f, 1.0f, 40);
+                WorldFx.ring(pos, c, 3.5f, 16);
+            }
+            case ARMOR_EQUIP -> {
+                WorldFx.aura(v.entityId(), pos, c, 2.8f, 1.0f, v.duration());
+                WorldFx.burst(pos.add(0, 1, 0), c, 4.0f, 10, v.duration() / 2);
+                WorldFx.ring(pos, c, 3.0f, 14);
+            }
+            case JUMP -> WorldFx.ring(pos, c, 1.6f, 8);
+            case TELEPORT -> WorldFx.burst(pos, c, 3.0f, 10, 0);
+            case REVIVE -> {
+                WorldFx.aura(v.entityId(), pos, 0xFF7A1A, 3.5f, 1.0f, v.duration());
+                WorldFx.burst(pos.add(0, 1, 0), 0xFFB040, 6.0f, 16, 16);
+                WorldFx.ring(pos, 0xFF7A1A, 6f, 18);
+            }
+            case LIGHT_PILLAR -> WorldFx.aura(-1, pos, c, 40f, 1.0f, v.duration());
+            case DRAGON_RISE -> WorldFx.aura(-1, pos, c, 7f, 0.9f, 20);
+            default -> {}
         }
     }
 

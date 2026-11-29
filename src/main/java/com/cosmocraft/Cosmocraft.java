@@ -26,6 +26,7 @@ public class Cosmocraft {
     public Cosmocraft(IEventBus modBus, ModContainer container) {
         ModRegistries.register(modBus);
         com.cosmocraft.core.ModParticles.register(modBus);
+        com.cosmocraft.core.ModSounds.register(modBus);
         TechniqueRegistry.register(modBus);
         modBus.addListener(ModNetwork::register);
         modBus.addListener(Cosmocraft::onAttributes);

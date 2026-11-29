@@ -37,6 +37,10 @@ public final class ClientConfig {
             .comment("Dash by tapping sneak twice")
             .define("doubleTapSneakDash", true);
 
+    public static final ModConfigSpec.BooleanValue SCREEN_FLASH = B
+            .comment("Screen flashes, colored vignette and darker world during ultimates")
+            .define("screenFlash", true);
+
     public static final ModConfigSpec.BooleanValue MARKER_EDGE_ARROW = B
             .comment("Arrow at the screen edge when the quest destination is out of view")
             .define("markerEdgeArrow", true);

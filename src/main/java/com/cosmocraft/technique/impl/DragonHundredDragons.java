@@ -22,7 +22,7 @@ public class DragonHundredDragons extends Technique {
 
     @Override
     public void execute(TechniqueContext ctx) {
-        Fx.sound(ctx, SoundEvents.ENDER_DRAGON_GROWL, 1.2f, 1.1f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.DRAGON_ROAR.get(), 1.4f, 0.9f);
         ServerScheduler.repeat(0, 4, WAVES, wave -> {
             var player = ctx.player();
             if (!player.isAlive()) {
@@ -51,7 +51,7 @@ public class DragonHundredDragons extends Technique {
                         });
                 ctx.level().addFreshEntity(p);
             }
-            Fx.sound(ctx, SoundEvents.ENDER_DRAGON_SHOOT, 0.8f, 1.2f + wave * 0.05f);
+            Fx.sound(ctx, com.cosmocraft.core.ModSounds.COSMO_BURST.get(), 0.7f, 1.2f + wave * 0.05f);
         });
     }
 }

@@ -69,7 +69,7 @@ public abstract class ProjectileTechnique extends Technique {
     protected void explode(TechniqueContext ctx, Vec3 pos) {
         Fx.explosion(ctx, pos, explosionRadius);
         Fx.shockwave(ctx, pos, explosionRadius * 1.2f);
-        Fx.sound(ctx, pos, SoundEvents.GENERIC_EXPLODE.value(), 1.2f, 1.1f);
+        Fx.sound(ctx, pos, com.cosmocraft.core.ModSounds.EXPLOSION_COSMIC.get(), 1.4f, 1.1f);
         for (LivingEntity target : Combat.inRadius(ctx, pos, explosionRadius)) {
             double dist = target.position().distanceTo(pos);
             float falloff = (float) Math.max(0.4, 1 - dist / (explosionRadius + 1));

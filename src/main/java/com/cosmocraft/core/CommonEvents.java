@@ -222,7 +222,7 @@ public final class CommonEvents {
             data.setCosmo((float) Math.min(PlayerProgress.maxCosmo(data), data.cosmo() + CosmoConfig.PERFECT_DODGE_COSMO.get()));
             VfxSender.of(VfxType.TELEPORT).pos(player.position().add(0, 1, 0)).color(color).send(player.serverLevel());
             player.displayClientMessage(Component.translatable("message.cosmocraft.perfect_dodge").withStyle(ChatFormatting.AQUA), true);
-            player.playNotifySound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_NODAMAGE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.6f);
+            player.playNotifySound(com.cosmocraft.core.ModSounds.DODGE.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
             return true;
         }
         if (!data.isGuarding()) {
@@ -238,7 +238,7 @@ public final class CommonEvents {
                 VfxSender.of(VfxType.IMPACT).pos(attacker.position().add(0, attacker.getBbHeight() * 0.6, 0)).color(color).scale(2.5f).send(player.serverLevel());
             }
             player.displayClientMessage(Component.translatable("message.cosmocraft.counter").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.6f);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.COUNTER.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1.2f, 1.0f);
             data.guardStart = now - 100; // only one counter per guard
             return true;
         }
@@ -247,6 +247,7 @@ public final class CommonEvents {
         data.setStamina((float) Math.max(0, data.stamina() - blocked * CosmoConfig.GUARD_STAMINA_PER_DAMAGE.get()));
         data.staminaDelay = 20;
         VfxSender.of(VfxType.IMPACT).pos(player.position().add(player.getLookAngle().scale(0.7)).add(0, 1.2, 0)).color(color).scale(0.8f).send(player.serverLevel());
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.GUARD_BLOCK.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
         if (data.stamina() <= 0) {
             data.guardStart = -1;
             player.displayClientMessage(Component.translatable("message.cosmocraft.guard_broken").withStyle(ChatFormatting.RED), true);

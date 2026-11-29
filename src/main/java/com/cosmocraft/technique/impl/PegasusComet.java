@@ -23,6 +23,6 @@ public class PegasusComet extends ProjectileTechnique {
 
     @Override
     protected void onLaunch(TechniqueContext ctx) {
-        Fx.sound(ctx, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.0f, 0.6f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.COSMO_BURST.get(), 1.0f, 1.0f);
     }
 }

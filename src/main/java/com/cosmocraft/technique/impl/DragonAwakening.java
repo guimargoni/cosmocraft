@@ -16,6 +16,7 @@ public class DragonAwakening extends BuffTechnique {
 
     @Override
     protected void onStart(TechniqueContext ctx) {
+        com.cosmocraft.technique.Fx.sound(ctx, com.cosmocraft.core.ModSounds.HEARTBEAT.get(), 1.4f, 1.0f);
         boolean low = ctx.player().getHealth() < ctx.player().getMaxHealth() * 0.5f;
         ctx.player().addEffect(new MobEffectInstance(MobEffects.REGENERATION, low ? 120 : 60, low ? 1 : 0, false, false, true));
     }

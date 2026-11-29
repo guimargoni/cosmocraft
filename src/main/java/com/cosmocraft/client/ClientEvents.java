@@ -39,6 +39,8 @@ public final class ClientEvents {
         com.cosmocraft.client.vfx.P.tick();
         VfxManager.tick();
         com.cosmocraft.client.vfx.BeamRenderer.tick();
+        com.cosmocraft.client.vfx.WorldFx.tick();
+        com.cosmocraft.client.vfx.ScreenFx.tick();
         CameraShake.tick();
         ClientAutoTest.tick();
         LocalPlayer player = mc.player;
@@ -169,5 +171,6 @@ public final class ClientEvents {
         ClientData.reset();
         VfxManager.clear();
         com.cosmocraft.client.vfx.BeamRenderer.clear();
+        com.cosmocraft.client.vfx.WorldFx.clear();
     }
 }

@@ -24,8 +24,8 @@ public class CygnusAuroraExecution extends Technique {
         Vec3 start = ctx.eye().add(0, -0.2, 0);
         Vec3 look = ctx.look();
         Fx.beam(ctx, start, look, length, 1.8f, 30, "execution");
-        Fx.sound(ctx, SoundEvents.WARDEN_SONIC_BOOM, 1.2f, 1.4f);
-        Fx.sound(ctx, SoundEvents.GLASS_BREAK, 1.5f, 0.5f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.BEAM_BIG.get(), 1.4f, 1.1f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.FREEZE.get(), 1.2f, 0.7f);
         for (LivingEntity target : Combat.alongLine(ctx, start, look, length, 1.8)) {
             Combat.lock(target, 20);
             target.setTicksFrozen(target.getTicksRequiredToFreeze() + 140);
@@ -34,7 +34,7 @@ public class CygnusAuroraExecution extends Technique {
                 if (target.isAlive()) {
                     Combat.hit(ctx, target, ctx.damage(), start, 1.2, 0.4, 3.5f);
                     Fx.explosion(ctx, target.position().add(0, 1, 0), 2.0f);
-                    Fx.sound(ctx, target.position(), SoundEvents.GLASS_BREAK, 1.4f, 0.8f);
+                    Fx.sound(ctx, target.position(), com.cosmocraft.core.ModSounds.SHATTER.get(), 1.2f, 1.0f);
                 }
             });
         }

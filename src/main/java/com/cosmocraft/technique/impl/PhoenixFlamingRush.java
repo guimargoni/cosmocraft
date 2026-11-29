@@ -28,7 +28,7 @@ public class PhoenixFlamingRush extends DashTechnique {
     public void execute(TechniqueContext ctx) {
         trails.put(ctx.player().getUUID(), new ArrayList<>());
         super.execute(ctx);
-        Fx.sound(ctx, SoundEvents.FIRECHARGE_USE, 1.0f, 0.8f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.FIRE.get(), 1.0f, 1.1f);
     }
 
     @Override

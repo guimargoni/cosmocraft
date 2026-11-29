@@ -97,7 +97,7 @@ public class RouletteScreen extends Screen {
         if (card != lastCard && !revealed) {
             lastCard = card;
             float t = Mth.clamp((now - start) / (float) SPIN_MS, 0, 1);
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT.value(), 0.8f + t, 0.6f));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(com.cosmocraft.core.ModSounds.ROULETTE_TICK.get(), 0.8f + t * 0.6f, 0.7f));
         }
         if (!revealed && now - start >= SPIN_MS + 250) {
             reveal();
@@ -111,11 +111,11 @@ public class RouletteScreen extends Screen {
         ArmorTier tier = armor != null ? armor.tier() : ArmorTier.BRONZE;
         switch (tier) {
             case GOLD -> {
-                sounds.play(SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f));
-                sounds.play(SimpleSoundInstance.forUI(SoundEvents.TOTEM_USE, 1.2f, 0.6f));
+                sounds.play(SimpleSoundInstance.forUI(com.cosmocraft.core.ModSounds.GOLD_FANFARE.get(), 1.0f, 1.0f));
+                sounds.play(SimpleSoundInstance.forUI(SoundEvents.TOTEM_USE, 1.2f, 0.5f));
             }
-            case SILVER -> sounds.play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 1.0f));
-            default -> sounds.play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.0f, 0.9f));
+            case SILVER -> sounds.play(SimpleSoundInstance.forUI(com.cosmocraft.core.ModSounds.ROULETTE_REVEAL.get(), 1.15f, 1.0f));
+            default -> sounds.play(SimpleSoundInstance.forUI(com.cosmocraft.core.ModSounds.ROULETTE_REVEAL.get(), 1.0f, 1.0f));
         }
         addChoiceButtons();
     }

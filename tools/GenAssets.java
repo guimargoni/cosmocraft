@@ -153,6 +153,7 @@ public class GenAssets {
                 paintBox(img, uv[i][0], uv[i][1], c.sx(), c.sy(), c.sz(), base, random, c.part().equals("accent"));
             }
             ImageIO.write(img, "png", file(ASSETS.resolve("textures/armor/" + p.id() + ".png")));
+            writeGlowmask(p, uv);
         }
     }
 
@@ -515,6 +516,65 @@ public class GenAssets {
         });
     }
 
+    // ------------------------------------------------------------------ effect textures (rendered geometry, 128x128)
+
+    static void effect(String name, int size, Shape shape) throws IOException {
+        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        for (int px = 0; px < size; px++) {
+            for (int py = 0; py < size; py++) {
+                double x = ((px + 0.5) / size) * 2 - 1;
+                double y = ((py + 0.5) / size) * 2 - 1;
+                double v = Math.max(0, Math.min(1, shape.at(x, y)));
+                int a = (int) Math.round(v * 255);
+                img.setRGB(px, py, (a << 24) | 0xFFFFFF);
+            }
+        }
+        ImageIO.write(img, "png", file(ASSETS.resolve("textures/effect/" + name + ".png")));
+    }
+
+    static void writeEffects() throws IOException {
+        effect("glow", 128, (x, y) -> {
+            double r = Math.sqrt(x * x + y * y);
+            return Math.exp(-r * r * 5) * (1 - smooth(0.8, 1.0, r)) + Math.exp(-r * r * 60) * 0.6;
+        });
+        effect("flare", 128, (x, y) -> {
+            double r = Math.sqrt(x * x + y * y);
+            double a = Math.atan2(y, x);
+            double rays = Math.pow(Math.abs(Math.cos(a * 4)), 40) * 0.9 + Math.pow(Math.abs(Math.cos(a * 4 + Math.PI / 4)), 60) * 0.5;
+            double core = Math.exp(-r * r * 30);
+            double halo = Math.exp(-r * r * 4) * 0.35;
+            return (core + halo + rays * Math.exp(-r * 2.2)) * (1 - smooth(0.85, 1.0, r));
+        });
+        effect("streak", 64, (x, y) -> {
+            // soft horizontal band, brighter at the center line
+            return Math.exp(-y * y * 18) * (1 - Math.abs(x) * 0.2);
+        });
+    }
+
+    /** Glowmask for an armor: accent parts glow fully, trims glow along their edges. */
+    static void writeGlowmask(Palette p, int[][] uv) throws IOException {
+        BufferedImage img = new BufferedImage(TEX, TEX, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < CUBES.size(); i++) {
+            Cube c = CUBES.get(i);
+            int u = uv[i][0], v = uv[i][1];
+            if (c.part().equals("accent")) {
+                for (int x = 0; x < c.uvW(); x++) {
+                    for (int y = 0; y < c.uvH(); y++) {
+                        set(img, u + x, v + y, shade(p.accent(), 1.2));
+                    }
+                }
+            } else if (c.part().equals("trim")) {
+                // the front face border lines
+                int fx = u + c.sz(), fy = v + c.sz();
+                for (int x = 0; x < c.sx(); x++) {
+                    set(img, fx + x, fy, shade(p.trim(), 1.3));
+                    set(img, fx + x, fy + c.sy() - 1, shade(p.trim(), 1.3));
+                }
+            }
+        }
+        ImageIO.write(img, "png", file(ASSETS.resolve("textures/armor/" + p.id() + "_glowmask.png")));
+    }
+
     // ------------------------------------------------------------------ empty structure for game tests
 
     /** Writes data/cosmocraft/structure/empty.nbt: an 8x20x8 structure with a single air block. */
@@ -571,6 +631,7 @@ public class GenAssets {
     public static void main(String[] args) throws IOException {
         writeEmptyStructure();
         writeParticles();
+        writeEffects();
         int[][] uv = packUvs();
         writeModel(uv);
         writeArmorTextures(uv);

@@ -1,0 +1,282 @@
+{
+  "armor_assemble": {
+    "subtitle": "subtitles.cosmocraft.armor_assemble",
+    "sounds": [
+      {
+        "name": "cosmocraft:armor_assemble"
+      }
+    ]
+  },
+  "armor_remove": {
+    "subtitle": "subtitles.cosmocraft.armor_remove",
+    "sounds": [
+      {
+        "name": "cosmocraft:armor_remove"
+      }
+    ]
+  },
+  "beam": {
+    "subtitle": "subtitles.cosmocraft.beam",
+    "sounds": [
+      {
+        "name": "cosmocraft:beam"
+      }
+    ]
+  },
+  "beam_big": {
+    "subtitle": "subtitles.cosmocraft.beam_big",
+    "sounds": [
+      {
+        "name": "cosmocraft:beam_big"
+      }
+    ]
+  },
+  "chain": {
+    "subtitle": "subtitles.cosmocraft.chain",
+    "sounds": [
+      {
+        "name": "cosmocraft:chain"
+      }
+    ]
+  },
+  "charge": {
+    "subtitle": "subtitles.cosmocraft.charge",
+    "sounds": [
+      {
+        "name": "cosmocraft:charge"
+      }
+    ]
+  },
+  "charge_ultimate": {
+    "subtitle": "subtitles.cosmocraft.charge_ultimate",
+    "sounds": [
+      {
+        "name": "cosmocraft:charge_ultimate"
+      }
+    ]
+  },
+  "cosmo_burst": {
+    "subtitle": "subtitles.cosmocraft.cosmo_burst",
+    "sounds": [
+      {
+        "name": "cosmocraft:cosmo_burst"
+      }
+    ]
+  },
+  "counter": {
+    "subtitle": "subtitles.cosmocraft.counter",
+    "sounds": [
+      {
+        "name": "cosmocraft:counter"
+      }
+    ]
+  },
+  "dash": {
+    "subtitle": "subtitles.cosmocraft.dash",
+    "sounds": [
+      {
+        "name": "cosmocraft:dash"
+      }
+    ]
+  },
+  "dodge": {
+    "subtitle": "subtitles.cosmocraft.dodge",
+    "sounds": [
+      {
+        "name": "cosmocraft:dodge"
+      }
+    ]
+  },
+  "dragon_roar": {
+    "subtitle": "subtitles.cosmocraft.dragon_roar",
+    "sounds": [
+      {
+        "name": "cosmocraft:dragon_roar"
+      }
+    ]
+  },
+  "explosion_cosmic": {
+    "subtitle": "subtitles.cosmocraft.explosion_cosmic",
+    "sounds": [
+      {
+        "name": "cosmocraft:explosion_cosmic"
+      }
+    ]
+  },
+  "fire": {
+    "subtitle": "subtitles.cosmocraft.fire",
+    "sounds": [
+      {
+        "name": "cosmocraft:fire"
+      }
+    ]
+  },
+  "freeze": {
+    "subtitle": "subtitles.cosmocraft.freeze",
+    "sounds": [
+      {
+        "name": "cosmocraft:freeze"
+      }
+    ]
+  },
+  "gold_fanfare": {
+    "subtitle": "subtitles.cosmocraft.gold_fanfare",
+    "sounds": [
+      {
+        "name": "cosmocraft:gold_fanfare"
+      }
+    ]
+  },
+  "guard_block": {
+    "subtitle": "subtitles.cosmocraft.guard_block",
+    "sounds": [
+      {
+        "name": "cosmocraft:guard_block"
+      }
+    ]
+  },
+  "heartbeat": {
+    "subtitle": "subtitles.cosmocraft.heartbeat",
+    "sounds": [
+      {
+        "name": "cosmocraft:heartbeat"
+      }
+    ]
+  },
+  "ice": {
+    "subtitle": "subtitles.cosmocraft.ice",
+    "sounds": [
+      {
+        "name": "cosmocraft:ice"
+      }
+    ]
+  },
+  "impact_heavy": {
+    "subtitle": "subtitles.cosmocraft.impact_heavy",
+    "sounds": [
+      {
+        "name": "cosmocraft:impact_heavy"
+      }
+    ]
+  },
+  "impact_light": {
+    "subtitle": "subtitles.cosmocraft.impact_light",
+    "sounds": [
+      {
+        "name": "cosmocraft:impact_light"
+      }
+    ]
+  },
+  "jump": {
+    "subtitle": "subtitles.cosmocraft.jump",
+    "sounds": [
+      {
+        "name": "cosmocraft:jump"
+      }
+    ]
+  },
+  "landing": {
+    "subtitle": "subtitles.cosmocraft.landing",
+    "sounds": [
+      {
+        "name": "cosmocraft:landing"
+      }
+    ]
+  },
+  "level_up": {
+    "subtitle": "subtitles.cosmocraft.level_up",
+    "sounds": [
+      {
+        "name": "cosmocraft:level_up"
+      }
+    ]
+  },
+  "menu_open": {
+    "subtitle": "subtitles.cosmocraft.menu_open",
+    "sounds": [
+      {
+        "name": "cosmocraft:menu_open"
+      }
+    ]
+  },
+  "meteor_shot": {
+    "subtitle": "subtitles.cosmocraft.meteor_shot",
+    "sounds": [
+      {
+        "name": "cosmocraft:meteor_shot"
+      }
+    ]
+  },
+  "roulette_reveal": {
+    "subtitle": "subtitles.cosmocraft.roulette_reveal",
+    "sounds": [
+      {
+        "name": "cosmocraft:roulette_reveal"
+      }
+    ]
+  },
+  "roulette_tick": {
+    "subtitle": "subtitles.cosmocraft.roulette_tick",
+    "sounds": [
+      {
+        "name": "cosmocraft:roulette_tick"
+      }
+    ]
+  },
+  "shatter": {
+    "subtitle": "subtitles.cosmocraft.shatter",
+    "sounds": [
+      {
+        "name": "cosmocraft:shatter"
+      }
+    ]
+  },
+  "star_twinkle": {
+    "subtitle": "subtitles.cosmocraft.star_twinkle",
+    "sounds": [
+      {
+        "name": "cosmocraft:star_twinkle"
+      }
+    ]
+  },
+  "statue": {
+    "subtitle": "subtitles.cosmocraft.statue",
+    "sounds": [
+      {
+        "name": "cosmocraft:statue"
+      }
+    ]
+  },
+  "teleport": {
+    "subtitle": "subtitles.cosmocraft.teleport",
+    "sounds": [
+      {
+        "name": "cosmocraft:teleport"
+      }
+    ]
+  },
+  "thunder_zap": {
+    "subtitle": "subtitles.cosmocraft.thunder_zap",
+    "sounds": [
+      {
+        "name": "cosmocraft:thunder_zap"
+      }
+    ]
+  },
+  "ultimate_sting": {
+    "subtitle": "subtitles.cosmocraft.ultimate_sting",
+    "sounds": [
+      {
+        "name": "cosmocraft:ultimate_sting"
+      }
+    ]
+  },
+  "wind": {
+    "subtitle": "subtitles.cosmocraft.wind",
+    "sounds": [
+      {
+        "name": "cosmocraft:wind"
+      }
+    ]
+  }
+}

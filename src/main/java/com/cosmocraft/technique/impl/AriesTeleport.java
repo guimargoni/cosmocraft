@@ -38,6 +38,6 @@ public class AriesTeleport extends Technique {
         player.teleportTo(target.x, target.y, target.z);
         player.fallDistance = 0;
         Fx.teleport(ctx, target.add(0, 1, 0));
-        Fx.sound(ctx, target, SoundEvents.ENDERMAN_TELEPORT, 0.8f, 1.4f);
+        Fx.sound(ctx, target, com.cosmocraft.core.ModSounds.TELEPORT.get(), 1.0f, 1.2f);
     }
 }

@@ -29,7 +29,7 @@ public abstract class BuffTechnique extends Technique {
         ctx.data().buffs.put(buff, end);
         PlayerProgress.applyModifiers(ctx.player());
         Fx.aura(ctx, ctx.player(), duration, auraStyle);
-        Fx.sound(ctx, SoundEvents.BEACON_ACTIVATE, 1.0f, 1.3f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.COSMO_BURST.get(), 1.0f, 1.0f);
         onStart(ctx);
         if (tickInterval > 0) {
             ServerScheduler.repeat(tickInterval, tickInterval, duration / tickInterval, i -> {

@@ -25,7 +25,7 @@ public class PegasusMeteor extends VolleyTechnique {
     @Override
     protected void onShot(TechniqueContext ctx, int index) {
         if (index % 2 == 0) {
-            Fx.sound(ctx, SoundEvents.PLAYER_ATTACK_STRONG, 0.4f, 1.6f + ctx.player().getRandom().nextFloat() * 0.3f);
+            Fx.sound(ctx, com.cosmocraft.core.ModSounds.METEOR_SHOT.get(), 0.5f, 1.6f + ctx.player().getRandom().nextFloat() * 0.3f);
         }
     }
 }

@@ -54,6 +54,9 @@ public class KnightMenuScreen extends Screen {
             // the urn animation only plays when the menu is opened, not when switching pages
             openTime = System.currentTimeMillis() - (System.currentTimeMillis() - lastOpen < 1000 ? URN_MS : 0);
             lastOpen = System.currentTimeMillis();
+            if (openTime > System.currentTimeMillis() - 10) {
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(com.cosmocraft.core.ModSounds.MENU_OPEN.get(), 1.0f, 0.8f));
+            }
         }
         plusButtons.clear();
         unlockButtons.clear();
@@ -329,7 +332,8 @@ public class KnightMenuScreen extends Screen {
             com.cosmocraft.core.ClientConfig.PARTICLE_QUALITY.set(values[(com.cosmocraft.core.ClientConfig.PARTICLE_QUALITY.get().ordinal() + 1) % values.length]);
             saveSettings();
         }).bounds(x, y, w, 18).build());
-        toggle(x, y + 22, w, "screenShake", com.cosmocraft.core.ClientConfig.SCREEN_SHAKE);
+        toggle(x, y + 22, w / 2 - 2, "screenShake", com.cosmocraft.core.ClientConfig.SCREEN_SHAKE);
+        toggle(x + w / 2 + 2, y + 22, w / 2 - 2, "screenFlash", com.cosmocraft.core.ClientConfig.SCREEN_FLASH);
         toggle(x, y + 44, w, "showUltimateTitle", com.cosmocraft.core.ClientConfig.SHOW_ULTIMATE_TITLE);
         toggle(x, y + 66, w, "reduceOtherPlayersEffects", com.cosmocraft.core.ClientConfig.REDUCE_OTHERS_EFFECTS);
         toggle(x, y + 88, w, "hideVanillaHealth", com.cosmocraft.core.ClientConfig.HIDE_VANILLA_HEALTH);

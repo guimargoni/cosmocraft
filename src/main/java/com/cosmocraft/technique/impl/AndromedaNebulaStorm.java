@@ -22,7 +22,7 @@ public class AndromedaNebulaStorm extends Technique {
     @Override
     public void execute(TechniqueContext ctx) {
         Fx.vortex(ctx, ctx.player().position(), (float) RADIUS, PULSES * 6, "nebula");
-        Fx.sound(ctx, SoundEvents.ELYTRA_FLYING, 1.2f, 0.7f);
+        Fx.sound(ctx, com.cosmocraft.core.ModSounds.WIND.get(), 1.4f, 0.8f);
         ServerScheduler.repeat(0, 6, PULSES, i -> {
             Vec3 center = ctx.player().position();
             Fx.shockwave(ctx, center, (float) (RADIUS * (0.5 + 0.06 * i)));
