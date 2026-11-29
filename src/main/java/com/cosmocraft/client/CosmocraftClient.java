@@ -43,10 +43,13 @@ public class CosmocraftClient {
     private static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModRegistries.COSMO_PROJECTILE.get(), NoopRenderer::new);
         event.registerEntityRenderer(ModRegistries.MASTER.get(), MasterRenderer::new);
+        event.registerEntityRenderer(ModRegistries.GUIDE.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "sanctuary_guide", 1.0f));
+        event.registerEntityRenderer(ModRegistries.ATHENA_STATUE.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "athena_statue", 1.5f));
     }
 
     private static void onGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, Cosmocraft.id("hud"), Hud::render);
+        event.registerAbove(VanillaGuiLayers.HOTBAR, Cosmocraft.id("quest_tracker"), QuestHud::render);
     }
 
     private static void onParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {

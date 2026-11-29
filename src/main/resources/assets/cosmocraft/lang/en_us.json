@@ -1,6 +1,5 @@
 {
   "itemGroup.cosmocraft": "Cosmocraft",
-
   "item.cosmocraft.urn": "Pandora Box",
   "item.cosmocraft.urn.named": "%s Pandora Box",
   "item.cosmocraft.urn.tooltip": "Use it (or press R) to put on or store the cloth",
@@ -17,10 +16,8 @@
   "item.cosmocraft.cloth_boots.named": "%s Boots",
   "item.cosmocraft.cloth.tooltip": "Part of the cloth. Goes back to the box if taken off",
   "item.cosmocraft.grand_master_spawn_egg": "Grand Master Spawn Egg",
-
   "entity.cosmocraft.grand_master": "Grand Master",
   "entity.cosmocraft.cosmo_projectile": "Cosmo Strike",
-
   "armor.cosmocraft.pegasus": "Pegasus",
   "armor.cosmocraft.dragon": "Dragon",
   "armor.cosmocraft.cygnus": "Cygnus",
@@ -29,7 +26,6 @@
   "armor.cosmocraft.aries": "Aries",
   "armor.cosmocraft.taurus": "Taurus",
   "armor.cosmocraft.gemini": "Gemini",
-
   "knight.cosmocraft.seiya": "The cloth of Seiya",
   "knight.cosmocraft.shiryu": "The cloth of Shiryu",
   "knight.cosmocraft.hyoga": "The cloth of Hyoga",
@@ -38,11 +34,9 @@
   "knight.cosmocraft.mu": "The cloth of Mu",
   "knight.cosmocraft.aldebaran": "The cloth of Aldebaran",
   "knight.cosmocraft.saga": "The cloth of Saga",
-
   "tier.cosmocraft.bronze": "Bronze",
   "tier.cosmocraft.silver": "Silver",
   "tier.cosmocraft.gold": "Gold",
-
   "attribute.cosmocraft.max_cosmo": "Max Cosmo",
   "attribute.cosmocraft.max_cosmo.desc": "Size of the Cosmo bar",
   "attribute.cosmocraft.cosmo_regen": "Cosmo Regeneration",
@@ -59,7 +53,6 @@
   "attribute.cosmocraft.defense.desc": "Extra armor points",
   "attribute.cosmocraft.speed": "Speed",
   "attribute.cosmocraft.speed.desc": "Movement and dash distance",
-
   "technique.cosmocraft.pegasus_meteor": "Pegasus Meteor Fist",
   "technique.cosmocraft.pegasus_meteor.desc": "Dozens of blue streaks of light in a fan",
   "technique.cosmocraft.pegasus_rush": "Pegasus Rush",
@@ -70,7 +63,6 @@
   "technique.cosmocraft.pegasus_rolling_crash.desc": "Grabs the target, rises spinning and slams it into the ground",
   "technique.cosmocraft.pegasus_burning_cosmo": "Burning Cosmo",
   "technique.cosmocraft.pegasus_burning_cosmo.desc": "The whole constellation in the sky: more damage and attack speed",
-
   "technique.cosmocraft.dragon_rising_dragon": "Rising Dragon",
   "technique.cosmocraft.dragon_rising_dragon.desc": "Rising punch that launches the target with the dragon",
   "technique.cosmocraft.dragon_shield": "Dragon Shield",
@@ -81,7 +73,6 @@
   "technique.cosmocraft.dragon_awakening.desc": "The dragon on the back shines: stronger and tougher, more with low health",
   "technique.cosmocraft.dragon_hundred_dragons": "Rozan Hundred Dragons",
   "technique.cosmocraft.dragon_hundred_dragons.desc": "Waves of green dragons rush forward and explode in a chain",
-
   "technique.cosmocraft.cygnus_diamond_dust": "Diamond Dust",
   "technique.cosmocraft.cygnus_diamond_dust.desc": "A gust of ice crystals that slows the target",
   "technique.cosmocraft.cygnus_aurora_thunder": "Aurora Thunder Attack",
@@ -92,7 +83,6 @@
   "technique.cosmocraft.cygnus_ice_hurricane.desc": "White tornado that pulls and freezes nearby enemies",
   "technique.cosmocraft.cygnus_aurora_execution": "Aurora Execution",
   "technique.cosmocraft.cygnus_aurora_execution.desc": "Giant beam of absolute zero: everything in line freezes and shatters",
-
   "technique.cosmocraft.andromeda_nebula_chain": "Nebula Chain",
   "technique.cosmocraft.andromeda_nebula_chain.desc": "The chain stretches straight and strikes at medium range",
   "technique.cosmocraft.andromeda_rolling_defense": "Rolling Defense",
@@ -103,7 +93,6 @@
   "technique.cosmocraft.andromeda_chain_net.desc": "Chains spread and hold every enemy around",
   "technique.cosmocraft.andromeda_nebula_storm": "Nebula Storm",
   "technique.cosmocraft.andromeda_nebula_storm.desc": "Pink gale that throws enemies away",
-
   "technique.cosmocraft.phoenix_phoenix_wing": "Phoenix Wing Rising",
   "technique.cosmocraft.phoenix_phoenix_wing.desc": "A bird of fire flies to the target and explodes in flames",
   "technique.cosmocraft.phoenix_flaming_rush": "Flaming Rush",
@@ -114,7 +103,6 @@
   "technique.cosmocraft.phoenix_phoenix_flames.desc": "Aura of fire that burns whoever comes close",
   "technique.cosmocraft.phoenix_rebirth": "Rebirth from the Ashes",
   "technique.cosmocraft.phoenix_rebirth.desc": "Passive: when you die, you are reborn in an explosion of fire",
-
   "technique.cosmocraft.aries_stardust_revolution": "Stardust Revolution",
   "technique.cosmocraft.aries_stardust_revolution.desc": "A storm of golden stars thrown forward",
   "technique.cosmocraft.aries_crystal_wall": "Crystal Wall",
@@ -125,7 +113,6 @@
   "technique.cosmocraft.aries_crystal_net.desc": "Crystal threads hold and cut the enemies around",
   "technique.cosmocraft.aries_starlight_extinction": "Starlight Extinction",
   "technique.cosmocraft.aries_starlight_extinction.desc": "A sea of starlight where you look blows everything away",
-
   "technique.cosmocraft.taurus_great_horn": "Great Horn",
   "technique.cosmocraft.taurus_great_horn.desc": "Arms crossed, then a punch that sends a wall of pressure",
   "technique.cosmocraft.taurus_bull_stance": "Bull Stance",
@@ -136,7 +123,6 @@
   "technique.cosmocraft.taurus_titans_nova.desc": "A punch into the ground that throws nearby enemies up",
   "technique.cosmocraft.taurus_supreme_great_horn": "Supreme Great Horn",
   "technique.cosmocraft.taurus_supreme_great_horn.desc": "The Great Horn with all the Cosmo: three huge waves",
-
   "technique.cosmocraft.gemini_demon_emperor_fist": "Demon Emperor Fist",
   "technique.cosmocraft.gemini_demon_emperor_fist.desc": "A ray into the brain: the target turns against its allies",
   "technique.cosmocraft.gemini_labyrinth": "Gemini Labyrinth",
@@ -147,7 +133,6 @@
   "technique.cosmocraft.gemini_golden_triangle.desc": "A golden triangle sucks enemies in and explodes",
   "technique.cosmocraft.gemini_galaxian_explosion": "Galaxian Explosion",
   "technique.cosmocraft.gemini_galaxian_explosion.desc": "Hands above the head gather the planets into an exploding galaxy",
-
   "key.categories.cosmocraft": "Cosmocraft",
   "key.cosmocraft.technique_1": "Technique 1",
   "key.cosmocraft.technique_2": "Technique 2",
@@ -158,7 +143,6 @@
   "key.cosmocraft.status": "Status menu",
   "key.cosmocraft.techniques": "Techniques menu",
   "key.cosmocraft.dash": "Dash",
-
   "message.cosmocraft.welcome": "✦ Welcome to the Sanctuary, aspiring Saint! ✦",
   "message.cosmocraft.welcome_master": "The Grand Master wants to see you. Right-click him.",
   "message.cosmocraft.level_up": "✦ Level %s! You got %s points (K key).",
@@ -178,13 +162,11 @@
   "message.cosmocraft.gold_announce": "✦ %s awakened the %s Gold Cloth! ✦",
   "message.cosmocraft.rebirth": "🔥 Rebirth from the Ashes! 🔥",
   "message.cosmocraft.xp_gain": "+%s XP",
-
   "hud.cosmocraft.points": "+%s points (%s)",
   "hud.cosmocraft.wear_hint": "Put on cloth: %s",
-
   "screen.cosmocraft.knight_menu": "Saint Menu",
   "screen.cosmocraft.page.status": "Status",
-  "screen.cosmocraft.page.techniques": "Techniques",
+  "screen.cosmocraft.page.techniques": "Skills",
   "screen.cosmocraft.unlock": "Unlock (%s)",
   "screen.cosmocraft.no_armor": "No cloth",
   "screen.cosmocraft.no_armor_techniques": "Awaken your Cosmo with the Grand Master",
@@ -202,13 +184,11 @@
   "screen.cosmocraft.roulette.continue": "Continue",
   "screen.cosmocraft.roulette.pity": "Guaranteed destiny: Gold Cloth!",
   "screen.cosmocraft.roulette.choose_hint": "If you switch, you keep your level and get every point back",
-
   "dialog.cosmocraft.master.intro": "Young one, I feel a sleeping Cosmo inside you. The stars have already chosen a cloth for your destiny. Do you wish to awaken your Cosmo?",
   "dialog.cosmocraft.master.awakened": "Your Cosmo burns bright, %s Saint. If one day you wish to defy the stars, use a Destiny Stone.",
   "dialog.cosmocraft.master.yes": "Yes, awaken my Cosmo!",
   "dialog.cosmocraft.master.no": "Not yet",
   "dialog.cosmocraft.master.bye": "Farewell, Master",
-
   "command.cosmocraft.level": "Level set for %s player(s)",
   "command.cosmocraft.xp": "XP given to %s player(s)",
   "command.cosmocraft.points": "Points changed for %s player(s)",
@@ -218,10 +198,8 @@
   "command.cosmocraft.unlockall": "All techniques unlocked for %s player(s)",
   "command.cosmocraft.unknown_armor": "Unknown cloth",
   "command.cosmocraft.info": "%s · level %s · XP %s/%s · points %s · cloth %s · Cosmo %s · rerolls without Gold %s",
-
   "death.attack.cosmocraft.cosmo": "%1$s was defeated by Cosmo",
   "death.attack.cosmocraft.cosmo.player": "%1$s was defeated by the Cosmo of %2$s",
-
   "cosmocraft.configuration.title": "Cosmocraft Settings",
   "cosmocraft.configuration.particleQuality": "Particle quality",
   "cosmocraft.configuration.screenShake": "Screen shake",
@@ -229,5 +207,61 @@
   "cosmocraft.configuration.reduceOtherPlayersEffects": "Reduce other players' effects",
   "cosmocraft.configuration.showUltimateTitle": "Ultimate name on screen",
   "cosmocraft.configuration.hideVanillaHealth": "Hide vanilla hearts",
-  "cosmocraft.configuration.doubleTapSneakDash": "Dash with double Shift"
+  "cosmocraft.configuration.doubleTapSneakDash": "Dash with double Shift",
+  "entity.cosmocraft.sanctuary_guide": "Sanctuary Guard",
+  "entity.cosmocraft.athena_statue": "Athena Statue",
+  "npc.cosmocraft.guide": "Sanctuary Guard",
+  "statue.cosmocraft.rodorio": "Rodorio Village",
+  "statue.cosmocraft.sanctuary": "Athena's Sanctuary",
+  "key.cosmocraft.map": "Statue map",
+  "dialog.cosmocraft.ok": "Got it",
+  "dialog.cosmocraft.guide.welcome": "Welcome, aspirant! The Grand Master awaits you at the Sanctuary. Touch the Athena statue next to us to activate it: it is already linked to the Sanctuary statue, just pick the destination on the map.",
+  "dialog.cosmocraft.guide.statue": "Touch the Athena statue next to us and choose the Sanctuary on the map. Statues you activate around the world stay on the map forever (M key).",
+  "dialog.cosmocraft.guide.master": "The Grand Master stands next to the Sanctuary statue. Do not keep him waiting!",
+  "dialog.cosmocraft.guide.later": "May Athena guide your steps, Saint. The roads outside the Sanctuary are dangerous: watch out for enemies along the way.",
+  "message.cosmocraft.welcome_guide": "Talk to the Sanctuary Guard next to you (right click).",
+  "message.cosmocraft.statue_activated": "✦ Athena statue activated: %s",
+  "message.cosmocraft.travel_cooldown": "The statues are still recharging (%ss)",
+  "message.cosmocraft.quest_started": "✦ New quest: %s",
+  "message.cosmocraft.quest_progress": "%s: %s/%s",
+  "message.cosmocraft.quest_objective": "› %s",
+  "message.cosmocraft.quest_done": "✔ Quest complete: %s",
+  "message.cosmocraft.perfect_dodge": "Perfect dodge! +Cosmo",
+  "message.cosmocraft.counter": "Counter!",
+  "message.cosmocraft.guard_broken": "Your guard was broken!",
+  "screen.cosmocraft.page.quests": "Quests",
+  "screen.cosmocraft.page.settings": "Options",
+  "screen.cosmocraft.quest.track": "Track",
+  "screen.cosmocraft.quest.tracked": "Tracking",
+  "screen.cosmocraft.quest.none": "No active quest",
+  "screen.cosmocraft.quest.done": "Quests completed: %s",
+  "screen.cosmocraft.quality.low": "Low",
+  "screen.cosmocraft.quality.medium": "Medium",
+  "screen.cosmocraft.quality.high": "High",
+  "screen.cosmocraft.map": "Athena Statues",
+  "screen.cosmocraft.map.quest": "Quest",
+  "screen.cosmocraft.map.cooldown": "The statues recharge in %ss",
+  "screen.cosmocraft.map.travel_to": "Click to travel to %s",
+  "screen.cosmocraft.map.hint": "Click an activated statue to travel. The golden one is the closest to the quest.",
+  "quest.cosmocraft.act.prologue": "Prologue",
+  "quest.cosmocraft.act": "Act %s",
+  "quest.cosmocraft.prologue_arrival": "Arrival at the Sanctuary",
+  "quest.cosmocraft.prologue_arrival.desc": "A new aspirant arrives in Athena's lands.",
+  "quest.cosmocraft.prologue_arrival.0": "Talk to the Sanctuary Guard",
+  "quest.cosmocraft.prologue_statue": "Athena's paths",
+  "quest.cosmocraft.prologue_statue.desc": "The Athena statues link the sacred places.",
+  "quest.cosmocraft.prologue_statue.0": "Activate the Rodorio Athena statue",
+  "quest.cosmocraft.prologue_statue.1": "Travel to the Sanctuary through the statue",
+  "quest.cosmocraft.prologue_master": "The Grand Master",
+  "quest.cosmocraft.prologue_master.desc": "The Grand Master will awaken your Cosmo.",
+  "quest.cosmocraft.prologue_master.0": "Talk to the Grand Master",
+  "quest.cosmocraft.prologue_master.1": "Awaken your Cosmo",
+  "quest.cosmocraft.prologue_technique": "The first strike",
+  "quest.cosmocraft.prologue_technique.desc": "Feel your Cosmo burn.",
+  "quest.cosmocraft.prologue_technique.0": "Use your first technique (Z)",
+  "quest.cosmocraft.training_hunt": "Field training",
+  "quest.cosmocraft.training_hunt.desc": "Strengthen your Cosmo by facing the enemies along the way.",
+  "quest.cosmocraft.training_hunt.0": "Defeat monsters",
+  "quest.cosmocraft.training_hunt.1": "Reach level 3",
+  "cosmocraft.configuration.markerEdgeArrow": "Destination arrow at the screen edge"
 }

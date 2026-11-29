@@ -72,6 +72,7 @@ public final class TechniqueManager {
 
         TechniqueContext ctx = new TechniqueContext(player, player.serverLevel(), data, armor, technique, power(player, data, technique));
         technique.prepare(ctx);
+        com.cosmocraft.quest.QuestManager.onTechnique(player);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS,
                 technique.isUltimate() ? 1.2f : 0.5f, technique.isUltimate() ? 0.7f : 1.6f);
 

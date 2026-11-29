@@ -1,0 +1,78 @@
+package com.cosmocraft.world;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.core.CosmoConfig;
+import com.cosmocraft.core.ModRegistries;
+import com.cosmocraft.entity.AthenaStatueEntity;
+import com.cosmocraft.entity.NpcBase;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * Places the prologue in a new world (DESIGN: "Início do jogo"): the guide and the Rodorio statue next to
+ * the spawn, and the Sanctuary statue with the Grand Master some distance away. Only entities: no block
+ * is placed, so it works in Adventure mode. Runs once per world.
+ */
+public final class PrologueSetup {
+    public static final String RODORIO = "rodorio";
+    public static final String SANCTUARY = "sanctuary";
+
+    private PrologueSetup() {}
+
+    public static void ensure(MinecraftServer server) {
+        WorldData data = WorldData.get(server);
+        if (data.prologueBuilt()) {
+            return;
+        }
+        ServerLevel level = server.overworld();
+        BlockPos spawn = level.getSharedSpawnPos();
+
+        BlockPos guidePos = ground(level, spawn.offset(3, 0, 1));
+        npc(level, ModRegistries.GUIDE.get(), guidePos);
+        data.putAnchor("guide", GlobalPos.of(level.dimension(), guidePos));
+
+        BlockPos rodorio = ground(level, spawn.offset(7, 0, -4));
+        statue(level, data, RODORIO, "statue.cosmocraft.rodorio", rodorio);
+
+        int distance = CosmoConfig.SANCTUARY_DISTANCE.get();
+        BlockPos sanctuary = ground(level, spawn.offset(distance, 0, 0));
+        statue(level, data, SANCTUARY, "statue.cosmocraft.sanctuary", sanctuary);
+        BlockPos masterPos = ground(level, sanctuary.offset(4, 0, 3));
+        npc(level, ModRegistries.MASTER.get(), masterPos);
+        data.putAnchor("master", GlobalPos.of(level.dimension(), masterPos));
+
+        data.setPrologueBuilt(true);
+        Cosmocraft.LOGGER.info("Prologue placed: guide {}, Rodorio {}, Sanctuary {}", guidePos, rodorio, sanctuary);
+    }
+
+    /** Top of the ground at a column (generates the chunk if needed). */
+    private static BlockPos ground(ServerLevel level, BlockPos pos) {
+        level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
+        return new BlockPos(pos.getX(), y, pos.getZ());
+    }
+
+    private static <T extends NpcBase> void npc(ServerLevel level, EntityType<T> type, BlockPos pos) {
+        T npc = type.create(level);
+        if (npc != null) {
+            npc.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.random.nextFloat() * 360, 0);
+            level.addFreshEntity(npc);
+        }
+    }
+
+    public static void statue(ServerLevel level, WorldData data, String id, String name, BlockPos pos) {
+        AthenaStatueEntity statue = ModRegistries.ATHENA_STATUE.get().create(level);
+        if (statue == null) {
+            return;
+        }
+        statue.setStatueId(id);
+        statue.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
+        level.addFreshEntity(statue);
+        data.putStatue(new WorldData.Statue(id, name, GlobalPos.of(level.dimension(), pos)));
+    }
+}

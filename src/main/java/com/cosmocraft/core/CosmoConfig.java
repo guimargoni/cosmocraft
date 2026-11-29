@@ -81,6 +81,23 @@ public final class CosmoConfig {
 
     // ---- World and effects ----
     public static final ModConfigSpec.BooleanValue SPAWN_MASTER_ON_FIRST_JOIN;
+    public static final ModConfigSpec.IntValue SANCTUARY_DISTANCE;
+    public static final ModConfigSpec.IntValue FAST_TRAVEL_COOLDOWN;
+
+    // ---- Universal movements ----
+    public static final ModConfigSpec.IntValue DODGE_LEVEL;
+    public static final ModConfigSpec.IntValue GUARD_LEVEL;
+    public static final ModConfigSpec.IntValue COUNTER_LEVEL;
+    public static final ModConfigSpec.IntValue WALL_RUN_LEVEL;
+    public static final ModConfigSpec.IntValue LANDING_LEVEL;
+    public static final ModConfigSpec.IntValue DODGE_TICKS;
+    public static final ModConfigSpec.DoubleValue PERFECT_DODGE_COSMO;
+    public static final ModConfigSpec.DoubleValue GUARD_REDUCTION;
+    public static final ModConfigSpec.DoubleValue GUARD_STAMINA_PER_DAMAGE;
+    public static final ModConfigSpec.IntValue PERFECT_GUARD_TICKS;
+    public static final ModConfigSpec.DoubleValue WALL_RUN_COST;
+    public static final ModConfigSpec.DoubleValue LANDING_COST;
+    public static final ModConfigSpec.DoubleValue LANDING_DAMAGE;
     public static final ModConfigSpec.BooleanValue ULTIMATE_SLOW_MOTION;
     public static final ModConfigSpec.DoubleValue SLOW_MOTION_TICK_RATE;
     public static final ModConfigSpec.IntValue SLOW_MOTION_TICKS;
@@ -162,8 +179,26 @@ public final class CosmoConfig {
         B.pop();
 
         B.push("world");
-        SPAWN_MASTER_ON_FIRST_JOIN = B.comment("Spawn the Grand Master near a player without armor on first join (until the prologue exists)")
-                .define("spawnMasterOnFirstJoin", true);
+        SPAWN_MASTER_ON_FIRST_JOIN = B.comment("Place the prologue (guide, Athena statues, Grand Master) in new worlds and start the campaign")
+                .define("prologue", true);
+        SANCTUARY_DISTANCE = B.comment("Blocks between the spawn and the Sanctuary statue").defineInRange("sanctuaryDistance", 220, 16, 10000);
+        FAST_TRAVEL_COOLDOWN = B.comment("Seconds between fast travels").defineInRange("fastTravelCooldown", 20, 0, 3600);
+        B.pop();
+
+        B.comment("Universal movements: level needed and numbers").push("movements");
+        DODGE_LEVEL = B.comment("Dash becomes a dodge (invulnerable start)").defineInRange("dodgeLevel", 5, 1, 1000);
+        GUARD_LEVEL = B.comment("Hold right click with an empty hand").defineInRange("guardLevel", 10, 1, 1000);
+        COUNTER_LEVEL = B.comment("Guard right before a hit stuns the attacker").defineInRange("counterLevel", 12, 1, 1000);
+        WALL_RUN_LEVEL = B.defineInRange("wallRunLevel", 15, 1, 1000);
+        LANDING_LEVEL = B.comment("Sneak in the air").defineInRange("landingLevel", 20, 1, 1000);
+        DODGE_TICKS = B.defineInRange("dodgeTicks", 6, 0, 40);
+        PERFECT_DODGE_COSMO = B.defineInRange("perfectDodgeCosmo", 12.0, 0, 1000);
+        GUARD_REDUCTION = B.comment("Fraction of damage blocked by the guard").defineInRange("guardReduction", 0.6, 0, 1);
+        GUARD_STAMINA_PER_DAMAGE = B.defineInRange("guardStaminaPerDamage", 3.0, 0, 100);
+        PERFECT_GUARD_TICKS = B.defineInRange("perfectGuardTicks", 6, 0, 40);
+        WALL_RUN_COST = B.comment("Stamina per second").defineInRange("wallRunCost", 30.0, 0, 1000);
+        LANDING_COST = B.defineInRange("landingCost", 20.0, 0, 1000);
+        LANDING_DAMAGE = B.defineInRange("landingDamage", 6.0, 0, 1000);
         B.pop();
 
         B.push("effects");

@@ -108,6 +108,9 @@ public final class Payloads {
     public record Movement(int action, float dx, float dz) implements CustomPacketPayload {
         public static final int DASH = 0;
         public static final int COSMO_JUMP = 1;
+        public static final int WALL_RUN = 2;
+        public static final int LANDING = 3;
+        public static final int OPEN_MAP = 4;
         public static final Type<Movement> TYPE = typeOf("movement");
         public static final StreamCodec<ByteBuf, Movement> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, Movement::action, ByteBufCodecs.FLOAT, Movement::dx, ByteBufCodecs.FLOAT, Movement::dz, Movement::new);
@@ -170,6 +173,65 @@ public final class Payloads {
 
         @Override
         public Type<RerollChoice> type() {
+            return TYPE;
+        }
+    }
+
+    // ================= Phase 3 =================
+
+    /** NPC dialog with one line of text (translation key). */
+    public record OpenDialog(int entityId, String npc, String textKey) implements CustomPacketPayload {
+        public static final Type<OpenDialog> TYPE = typeOf("open_dialog");
+        public static final StreamCodec<ByteBuf, OpenDialog> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, OpenDialog::entityId, ByteBufCodecs.STRING_UTF8, OpenDialog::npc,
+                ByteBufCodecs.STRING_UTF8, OpenDialog::textKey, OpenDialog::new);
+
+        @Override
+        public Type<OpenDialog> type() {
+            return TYPE;
+        }
+    }
+
+    /** Opens the fast travel map. {@code fromStatue} = id of the statue used ("" = opened with the key). */
+    public record OpenMap(String fromStatue) implements CustomPacketPayload {
+        public static final Type<OpenMap> TYPE = typeOf("open_map");
+        public static final StreamCodec<ByteBuf, OpenMap> CODEC = ByteBufCodecs.STRING_UTF8.map(OpenMap::new, OpenMap::fromStatue);
+
+        @Override
+        public Type<OpenMap> type() {
+            return TYPE;
+        }
+    }
+
+    /** Travel to an activated statue. */
+    public record Travel(String statueId) implements CustomPacketPayload {
+        public static final Type<Travel> TYPE = typeOf("travel");
+        public static final StreamCodec<ByteBuf, Travel> CODEC = ByteBufCodecs.STRING_UTF8.map(Travel::new, Travel::statueId);
+
+        @Override
+        public Type<Travel> type() {
+            return TYPE;
+        }
+    }
+
+    /** Guard started (true) or released (false). */
+    public record Guard(boolean active) implements CustomPacketPayload {
+        public static final Type<Guard> TYPE = typeOf("guard");
+        public static final StreamCodec<ByteBuf, Guard> CODEC = ByteBufCodecs.BOOL.map(Guard::new, Guard::active);
+
+        @Override
+        public Type<Guard> type() {
+            return TYPE;
+        }
+    }
+
+    /** Choose the quest shown in the tracker. */
+    public record TrackQuest(String questId) implements CustomPacketPayload {
+        public static final Type<TrackQuest> TYPE = typeOf("track_quest");
+        public static final StreamCodec<ByteBuf, TrackQuest> CODEC = ByteBufCodecs.STRING_UTF8.map(TrackQuest::new, TrackQuest::questId);
+
+        @Override
+        public Type<TrackQuest> type() {
             return TYPE;
         }
     }

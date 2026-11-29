@@ -26,4 +26,12 @@ public final class ClientPayloadHandler {
     public static void rouletteResult(Payloads.RouletteResult payload) {
         Minecraft.getInstance().setScreen(new RouletteScreen(payload));
     }
+
+    public static void openDialog(Payloads.OpenDialog payload) {
+        Minecraft.getInstance().setScreen(new com.cosmocraft.client.screen.NpcDialogScreen(payload.npc(), payload.textKey()));
+    }
+
+    public static void openMap(Payloads.OpenMap payload) {
+        Minecraft.getInstance().setScreen(new com.cosmocraft.client.screen.TravelMapScreen(payload.fromStatue()));
+    }
 }

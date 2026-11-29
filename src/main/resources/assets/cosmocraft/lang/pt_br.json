@@ -1,6 +1,5 @@
 {
   "itemGroup.cosmocraft": "Cosmocraft",
-
   "item.cosmocraft.urn": "Urna",
   "item.cosmocraft.urn.named": "Urna de %s",
   "item.cosmocraft.urn.tooltip": "Use (ou aperte R) para vestir ou guardar a armadura",
@@ -17,10 +16,8 @@
   "item.cosmocraft.cloth_boots.named": "Botas de %s",
   "item.cosmocraft.cloth.tooltip": "Parte da armadura. Volta para a urna se for tirada",
   "item.cosmocraft.grand_master_spawn_egg": "Ovo Gerador do Grande Mestre",
-
   "entity.cosmocraft.grand_master": "Grande Mestre",
   "entity.cosmocraft.cosmo_projectile": "Golpe de Cosmo",
-
   "armor.cosmocraft.pegasus": "Pégaso",
   "armor.cosmocraft.dragon": "Dragão",
   "armor.cosmocraft.cygnus": "Cisne",
@@ -29,7 +26,6 @@
   "armor.cosmocraft.aries": "Áries",
   "armor.cosmocraft.taurus": "Touro",
   "armor.cosmocraft.gemini": "Gêmeos",
-
   "knight.cosmocraft.seiya": "A armadura de Seiya",
   "knight.cosmocraft.shiryu": "A armadura de Shiryu",
   "knight.cosmocraft.hyoga": "A armadura de Hyoga",
@@ -38,11 +34,9 @@
   "knight.cosmocraft.mu": "A armadura de Mu",
   "knight.cosmocraft.aldebaran": "A armadura de Aldebaran",
   "knight.cosmocraft.saga": "A armadura de Saga",
-
   "tier.cosmocraft.bronze": "Bronze",
   "tier.cosmocraft.silver": "Prata",
   "tier.cosmocraft.gold": "Ouro",
-
   "attribute.cosmocraft.max_cosmo": "Cosmo máximo",
   "attribute.cosmocraft.max_cosmo.desc": "Tamanho da barra de Cosmo",
   "attribute.cosmocraft.cosmo_regen": "Regeneração de Cosmo",
@@ -59,7 +53,6 @@
   "attribute.cosmocraft.defense.desc": "Armadura extra, somada à do equipamento",
   "attribute.cosmocraft.speed": "Velocidade",
   "attribute.cosmocraft.speed.desc": "Movimento e alcance do dash",
-
   "technique.cosmocraft.pegasus_meteor": "Meteoro de Pégaso",
   "technique.cosmocraft.pegasus_meteor.desc": "Dezenas de riscos de luz azul disparados em leque",
   "technique.cosmocraft.pegasus_rush": "Investida de Pégaso",
@@ -70,7 +63,6 @@
   "technique.cosmocraft.pegasus_rolling_crash.desc": "Agarra o alvo, sobe girando e o arremessa contra o chão",
   "technique.cosmocraft.pegasus_burning_cosmo": "Cosmo Ardente",
   "technique.cosmocraft.pegasus_burning_cosmo.desc": "A constelação inteira aparece no céu: mais dano e velocidade de ataque",
-
   "technique.cosmocraft.dragon_rising_dragon": "Cólera do Dragão",
   "technique.cosmocraft.dragon_rising_dragon.desc": "Soco ascendente que lança o alvo para cima junto com o dragão",
   "technique.cosmocraft.dragon_shield": "Escudo do Dragão",
@@ -81,7 +73,6 @@
   "technique.cosmocraft.dragon_awakening.desc": "O dragão das costas brilha: mais força e resistência, ainda mais com vida baixa",
   "technique.cosmocraft.dragon_hundred_dragons": "Cem Dragões de Rozan",
   "technique.cosmocraft.dragon_hundred_dragons.desc": "Ondas de dragões verdes avançam e explodem em cadeia",
-
   "technique.cosmocraft.cygnus_diamond_dust": "Pó de Diamante",
   "technique.cosmocraft.cygnus_diamond_dust.desc": "Rajada de cristais de gelo que deixa o alvo lento",
   "technique.cosmocraft.cygnus_aurora_thunder": "Trovão Aurora",
@@ -92,7 +83,6 @@
   "technique.cosmocraft.cygnus_ice_hurricane.desc": "Tornado branco que puxa e congela os inimigos próximos",
   "technique.cosmocraft.cygnus_aurora_execution": "Execução Aurora",
   "technique.cosmocraft.cygnus_aurora_execution.desc": "Feixe gigante de zero absoluto: tudo na linha congela e estilhaça",
-
   "technique.cosmocraft.andromeda_nebula_chain": "Corrente Nebulosa",
   "technique.cosmocraft.andromeda_nebula_chain.desc": "A corrente estica em linha reta e acerta à média distância",
   "technique.cosmocraft.andromeda_rolling_defense": "Defesa Circular",
@@ -103,7 +93,6 @@
   "technique.cosmocraft.andromeda_chain_net.desc": "Correntes se espalham e prendem todos os inimigos em volta",
   "technique.cosmocraft.andromeda_nebula_storm": "Tempestade Nebulosa",
   "technique.cosmocraft.andromeda_nebula_storm.desc": "Vendaval rosa em área que arremessa os inimigos",
-
   "technique.cosmocraft.phoenix_phoenix_wing": "Ave Fênix",
   "technique.cosmocraft.phoenix_phoenix_wing.desc": "Uma ave de fogo voa até o alvo e explode em chamas",
   "technique.cosmocraft.phoenix_flaming_rush": "Investida Flamejante",
@@ -114,7 +103,6 @@
   "technique.cosmocraft.phoenix_phoenix_flames.desc": "Aura de fogo que queima quem chega perto",
   "technique.cosmocraft.phoenix_rebirth": "Renascer das Cinzas",
   "technique.cosmocraft.phoenix_rebirth.desc": "Passiva: ao morrer, renasce das cinzas numa explosão de fogo",
-
   "technique.cosmocraft.aries_stardust_revolution": "Revolução da Poeira Estelar",
   "technique.cosmocraft.aries_stardust_revolution.desc": "Uma tempestade de estrelas douradas lançada à frente",
   "technique.cosmocraft.aries_crystal_wall": "Parede de Cristal",
@@ -125,7 +113,6 @@
   "technique.cosmocraft.aries_crystal_net.desc": "Fios de cristal prendem e cortam os inimigos em volta",
   "technique.cosmocraft.aries_starlight_extinction": "Extinção Estelar",
   "technique.cosmocraft.aries_starlight_extinction.desc": "Um mar de luz estelar onde você olha arremessa tudo para longe",
-
   "technique.cosmocraft.taurus_great_horn": "Grande Chifre",
   "technique.cosmocraft.taurus_great_horn.desc": "Braços cruzados e um soco que lança uma muralha de pressão",
   "technique.cosmocraft.taurus_bull_stance": "Postura do Touro",
@@ -136,7 +123,6 @@
   "technique.cosmocraft.taurus_titans_nova.desc": "Um soco no chão que lança os inimigos em volta para o alto",
   "technique.cosmocraft.taurus_supreme_great_horn": "Grande Chifre Supremo",
   "technique.cosmocraft.taurus_supreme_great_horn.desc": "O Grande Chifre com todo o Cosmo: três ondas enormes",
-
   "technique.cosmocraft.gemini_demon_emperor_fist": "Satã Imperial",
   "technique.cosmocraft.gemini_demon_emperor_fist.desc": "Um raio no cérebro: o alvo se volta contra os próprios aliados",
   "technique.cosmocraft.gemini_labyrinth": "Labirinto de Gêmeos",
@@ -147,7 +133,6 @@
   "technique.cosmocraft.gemini_golden_triangle.desc": "Um triângulo dourado suga os inimigos e explode",
   "technique.cosmocraft.gemini_galaxian_explosion": "Explosão Galáctica",
   "technique.cosmocraft.gemini_galaxian_explosion.desc": "As mãos sobre a cabeça reúnem os planetas numa galáxia que explode",
-
   "key.categories.cosmocraft": "Cosmocraft",
   "key.cosmocraft.technique_1": "Técnica 1",
   "key.cosmocraft.technique_2": "Técnica 2",
@@ -158,7 +143,6 @@
   "key.cosmocraft.status": "Menu de status",
   "key.cosmocraft.techniques": "Menu de técnicas",
   "key.cosmocraft.dash": "Dash",
-
   "message.cosmocraft.welcome": "✦ Bem-vindo ao Santuário, aspirante a Cavaleiro! ✦",
   "message.cosmocraft.welcome_master": "O Grande Mestre quer ver você. Clique com o botão direito nele.",
   "message.cosmocraft.level_up": "✦ Nível %s! Você ganhou %s pontos (tecla K).",
@@ -178,10 +162,8 @@
   "message.cosmocraft.gold_announce": "✦ %s despertou a Armadura de Ouro de %s! ✦",
   "message.cosmocraft.rebirth": "🔥 Renascer das Cinzas! 🔥",
   "message.cosmocraft.xp_gain": "+%s XP",
-
   "hud.cosmocraft.points": "+%s pontos (%s)",
   "hud.cosmocraft.wear_hint": "Vestir armadura: %s",
-
   "screen.cosmocraft.knight_menu": "Menu do Cavaleiro",
   "screen.cosmocraft.page.status": "Status",
   "screen.cosmocraft.page.techniques": "Técnicas",
@@ -202,13 +184,11 @@
   "screen.cosmocraft.roulette.continue": "Continuar",
   "screen.cosmocraft.roulette.pity": "Destino garantido: Armadura de Ouro!",
   "screen.cosmocraft.roulette.choose_hint": "Se trocar, você mantém o nível e recebe todos os pontos de volta",
-
   "dialog.cosmocraft.master.intro": "Jovem, sinto um Cosmo adormecido dentro de você. As estrelas já escolheram uma armadura para o seu destino. Deseja despertar o seu Cosmo?",
   "dialog.cosmocraft.master.awakened": "Seu Cosmo arde forte, Cavaleiro de %s. Se um dia desejar desafiar as estrelas, use uma Pedra do Destino.",
   "dialog.cosmocraft.master.yes": "Sim, desperte meu Cosmo!",
   "dialog.cosmocraft.master.no": "Ainda não",
   "dialog.cosmocraft.master.bye": "Até logo, Mestre",
-
   "command.cosmocraft.level": "Nível definido para %s jogador(es)",
   "command.cosmocraft.xp": "XP dado a %s jogador(es)",
   "command.cosmocraft.points": "Pontos alterados para %s jogador(es)",
@@ -218,10 +198,8 @@
   "command.cosmocraft.unlockall": "Todas as técnicas liberadas para %s jogador(es)",
   "command.cosmocraft.unknown_armor": "Armadura desconhecida",
   "command.cosmocraft.info": "%s · nível %s · XP %s/%s · pontos %s · armadura %s · Cosmo %s · rerolls sem Ouro %s",
-
   "death.attack.cosmocraft.cosmo": "%1$s foi derrotado pelo Cosmo",
   "death.attack.cosmocraft.cosmo.player": "%1$s foi derrotado pelo Cosmo de %2$s",
-
   "cosmocraft.configuration.title": "Configurações do Cosmocraft",
   "cosmocraft.configuration.particleQuality": "Qualidade das partículas",
   "cosmocraft.configuration.screenShake": "Tremor de tela",
@@ -229,5 +207,61 @@
   "cosmocraft.configuration.reduceOtherPlayersEffects": "Reduzir efeitos de outros jogadores",
   "cosmocraft.configuration.showUltimateTitle": "Nome da técnica suprema na tela",
   "cosmocraft.configuration.hideVanillaHealth": "Esconder corações do Minecraft",
-  "cosmocraft.configuration.doubleTapSneakDash": "Dash com Shift duplo"
+  "cosmocraft.configuration.doubleTapSneakDash": "Dash com Shift duplo",
+  "entity.cosmocraft.sanctuary_guide": "Guarda do Santuário",
+  "entity.cosmocraft.athena_statue": "Estátua de Atena",
+  "npc.cosmocraft.guide": "Guarda do Santuário",
+  "statue.cosmocraft.rodorio": "Vila de Rodório",
+  "statue.cosmocraft.sanctuary": "Santuário de Atena",
+  "key.cosmocraft.map": "Mapa das estátuas",
+  "dialog.cosmocraft.ok": "Entendido",
+  "dialog.cosmocraft.guide.welcome": "Bem-vindo, aspirante! O Grande Mestre espera por você no Santuário. Toque a estátua de Atena aqui ao lado para ativá-la: ela já está ligada à estátua do Santuário, é só escolher o destino no mapa.",
+  "dialog.cosmocraft.guide.statue": "Toque a estátua de Atena aqui ao lado e escolha o Santuário no mapa. As estátuas que você ativar pelo mundo ficam no mapa para sempre (tecla M).",
+  "dialog.cosmocraft.guide.master": "O Grande Mestre está ao lado da estátua do Santuário. Não o faça esperar!",
+  "dialog.cosmocraft.guide.later": "Que Atena guie seus passos, Cavaleiro. Os caminhos fora do Santuário estão cheios de perigos: fique atento aos inimigos pelo caminho.",
+  "message.cosmocraft.welcome_guide": "Fale com o Guarda do Santuário ao seu lado (botão direito).",
+  "message.cosmocraft.statue_activated": "✦ Estátua de Atena ativada: %s",
+  "message.cosmocraft.travel_cooldown": "As estátuas ainda estão recarregando (%ss)",
+  "message.cosmocraft.quest_started": "✦ Nova missão: %s",
+  "message.cosmocraft.quest_progress": "%s: %s/%s",
+  "message.cosmocraft.quest_objective": "› %s",
+  "message.cosmocraft.quest_done": "✔ Missão concluída: %s",
+  "message.cosmocraft.perfect_dodge": "Esquiva perfeita! +Cosmo",
+  "message.cosmocraft.counter": "Contra-ataque!",
+  "message.cosmocraft.guard_broken": "Sua guarda foi quebrada!",
+  "screen.cosmocraft.page.quests": "Missões",
+  "screen.cosmocraft.page.settings": "Opções",
+  "screen.cosmocraft.quest.track": "Rastrear",
+  "screen.cosmocraft.quest.tracked": "Rastreando",
+  "screen.cosmocraft.quest.none": "Nenhuma missão ativa",
+  "screen.cosmocraft.quest.done": "Missões concluídas: %s",
+  "screen.cosmocraft.quality.low": "Baixa",
+  "screen.cosmocraft.quality.medium": "Média",
+  "screen.cosmocraft.quality.high": "Alta",
+  "screen.cosmocraft.map": "Estátuas de Atena",
+  "screen.cosmocraft.map.quest": "Missão",
+  "screen.cosmocraft.map.cooldown": "As estátuas recarregam em %ss",
+  "screen.cosmocraft.map.travel_to": "Clique para viajar até %s",
+  "screen.cosmocraft.map.hint": "Clique numa estátua ativada para viajar. A dourada é a mais próxima da missão.",
+  "quest.cosmocraft.act.prologue": "Prólogo",
+  "quest.cosmocraft.act": "Ato %s",
+  "quest.cosmocraft.prologue_arrival": "Chegada ao Santuário",
+  "quest.cosmocraft.prologue_arrival.desc": "Um novo aspirante chega às terras de Atena.",
+  "quest.cosmocraft.prologue_arrival.0": "Fale com o Guarda do Santuário",
+  "quest.cosmocraft.prologue_statue": "Os caminhos de Atena",
+  "quest.cosmocraft.prologue_statue.desc": "As estátuas de Atena ligam os lugares sagrados.",
+  "quest.cosmocraft.prologue_statue.0": "Ative a estátua de Atena de Rodório",
+  "quest.cosmocraft.prologue_statue.1": "Viaje até o Santuário pela estátua",
+  "quest.cosmocraft.prologue_master": "O Grande Mestre",
+  "quest.cosmocraft.prologue_master.desc": "O Grande Mestre vai despertar o seu Cosmo.",
+  "quest.cosmocraft.prologue_master.0": "Fale com o Grande Mestre",
+  "quest.cosmocraft.prologue_master.1": "Desperte o seu Cosmo",
+  "quest.cosmocraft.prologue_technique": "O primeiro golpe",
+  "quest.cosmocraft.prologue_technique.desc": "Sinta o Cosmo queimar.",
+  "quest.cosmocraft.prologue_technique.0": "Use sua primeira técnica (Z)",
+  "quest.cosmocraft.training_hunt": "Treino de campo",
+  "quest.cosmocraft.training_hunt.desc": "Fortaleça seu Cosmo enfrentando os inimigos pelo caminho.",
+  "quest.cosmocraft.training_hunt.0": "Derrote monstros",
+  "quest.cosmocraft.training_hunt.1": "Chegue ao nível 3",
+  "cosmocraft.configuration.markerEdgeArrow": "Seta do destino na borda da tela"
 }

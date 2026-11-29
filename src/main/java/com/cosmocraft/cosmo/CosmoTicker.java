@@ -16,6 +16,7 @@ public final class CosmoTicker {
         if (player.onGround()) {
             data.airJumpUsed = false;
         }
+        MovementHandler.tick(player, data);
 
         // Cosmo
         float max = PlayerProgress.maxCosmo(data);

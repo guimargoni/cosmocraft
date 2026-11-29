@@ -44,7 +44,9 @@ public final class PlayerProgress {
         data.dirty = false;
         data.urgent = false;
         data.lastSentCosmo = data.cosmo();
-        PacketDistributor.sendToPlayer(player, new Payloads.SyncData(data.serializeNBT(player.registryAccess())));
+        net.minecraft.nbt.CompoundTag tag = data.serializeNBT(player.registryAccess());
+        tag.put("client", com.cosmocraft.world.FastTravel.clientInfo(player));
+        PacketDistributor.sendToPlayer(player, new Payloads.SyncData(tag));
     }
 
     // ---------------- derived values ----------------
@@ -122,6 +124,7 @@ public final class PlayerProgress {
             player.setHealth(player.getMaxHealth());
             data.setCosmo(maxCosmo(data));
         }
+        com.cosmocraft.quest.QuestManager.onLevel(player);
         applyModifiers(player);
     }
 

@@ -81,11 +81,19 @@ public final class CommonEvents {
             data.setCosmo(PlayerProgress.maxCosmo(data));
             player.sendSystemMessage(Component.translatable("message.cosmocraft.welcome").withStyle(ChatFormatting.GOLD));
             if (!data.hasArmor()) {
-                player.sendSystemMessage(Component.translatable("message.cosmocraft.welcome_master").withStyle(ChatFormatting.YELLOW));
                 if (CosmoConfig.SPAWN_MASTER_ON_FIRST_JOIN.get()) {
-                    ServerScheduler.later(40, () -> spawnMasterNear(player));
+                    // prologue: guide, Rodorio statue, Sanctuary statue and the Grand Master
+                    com.cosmocraft.world.PrologueSetup.ensure(player.server);
+                    player.sendSystemMessage(Component.translatable("message.cosmocraft.welcome_guide").withStyle(ChatFormatting.YELLOW));
+                    ServerScheduler.later(20, () -> com.cosmocraft.quest.QuestManager.startCampaign(player));
+                } else {
+                    player.sendSystemMessage(Component.translatable("message.cosmocraft.welcome_master").withStyle(ChatFormatting.YELLOW));
                 }
             }
+        }
+        // players who awakened before the campaign existed get the first free quest
+        if (data.hasArmor() && data.quests.active().isEmpty() && !data.quests.isDone(com.cosmocraft.quest.Quests.HUNT.id())) {
+            ServerScheduler.later(20, () -> com.cosmocraft.quest.QuestManager.start(player, com.cosmocraft.quest.Quests.HUNT));
         }
     }
 
@@ -146,6 +154,7 @@ public final class CommonEvents {
             return;
         }
         if (event.getSource().getEntity() instanceof ServerPlayer killer && !(dead instanceof Player) && killer != dead) {
+            com.cosmocraft.quest.QuestManager.onKill(killer, dead);
             long xp = xpFor(dead);
             PlayerProgress.addXp(killer, xp);
             killer.displayClientMessage(Component.translatable("message.cosmocraft.xp_gain", xp).withStyle(ChatFormatting.AQUA), true);
@@ -184,6 +193,9 @@ public final class CommonEvents {
         if (target instanceof ServerPlayer player) {
             PlayerData data = PlayerProgress.data(player);
             long now = player.level().getGameTime();
+            if (source.getEntity() != null && source.getEntity() != player && defend(event, player, data, now)) {
+                return;
+            }
             float amount = event.getAmount();
             if (cosmo) {
                 amount *= (float) (1 - PlayerProgress.cosmoResistance(data));
@@ -198,6 +210,54 @@ public final class CommonEvents {
                 amount *= player.getHealth() < player.getMaxHealth() * 0.5f ? 0.7f : 0.9f;
             }
             event.setAmount(amount);
+        }
+    }
+
+    /** Dodge (dash) and guard / counter. @return true if the damage was fully cancelled. */
+    private static boolean defend(LivingIncomingDamageEvent event, ServerPlayer player, PlayerData data, long now) {
+        int color = com.cosmocraft.cosmo.MovementHandler.cosmoColor(data);
+        if (data.dodgeUntil > now) {
+            event.setCanceled(true);
+            data.dodgeUntil = 0;
+            data.setCosmo((float) Math.min(PlayerProgress.maxCosmo(data), data.cosmo() + CosmoConfig.PERFECT_DODGE_COSMO.get()));
+            VfxSender.of(VfxType.TELEPORT).pos(player.position().add(0, 1, 0)).color(color).send(player.serverLevel());
+            player.displayClientMessage(Component.translatable("message.cosmocraft.perfect_dodge").withStyle(ChatFormatting.AQUA), true);
+            player.playNotifySound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_NODAMAGE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.6f);
+            return true;
+        }
+        if (!data.isGuarding()) {
+            return false;
+        }
+        boolean perfect = data.level() >= CosmoConfig.COUNTER_LEVEL.get() && now - data.guardStart <= CosmoConfig.PERFECT_GUARD_TICKS.get();
+        if (perfect) {
+            event.setCanceled(true);
+            if (event.getSource().getEntity() instanceof LivingEntity attacker) {
+                attacker.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 40, 10));
+                attacker.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 2));
+                com.cosmocraft.technique.Combat.applyVelocity(attacker, attacker.position().subtract(player.position()).normalize().scale(1.0).add(0, 0.3, 0));
+                VfxSender.of(VfxType.IMPACT).pos(attacker.position().add(0, attacker.getBbHeight() * 0.6, 0)).color(color).scale(2.5f).send(player.serverLevel());
+            }
+            player.displayClientMessage(Component.translatable("message.cosmocraft.counter").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), true);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.6f);
+            data.guardStart = now - 100; // only one counter per guard
+            return true;
+        }
+        float blocked = (float) (event.getAmount() * CosmoConfig.GUARD_REDUCTION.get());
+        event.setAmount(event.getAmount() - blocked);
+        data.setStamina((float) Math.max(0, data.stamina() - blocked * CosmoConfig.GUARD_STAMINA_PER_DAMAGE.get()));
+        data.staminaDelay = 20;
+        VfxSender.of(VfxType.IMPACT).pos(player.position().add(player.getLookAngle().scale(0.7)).add(0, 1.2, 0)).color(color).scale(0.8f).send(player.serverLevel());
+        if (data.stamina() <= 0) {
+            data.guardStart = -1;
+            player.displayClientMessage(Component.translatable("message.cosmocraft.guard_broken").withStyle(ChatFormatting.RED), true);
+        }
+        return false;
+    }
+
+    @SubscribeEvent
+    static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && PlayerProgress.data(player).landing) {
+            event.setCanceled(true);
         }
     }
 

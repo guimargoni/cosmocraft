@@ -40,5 +40,7 @@ public class Cosmocraft {
 
     private static void onAttributes(EntityAttributeCreationEvent event) {
         event.put(ModRegistries.MASTER.get(), MasterEntity.createAttributes().build());
+        event.put(ModRegistries.GUIDE.get(), com.cosmocraft.entity.NpcBase.createAttributes().build());
+        event.put(ModRegistries.ATHENA_STATUE.get(), com.cosmocraft.entity.NpcBase.createAttributes().build());
     }
 }

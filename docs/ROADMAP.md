@@ -34,12 +34,18 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [x] 2.9 Pedra do Destino e reroll (mantém nível, devolve pontos, jogador escolhe entre a nova e a atual, pity) 🎮
 
 ## Fase 3: Início do jogo e Bronze completo (DESIGN: "Início do jogo", "Campanha", "Interface: menu, mapa e marcador de missão", "Hub: o Santuário")
-- [ ] 3.1 Menu do Cavaleiro com animação da urna e páginas (começar com Status, Técnicas, Missões, Configurações)
-- [ ] 3.2 Sistema de missões: quest log, rastreador no canto superior direito, marcador losango no mundo com distância
-- [ ] 3.3 Estátuas de Atena: ativação, mapa com estátuas liberadas, destino da missão e estátua mais próxima destacada
-- [ ] 3.4 Prólogo: guia, quest de fast travel (menos de 1 minuto), Mestre, roleta, primeira técnica 🎮
+- [x] 3.1 Menu do Cavaleiro com animação da urna e páginas (começar com Status, Técnicas, Missões, Configurações)
+- [x] 3.2 Sistema de missões: quest log, rastreador no canto superior direito, marcador losango no mundo com distância
+- [x] 3.3 Estátuas de Atena: ativação, mapa com estátuas liberadas, destino da missão e estátua mais próxima destacada
+- [x] 3.4 Prólogo: guia, quest de fast travel (menos de 1 minuto), Mestre, roleta, primeira técnica 🎮
 - [x] 3.5 Armaduras de Dragão, Cisne, Andrômeda e Fênix com suas 5 técnicas e efeitos (uma armadura por tarefa)
-- [ ] 3.6 Movimentos universais restantes: Esquiva, Guarda, Contra-ataque, Corrida na parede, Aterrissagem de Cosmo 🎮
+- [x] 3.6 Movimentos universais restantes: Esquiva, Guarda, Contra-ataque, Corrida na parede, Aterrissagem de Cosmo 🎮
+
+### Diretrizes da campanha (pedido do usuário, 29/11/2026)
+- A campanha deve ter duração considerável, como os vários arcos do anime. Lançamento 1: do prólogo até a Batalha das 12 Casas (Guerra Galáctica, Cavaleiros Negros, Cavaleiros de Prata, 12 Casas).
+- Só o prólogo é curto (fast travel em menos de 1 minuto). Depois dele, os pontos de missão ficam distantes entre si (centenas de blocos), para o jogador atravessar o mapa e matar mobs no caminho.
+- A Pena Celeste (item de voo, 4.9) chega no meio do Ato 1 e facilita ir a lugares que ainda não têm estátua de Atena liberada.
+- Arcos seguintes (Asgard, Poseidon, Hades) podem acontecer em outro mapa ou dimensão própria (Fase 5).
 
 ## Fase 4: Mundo e Lançamento 1 (DESIGN: "Mundo", "Servidor sem blocos e crafting", "Elementos de RPG", "Modos especiais", "Ordens, postos e PvP")
 - [ ] 4.1 Mobs: Soldado renegado e Aprendiz caçador (dia e noite, grupos pequenos nas rotas) com drops
@@ -82,3 +88,4 @@ Planejar com o usuário quando a fase 4 estiver concluída (Pratas, Ouros restan
 - 29/11/2026 — 3.5 adiantada: Dragão, Cisne, Andrômeda e Fênix com as 5 técnicas cada. Extra do Lançamento 1: armaduras de Ouro de Áries, Touro e Gêmeos com 5 técnicas cada (as Casas/dungeons em si continuam na 4.11). Prata ainda sem armaduras: a roleta ignora o peso de Prata até existir uma.
 - 29/11/2026 — Testes: 12 GameTests (`gradlew runGameTestServer`: todas as 40 técnicas contra um alvo, chances da roleta, reroll, Renascer da Fênix, XP) e autoteste visual do cliente (`gradlew runClientAutotest`, screenshots em run/screenshots). Artes (retratos e 40 ícones) geradas com a API de imagens via `tools/gen-images.mjs` + `tools/ResizeArt.java`; modelo/texturas placeholder por `tools/GenAssets.java`.
 - 29/11/2026 — V.1 e V.2: 8 partículas próprias (orbe, faísca, pena, cristal, elo, chama, estrela, anel) com mistura aditiva e brilho máximo, sprites gerados em `tools/GenAssets.java`; feixes (Trovão Aurora, Execução Aurora, Grande Chifre, Golpe Fantasma, Extinção Estelar...) renderizados como fitas de luz com núcleo branco. Partículas a menos de 3 blocos da câmera são ignoradas e há no máximo 1 clarão por tick.
+- 29/11/2026 — Fase 3 (3.1–3.4, 3.6): Menu do Cavaleiro com animação da urna abrindo e páginas Status, Técnicas, Missões (rastrear) e Opções (qualidade de partículas, tremor, etc., salvas na config do cliente). Sistema de missões (`quest/`: objetivos falar, ativar estátua, viajar, despertar, técnica, matar, nível; recompensas em XP/pontos), rastreador no canto superior direito, losango dourado no mundo com distância (só olhando na direção) e seta na borda da tela. Estátuas de Atena como entidades (funcionam em Aventura), mapa com estátuas ativadas/apagadas, destino da missão, distância de cada estátua até ele e a mais próxima em dourado; viagem pelo mapa ou tecla M (recarga configurável). Prólogo montado automaticamente no mundo novo (guarda + estátua de Rodório no spawn, estátua do Santuário + Grande Mestre a 220 blocos, configurável) com a cadeia guarda → estátua → viagem → Mestre → roleta → primeira técnica → "Treino de campo". Movimentos: esquiva no dash (nível 5, esquiva perfeita dá Cosmo), guarda com botão direito de mão vazia (nível 10), contra-ataque na guarda no instante do golpe (nível 12, provisório até existir o treino com um mestre), corrida na parede (nível 15) e Aterrissagem de Cosmo com Shift no ar (nível 20). GameTest do prólogo inteiro (13 testes passando). Esquiva, guarda, parede e aterrissagem compilam e rodam no servidor, mas ainda não foram testados jogando.

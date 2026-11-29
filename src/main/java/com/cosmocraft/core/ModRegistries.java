@@ -95,6 +95,12 @@ public final class ModRegistries {
     public static final DeferredHolder<EntityType<?>, EntityType<MasterEntity>> MASTER = ENTITIES.register("grand_master",
             () -> EntityType.Builder.of(MasterEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10).build("grand_master"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GuideEntity>> GUIDE = ENTITIES.register("sanctuary_guide",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GuideEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10).build("sanctuary_guide"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.AthenaStatueEntity>> ATHENA_STATUE = ENTITIES.register("athena_statue",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.AthenaStatueEntity::new, MobCategory.MISC).sized(0.9f, 2.9f).clientTrackingRange(16).build("athena_statue"));
+
     public static final DeferredItem<DeferredSpawnEggItem> MASTER_SPAWN_EGG = ITEMS.register("grand_master_spawn_egg",
             () -> new DeferredSpawnEggItem(MASTER, 0x1B2340, 0xFFD54A, new Item.Properties()));
 

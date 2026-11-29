@@ -318,6 +318,57 @@ public class GenAssets {
         ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/grand_master.png")));
     }
 
+    /** Sanctuary guard: bronze helmet, red cape and leather tunic. */
+    static void writeGuideSkin() throws IOException {
+        BufferedImage s = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        int skin = 0xD9A47A, bronze = 0xB8863B, tunic = 0x8A5A2B, red = 0x9E1F1F, leather = 0x5A3A1E;
+        box(s, 0, 0, 8, 8, 8, skin);
+        fill(s, 0, 0, 32, 8, bronze);           // helmet top and sides
+        fill(s, 8, 8, 16, 10, bronze);           // helmet front rim
+        fill(s, 9, 11, 11, 12, 0x2A2A40);        // eyes
+        fill(s, 13, 11, 15, 12, 0x2A2A40);
+        fill(s, 11, 14, 13, 15, 0x7A4A3A);       // mouth
+        fill(s, 43, 0, 45, 8, red);              // crest on the hat layer
+        box(s, 16, 16, 8, 12, 4, tunic);
+        fill(s, 20, 20, 28, 28, bronze);         // breastplate
+        fill(s, 20, 28, 28, 30, leather);        // belt
+        fill(s, 32, 20, 40, 32, red);            // cape on the back
+        box(s, 40, 16, 4, 12, 4, skin);
+        fill(s, 40, 20, 56, 23, bronze);         // shoulder guard
+        fill(s, 40, 28, 56, 32, leather);        // bracer
+        box(s, 32, 48, 4, 12, 4, skin);
+        fill(s, 32, 52, 48, 55, bronze);
+        fill(s, 32, 60, 48, 64, leather);
+        box(s, 0, 16, 4, 12, 4, tunic);
+        fill(s, 0, 26, 16, 32, leather);         // boots
+        box(s, 16, 48, 4, 12, 4, tunic);
+        fill(s, 16, 58, 32, 64, leather);
+        ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/sanctuary_guide.png")));
+    }
+
+    /** Athena statue: white marble with a golden helmet. */
+    static void writeStatueSkin() throws IOException {
+        BufferedImage s = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        Random random = new Random(7);
+        for (int x = 0; x < 64; x++) {
+            for (int y = 0; y < 64; y++) {
+                int g = 222 + random.nextInt(22);
+                if (random.nextInt(40) == 0) {
+                    g -= 40; // marble veins
+                }
+                set(s, x, y, (g << 16) | (g << 8) | Math.min(255, g + 6));
+            }
+        }
+        int gold = 0xE8C766;
+        fill(s, 0, 0, 32, 9, gold);              // helmet
+        fill(s, 43, 0, 45, 8, gold);             // crest
+        fill(s, 9, 11, 11, 12, 0xB8B8C0);        // carved eyes
+        fill(s, 13, 11, 15, 12, 0xB8B8C0);
+        fill(s, 20, 28, 28, 30, gold);           // belt
+        fill(s, 44, 29, 48, 32, gold);           // hand holding the staff
+        ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/athena_statue.png")));
+    }
+
     // ------------------------------------------------------------------ helpers
 
     static void box(BufferedImage img, int u, int v, int w, int h, int d, int color) {
@@ -525,6 +576,8 @@ public class GenAssets {
         writeArmorTextures(uv);
         writeItems();
         writeMasterSkin();
+        writeGuideSkin();
+        writeStatueSkin();
         List<String> done = new ArrayList<>();
         done.add("model + " + PALETTES.size() + " armor textures + items + master skin");
         System.out.println("Generated: " + done);

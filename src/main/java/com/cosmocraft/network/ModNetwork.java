@@ -24,6 +24,8 @@ public final class ModNetwork {
         r.playToClient(Payloads.Vfx.TYPE, Payloads.Vfx.CODEC, (p, c) -> ClientPayloadHandler.vfx(p));
         r.playToClient(Payloads.OpenMaster.TYPE, Payloads.OpenMaster.CODEC, (p, c) -> ClientPayloadHandler.openMaster(p));
         r.playToClient(Payloads.RouletteResult.TYPE, Payloads.RouletteResult.CODEC, (p, c) -> ClientPayloadHandler.rouletteResult(p));
+        r.playToClient(Payloads.OpenDialog.TYPE, Payloads.OpenDialog.CODEC, (p, c) -> ClientPayloadHandler.openDialog(p));
+        r.playToClient(Payloads.OpenMap.TYPE, Payloads.OpenMap.CODEC, (p, c) -> ClientPayloadHandler.openMap(p));
 
         // client -> server
         r.playToServer(Payloads.UseTechnique.TYPE, Payloads.UseTechnique.CODEC,
@@ -40,6 +42,13 @@ public final class ModNetwork {
                 (p, c) -> server(c, player -> Roulette.awaken(player, p.masterId())));
         r.playToServer(Payloads.RerollChoice.TYPE, Payloads.RerollChoice.CODEC,
                 (p, c) -> server(c, player -> Roulette.choose(player, p.keepNew())));
+
+        r.playToServer(Payloads.Travel.TYPE, Payloads.Travel.CODEC,
+                (p, c) -> server(c, player -> com.cosmocraft.world.FastTravel.travel(player, p.statueId())));
+        r.playToServer(Payloads.Guard.TYPE, Payloads.Guard.CODEC,
+                (p, c) -> server(c, player -> MovementHandler.guard(player, p.active())));
+        r.playToServer(Payloads.TrackQuest.TYPE, Payloads.TrackQuest.CODEC,
+                (p, c) -> server(c, player -> com.cosmocraft.quest.QuestManager.track(player, p.questId())));
     }
 
     private static void server(IPayloadContext context, java.util.function.Consumer<ServerPlayer> action) {

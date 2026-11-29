@@ -209,6 +209,44 @@ public final class SelfTests {
         helper.succeed();
     }
 
+    /** Prologue: guide -> Rodorio statue -> travel to the Sanctuary -> Grand Master -> awaken -> first technique -> training. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void prologueFlow(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        com.cosmocraft.world.PrologueSetup.ensure(server);
+        var world = com.cosmocraft.world.WorldData.get(server);
+        helper.assertTrue(world.statue("rodorio") != null && world.statue("sanctuary") != null, "statues not placed");
+        helper.assertTrue(world.anchor("guide") != null && world.anchor("master") != null, "anchors not placed");
+
+        FakePlayer fp = player(helper, "cosmo_prologue");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        com.cosmocraft.quest.QuestManager.startCampaign(fp);
+        helper.assertTrue(data.quests.isActive("prologue_arrival"), "arrival not started");
+        helper.assertTrue(com.cosmocraft.quest.QuestManager.marker(fp) != null, "no marker for the guide");
+
+        com.cosmocraft.quest.QuestManager.onTalk(fp, "guide");
+        helper.assertTrue(data.quests.isActive("prologue_statue"), "statue quest not started");
+        helper.assertTrue(data.statues().contains("sanctuary"), "sanctuary statue not linked");
+
+        com.cosmocraft.world.FastTravel.activate(fp, "rodorio");
+        helper.assertTrue(data.quests.stage("prologue_statue") == 1, "rodorio activation not counted");
+        data.setTravelCooldownEnd(0);
+        com.cosmocraft.world.FastTravel.travel(fp, "sanctuary");
+        helper.assertTrue(data.quests.isActive("prologue_master"), "travel not counted");
+        // (fake players ignore teleports: the position itself is checked in the client autotest)
+
+        com.cosmocraft.quest.QuestManager.onTalk(fp, "master");
+        data.resetUnlocks(CosmoArmors.PEGASUS.id());
+        ArmorManager.switchArmor(fp, CosmoArmors.PEGASUS, true);
+        com.cosmocraft.quest.QuestManager.onAwaken(fp);
+        helper.assertTrue(data.quests.isActive("prologue_technique"), "awaken not counted");
+        com.cosmocraft.quest.QuestManager.onTechnique(fp);
+        helper.assertTrue(data.quests.isActive("training_hunt"), "training not started");
+        helper.assertTrue(data.quests.done().size() == 4, "expected 4 finished quests, got " + data.quests.done().size());
+        helper.succeed();
+    }
+
     /** XP curve and level up points. */
     @GameTest(template = TEMPLATE)
     public static void leveling(GameTestHelper helper) {

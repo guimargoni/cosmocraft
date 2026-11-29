@@ -80,6 +80,7 @@ public final class Roulette {
         ArmorManager.switchArmor(player, armor, false);
         data.setCosmo(PlayerProgress.maxCosmo(data));
         PacketDistributor.sendToPlayer(player, new Payloads.RouletteResult(armor.id(), false, "", false));
+        com.cosmocraft.quest.QuestManager.onAwaken(player);
         player.level().playSound(null, master.getX(), master.getY(), master.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.NEUTRAL, 1.0f, 0.6f);
         ServerScheduler.later(ANIMATION_TICKS, () -> {
             if (player.isAlive() && !player.isRemoved()) {

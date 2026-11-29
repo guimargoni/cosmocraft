@@ -119,6 +119,23 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        // prologue: tracker, guide dialog, map, menu pages
+        add(5, () -> server(p -> com.cosmocraft.quest.QuestManager.onTalk(p, "guide")));
+        add(5, () -> mc.setScreen(new com.cosmocraft.client.screen.NpcDialogScreen("guide", "dialog.cosmocraft.guide.welcome")));
+        add(60, () -> shot("guide_dialog"));
+        add(5, () -> mc.setScreen(null));
+        add(20, () -> shot("quest_tracker"));
+        add(5, () -> mc.setScreen(new com.cosmocraft.client.screen.TravelMapScreen("rodorio")));
+        add(20, () -> shot("travel_map"));
+        add(5, () -> mc.setScreen(null));
+        add(40, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.QUESTS)));
+        add(4, () -> shot("menu_urn"));
+        add(20, () -> shot("menu_quests"));
+        add(5, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.SETTINGS)));
+        add(10, () -> shot("menu_settings"));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> com.cosmocraft.world.FastTravel.travel(p, "sanctuary")));
+        add(60, () -> shot("arrived_sanctuary"));
         add(5, () -> mc.setScreen(new MasterDialogScreen(-1, false)));
         add(60, () -> shot("master_dialog"));
         add(5, () -> mc.setScreen(new RouletteScreen(new Payloads.RouletteResult("cygnus", false, "", false))));

@@ -27,6 +27,8 @@ public final class ClientEvents {
     private static boolean sneakWasDown = false;
     private static int lastSneakTap = -100;
     private static int ticks = 0;
+    private static boolean guarding = false;
+    private static int wallRunTicks = 0;
 
     private ClientEvents() {}
 
@@ -68,9 +70,16 @@ public final class ClientEvents {
             dash(player);
         }
 
-        // double tap sneak = dash
+        while (KeyBindings.MAP.consumeClick()) {
+            PacketDistributor.sendToServer(new Payloads.Movement(Payloads.Movement.OPEN_MAP, 0, 0));
+        }
+        movements(mc, player);
+
+        // double tap sneak = dash (in the air, sneak is the Cosmo landing instead)
         boolean sneakDown = mc.options.keyShift.isDown();
-        if (sneakDown && !sneakWasDown && ClientConfig.DOUBLE_TAP_SNEAK_DASH.get()) {
+        if (sneakDown && !sneakWasDown && !player.onGround() && landingAllowed(mc, player)) {
+            PacketDistributor.sendToServer(new Payloads.Movement(Payloads.Movement.LANDING, 0, 0));
+        } else if (sneakDown && !sneakWasDown && ClientConfig.DOUBLE_TAP_SNEAK_DASH.get()) {
             if (ticks - lastSneakTap <= 6) {
                 dash(player);
                 lastSneakTap = -100;
@@ -87,6 +96,40 @@ public final class ClientEvents {
             PacketDistributor.sendToServer(new Payloads.Movement(Payloads.Movement.COSMO_JUMP, 0, 0));
         }
         jumpWasDown = jumpDown;
+    }
+
+    /** Guard (right click with an empty hand) and wall run. */
+    private static void movements(Minecraft mc, LocalPlayer player) {
+        var data = ClientData.get();
+        boolean wantGuard = mc.options.keyUse.isDown() && player.getMainHandItem().isEmpty()
+                && !(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult)
+                && data.level() >= com.cosmocraft.core.CosmoConfig.GUARD_LEVEL.get() && data.stamina() > 5;
+        if (wantGuard != guarding) {
+            guarding = wantGuard;
+            PacketDistributor.sendToServer(new Payloads.Guard(guarding));
+        }
+        if (player.onGround()) {
+            wallRunTicks = 0;
+        }
+        boolean wallRun = player.horizontalCollision && mc.options.keyUp.isDown() && !player.onGround() && !player.getAbilities().flying
+                && data.level() >= com.cosmocraft.core.CosmoConfig.WALL_RUN_LEVEL.get() && data.stamina() > 4 && wallRunTicks < 30;
+        if (wallRun) {
+            Vec3 motion = player.getDeltaMovement();
+            player.setDeltaMovement(motion.x, 0.3, motion.z);
+            if (wallRunTicks++ % 4 == 0) {
+                PacketDistributor.sendToServer(new Payloads.Movement(Payloads.Movement.WALL_RUN, 0, 0));
+            }
+        }
+    }
+
+    private static boolean landingAllowed(Minecraft mc, LocalPlayer player) {
+        if (ClientData.get().level() < com.cosmocraft.core.CosmoConfig.LANDING_LEVEL.get() || player.getAbilities().flying || player.isInWater()) {
+            return false;
+        }
+        Vec3 from = player.position();
+        var hit = mc.level.clip(new net.minecraft.world.level.ClipContext(from, from.add(0, -3, 0),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.ANY, player));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS;
     }
 
     private static void dash(LocalPlayer player) {

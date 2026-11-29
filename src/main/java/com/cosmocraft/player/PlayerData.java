@@ -49,7 +49,18 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     // Flags
     private boolean greeted = false;
 
+    // World: activated Athena statues, fast travel and quests
+    private final Set<String> statues = new HashSet<>();
+    private long travelCooldownEnd = 0;
+    public final com.cosmocraft.quest.QuestState quests = new com.cosmocraft.quest.QuestState(this::markChangedPublic);
+
     // Runtime only (not saved, not synced)
+    /** Game time until which a dash dodges attacks. */
+    public transient long dodgeUntil = 0;
+    /** Game time when the guard started, or -1 when not guarding. */
+    public transient long guardStart = -1;
+    /** Cosmo landing in progress (damage on touching the ground). */
+    public transient boolean landing = false;
     public final transient Map<Buff, Long> buffs = new EnumMap<>(Buff.class);
     public transient int staminaDelay = 0;
     public transient boolean airJumpUsed = false;
@@ -63,7 +74,36 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         urgent = true;
     }
 
+    public void markChangedPublic() {
+        markChanged();
+    }
+
     // ---------------- getters / setters ----------------
+
+    public Set<String> statues() {
+        return statues;
+    }
+
+    public boolean activateStatue(String id) {
+        boolean added = statues.add(id);
+        if (added) {
+            markChanged();
+        }
+        return added;
+    }
+
+    public long travelCooldownEnd() {
+        return travelCooldownEnd;
+    }
+
+    public void setTravelCooldownEnd(long time) {
+        travelCooldownEnd = time;
+        markChanged();
+    }
+
+    public boolean isGuarding() {
+        return guardStart >= 0;
+    }
 
     public float cosmo() {
         return cosmo;
@@ -279,6 +319,11 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         tag.putInt("rerollsWithoutGold", rerollsWithoutGold);
         tag.putString("pendingReroll", pendingReroll);
         tag.putBoolean("greeted", greeted);
+        CompoundTag statueTag = new CompoundTag();
+        statues.forEach(id -> statueTag.putBoolean(id, true));
+        tag.put("statues", statueTag);
+        tag.putLong("travelCooldown", travelCooldownEnd);
+        tag.put("quests", quests.save());
         return tag;
     }
 
@@ -318,6 +363,10 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         rerollsWithoutGold = tag.getInt("rerollsWithoutGold");
         pendingReroll = tag.getString("pendingReroll");
         greeted = tag.getBoolean("greeted");
+        statues.clear();
+        statues.addAll(tag.getCompound("statues").getAllKeys());
+        travelCooldownEnd = tag.getLong("travelCooldown");
+        quests.load(tag.getCompound("quests"));
         markChanged();
     }
 }

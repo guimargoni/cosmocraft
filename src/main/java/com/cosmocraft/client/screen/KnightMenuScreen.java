@@ -26,7 +26,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Knight Menu (equivalent of the grimoire): Status and Techniques pages. Opens with K and J. */
 public class KnightMenuScreen extends Screen {
-    public enum Page { STATUS, TECHNIQUES }
+    public enum Page { STATUS, TECHNIQUES, QUESTS, SETTINGS }
+
+    private static final long URN_MS = 450;
+    private static long lastOpen = 0;
 
     private static final int W = 340;
     private static final int H = 214;
@@ -47,14 +50,20 @@ public class KnightMenuScreen extends Screen {
     protected void init() {
         left = (width - W) / 2;
         top = (height - H) / 2;
-        openTime = System.currentTimeMillis();
+        if (openTime == 0) {
+            // the urn animation only plays when the menu is opened, not when switching pages
+            openTime = System.currentTimeMillis() - (System.currentTimeMillis() - lastOpen < 1000 ? URN_MS : 0);
+            lastOpen = System.currentTimeMillis();
+        }
         plusButtons.clear();
         unlockButtons.clear();
 
-        addRenderableWidget(Button.builder(Component.translatable("screen.cosmocraft.page.status"), b -> switchPage(Page.STATUS))
-                .bounds(left + 110, top + 10, 70, 16).build()).active = page != Page.STATUS;
-        addRenderableWidget(Button.builder(Component.translatable("screen.cosmocraft.page.techniques"), b -> switchPage(Page.TECHNIQUES))
-                .bounds(left + 184, top + 10, 70, 16).build()).active = page != Page.TECHNIQUES;
+        Page[] pages = Page.values();
+        for (int i = 0; i < pages.length; i++) {
+            Page p = pages[i];
+            addRenderableWidget(Button.builder(Component.translatable("screen.cosmocraft.page." + p.name().toLowerCase()), b -> switchPage(p))
+                    .bounds(left + 108 + i * 57, top + 10, 55, 16).build()).active = page != p;
+        }
 
         if (page == Page.STATUS) {
             for (int i = 0; i < CosmoAttribute.VALUES.length; i++) {
@@ -63,6 +72,10 @@ public class KnightMenuScreen extends Screen {
                         .bounds(left + W - 30, top + 36 + i * 20, 16, 16).build();
                 plusButtons.add(addRenderableWidget(b));
             }
+        } else if (page == Page.QUESTS) {
+            initQuests();
+        } else if (page == Page.SETTINGS) {
+            initSettings();
         } else {
             for (int slot = 0; slot < 5; slot++) {
                 int index = slot;
@@ -112,6 +125,11 @@ public class KnightMenuScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        long elapsed = System.currentTimeMillis() - openTime;
+        if (elapsed < URN_MS) {
+            renderUrn(g, elapsed / (float) URN_MS);
+            return;
+        }
         super.render(g, mouseX, mouseY, partial);
         PlayerData data = ClientData.get();
         CosmoArmor armor = data.armor();
@@ -137,6 +155,10 @@ public class KnightMenuScreen extends Screen {
 
         if (page == Page.STATUS) {
             renderStatus(g, data, mouseX, mouseY);
+        } else if (page == Page.QUESTS) {
+            renderQuests(g, data);
+        } else if (page == Page.SETTINGS) {
+            renderSettings(g);
         } else {
             renderTechniques(g, data, armor, mouseX, mouseY, time);
         }
@@ -215,6 +237,123 @@ public class KnightMenuScreen extends Screen {
             }
         }
     }
+
+    // ---------------- urn opening ----------------
+
+    /** The urn opens: the lid rises, light in the Cosmo color comes out (max 0.45 s). */
+    private void renderUrn(GuiGraphics g, float t) {
+        g.fill(0, 0, width, height, (int) (0xA0 * t) << 24);
+        CosmoArmor armor = ClientData.get().armor();
+        int color = armor != null ? armor.color() : 0xFFE08A;
+        int cx = width / 2, cy = height / 2;
+        int w = 70, h = 54;
+        float lift = Math.min(1, t * 1.6f);
+        // light rays
+        for (int r = 0; r < 14; r++) {
+            double angle = -Math.PI / 2 + (r - 6.5) * 0.18;
+            float len = 30 + 120 * t;
+            GuiDraw.line(g, cx, cy - h / 2f, cx + (float) Math.cos(angle) * len, cy - h / 2f + (float) Math.sin(angle) * len,
+                    ((int) (200 * lift) << 24) | (color & 0xFFFFFF));
+        }
+        // box
+        g.fillGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, 0xFFE8C766, 0xFF8C6A1E);
+        GuiDraw.outline(g, cx - w / 2, cy - h / 2, w, h, 0xFF5A4410);
+        g.fill(cx - 3, cy - h / 2 + 6, cx + 3, cy + h / 2 - 6, 0xFFFFF2B0);
+        g.fill(cx - 18, cy - 3, cx + 18, cy + 3, 0xFFFFF2B0);
+        // lid
+        int lidY = cy - h / 2 - 8 - (int) (40 * lift);
+        g.fillGradient(cx - w / 2 - 4, lidY, cx + w / 2 + 4, lidY + 10, 0xFFFFE08A, 0xFFB88A1E);
+        GuiDraw.outline(g, cx - w / 2 - 4, lidY, w + 8, 10, 0xFF5A4410);
+        // glow from inside
+        g.fill(cx - w / 2 + 4, cy - h / 2 - 2, cx + w / 2 - 4, cy - h / 2 + 2, ((int) (255 * lift) << 24) | (color & 0xFFFFFF));
+    }
+
+    // ---------------- quests ----------------
+
+    private void initQuests() {
+        PlayerData data = ClientData.get();
+        int i = 0;
+        for (String id : data.quests.active()) {
+            if (i >= 4) {
+                break;
+            }
+            boolean tracked = id.equals(data.quests.tracked());
+            Button b = Button.builder(Component.translatable(tracked ? "screen.cosmocraft.quest.tracked" : "screen.cosmocraft.quest.track"),
+                    btn -> {
+                        PacketDistributor.sendToServer(new Payloads.TrackQuest(id));
+                        btn.active = false;
+                    }).bounds(left + W - 74, top + 36 + i * 38, 60, 16).build();
+            b.active = !tracked;
+            addRenderableWidget(b);
+            i++;
+        }
+    }
+
+    private void renderQuests(GuiGraphics g, PlayerData data) {
+        int x = left + 110;
+        int i = 0;
+        if (data.quests.active().isEmpty()) {
+            g.drawString(font, Component.translatable("screen.cosmocraft.quest.none"), x + 4, top + 40, 0xFF9AA6BD, false);
+        }
+        for (String id : data.quests.active()) {
+            if (i >= 4) {
+                break;
+            }
+            com.cosmocraft.quest.Quest quest = com.cosmocraft.quest.Quests.get(id);
+            if (quest == null) {
+                continue;
+            }
+            int y = top + 34 + i * 38;
+            g.fill(x, y, left + W - 12, y + 34, i % 2 == 0 ? 0x30FFFFFF : 0x18FFFFFF);
+            Component act = Component.translatable(quest.act() == 0 ? "quest.cosmocraft.act.prologue" : "quest.cosmocraft.act", quest.act());
+            g.drawString(font, act, x + 4, y + 3, 0xFF8FA3C8, false);
+            g.drawString(font, quest.title().copy().withStyle(ChatFormatting.BOLD), x + 4, y + 13, 0xFFFFE066, false);
+            int stage = Math.min(data.quests.stage(id), quest.objectives().size() - 1);
+            var objective = quest.objectives().get(stage);
+            Component text = quest.objectiveText(stage);
+            if (objective.count() > 1) {
+                text = text.copy().append(" (" + data.quests.progress(id) + "/" + objective.count() + ")");
+            }
+            g.drawString(font, Component.literal("› ").append(text), x + 4, y + 23, 0xFFF2EEE6, false);
+            i++;
+        }
+        g.drawString(font, Component.translatable("screen.cosmocraft.quest.done", data.quests.done().size()), x + 4, top + 184, 0xFF9AA6BD, false);
+    }
+
+    // ---------------- settings ----------------
+
+    private void initSettings() {
+        int x = left + 112, y = top + 36, w = W - 124;
+        addRenderableWidget(Button.builder(settingText("particleQuality", Component.translatable("screen.cosmocraft.quality." + com.cosmocraft.core.ClientConfig.PARTICLE_QUALITY.get().name().toLowerCase())), b -> {
+            var values = com.cosmocraft.core.ClientConfig.ParticleQuality.values();
+            com.cosmocraft.core.ClientConfig.PARTICLE_QUALITY.set(values[(com.cosmocraft.core.ClientConfig.PARTICLE_QUALITY.get().ordinal() + 1) % values.length]);
+            saveSettings();
+        }).bounds(x, y, w, 18).build());
+        toggle(x, y + 22, w, "screenShake", com.cosmocraft.core.ClientConfig.SCREEN_SHAKE);
+        toggle(x, y + 44, w, "showUltimateTitle", com.cosmocraft.core.ClientConfig.SHOW_ULTIMATE_TITLE);
+        toggle(x, y + 66, w, "reduceOtherPlayersEffects", com.cosmocraft.core.ClientConfig.REDUCE_OTHERS_EFFECTS);
+        toggle(x, y + 88, w, "hideVanillaHealth", com.cosmocraft.core.ClientConfig.HIDE_VANILLA_HEALTH);
+        toggle(x, y + 110, w, "doubleTapSneakDash", com.cosmocraft.core.ClientConfig.DOUBLE_TAP_SNEAK_DASH);
+        toggle(x, y + 132, w, "markerEdgeArrow", com.cosmocraft.core.ClientConfig.MARKER_EDGE_ARROW);
+    }
+
+    private Component settingText(String key, Component value) {
+        return Component.translatable("cosmocraft.configuration." + key).append(": ").append(value);
+    }
+
+    private void toggle(int x, int y, int w, String key, net.neoforged.neoforge.common.ModConfigSpec.BooleanValue value) {
+        addRenderableWidget(Button.builder(settingText(key, Component.translatable(value.get() ? "options.on" : "options.off")), b -> {
+            value.set(!value.get());
+            saveSettings();
+        }).bounds(x, y, w, 18).build());
+    }
+
+    private void saveSettings() {
+        com.cosmocraft.core.ClientConfig.SPEC.save();
+        rebuildWidgets();
+    }
+
+    private void renderSettings(GuiGraphics g) {}
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {

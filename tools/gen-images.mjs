@@ -87,6 +87,13 @@ for (const [id, who, cloth, aura] of portraits) {
   });
 }
 jobs.push(masterPrompt);
+jobs.push({
+  name: "guide_portrait",
+  prompt: `Bust portrait of a young Sanctuary foot soldier from Saint Seiya: simple bronze helmet, red cape, leather and bronze armor, friendly expression, Greek temple columns in the background at sunset, ${STYLE}, square composition, no text`,
+  fallback: `Bust portrait of a young ancient Greek temple guard: simple bronze helmet, red cape, leather and bronze armor, friendly expression, temple columns at sunset, 1980s anime cel-shaded style, square composition, no text`,
+  quality: "medium",
+});
+
 for (const [id, what, color] of techniques) {
   jobs.push({
     name: `technique_${id}`,

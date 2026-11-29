@@ -40,7 +40,7 @@ public final class Combat {
         if (!(target instanceof LivingEntity living) || target == attacker || !living.isAlive() || living.isSpectator()) {
             return false;
         }
-        if (target instanceof MasterEntity || target instanceof ArmorStand || !living.isAttackable() || living.isInvulnerable()) {
+        if (target instanceof com.cosmocraft.entity.NpcBase || target instanceof ArmorStand || !living.isAttackable() || living.isInvulnerable()) {
             return false;
         }
         if (target instanceof Player targetPlayer) {
