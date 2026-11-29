@@ -1,0 +1,605 @@
+# Mod Cavaleiros do Zodíaco — Documento de Design
+
+Versão de 29/11/2026
+
+## Visão geral
+
+Um mod RPG de Cavaleiros do Zodíaco que segue a fórmula do Black Clover Republic, trocando grimórios e magias por armaduras e técnicas de Cosmo.
+
+- **Referência:** [Black Clover Republic](https://www.curseforge.com/minecraft/mc-mods/black-clover-republic). A versão atual roda em NeoForge 1.21.1 e foi refeita do zero (a antiga era Forge 1.16.5).
+- **Plataforma:** NeoForge 1.21.1, com GeckoLib para os modelos e animações das armaduras.
+- **Ferramentas:** Claude Code ou Codex para o código; Blockbench para modelos e texturas.
+- **Distribuição:** gratuita (CurseForge e Modrinth), como mod de fã. A obra pertence à Toei e a Masami Kurumada, então nada de vender o mod nem vantagens ligadas a ele.
+
+| Black Clover Republic | Este mod |
+| --- | --- |
+| Grimório | Armadura (urna) |
+| Magia / spells | Técnicas de Cosmo |
+| Mana | Cosmo |
+| Mana Skin / Mana Zone | Aura de Cosmo / Explosão de Cosmo |
+| Spirit Drive, modo demônio | Sétimo e Oitavo Sentido |
+| Guildas | Facções (Santuário, Poseidon, Hades, Asgard) |
+
+## O que o Black Clover Republic faz hoje
+
+A versão atual é um RPG completo: gacha de grimórios por raridade, história com quest log, dungeons em grupo com tiers e muito loot. Fontes: a [página no CurseForge](https://www.curseforge.com/minecraft/mc-mods/black-clover-republic), a [wiki do mod](https://bcrepublic.fandom.com/wiki/BCRepublic_Wiki) (feita para a versão 1.16.5) e a sua experiência jogando.
+
+| Sistema | Como funciona no Black Clover Republic | O que vamos usar |
+| --- | --- | --- |
+| Grimórios | Mais de 30 tipos de magia e mais de 200 spells. Raridades de Comum até Mítico, com reroll para tentar algo melhor | Roleta de armaduras com raridade e item de reroll |
+| Personagem | Humano, elfo ou demônio, com criação de visual (cabelo, olhos, marcas). Um item refaz só o visual | Sem raças, mas com escolha de visual. O personagem não pode ser refeito |
+| Começo | Quest curta de fast travel e depois o NPC que entrega o grimório (pelo seu relato) | Igual |
+| História | Campanha com NPCs, diálogos e quest log com cara de páginas do grimório. Bosses como o Demônio Ancestral | Campanha do Santuário com quest log em forma de pergaminho |
+| Mobs no mapa | Bandidos, lobos, magos e espadachins aparecem no caminho entre as quests, inclusive de dia (pelo seu relato e pela wiki) | Patrulhas leves entre os pontos de interesse |
+| Chaves de dungeon | A primeira chave sai de 9 núcleos dropados por bandidos. O boss de cada dungeon dropa o núcleo da próxima e a chave do tesouro | Mesma cadeia de chaves |
+| Dungeons | Em grupo, do tier Jungle até o Gravito. Cada tier bate mais forte e paga mais, com sala do tesouro escalonada | Dungeons por tier e dificuldade |
+| Locomoção | Vassoura que voa por 2 minutos ao usar, obtida no começo do jogo (cerca de 20 minutos, pelo seu relato) | Item de voo temporário cedo, voo permanente depois |
+| Loot | Mais de 70 ferramentas mágicas e armas com tooltip de RPG mostrando atributos e raridade. Estação de forja e mochilas | Itens de Cosmo com raridade e forja |
+| Outros | World bosses, PvP | Igual |
+
+Não encontrei em nenhuma fonte o que o reroll faz com o nível e os pontos do jogador. A proposta deste mod está em Reroll, logo abaixo.
+
+## Início do jogo
+
+O jogador começa com uma quest curta que ensina o fast travel e depois recebe a armadura por roleta, como no Black Clover Republic.
+
+1. **Chegada ao Santuário.** O jogador nasce numa área inicial com um NPC guia (um soldado do Santuário).
+2. **Quest de fast travel.** O guia pede para ativar uma estátua de Atena logo ao lado e viajar até o Santuário com ela. A quest inteira leva menos de 1 minuto: o que prende o jogador é ganhar a primeira armadura.
+3. **O Mestre.** Ao terminar, o jogador fala com o Mestre do Santuário, que pergunta se ele quer despertar seu Cosmo.
+4. **Roleta das constelações.** Uma tela mostra as constelações girando no céu e para numa delas. Essa é a armadura do jogador, entregue dentro da urna.
+5. **Primeira técnica.** Com a armadura vem a técnica 1 desbloqueada e a barra de Cosmo aparece na tela.
+
+**Regras da roleta**
+
+- **Qualquer armadura pode sair**, como no Black Clover Republic, até uma de Ouro logo no começo. Isso é o que deixa a roleta empolgante.
+- **Raridades sugeridas:** Bronze comum (cerca de 70%), Prata rara (cerca de 25%), Ouro lendária (cerca de 5%, dividida entre as 12). Os números ficam num arquivo de configuração para ajustar depois.
+- **A tela da roleta mostra a raridade** com cor e som (bronze, prata, dourado), como um gacha.
+- **O personagem não pode ser refeito.** A única forma de trocar de armadura é o item de reroll ou a conquista nas dungeons.
+- Comando de admin para definir a armadura de um jogador (útil para testes e servidores).
+- Em multiplayer, duas pessoas podem ter a mesma armadura, para não travar servidores pequenos.
+
+## Reroll
+
+Proposta: o reroll troca a armadura mas mantém o nível do jogador e devolve todos os pontos para redistribuir. Assim ninguém tem medo de usar e o grind não é perdido.
+
+- **Item:** Pedra do Destino. Cai dos bosses de dungeon (mais chance nos tiers altos) e raramente de world bosses. Nunca é vendida nem craftada.
+- **Ao usar:** a roleta gira de novo com as mesmas chances. O jogador vê o resultado e escolhe ficar com a armadura nova ou manter a atual (a pedra é gasta de qualquer jeito). Isso evita a frustração de perder uma armadura boa.
+- **Nível:** mantido.
+- **Pontos:** todos devolvidos (atributos e técnicas). As técnicas da armadura nova começam com a T1 liberada.
+- **Pity:** a cada 10 rerolls sem Ouro, o próximo tem Ouro garantido. É a regra de gacha que mais evita frustração.
+- **Armaduras conquistadas** nas 12 Casas ficam salvas numa coleção e podem ser trocadas no Santuário sem reroll.
+
+## Campanha (modo história)
+
+O jogador é um novo Cavaleiro que vive os grandes arcos do anime ao lado dos protagonistas. Cada ato abre uma região, termina num boss e libera o próximo tier de dungeon. Como no Black Clover Republic, a história é contada com NPCs, diálogos e um quest log, aqui com cara de pergaminho do Santuário.
+
+| Ato | Arco | O que acontece | Fecha com | Libera |
+| --- | --- | --- | --- | --- |
+| Prólogo | Chegada ao Santuário | Fast travel (menos de 1 minuto), Mestre e roleta da armadura | Primeira técnica | Mundo aberto, quadro de missões rank D |
+| 1 | Guerra Galáctica | Lutas de arena contra NPCs. Os Cavaleiros Negros roubam uma armadura de Ouro durante o torneio | Perseguição e luta contra o líder dos Cavaleiros Negros | Pena Celeste (por volta dos 20 minutos de jogo) e dungeon tier 1 |
+| 2 | Cavaleiros de Prata | O Santuário envia Cavaleiros de Prata para caçar os rebeldes | Duelo contra um Cavaleiro de Prata | Dungeon tier 2, Explosão de Cosmo |
+| 3 | As 12 Casas | Subida das Casas com o Relógio de Fogo: cada chama apaga depois de alguns minutos | Boss de cada Casa, final no topo | Sétimo Sentido, armaduras de Ouro |
+| 4 | Asgard | Os Guerreiros Deuses ameaçam o norte gelado | Boss em Valhalla | Dungeon de Asgard |
+| 5 | Poseidon | Invasão pelo mar e os 7 Pilares submarinos | Boss no Templo de Poseidon | Dungeon do Santuário Submarino |
+| 6 | Hades | Descida ao Inferno pelas provações dos Juízes | Boss final | Oitavo Sentido, armadura Divina, modo Pesadelo |
+
+**Regras da campanha**
+
+- **Ritmo:** o primeiro ato inteiro cabe em cerca de 30 minutos. Os atos seguintes duram de 1 a 3 horas cada, com o grind de nível acontecendo no caminho.
+- **Relógio de Fogo (ato 3):** 12 chamas no céu marcam o tempo. Terminar antes da última apagar dá um baú bônus; atrasar não reprova o jogador. É o momento mais memorável da campanha.
+- **Multiplayer:** a campanha é individual, mas o grupo pode fazer os bosses de ato juntos. Cada um recebe o progresso.
+- **Diálogos:** caixas de texto com retrato do NPC e escolhas simples de resposta. Sem cutscenes longas: no máximo uma câmera de apresentação do boss.
+- **Quests secundárias** espalhadas pelas vilas, com recompensa em XP, itens de Cosmo e Fragmentos.
+- **História rejogável no endgame:** depois do ato 6, os bosses de ato voltam em versão Pesadelo.
+
+## Cosmo, níveis e atributos
+
+O jogador sobe de nível em combate e gasta pontos em técnicas novas ou em 8 atributos, espelhando o sistema do Black Clover Republic.
+
+- **XP:** vem de matar mobs. Mobs do mod e bosses dão bem mais XP que os vanilla.
+- **Pontos:** cada nível dá pontos para desbloquear técnicas ou subir atributos.
+- **Cosmo:** é o recurso gasto pelas técnicas. Regenera com o tempo, mais rápido parado ou com a Aura ativa.
+
+| Atributo | Efeito |
+| --- | --- |
+| Cosmo máximo | Tamanho da barra de Cosmo |
+| Regeneração de Cosmo | Cosmo recuperado por segundo |
+| Vida | Corações extras |
+| Dano de Cosmo | Dano das técnicas |
+| Resistência de Cosmo | Redução de dano de técnicas inimigas |
+| Força física | Dano de socos e armas |
+| Defesa física | Armadura extra, somada à do equipamento |
+| Velocidade | Movimento e velocidade do dash |
+
+Pontos em aberto: nível máximo, pontos por nível e se haverá reset de atributos (com item ou NPC).
+
+## Armaduras
+
+As armaduras ocupam o lugar dos grimórios: cada uma tem um conjunto próprio de técnicas e um bônus de atributos que cresce com o tier.
+
+| Tier | Como se obtém | Bônus base | Técnicas |
+| --- | --- | --- | --- |
+| Bronze | Roleta (comum) | Baixo | 5 |
+| Prata | Roleta (rara) ou derrotando o Cavaleiro de Prata dono dela | Médio | 5 |
+| Ouro | Roleta (lendária, cerca de 5%) ou derrotando o guardião da Casa correspondente | Alto | 5 + modo especial |
+| Divina | Endgame: evolução de uma Bronze, após o boss final | Muito alto | Herda as da Bronze + 1 |
+
+**Lançamento 1 (escopo mínimo)**
+
+- Bronze: Pégaso, Dragão, Cisne, Andrômeda, Fênix
+- Prata: 2 ou 3 (por exemplo Lagarto, Águia, Corvo)
+- Ouro: as das Casas que entrarem como dungeon no lançamento (ver Mundo)
+
+**Expansões depois:** o resto dos Bronze (Unicórnio, Lobo, Urso, Leão Menor, Hidra), mais Pratas e os 12 Ouros completos.
+
+**Mecânicas da armadura**
+
+- A **urna** é um item. Usar a urna veste a armadura com uma animação de montagem; usar de novo guarda a armadura.
+- Com a armadura vestida, as técnicas ficam disponíveis e o bônus de atributos é aplicado. Sem ela, o jogador luta só com socos e Cosmo básico.
+- **Durabilidade:** a armadura quebra em combate e pode ser restaurada num NPC ferreiro (em Jamiel, no lore) com materiais.
+- **Trocar de armadura:** ao conquistar uma nova, o jogador escolhe qual usar. As técnicas desbloqueadas ficam salvas por armadura.
+
+**Arte:** os modelos 3D das armaduras são o maior custo do projeto. Comece com os 5 Bronze.
+
+## Técnicas das armaduras de Bronze
+
+Cada armadura tem 5 técnicas: a T1 vem liberada, as T2 a T4 custam pontos e a T5 é a ultimate. Cada técnica gasta Cosmo e tem cooldown.
+
+| Armadura | # | Técnica | Efeito no jogo |
+| --- | --- | --- | --- |
+| Pégaso | T1 | Meteoro de Pégaso | Rajada rápida de pequenos projéteis à frente |
+| Pégaso | T2 | Investida de Pégaso | Dash para a frente que causa dano a quem atravessa |
+| Pégaso | T3 | Cometa de Pégaso | Um projétil grande e lento com explosão |
+| Pégaso | T4 | Rolling Crash | Agarra o alvo, salta e o arremessa contra o chão |
+| Pégaso | T5 | Cosmo Ardente | Buff: dano e velocidade de ataque aumentados por alguns segundos |
+| Dragão | T1 | Cólera do Dragão | Soco ascendente que lança o alvo para cima |
+| Dragão | T2 | Escudo do Dragão | Bloqueio ativo que reduz dano e reflete projéteis |
+| Dragão | T3 | Dragão Voador | Investida aérea em linha reta |
+| Dragão | T4 | Despertar do Dragão | Com vida baixa, ganha força e resistência |
+| Dragão | T5 | Cem Dragões | Ultimate: várias rajadas de dragão em área à frente |
+| Cisne | T1 | Pó de Diamante | Projétil de gelo que causa lentidão |
+| Cisne | T2 | Trovão Aurora | Raio contínuo que congela aos poucos |
+| Cisne | T3 | Esquife de Gelo | Prende um alvo num bloco de gelo por alguns segundos |
+| Cisne | T4 | Furacão de Gelo | Tornado que puxa e congela inimigos próximos |
+| Cisne | T5 | Execução Aurora | Ultimate: feixe gigante de zero absoluto |
+| Andrômeda | T1 | Corrente Nebulosa | Ataque de corrente à média distância |
+| Andrômeda | T2 | Defesa Circular | Corrente gira em volta e bloqueia projéteis |
+| Andrômeda | T3 | Onda Relâmpago | Corrente teleguiada que persegue o alvo |
+| Andrômeda | T4 | Rede de Corrente | Prende vários inimigos no lugar |
+| Andrômeda | T5 | Tempestade Nebulosa | Ultimate: vendaval em área que empurra e causa dano |
+| Fênix | T1 | Ave Fênix | Rajada de fogo que incendeia os alvos |
+| Fênix | T2 | Investida Flamejante | Dash que deixa um rastro de fogo |
+| Fênix | T3 | Golpe Fantasma | Ilusão: deixa o alvo cego e confuso |
+| Fênix | T4 | Chamas da Fênix | Aura de fogo que queima quem chega perto |
+| Fênix | T5 | Renascer das Cinzas | Passiva ultimate: revive uma vez ao morrer (cooldown longo) |
+
+As técnicas das armaduras de Prata e Ouro seguem o mesmo molde e entram junto com cada armadura.
+
+## Efeitos visuais das técnicas
+
+Os efeitos são o chamariz do mod: cada técnica tem que ser reconhecível num clipe de 3 segundos. Toda técnica segue as mesmas 4 camadas, e cada armadura tem uma cor de Cosmo própria.
+
+**As 4 camadas de toda técnica**
+
+1. **Preparação (0,2 a 0,5 s):** aura acende na cor da armadura, a constelação brilha fraca atrás do jogador e o som carrega. Avisa os outros jogadores do que vem, o que deixa o PvP justo.
+2. **Execução:** o golpe em si, com rastro de partículas e animação de corpo (soco, braços abertos, giro).
+3. **Impacto:** faísca ou explosão, tremor de tela proporcional à força, congelamento de 2 a 4 ticks (hit-stop) e som pesado.
+4. **Rastro:** o que fica no chão por alguns segundos (gelo, fogo, marcas, poeira dourada).
+
+**Cor de Cosmo por armadura**
+
+| Armadura | Cor | Assinatura visual |
+| --- | --- | --- |
+| Pégaso | Azul claro e branco | Rastros de meteoro e penas de luz |
+| Dragão | Verde esmeralda | Silhueta de dragão chinês e água |
+| Cisne | Branco e azul gelo | Cristais de gelo e neve girando |
+| Andrômeda | Rosa | Correntes de luz e redemoinho nebuloso |
+| Fênix | Laranja e vermelho | Chamas e silhueta de ave de fogo |
+| Ouro (todas) | Dourado | Partículas douradas e símbolo do signo |
+
+**Técnicas de Bronze**
+
+| Técnica | Preparação | Execução | Impacto e rastro |
+| --- | --- | --- | --- |
+| Meteoro de Pégaso | Braço recua, 13 pontos de luz da constelação acendem | Dezenas de riscos de luz azul em leque, rápidos | Faíscas em cada acerto, tremor leve e contínuo |
+| Investida de Pégaso | Agacha, aura brilha | Rastro de penas de luz | Onda de choque circular no fim do dash |
+| Cometa de Pégaso | Os riscos se juntam numa esfera na mão | Esfera grande com cauda de cometa | Explosão azul, cratera de partículas, tremor forte |
+| Rolling Crash | Agarra o alvo | Os dois sobem girando num espiral de luz | Queda com onda de poeira e tremor forte |
+| Cosmo Ardente | Constelação inteira aparece no céu | Aura alta e chamejante em volta do corpo | Partículas sobem do jogador enquanto dura |
+| Cólera do Dragão | Dragão verde se forma atrás do jogador | Soco para cima, o dragão sobe junto | Alvo lançado, espiral de água verde, tremor médio |
+| Escudo do Dragão | Escudo brilha | Barreira verde em forma de escudo redondo | Projéteis refletidos com faísca verde |
+| Dragão Voador | Corpo se inclina, aura em forma de dragão | O jogador vira um risco verde com cabeça de dragão | Impacto com onda verde |
+| Despertar do Dragão | Tatuagem de dragão brilha nas costas | Aura verde pulsa no ritmo do coração | Contorno verde no jogador enquanto dura |
+| Cem Dragões | Câmera lenta, constelação no céu | Dezenas de dragões verdes avançam em ondas | Explosões em cadeia na área, tremor muito forte |
+| Pó de Diamante | Neve começa a girar na mão | Rajada de cristais brilhantes | Alvo fica com geada azul (lentidão visível) |
+| Trovão Aurora | Braços se cruzam, ar condensa | Feixe contínuo com cores de aurora boreal | Gelo cresce aos poucos no alvo |
+| Esquife de Gelo | Círculo de gelo no chão sob o alvo | Cristal gigante sobe do chão | Alvo preso dentro do cristal; estilhaça ao sair |
+| Furacão de Gelo | Vento gelado gira em volta | Tornado branco com cristais | Chão congela num raio, neve cai |
+| Execução Aurora | Câmera lenta, mãos unidas acima da cabeça, constelação no céu | Feixe enorme de zero absoluto | Tudo na linha congela e estilhaça, tremor muito forte |
+| Corrente Nebulosa | Corrente brilha rosa | Corrente estica em linha reta | Faísca e som metálico no acerto |
+| Defesa Circular | Corrente se solta | Espiral de corrente gira em volta do jogador | Projéteis bloqueados com faísca rosa |
+| Onda Relâmpago | Corrente vibra | Corrente faz curvas teleguiadas, como um raio | Choque elétrico rosa no alvo |
+| Rede de Corrente | Correntes se espalham no chão | Teia de correntes prende os alvos | Alvos presos com brilho rosa |
+| Tempestade Nebulosa | Câmera lenta, nebulosa rosa gira no céu | Vendaval rosa em área | Inimigos arremessados, tremor muito forte |
+| Ave Fênix | Asas de fogo se abrem atrás do jogador | Ave de fogo voa até o alvo | Explosão de chamas, fogo no chão |
+| Investida Flamejante | Corpo pega fogo | Dash com rastro de fogo | Linha de fogo no chão por alguns segundos |
+| Golpe Fantasma | Dedo aponta, brilho roxo | Feixe fino e rápido | Tela do alvo distorce e escurece (efeito de ilusão) |
+| Chamas da Fênix | Fogo sobe dos pés | Aura de fogo em volta | Quem chega perto pega fogo |
+| Renascer das Cinzas | Corpo vira cinzas ao morrer | Cinzas giram e formam uma fênix | O jogador renasce numa explosão de fogo |
+
+**Ultimates (T5) e momentos épicos**
+
+- Meio segundo de câmera lenta e a constelação da armadura desenhada no céu, linha por linha.
+- Texto grande e estilizado com o nome da técnica na tela de quem usa (desativável).
+- Sétimo Sentido: tela tinge de dourado por um instante, aura dourada alta e som de coro.
+- Morte de boss: câmera lenta, explosão de luz e a armadura dele brilhando no chão como loot.
+
+**Desempenho e configuração**
+
+- Opção de qualidade de partículas (baixa, média, alta) e opção de desligar o tremor de tela.
+- Em multiplayer, os efeitos de outros jogadores podem ser reduzidos para não pesar em lutas grandes.
+- Ferramentas: GeckoLib para modelos e animações, AAA Particles para partículas, shaders de pós-processamento do próprio Minecraft para o tingimento da tela.
+
+## Modos especiais
+
+Quatro modos desbloqueados em sequência fazem o papel de Mana Skin, Mana Zone e Spirit Drive.
+
+| Modo | Como desbloqueia | Efeito |
+| --- | --- | --- |
+| Aura de Cosmo | Nível inicial (tutorial) | Liga e desliga. Gasta Cosmo continuamente em troca de mais defesa e regeneração |
+| Explosão de Cosmo | Nível médio | Onda em área que empurra inimigos e recarrega um pouco do Cosmo dos aliados |
+| Sétimo Sentido | Derrotar o primeiro Cavaleiro de Ouro | Transformação temporária: atributos dobrados e técnicas sem cooldown por alguns segundos |
+| Oitavo Sentido | Endgame (Inferno) | Permite entrar na dungeon do Inferno e resistir ao dano de alma dos Espectros |
+
+O Sétimo Sentido é o momento épico do mod: merece um efeito visual forte (brilho dourado, partículas, som).
+
+## Movimentos universais
+
+Além das técnicas da armadura, todo Cavaleiro tem movimentos padrão de locomoção e defesa, como os movimentos comuns a qualquer grimório no Black Clover Republic. Lá você viu 2 até agora; aqui começamos com 2 e liberamos o resto aos poucos, para a progressão de movimento também dar sensação de crescimento.
+
+Os movimentos gastam **Fôlego**, uma barra pequena que recarrega rápido, separada do Cosmo. Assim o jogador não precisa escolher entre fugir e atacar.
+
+| Movimento | Tecla sugerida | Efeito | Libera |
+| --- | --- | --- | --- |
+| Dash | Shift duplo ou tecla própria | Avanço rápido na direção do movimento, com rastro na cor do Cosmo | Início |
+| Salto de Cosmo | Espaço no ar | Segundo pulo com uma pequena explosão de luz nos pés | Início |
+| Esquiva | Dash no momento do golpe | Os primeiros instantes do dash deixam o jogador invulnerável. Esquiva perfeita dá um pouco de Cosmo | Nível 5 |
+| Guarda | Segurar botão direito sem item | Braços cruzados reduzem o dano recebido, gastando Fôlego | Nível 10 |
+| Contra-ataque | Guarda no instante do golpe | Bloqueio perfeito atordoa o inimigo por um instante | Treino com um mestre |
+| Corrida na parede | Correr contra uma parede | Corre alguns blocos pela parede | Nível 15 |
+| Aterrissagem de Cosmo | Agachar no ar | Desce rápido e causa um pequeno impacto em área, sem dano de queda | Nível 20 |
+| Teleporte curto | Dash duplo | Some e reaparece alguns blocos à frente | Sétimo Sentido |
+
+- Cada movimento tem efeito visual próprio, sempre na cor do Cosmo da armadura.
+- O Fôlego aparece no HUD como uma barra fina abaixo do Cosmo.
+- Na Arena, os movimentos são iguais para todos, para a luta depender de habilidade.
+
+## Mundo
+
+O Santuário é o centro do mundo: tem o fast travel, os NPCs e as 12 Casas como dungeon principal.
+
+**Fast travel**
+
+- Pontos de viagem (estátuas de Atena) espalhados pelo mundo. O jogador ativa cada um ao chegar perto.
+- Um menu lista os pontos ativados. Viajar tem cooldown curto.
+
+**Locomoção (o equivalente à vassoura)**
+
+- Por volta dos 20 minutos de jogo, uma quest da campanha entrega a **Pena Celeste**: ao usar, o jogador voa por 2 minutos, com recarga.
+- A Pena tem raridades (comum até lendária) que aumentam a duração e a velocidade. Raridades melhores caem nas dungeons.
+- No endgame, a armadura Divina dá voo permanente.
+
+**Mobs**
+
+Poucos inimigos aparecem de dia também, em grupos pequenos nas rotas entre as quests. Assim o jogador sobe um pouco de nível e junta drops no caminho, sem ficar parado farmando.
+
+| Mob | Quando e onde | Drops |
+| --- | --- | --- |
+| Soldado renegado | Dia e noite, grupos de 2 ou 3 perto de estradas e vilas | XP, Fragmentos de Estrela (9 formam a primeira chave), materiais de forja |
+| Aprendiz caçador | Dia, perto de ruínas | XP, itens de cura, Fragmentos de Estrela |
+| Cavaleiro Negro | Noite e em ruínas, mais raro | Muito XP, Fragmentos Sombrios, chance de item de Cosmo |
+| Marina menor | Litoral | Escamas (materiais do tier marinho) |
+| Espectro menor | Noite, depois do midgame | Essência do Inferno |
+
+A taxa de spawn de dia fica baixa e configurável, para não virar incômodo.
+
+**World bosses**
+
+Como no Black Clover Republic, a cada 30 minutos (configurável) um world boss surge perto dos jogadores: um General Marina, um Guerreiro Deus de Asgard ou um Juiz do Inferno. Eles dão muito XP e Pedras do Destino.
+
+**Dungeons**
+
+As dungeons formam uma escada de tiers. O boss de cada uma dropa duas coisas: a chave do tesouro daquela dungeon e o núcleo que, junto com drops de mobs, crafta a chave da próxima. É a mesma cadeia do Black Clover Republic.
+
+| Tier | Dungeon | Chave de entrada | Boss | Destaques do tesouro |
+| --- | --- | --- | --- | --- |
+| 1 | Ilha da Rainha da Morte | 9 Fragmentos de Estrela | Líder dos Cavaleiros Negros | Itens de Cosmo comuns, primeira chance de Pedra do Destino |
+| 2 | Ruínas de Prata | Núcleo 1 + Fragmentos Sombrios | Um Cavaleiro de Prata | Armadura de Prata do boss (chance) |
+| 3 | 12 Casas | Núcleo 2 (abre Áries, cada Casa abre a seguinte) | Um Cavaleiro de Ouro por Casa | Armadura de Ouro daquela Casa |
+| 4 | Asgard | Núcleo 3 + materiais de gelo | Guerreiros Deuses | Itens lendários |
+| 5 | Santuário Submarino | Núcleo 4 + Escamas | Generais Marinas nos 7 Pilares | Materiais de restauração |
+| 6 | Inferno | Núcleo 5 + Essência do Inferno + Oitavo Sentido | Juízes do Inferno | Evolução para armadura Divina |
+
+**Dificuldade:** cada dungeon tem os modos Normal, Difícil e Pesadelo. Quanto mais difícil, mais vida e dano nos inimigos e melhor o loot, com mais chance de Pedra do Destino. O modo só libera depois de vencer o anterior.
+
+**Grupo:** as dungeons são feitas para até 4 jogadores, com a vida dos bosses aumentando por jogador.
+
+**Tesouro:** a chave do tesouro abre uma sala no meio da dungeon com 1 ou 2 baús.
+
+No lançamento 1, só os tiers 1 e 2, as 3 primeiras Casas (Áries, Touro e Gêmeos) e um world boss.
+
+## Controles e interface
+
+Todas as teclas são reconfiguráveis no menu de controles do Minecraft. Estas são as padrão sugeridas.
+
+| Tecla | Ação |
+| --- | --- |
+| Z, X, C, V, B | Técnicas 1 a 5 |
+| R | Vestir ou guardar a armadura |
+| G | Ligar ou desligar a Aura de Cosmo |
+| Segurar G | Explosão de Cosmo |
+| H | Sétimo Sentido (quando disponível) |
+| K | Menu de status e atributos |
+| J | Menu de técnicas |
+| M | Menu de fast travel |
+| Shift duplo | Dash |
+
+**HUD:** barra de Cosmo dourada acima da barra de fome, ícones das 5 técnicas com o cooldown e o símbolo da constelação do jogador.
+
+As teclas K, J, M e N são atalhos que abrem direto a página correspondente do Menu do Cavaleiro (abaixo).
+
+## Interface: menu, mapa e marcador de missão
+
+O Black Clover Republic não tem mapa aberto: tudo passa por um menu em forma de livro, pelo mapa das estátuas de fast travel e por um marcador de missão sempre ativo. Vamos seguir o mesmo modelo, que mantém o jogador focado na história.
+
+**O que o Black Clover Republic mostra (pelas suas fotos do servidor oficial)**
+
+- O menu é o grimório, com páginas de pergaminho. O sumário tem 18 entradas: Stats, Spells, Events, Quests, Guild, Battlepass, Shop, Dashboard, Magic Tools, Store, Arena, Settings, Party, Codex, Modes, Brooms, Alerts e Gamemodes.
+- A loja usa uma moeda própria (Yul), mostra a carteira e tem categorias: comida, drops de mobs, blocos, especialidades, ferramentas mágicas, materiais, transferência de Yul e Black Market. Cada item tem botões de comprar e vender 1, 8, 16, 32 ou 64 e um botão de vender tudo.
+- O HUD mostra retrato, barra de vida, barra de mana e uma terceira barra no canto superior esquerdo. No canto superior direito fica o rastreador da missão principal, com o objetivo e a distância.
+- No mundo, um losango dourado com a distância em metros aparece sobre o destino da missão quando o jogador olha para aquela direção.
+
+**Menu do Cavaleiro (equivalente ao grimório)**
+
+- Abre com uma animação da urna da armadura: a tampa se abre, sai luz na cor do Cosmo do jogador e as páginas aparecem como placas de mármore ou pergaminhos gregos.
+- A capa mostra a constelação do jogador, o nível e o posto.
+
+| Página | Conteúdo |
+| --- | --- |
+| Status | Atributos e pontos para distribuir |
+| Técnicas | As 5 técnicas, maestria e desbloqueio |
+| Missões | Campanha, secundárias e quadro por rank, com botão para rastrear |
+| Eventos | World bosses e eventos de mundo ativos, com horário |
+| Ordem | Membros, cargos, missões e baú da Ordem |
+| Grupo | Convidar jogadores e entrar em dungeons juntos |
+| Loja | Itens padrão comprados e vendidos com a moeda do jogo |
+| Mercado | Loja entre jogadores (ver abaixo) |
+| Criação | O menu de crafting sem bancada |
+| Itens de Cosmo | Equipar e ver os itens de Cosmo |
+| Armaduras | Coleção e álbum de constelações |
+| Atlas | Descobertas, segredos, bosses vencidos e lore (o Codex do Black Clover) |
+| Arena | Fila da Guerra Galáctica e ranking |
+| Locomoção | Penas Celestes e outras montarias |
+| Configurações | Partículas, tremor de tela, HUD, alertas |
+
+**Moeda e lojas**
+
+- **Moeda:** Dracmas, que caem de mobs, missões e dungeons e são ganhas vendendo itens na Loja.
+- **Loja:** mesmo modelo do Black Clover Republic, com categorias (comida, drops, materiais, consumíveis, itens de Cosmo comuns) e botões de 1 a 64 e vender tudo.
+- **Mercado:** cada jogador anuncia itens com preço e o anúncio fica visível para todos. Tem busca por nome e filtro por raridade, taxa de 5% sobre a venda para tirar Dracmas da economia e prazo de 48 horas por anúncio. Itens não vendidos voltam por uma caixa de correio no menu.
+- **Transferência de Dracmas** entre jogadores, com confirmação.
+- A Pedra do Destino não pode ser vendida no Mercado, para o reroll continuar vindo de conteúdo.
+
+**Mapa das estátuas de fast travel**
+
+- Clicar numa estátua abre um mapa ilustrado com as estátuas liberadas e o local da próxima missão da história.
+- **Melhoria:** cada estátua mostra a distância até a missão, e a mais próxima fica destacada, para o jogador não precisar calcular.
+- Estátuas ainda não ativadas aparecem apagadas, como incentivo para explorar.
+
+**Marcador de missão**
+
+- Um losango no mundo marca o destino, com a distância em metros, e só aparece quando o jogador olha para aquela direção.
+- Rastreador no canto superior direito com o ato, o objetivo e a distância.
+- **Melhoria:** cor do marcador por tipo de missão (dourado para história, prateado para secundárias, cor da Ordem para missões de Ordem) e uma opção de seta na borda da tela quando o destino está fora da visão.
+
+**HUD**
+
+- Canto superior esquerdo: retrato com o símbolo da constelação, vida, Cosmo e uma barra de fôlego para o dash.
+- Embaixo: as 5 técnicas com cooldown.
+- O Black Clover Republic tem Battlepass e Store no servidor oficial. Num mod de fã de Cavaleiros do Zodíaco, a recomendação é não vender nada por dinheiro real (direitos da obra e regras da Mojang). Um passe de temporada gratuito, com recompensas cosméticas por jogar, mantém o engajamento sem esse risco.
+
+## Hub: o Santuário
+
+O Santuário é o hub: é onde o jogador nasce e onde ficam todos os serviços, a no máximo 30 segundos de caminhada da praça central. A Escadaria das 12 Casas sobe a montanha ao fundo e aparece de qualquer ponto do hub, lembrando o jogador do objetivo maior.
+
+Mapa do hub (Praça de Atena no centro, caminhos diretos para as outras 8 áreas):
+
+| | | |
+| --- | --- | --- |
+| Templo do Mestre: roleta das armaduras, missões da campanha | Escadaria das 12 Casas: entrada do ato 3, visível de todo o hub | Salão das Ordens: criar e gerir Ordens, ranking |
+| Loja e Mercado: loja, mercado, correio, transferência de Dracmas | **Praça de Atena (centro): spawn, estátua de viagem, quadro de missões por rank** | Arena Guerra Galáctica: fila de PvP, duelos, placar semanal |
+| Forja: ferreiro, restauração, criação sem bancada | Portão das Dungeons: altares por tier, formar grupo | Campos de Treino: bonecos, minigames, mestres de técnicas |
+
+A Praça de Atena fica no centro, com caminhos diretos para as outras 8 áreas.
+
+**Regras do hub**
+
+- **Sem PvP e sem mobs.** É área segura, em modo Aventura.
+- **Placas e marcos visuais:** cada área tem uma estátua ou um braseiro da cor dela e o nome flutuando na entrada. Quem entra pela primeira vez se orienta sem ler um tutorial.
+- **NPCs com ícone acima da cabeça:** ponto de exclamação dourado para missão de história, prateado para secundária, saco de moedas para lojas, bigorna para a forja.
+- **Quadros vivos:** placares de ranking da Arena, das Ordens e do nível mais alto atualizados em tempo real na praça. Mostram para os novatos o que dá para conquistar.
+- **Anúncios no céu:** quando um world boss surge ou alguém tira uma armadura de Ouro na roleta, aparece uma mensagem no chat e um feixe de luz sobe no Templo do Mestre.
+- **Desempenho:** o hub é construído para ficar leve com muitos jogadores. Se lotar, o servidor pode abrir uma segunda cópia do hub.
+- **Outros hubs menores** em cada região (Asgard, Santuário Submarino) seguem o mesmo padrão: estátua de viagem, loja e quadro de missões.
+
+## Guia visual da interface
+
+Toda a interface segue uma identidade só, para o mod parecer um jogo e não um conjunto de menus soltos.
+
+**Identidade**
+
+- **Materiais:** mármore branco, detalhes em ouro e fundo azul-noite com estrelas. As bordas usam a greca grega (padrão em zigue-zague).
+- **Tipografia:** fonte pixelada com serifa para títulos e a fonte padrão do Minecraft para textos longos, para manter a leitura fácil.
+- **Constelações** como decoração: pontos ligados por linhas finas nos fundos, nos cantos e nos carregamentos.
+
+**Cores de raridade** (itens, armaduras na roleta, Mercado)
+
+| Raridade | Cor |
+| --- | --- |
+| Comum | Branco |
+| Incomum | Verde |
+| Rara | Azul |
+| Épica | Roxo |
+| Lendária | Dourado |
+| Mítica | Vermelho com brilho animado |
+
+**Animações e som**
+
+- Toda tela abre e fecha com animação curta (no máximo 0,3 s): a urna para o menu, um pergaminho desenrolando para o quest log.
+- Botões reagem ao passar o mouse (brilho dourado) e ao clicar (som de metal suave).
+- **Notificações** no canto superior direito, com ícone e uma linha de texto: missão atualizada, item raro recebido, nível novo. Somem sozinhas depois de 4 segundos.
+- **Subir de nível:** coluna de luz na cor do Cosmo e um som curto. Visível para quem está perto.
+
+**Elementos de combate**
+
+- **Números de dano** flutuando sobre o alvo, maiores e dourados nos críticos (com opção de desligar).
+- **Barra de boss** no topo da tela com nome, título ("Cavaleiro de Ouro de Áries") e marcas de fase.
+- **Placa de nome** acima dos jogadores com Ordem, posto e nível.
+- **Tooltips de RPG** nos itens: raridade, atributos e uma linha de lore em itálico.
+
+**Telas especiais**
+
+- **Tela de carregamento** com uma constelação e uma dica de jogo.
+- **Tela de morte** com o nome de quem derrotou o jogador e um botão para voltar à estátua mais próxima.
+- **Roleta da armadura:** fundo de céu estrelado, as constelações passando e desacelerando, e a armadura sorteada se montando na tela com a cor da raridade.
+
+**Acessibilidade**
+
+- Escala da interface ajustável e modo de alto contraste.
+- Raridades com ícone além da cor, para quem tem daltonismo.
+
+## Servidor sem blocos e crafting
+
+No servidor, ninguém coloca nem quebra blocos, como no servidor oficial do Black Clover Republic. Por isso todo o crafting do mod funciona sem bancada no mundo.
+
+- **Modo Aventura:** o servidor roda em modo Aventura, que já impede colocar e quebrar blocos sem precisar de plugin. Uma regra do mod também pode bloquear isso, para quem quiser no Sobrevivência.
+- **Menu de criação próprio:** uma tecla (sugestão: N) abre o menu do mod com as receitas desbloqueadas: chaves, itens de Cosmo e consumíveis. Mostra o que falta de cada material e crafta com um clique. Não depende de nenhum bloco.
+- **Fusão automática:** ao juntar 9 Fragmentos de Estrela no inventário, aparece um aviso e um clique com o botão direito nos fragmentos forma a chave.
+- **Altar da dungeon:** a entrada de cada dungeon tem um altar. Quem chega com os materiais certos pode entregar direto ali, sem precisar fazer a chave antes.
+- **NPCs de serviço nos hubs:** o ferreiro de Jamiel (forja e restauração) e um mercador ficam em locais fixos, perto das estátuas de fast travel.
+- **Receitas só do mod:** as receitas usam um tipo próprio, então não aparecem na bancada vanilla e o vanilla não interfere.
+
+## Ordens, postos e PvP
+
+As Ordens são as guildas do mod. Cada jogador mostra a Ordem e o posto ao lado do nome, no chat global e acima da cabeça, como no servidor do Black Clover Republic.
+
+**Formato no chat:** `[Ordem de Pégaso] [Ouro] Nome: mensagem`. A cor da tag segue o posto.
+
+**Dois tipos de posto**
+
+| Posto | Como sobe | Mostra |
+| --- | --- | --- |
+| Hierarquia do Santuário (individual) | Aspirante, Cavaleiro de Bronze, Prata, Ouro e, no topo do servidor, Grande Mestre. Sobe pelo tier da armadura e por mérito (estrelas ganhas em missões e dungeons) | Tag de posto no chat |
+| Cargo na Ordem | Líder, Vice-líder, Veterano, Membro. Definido pelo líder | Ícone ao lado do nome dentro da Ordem |
+
+**Ordens**
+
+- Criadas com um item ou NPC no Santuário, com nome, cor e símbolo de constelação.
+- Limite de membros configurável (sugestão: 20).
+- Chat próprio da Ordem e convite por comando ou menu.
+- Missões de Ordem: metas semanais (por exemplo, derrotar 50 Cavaleiros Negros) que dão estrelas e um baú coletivo.
+- Ranking de Ordens por estrelas, exibido num quadro no Santuário.
+
+**PvP**
+
+Não achei detalhes de como o PvP funciona no Black Clover Republic. A proposta é PvP por zonas, para não punir quem só quer jogar a campanha.
+
+| Zona | Regra |
+| --- | --- |
+| Santuário e hubs | Sem PvP |
+| Mundo aberto | PvP só entre quem ligou o modo PvP (com tempo mínimo para desligar, para evitar fuga em luta) |
+| Duelo | Convite de 1 contra 1 em qualquer lugar, os dois aceitam |
+| Arena da Guerra Galáctica | Torneio com ranking e recompensa semanal. Atributos nivelados para o nível não decidir sozinho |
+| Guerra de Ordens | Evento agendado: Ordens disputam o controle de uma das 12 Casas por uma semana, com bônus para a vencedora |
+
+Ninguém perde itens ao morrer em PvP. O vencedor ganha pontos de ranking e, no mundo aberto, uma parte pequena do XP do perdedor.
+
+## Elementos de RPG
+
+O loot e a progressão seguem o modelo do Black Clover Republic, que tem mais de 70 ferramentas mágicas com tooltip de RPG, forja e mochilas.
+
+- **Itens de Cosmo** (o equivalente às ferramentas mágicas): amuletos, braceletes e relíquias com raridade (comum, rara, épica, lendária) e bônus como Cosmo máximo, regeneração e redução de cooldown. O tooltip mostra os atributos e a raridade.
+- **Forja em Jamiel:** um NPC ferreiro restaura armaduras e melhora itens usando materiais das dungeons.
+- **Mochila:** item de inventário extra, com tamanhos maiores por raridade.
+- **Quest log** com cara de pergaminho do Santuário, listando a campanha e as quests secundárias.
+- **Visual do personagem:** cabelo, olhos e marcas escolhidos ao entrar. Um item permite mudar só o visual depois.
+
+## Melhorias em relação ao Black Clover Republic
+
+A proposta é manter a fórmula e corrigir os pontos que mais frustram em jogos de gacha e RPG.
+
+| Melhoria | Por que vale a pena |
+| --- | --- |
+| Reroll com escolha e pity (ver Reroll) | O jogador nunca perde uma armadura boa por azar, e todo mundo sabe que um dia sai Ouro |
+| Reroll mantém o nível e devolve os pontos | Ninguém precisa recomeçar do zero para experimentar outra armadura |
+| Maestria de técnica: usar uma técnica sobe o nível dela (mais dano, menos cooldown) | Dá motivo para usar todas as técnicas, não só a mais forte |
+| Queimar o Cosmo: segurar a tecla carrega a técnica para um golpe mais forte | Deixa o combate mais habilidoso e com a cara do anime |
+| Dungeons com mecânicas, não só arena de boss: o labirinto de ilusões em Gêmeos, armadilhas, salas de desafio | Um review do Black Clover Republic reclama que a dungeon é basicamente uma arena com um boss |
+| Bosses com fases e ataques anunciados (aviso visual antes do golpe) | Luta justa e mais divertida em grupo |
+| Bônus de grupo por constelações: Pégaso, Dragão, Cisne, Andrômeda e Fênix juntos ganham um buff | Incentiva jogar com amigos e combinar armaduras |
+| Regiões do mapa por faixa de nível | O jogador sabe para onde ir e os mobs do caminho têm o nível certo |
+| Arena da Guerra Galáctica: torneio PvP com ranking e recompensa semanal | Conteúdo repetível depois de terminar a campanha |
+| Álbum de constelações com as armaduras já obtidas | Objetivo de colecionador, que combina com gacha |
+| Tudo configurável: chances da roleta, spawn de dia, dificuldade | Donos de servidor ajustam sem mexer no código |
+
+## Ideias de outros mods e servidores de sucesso
+
+As melhores ideias vêm de quatro referências: as dungeons do Hypixel SkyBlock, o MMORPG Wynncraft e os mods de anime mais baixados (Dragon Block C, Jujutsu Craft e os de Naruto).
+
+| Origem | Mecânica | Como entra no nosso mod |
+| --- | --- | --- |
+| [Hypixel SkyBlock (Catacombs)](https://hypixelskyblock.minecraft.wiki/w/Master_Mode) | Andares em sequência; vencer o último libera o Master Mode | Vencer o Inferno libera o modo Pesadelo de todas as dungeons |
+| [Hypixel SkyBlock (Classes)](https://hypixelskyblock.minecraft.wiki/w/Classes) | Classes de dungeon: Tank, Berserk, Mage, Healer, Archer | Função no grupo escolhida na entrada (Ataque, Defesa, Suporte), com bônus pequeno. Combina com armaduras como Andrômeda (suporte) e Dragão (defesa) |
+| Hypixel SkyBlock (Pontuação) | Nota por run com segredos, tempo e mortes; baús extras exigem nota alta | Nota de S a D no fim de cada dungeon. Segredos escondidos e salas opcionais aumentam a nota e o loot |
+| [Hypixel SkyBlock (Bênçãos)](https://hypixelskyblock.minecraft.wiki/w/Dungeon_Blessing) | Bênçãos achadas na dungeon dão atributos ao grupo até o fim da run | Bênçãos de Atena escondidas nas dungeons |
+| [Wynncraft](https://wynncraft.wiki.gg/wiki/Version_History) | Eventos de mundo; raids com sala de instrução antes de cada desafio; dificuldade opcional por mais recompensa | Eventos de mundo (invasão de Espectros num vilarejo). Uma sala de instrução antes de cada mecânica nova de boss |
+| [Wynncraft](https://www.wynncraft.com) | Guildas capturam territórios | Guerra de Ordens pelas 12 Casas (já no documento) |
+| Wynncraft (Content Book) | Livro que lista quests, descobertas, segredos e cavernas para completar | Atlas do Santuário: registra descobertas, segredos, bosses e armaduras vistas |
+| Dragon Block C e addons | Pontos de treino ao causar dano; treinos específicos; mestres que ensinam técnicas | Locais de treino (cachoeira, geleira, ilha vulcânica) com minigames curtos e mestres que ensinam técnicas extras |
+| [Jujutsu Craft](https://www.curseforge.com/projects/471288) | Expansão de Domínio, Black Flash, técnicas lendárias liberadas por condições | Choque de Cosmo: quando duas ultimates se encontram, os jogadores disputam apertando a tecla. Golpe crítico com timing perfeito |
+| [Addons do Jujutsu Craft](https://www.curseforge.com/minecraft/mc-mods/jujutsu-mission) | Mestres NPCs ensinam as técnicas lendárias por missões, em vez de liberar por grind | O Sétimo e o Oitavo Sentido são liberados por cadeias de missões com um mestre |
+| [Mods de Naruto](https://www.curseforge.com/minecraft/mc-mods/naruto-unleashed) | Postos de Genin a Kage e missões por rank D, C, B, A e S | Missões do quadro do Santuário por rank, liberadas pelo posto |
+| [Chakra: Bound](https://www.curseforge.com/minecraft/mc-mods/chakra-bound) | Movimento ninja (escalar parede, dash, salto de chakra, andar na água) e equipamento de treino | Movimento de Cavaleiro: dash, salto duplo com Cosmo e corrida pelas paredes |
+
+**Efeitos visuais que fazem diferença** (padrão nos mods de anime mais populares)
+
+- Partículas fortes por técnica, com a cor da armadura. O [Naruto: New Shinobi Era](https://modrinth.com/mod/nnse) usa a biblioteca AAA Particles junto com GeckoLib, uma opção para o nosso mod.
+- Tremor de tela e um congelamento rápido no impacto dos golpes fortes.
+- Câmera lenta de meio segundo e a constelação aparecendo no céu atrás do jogador ao usar uma ultimate.
+- Brilho dourado e som marcante ao despertar o Sétimo Sentido.
+- Aura de Cosmo visível para os outros jogadores, mais intensa conforme o nível.
+
+## Roadmap e prompts
+
+O mod sai em 5 fases. Cada uma termina com algo jogável e testado antes de começar a próxima.
+
+1. Fundação: projeto NeoForge 1.21.1, Cosmo, níveis, atributos, HUD e dados do jogador salvos
+2. Primeira armadura: Pégaso completa (urna, 5 técnicas com efeitos visuais, Mestre, roleta com raridades e reroll)
+3. Início do jogo: quest de fast travel, pontos de viagem e as outras 4 armaduras de Bronze
+4. Mundo: mobs de dia e noite, chaves, dungeons tiers 1 e 2, 3 Casas, Pena Celeste, world boss → **Lançamento 1**
+5. Expansões: Pratas, Ouros restantes, Poseidon, Asgard, Inferno e armaduras Divinas
+
+As fases 1 a 4 formam o Lançamento 1. A fase 5 entra em atualizações.
+
+**Como pedir ao Claude Code ou ao Codex**
+
+- Um pedido por funcionalidade, sempre colando a seção correspondente deste documento.
+- Peça para rodar `gradlew build` e `gradlew runClient` e corrigir os erros antes de encerrar.
+- Ao fim de cada fase, faça um commit no Git para poder voltar atrás.
+
+**Exemplos de prompt**
+
+1. Fase 1: "Crie um mod NeoForge 1.21.1 chamado cosmocraft. Adicione um sistema de Cosmo por jogador (atual, máximo, regeneração), nível, XP e pontos, salvos com data attachments e sincronizados com o cliente. Mostre uma barra de Cosmo dourada no HUD. Use a seção Cosmo, níveis e atributos como especificação."
+2. Fase 1: "Adicione o menu de status na tecla K com os 8 atributos da tabela, permitindo gastar pontos. Aplique os bônus via attribute modifiers."
+3. Fase 2: "Crie o sistema de técnicas: registro de técnicas com custo de Cosmo e cooldown, teclas Z X C V B, pacotes cliente-servidor. Implemente as 5 técnicas de Pégaso da tabela."
+4. Fase 2: "Crie o item urna da armadura e o NPC Mestre com a roleta de constelações descrita em Início do jogo. A armadura usa modelo GeckoLib; deixe um modelo placeholder até eu enviar o meu."

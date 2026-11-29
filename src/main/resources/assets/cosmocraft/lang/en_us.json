@@ -1,0 +1,13 @@
+{
+  "itemGroup.cosmocraft": "Cosmocraft",
+  "block.cosmocraft.example_block": "Example Block",
+  "item.cosmocraft.example_item": "Example Item",
+
+  "cosmocraft.configuration.title": "Cosmocraft Configs",
+  "cosmocraft.configuration.section.cosmocraft.common.toml": "Cosmocraft Configs",
+  "cosmocraft.configuration.section.cosmocraft.common.toml.title": "Cosmocraft Configs",
+  "cosmocraft.configuration.items": "Item List",
+  "cosmocraft.configuration.logDirtBlock": "Log Dirt Block",
+  "cosmocraft.configuration.magicNumberIntroduction": "Magic Number Text",
+  "cosmocraft.configuration.magicNumber": "Magic Number"
+}

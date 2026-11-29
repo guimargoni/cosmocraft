@@ -1,0 +1,13 @@
+{
+  "itemGroup.cosmocraft": "Cosmocraft",
+  "block.cosmocraft.example_block": "Bloco de Exemplo",
+  "item.cosmocraft.example_item": "Item de Exemplo",
+
+  "cosmocraft.configuration.title": "Configurações do Cosmocraft",
+  "cosmocraft.configuration.section.cosmocraft.common.toml": "Configurações do Cosmocraft",
+  "cosmocraft.configuration.section.cosmocraft.common.toml.title": "Configurações do Cosmocraft",
+  "cosmocraft.configuration.items": "Lista de Itens",
+  "cosmocraft.configuration.logDirtBlock": "Registrar Bloco de Terra",
+  "cosmocraft.configuration.magicNumberIntroduction": "Texto do Número Mágico",
+  "cosmocraft.configuration.magicNumber": "Número Mágico"
+}
