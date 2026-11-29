@@ -10,35 +10,35 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [x] 0.2 Configurar mod id `cosmocraft`, pacote `com.cosmocraft`, nome "Cosmocraft", versão 0.1.0
 - [x] 0.3 Adicionar GeckoLib para 1.21.1 como dependência
 - [x] 0.4 Iniciar repositório Git com .gitignore adequado e primeiro commit
-- [ ] 0.5 `build` e `runClient` funcionando, mod aparecendo na lista de mods 🎮
+- [x] 0.5 `build` e `runClient` funcionando, mod aparecendo na lista de mods 🎮
 
 ## Fase 1: Fundação (DESIGN: "Cosmo, níveis e atributos", "Movimentos universais", "Controles e interface")
-- [ ] 1.1 Arquivo de config (`ModConfigSpec`) com os números de balanceamento iniciais
-- [ ] 1.2 Data attachment do jogador: Cosmo atual/máximo, Fôlego, nível, XP, pontos, 8 atributos; persiste na morte; sincroniza com o cliente
-- [ ] 1.3 Regeneração de Cosmo e Fôlego no servidor
-- [ ] 1.4 XP por matar mobs (mobs do mod dão mais) e subida de nível com pontos; efeito de coluna de luz e som ao subir
-- [ ] 1.5 Aplicar os atributos via attribute modifiers (vida, dano físico, defesa, velocidade) e guardar os de Cosmo
-- [ ] 1.6 HUD: retrato com símbolo, barras de vida, Cosmo e Fôlego (canto superior esquerdo), seguindo o "Guia visual da interface"
-- [ ] 1.7 Movimentos universais iniciais: Dash e Salto de Cosmo, gastando Fôlego, com efeito visual
-- [ ] 1.8 Comandos de admin: definir nível, dar XP, dar pontos, resetar jogador 🎮
+- [x] 1.1 Arquivo de config (`ModConfigSpec`) com os números de balanceamento iniciais
+- [x] 1.2 Data attachment do jogador: Cosmo atual/máximo, Fôlego, nível, XP, pontos, 8 atributos; persiste na morte; sincroniza com o cliente
+- [x] 1.3 Regeneração de Cosmo e Fôlego no servidor
+- [x] 1.4 XP por matar mobs (mobs do mod dão mais) e subida de nível com pontos; efeito de coluna de luz e som ao subir
+- [x] 1.5 Aplicar os atributos via attribute modifiers (vida, dano físico, defesa, velocidade) e guardar os de Cosmo
+- [x] 1.6 HUD: retrato com símbolo, barras de vida, Cosmo e Fôlego (canto superior esquerdo), seguindo o "Guia visual da interface"
+- [x] 1.7 Movimentos universais iniciais: Dash e Salto de Cosmo, gastando Fôlego, com efeito visual
+- [x] 1.8 Comandos de admin: definir nível, dar XP, dar pontos, resetar jogador 🎮
 
 ## Fase 2: Primeira armadura (DESIGN: "Armaduras", "Técnicas das armaduras de Bronze", "Efeitos visuais das técnicas", "Início do jogo", "Reroll")
-- [ ] 2.1 Registro de técnicas: custo de Cosmo, cooldown, efeito no servidor, efeito visual no cliente, teclas Z X C V B, payloads de rede
-- [ ] 2.2 Base de efeitos visuais reutilizável: partículas por cor de Cosmo, tremor de tela, hit-stop, câmera lenta curta, constelação no céu; opções de qualidade e de desligar tremor
-- [ ] 2.3 Armadura de Pégaso (modelo GeckoLib placeholder) e item urna que veste/guarda a armadura com animação
-- [ ] 2.4 Técnica Meteoro de Pégaso com as 4 camadas de efeito 🎮
-- [ ] 2.5 Demais técnicas de Pégaso (Investida, Cometa, Rolling Crash, Cosmo Ardente)
-- [ ] 2.6 HUD das 5 técnicas com cooldown
-- [ ] 2.7 Página de técnicas e status (desbloquear técnicas e gastar pontos em atributos)
-- [ ] 2.8 NPC Mestre e tela da roleta com raridades (chances na config), animação e anúncio de armadura de Ouro
-- [ ] 2.9 Pedra do Destino e reroll (mantém nível, devolve pontos, jogador escolhe entre a nova e a atual, pity) 🎮
+- [x] 2.1 Registro de técnicas: custo de Cosmo, cooldown, efeito no servidor, efeito visual no cliente, teclas Z X C V B, payloads de rede
+- [x] 2.2 Base de efeitos visuais reutilizável: partículas por cor de Cosmo, tremor de tela, hit-stop, câmera lenta curta, constelação no céu; opções de qualidade e de desligar tremor
+- [x] 2.3 Armadura de Pégaso (modelo GeckoLib placeholder) e item urna que veste/guarda a armadura com animação
+- [x] 2.4 Técnica Meteoro de Pégaso com as 4 camadas de efeito 🎮
+- [x] 2.5 Demais técnicas de Pégaso (Investida, Cometa, Rolling Crash, Cosmo Ardente)
+- [x] 2.6 HUD das 5 técnicas com cooldown
+- [x] 2.7 Página de técnicas e status (desbloquear técnicas e gastar pontos em atributos)
+- [x] 2.8 NPC Mestre e tela da roleta com raridades (chances na config), animação e anúncio de armadura de Ouro
+- [x] 2.9 Pedra do Destino e reroll (mantém nível, devolve pontos, jogador escolhe entre a nova e a atual, pity) 🎮
 
 ## Fase 3: Início do jogo e Bronze completo (DESIGN: "Início do jogo", "Campanha", "Interface: menu, mapa e marcador de missão", "Hub: o Santuário")
 - [ ] 3.1 Menu do Cavaleiro com animação da urna e páginas (começar com Status, Técnicas, Missões, Configurações)
 - [ ] 3.2 Sistema de missões: quest log, rastreador no canto superior direito, marcador losango no mundo com distância
 - [ ] 3.3 Estátuas de Atena: ativação, mapa com estátuas liberadas, destino da missão e estátua mais próxima destacada
 - [ ] 3.4 Prólogo: guia, quest de fast travel (menos de 1 minuto), Mestre, roleta, primeira técnica 🎮
-- [ ] 3.5 Armaduras de Dragão, Cisne, Andrômeda e Fênix com suas 5 técnicas e efeitos (uma armadura por tarefa)
+- [x] 3.5 Armaduras de Dragão, Cisne, Andrômeda e Fênix com suas 5 técnicas e efeitos (uma armadura por tarefa)
 - [ ] 3.6 Movimentos universais restantes: Esquiva, Guarda, Contra-ataque, Corrida na parede, Aterrissagem de Cosmo 🎮
 
 ## Fase 4: Mundo e Lançamento 1 (DESIGN: "Mundo", "Servidor sem blocos e crafting", "Elementos de RPG", "Modos especiais", "Ordens, postos e PvP")
@@ -69,3 +69,8 @@ Planejar com o usuário quando a fase 4 estiver concluída (Pratas, Ouros restan
 - 29/11/2026 — 0.2: mod id `cosmocraft`, pacote `com.cosmocraft`, nome "Cosmocraft", versão 0.1.0. Classes de exemplo do MDK mantidas como placeholder (`Cosmocraft`, `CosmocraftClient`, `Config`); `pt_br.json` criado.
 - 29/11/2026 — 0.3: GeckoLib 4.9.5 (`geckolib-neoforge-1.21.1`, repositório Cloudsmith) como dependência obrigatória. Build e runClient OK: Cosmocraft e GeckoLib carregados no log; falta o teste do usuário (0.5).
 - 29/11/2026 — 0.4: repositório Git (branch main) com .gitignore do MDK + logs e segredos; primeiro commit.
+- 29/11/2026 — 0.5: build e runClient OK; Cosmocraft e GeckoLib carregam (teste do usuário pendente).
+- 29/11/2026 — Fase 1 (1.1–1.8): `CosmoConfig` (SERVER, sincronizada) com todo o balanceamento; `PlayerData` em attachment (copyOnDeath, sync por payload); regen de Cosmo (2× parado) e Fôlego; XP por kill (mobs do mod ×3, bosses ×10) com coluna de luz ao subir; 8 atributos via attribute modifiers; HUD com retrato, vida, Cosmo, Fôlego, XP e pontos; Dash (Alt ou Shift duplo) e Salto de Cosmo; comandos `/cosmocraft level|xp|points|reset|armor|refill|unlockall|master|info`.
+- 29/11/2026 — Fase 2 (2.1–2.9): registro próprio de técnicas (`cosmocraft:techniques`, uma classe por técnica), teclas Z X C V B, maestria (5 níveis); efeitos com as 4 camadas (preparação com constelação atrás do jogador, execução, impacto com tremor + hit-stop no alvo + zoom curto, rastro no chão), constelação no céu e câmera lenta real nas supremas (só singleplayer), qualidade de partículas e tremor desligável; modelo GeckoLib placeholder compartilhado (textura por armadura) e urna que veste/guarda (R) com efeito de montagem; Menu do Cavaleiro (K/J) com Status e Técnicas; Grande Mestre (aparece na 1ª entrada) com diálogo e roleta animada; Pedra do Destino com escolha nova/atual, devolução de pontos e pity de 10.
+- 29/11/2026 — 3.5 adiantada: Dragão, Cisne, Andrômeda e Fênix com as 5 técnicas cada. Extra do Lançamento 1: armaduras de Ouro de Áries, Touro e Gêmeos com 5 técnicas cada (as Casas/dungeons em si continuam na 4.11). Prata ainda sem armaduras: a roleta ignora o peso de Prata até existir uma.
+- 29/11/2026 — Testes: 12 GameTests (`gradlew runGameTestServer`: todas as 40 técnicas contra um alvo, chances da roleta, reroll, Renascer da Fênix, XP) e autoteste visual do cliente (`gradlew runClientAutotest`, screenshots em run/screenshots). Artes (retratos e 40 ícones) geradas com a API de imagens via `tools/gen-images.mjs` + `tools/ResizeArt.java`; modelo/texturas placeholder por `tools/GenAssets.java`.

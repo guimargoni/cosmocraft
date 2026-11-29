@@ -1,0 +1,62 @@
+package com.cosmocraft.client;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.armor.ClothArmorItem;
+import com.cosmocraft.armor.CosmoArmor;
+import com.cosmocraft.armor.UrnItem;
+import com.cosmocraft.client.render.MasterRenderer;
+import com.cosmocraft.client.vfx.ProjectileVisuals;
+import com.cosmocraft.core.ModRegistries;
+import com.cosmocraft.entity.CosmoProjectile;
+
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.util.FastColor;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+
+/** Client entry point. */
+@Mod(value = Cosmocraft.MODID, dist = Dist.CLIENT)
+public class CosmocraftClient {
+    public CosmocraftClient(IEventBus modBus, ModContainer container) {
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        modBus.addListener(KeyBindings::register);
+        modBus.addListener(CosmocraftClient::onSetup);
+        modBus.addListener(CosmocraftClient::onRenderers);
+        modBus.addListener(CosmocraftClient::onGuiLayers);
+        modBus.addListener(CosmocraftClient::onItemColors);
+    }
+
+    private static void onSetup(FMLClientSetupEvent event) {
+        CosmoProjectile.clientTick = ProjectileVisuals::tick;
+    }
+
+    private static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModRegistries.COSMO_PROJECTILE.get(), NoopRenderer::new);
+        event.registerEntityRenderer(ModRegistries.MASTER.get(), MasterRenderer::new);
+    }
+
+    private static void onGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.HOTBAR, Cosmocraft.id("hud"), Hud::render);
+    }
+
+    private static void onItemColors(RegisterColorHandlersEvent.Item event) {
+        // layer 0 of urns and cloth icons is tinted with the Cosmo color of the armor
+        event.register((stack, layer) -> {
+            CosmoArmor armor = UrnItem.armorOf(stack);
+            return layer == 0 && armor != null ? FastColor.ARGB32.opaque(armor.color()) : 0xFFFFFFFF;
+        }, ModRegistries.URN.get());
+        event.register((stack, layer) -> {
+            CosmoArmor armor = ClothArmorItem.armorOf(stack);
+            return layer == 0 && armor != null ? FastColor.ARGB32.opaque(armor.color()) : 0xFFFFFFFF;
+        }, ModRegistries.CLOTH_HELMET.get(), ModRegistries.CLOTH_CHESTPLATE.get(), ModRegistries.CLOTH_LEGGINGS.get(), ModRegistries.CLOTH_BOOTS.get());
+    }
+}

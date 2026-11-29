@@ -1,0 +1,135 @@
+package com.cosmocraft.core;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.function.Supplier;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.armor.ClothArmorItem;
+import com.cosmocraft.armor.CosmoArmors;
+import com.cosmocraft.armor.DestinyStoneItem;
+import com.cosmocraft.armor.UrnItem;
+import com.cosmocraft.entity.CosmoProjectile;
+import com.cosmocraft.entity.MasterEntity;
+import com.cosmocraft.player.PlayerData;
+import com.mojang.serialization.Codec;
+
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.core.component.DataComponentType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/** Every vanilla-registry object of the mod (items, entities, attachments, components, materials). */
+public final class ModRegistries {
+    private static final String MODID = Cosmocraft.MODID;
+
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, MODID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
+    public static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, MODID);
+    public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, MODID);
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+
+    // ---------------- attachments ----------------
+
+    public static final Supplier<AttachmentType<PlayerData>> PLAYER_DATA = ATTACHMENTS.register("player_data",
+            () -> AttachmentType.serializable(PlayerData::new).copyOnDeath().build());
+
+    // ---------------- data components ----------------
+
+    /** Which armor an urn or a cloth piece belongs to. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ARMOR_ID = COMPONENTS.registerComponentType("armor_id",
+            b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    // ---------------- armor material ----------------
+
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> CLOTH_MATERIAL = ARMOR_MATERIALS.register("cloth", () -> {
+        EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
+        defense.put(ArmorItem.Type.HELMET, 2);
+        defense.put(ArmorItem.Type.CHESTPLATE, 5);
+        defense.put(ArmorItem.Type.LEGGINGS, 4);
+        defense.put(ArmorItem.Type.BOOTS, 2);
+        defense.put(ArmorItem.Type.BODY, 5);
+        return new ArmorMaterial(defense, 0, SoundEvents.ARMOR_EQUIP_NETHERITE, () -> Ingredient.EMPTY,
+                List.of(new ArmorMaterial.Layer(Cosmocraft.id("cloth"))), 1.0f, 0.0f);
+    });
+
+    // ---------------- items ----------------
+
+    public static final DeferredItem<UrnItem> URN = ITEMS.register("urn",
+            () -> new UrnItem(new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC)));
+    public static final DeferredItem<DestinyStoneItem> DESTINY_STONE = ITEMS.register("destiny_stone",
+            () -> new DestinyStoneItem(new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.EPIC)));
+
+    public static final DeferredItem<ClothArmorItem> CLOTH_HELMET = cloth("cloth_helmet", ArmorItem.Type.HELMET);
+    public static final DeferredItem<ClothArmorItem> CLOTH_CHESTPLATE = cloth("cloth_chestplate", ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<ClothArmorItem> CLOTH_LEGGINGS = cloth("cloth_leggings", ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<ClothArmorItem> CLOTH_BOOTS = cloth("cloth_boots", ArmorItem.Type.BOOTS);
+
+    // ---------------- entities ----------------
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CosmoProjectile>> COSMO_PROJECTILE = ENTITIES.register("cosmo_projectile",
+            () -> EntityType.Builder.<CosmoProjectile>of(CosmoProjectile::new, MobCategory.MISC)
+                    .sized(0.5f, 0.5f).clientTrackingRange(8).updateInterval(1).noSave().build("cosmo_projectile"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<MasterEntity>> MASTER = ENTITIES.register("grand_master",
+            () -> EntityType.Builder.of(MasterEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10).build("grand_master"));
+
+    public static final DeferredItem<DeferredSpawnEggItem> MASTER_SPAWN_EGG = ITEMS.register("grand_master_spawn_egg",
+            () -> new DeferredSpawnEggItem(MASTER, 0x1B2340, 0xFFD54A, new Item.Properties()));
+
+    // ---------------- damage ----------------
+
+    public static final ResourceKey<DamageType> COSMO_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Cosmocraft.id("cosmo"));
+
+    // ---------------- creative tab ----------------
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.cosmocraft"))
+            .icon(() -> UrnItem.forArmor(CosmoArmors.PEGASUS))
+            .displayItems((params, output) -> {
+                CosmoArmors.all().forEach(armor -> output.accept(UrnItem.forArmor(armor)));
+                output.accept(new ItemStack(DESTINY_STONE.get()));
+                output.accept(new ItemStack(MASTER_SPAWN_EGG.get()));
+            }).build());
+
+    private ModRegistries() {}
+
+    private static DeferredItem<ClothArmorItem> cloth(String name, ArmorItem.Type type) {
+        return ITEMS.register(name, () -> new ClothArmorItem(CLOTH_MATERIAL, type, new Item.Properties().stacksTo(1).fireResistant()));
+    }
+
+    public static void register(IEventBus bus) {
+        ATTACHMENTS.register(bus);
+        COMPONENTS.register(bus);
+        ARMOR_MATERIALS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        TABS.register(bus);
+    }
+
+    @SuppressWarnings("unused")
+    private static Holder<ArmorMaterial> clothHolder() {
+        return CLOTH_MATERIAL;
+    }
+}

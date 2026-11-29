@@ -1,0 +1,91 @@
+package com.cosmocraft.technique;
+
+import java.util.function.Supplier;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.armor.CosmoArmor;
+import com.cosmocraft.technique.impl.*;
+
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
+
+/** The technique registry ({@code cosmocraft:techniques}). One class per technique. */
+public final class TechniqueRegistry {
+    public static final ResourceKey<Registry<Technique>> KEY = ResourceKey.createRegistryKey(Cosmocraft.id("techniques"));
+    public static final Registry<Technique> REGISTRY = new RegistryBuilder<>(KEY).sync(true).create();
+    public static final DeferredRegister<Technique> TECHNIQUES = DeferredRegister.create(REGISTRY, Cosmocraft.MODID);
+
+    static {
+        // Pegasus
+        reg("pegasus_meteor", PegasusMeteor::new);
+        reg("pegasus_rush", PegasusRush::new);
+        reg("pegasus_comet", PegasusComet::new);
+        reg("pegasus_rolling_crash", PegasusRollingCrash::new);
+        reg("pegasus_burning_cosmo", PegasusBurningCosmo::new);
+        // Dragon
+        reg("dragon_rising_dragon", DragonRisingDragon::new);
+        reg("dragon_shield", DragonShield::new);
+        reg("dragon_flying_dragon", DragonFlyingDragon::new);
+        reg("dragon_awakening", DragonAwakening::new);
+        reg("dragon_hundred_dragons", DragonHundredDragons::new);
+        // Cygnus
+        reg("cygnus_diamond_dust", CygnusDiamondDust::new);
+        reg("cygnus_aurora_thunder", CygnusAuroraThunder::new);
+        reg("cygnus_ice_coffin", CygnusIceCoffin::new);
+        reg("cygnus_ice_hurricane", CygnusIceHurricane::new);
+        reg("cygnus_aurora_execution", CygnusAuroraExecution::new);
+        // Andromeda
+        reg("andromeda_nebula_chain", AndromedaNebulaChain::new);
+        reg("andromeda_rolling_defense", AndromedaRollingDefense::new);
+        reg("andromeda_thunder_wave", AndromedaThunderWave::new);
+        reg("andromeda_chain_net", AndromedaChainNet::new);
+        reg("andromeda_nebula_storm", AndromedaNebulaStorm::new);
+        // Phoenix
+        reg("phoenix_phoenix_wing", PhoenixPhoenixWing::new);
+        reg("phoenix_flaming_rush", PhoenixFlamingRush::new);
+        reg("phoenix_phantom_fist", PhoenixPhantomFist::new);
+        reg("phoenix_phoenix_flames", PhoenixPhoenixFlames::new);
+        reg("phoenix_rebirth", PhoenixRebirth::new);
+        // Aries
+        reg("aries_stardust_revolution", AriesStardustRevolution::new);
+        reg("aries_crystal_wall", AriesCrystalWall::new);
+        reg("aries_teleport", AriesTeleport::new);
+        reg("aries_crystal_net", AriesCrystalNet::new);
+        reg("aries_starlight_extinction", AriesStarlightExtinction::new);
+        // Taurus
+        reg("taurus_great_horn", TaurusGreatHorn::new);
+        reg("taurus_bull_stance", TaurusBullStance::new);
+        reg("taurus_bull_charge", TaurusBullCharge::new);
+        reg("taurus_titans_nova", TaurusTitansNova::new);
+        reg("taurus_supreme_great_horn", TaurusSupremeGreatHorn::new);
+        // Gemini
+        reg("gemini_demon_emperor_fist", GeminiDemonEmperorFist::new);
+        reg("gemini_labyrinth", GeminiLabyrinth::new);
+        reg("gemini_another_dimension", GeminiAnotherDimension::new);
+        reg("gemini_golden_triangle", GeminiGoldenTriangle::new);
+        reg("gemini_galaxian_explosion", GeminiGalaxianExplosion::new);
+    }
+
+    private TechniqueRegistry() {}
+
+    private static void reg(String id, Supplier<Technique> factory) {
+        TECHNIQUES.register(id, factory);
+    }
+
+    public static void register(IEventBus bus) {
+        bus.addListener(NewRegistryEvent.class, e -> e.register(REGISTRY));
+        TECHNIQUES.register(bus);
+    }
+
+    /** @return the technique of an armor slot, or {@code null}. */
+    public static Technique of(CosmoArmor armor, int slot) {
+        if (armor == null || slot < 0 || slot >= armor.techniques().size()) {
+            return null;
+        }
+        return REGISTRY.get(armor.techniqueId(slot));
+    }
+}

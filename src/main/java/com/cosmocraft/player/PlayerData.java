@@ -1,0 +1,323 @@
+package com.cosmocraft.player;
+
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+
+import com.cosmocraft.armor.CosmoArmor;
+import com.cosmocraft.armor.CosmoArmors;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntArrayTag;
+import net.minecraft.nbt.Tag;
+import net.neoforged.neoforge.common.util.INBTSerializable;
+
+/**
+ * Everything the mod stores per player. Lives in a data attachment, survives death and is synced
+ * to the owning client as NBT. Only the server changes it.
+ */
+public class PlayerData implements INBTSerializable<CompoundTag> {
+    // Resources
+    private float cosmo = 0;
+    private float stamina = 100;
+
+    // Progression
+    private int level = 1;
+    private long xp = 0;
+    private int points = 0;
+    private final int[] attributes = new int[CosmoAttribute.VALUES.length];
+
+    // Armor
+    private String armorId = "";
+    private boolean armorEquipped = false;
+    /** Unlocked technique slots (bitmask) per armor id, so they are kept when switching armors. */
+    private final Map<String, Integer> unlocked = new HashMap<>();
+    /** Collection of armors the player owns (album). */
+    private final Set<String> collection = new HashSet<>();
+
+    // Techniques
+    private final Map<String, Long> cooldowns = new HashMap<>();
+    private final Map<String, Integer> masteryUses = new HashMap<>();
+
+    // Reroll and gacha
+    private int rerollsWithoutGold = 0;
+    private String pendingReroll = "";
+
+    // Flags
+    private boolean greeted = false;
+
+    // Runtime only (not saved, not synced)
+    public final transient Map<Buff, Long> buffs = new EnumMap<>(Buff.class);
+    public transient int staminaDelay = 0;
+    public transient boolean airJumpUsed = false;
+    public transient boolean dirty = true;
+    public transient float lastSentCosmo = -1;
+    /** Set by changes the client must see right away (not regen). */
+    public transient boolean urgent = true;
+
+    private void markChanged() {
+        dirty = true;
+        urgent = true;
+    }
+
+    // ---------------- getters / setters ----------------
+
+    public float cosmo() {
+        return cosmo;
+    }
+
+    public void setCosmo(float value) {
+        if (value != cosmo) {
+            cosmo = value;
+            dirty = true;
+        }
+    }
+
+    public float stamina() {
+        return stamina;
+    }
+
+    public void setStamina(float value) {
+        if (value != stamina) {
+            stamina = value;
+            dirty = true;
+        }
+    }
+
+    public int level() {
+        return level;
+    }
+
+    public void setLevel(int level) {
+        this.level = level;
+        markChanged();
+    }
+
+    public long xp() {
+        return xp;
+    }
+
+    public void setXp(long xp) {
+        this.xp = xp;
+        markChanged();
+    }
+
+    public int points() {
+        return points;
+    }
+
+    public void setPoints(int points) {
+        this.points = Math.max(0, points);
+        markChanged();
+    }
+
+    public int attribute(CosmoAttribute attribute) {
+        return attributes[attribute.ordinal()];
+    }
+
+    public void setAttribute(CosmoAttribute attribute, int value) {
+        attributes[attribute.ordinal()] = Math.max(0, value);
+        markChanged();
+    }
+
+    public int spentAttributePoints() {
+        int sum = 0;
+        for (int v : attributes) {
+            sum += v;
+        }
+        return sum;
+    }
+
+    public String armorId() {
+        return armorId;
+    }
+
+    /** @return the current armor or {@code null} if the player has not awakened the Cosmo yet. */
+    public CosmoArmor armor() {
+        return CosmoArmors.get(armorId);
+    }
+
+    /** @return the armor only while it is worn. */
+    public CosmoArmor equippedArmor() {
+        return armorEquipped ? armor() : null;
+    }
+
+    public boolean hasArmor() {
+        return armor() != null;
+    }
+
+    public void setArmorId(String armorId) {
+        this.armorId = armorId == null ? "" : armorId;
+        if (!this.armorId.isEmpty()) {
+            collection.add(this.armorId);
+        }
+        markChanged();
+    }
+
+    public boolean armorEquipped() {
+        return armorEquipped;
+    }
+
+    public void setArmorEquipped(boolean armorEquipped) {
+        this.armorEquipped = armorEquipped;
+        markChanged();
+    }
+
+    public Set<String> collection() {
+        return collection;
+    }
+
+    public boolean isUnlocked(String armor, int slot) {
+        return (unlocked.getOrDefault(armor, 0) & (1 << slot)) != 0;
+    }
+
+    public void unlock(String armor, int slot) {
+        unlocked.merge(armor, 1 << slot, (a, b) -> a | b);
+        markChanged();
+    }
+
+    public void resetUnlocks(String armor) {
+        unlocked.put(armor, 1); // T1 always free
+        markChanged();
+    }
+
+    public int unlockedMask(String armor) {
+        return unlocked.getOrDefault(armor, 0);
+    }
+
+    public long cooldownEnd(String technique) {
+        return cooldowns.getOrDefault(technique, 0L);
+    }
+
+    public void setCooldownEnd(String technique, long gameTime) {
+        cooldowns.put(technique, gameTime);
+        markChanged();
+    }
+
+    public void clearCooldowns() {
+        cooldowns.clear();
+        markChanged();
+    }
+
+    public int masteryUses(String technique) {
+        return masteryUses.getOrDefault(technique, 0);
+    }
+
+    public void addMasteryUse(String technique) {
+        masteryUses.merge(technique, 1, Integer::sum);
+        markChanged();
+    }
+
+    public int rerollsWithoutGold() {
+        return rerollsWithoutGold;
+    }
+
+    public void setRerollsWithoutGold(int value) {
+        rerollsWithoutGold = value;
+        markChanged();
+    }
+
+    public String pendingReroll() {
+        return pendingReroll;
+    }
+
+    public void setPendingReroll(String armor) {
+        pendingReroll = armor == null ? "" : armor;
+        markChanged();
+    }
+
+    public boolean greeted() {
+        return greeted;
+    }
+
+    public void setGreeted(boolean greeted) {
+        this.greeted = greeted;
+        markChanged();
+    }
+
+    public boolean hasBuff(Buff buff, long gameTime) {
+        Long end = buffs.get(buff);
+        return end != null && end > gameTime;
+    }
+
+    /** Resets the player to a fresh state (admin command). */
+    public void reset() {
+        CompoundTag empty = new PlayerData().serializeNBT(null);
+        deserializeNBT(null, empty);
+        buffs.clear();
+        markChanged();
+    }
+
+    // ---------------- NBT ----------------
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.putFloat("cosmo", cosmo);
+        tag.putFloat("stamina", stamina);
+        tag.putInt("level", level);
+        tag.putLong("xp", xp);
+        tag.putInt("points", points);
+        tag.putIntArray("attributes", attributes.clone());
+        tag.putString("armor", armorId);
+        tag.putBoolean("equipped", armorEquipped);
+        CompoundTag unlockedTag = new CompoundTag();
+        unlocked.forEach(unlockedTag::putInt);
+        tag.put("unlocked", unlockedTag);
+        CompoundTag collectionTag = new CompoundTag();
+        collection.forEach(id -> collectionTag.putBoolean(id, true));
+        tag.put("collection", collectionTag);
+        CompoundTag cooldownTag = new CompoundTag();
+        cooldowns.forEach(cooldownTag::putLong);
+        tag.put("cooldowns", cooldownTag);
+        CompoundTag masteryTag = new CompoundTag();
+        masteryUses.forEach(masteryTag::putInt);
+        tag.put("mastery", masteryTag);
+        tag.putInt("rerollsWithoutGold", rerollsWithoutGold);
+        tag.putString("pendingReroll", pendingReroll);
+        tag.putBoolean("greeted", greeted);
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        cosmo = tag.getFloat("cosmo");
+        stamina = tag.contains("stamina") ? tag.getFloat("stamina") : 100;
+        level = Math.max(1, tag.getInt("level"));
+        xp = tag.getLong("xp");
+        points = tag.getInt("points");
+        java.util.Arrays.fill(attributes, 0);
+        if (tag.get("attributes") instanceof IntArrayTag arrayTag) {
+            int[] values = arrayTag.getAsIntArray();
+            System.arraycopy(values, 0, attributes, 0, Math.min(values.length, attributes.length));
+        }
+        armorId = tag.getString("armor");
+        armorEquipped = tag.getBoolean("equipped");
+        unlocked.clear();
+        CompoundTag unlockedTag = tag.getCompound("unlocked");
+        for (String key : unlockedTag.getAllKeys()) {
+            unlocked.put(key, unlockedTag.getInt(key));
+        }
+        collection.clear();
+        collection.addAll(tag.getCompound("collection").getAllKeys());
+        cooldowns.clear();
+        CompoundTag cooldownTag = tag.getCompound("cooldowns");
+        for (String key : cooldownTag.getAllKeys()) {
+            cooldowns.put(key, cooldownTag.getLong(key));
+        }
+        masteryUses.clear();
+        CompoundTag masteryTag = tag.getCompound("mastery");
+        for (String key : masteryTag.getAllKeys()) {
+            if (masteryTag.contains(key, Tag.TAG_INT)) {
+                masteryUses.put(key, masteryTag.getInt(key));
+            }
+        }
+        rerollsWithoutGold = tag.getInt("rerollsWithoutGold");
+        pendingReroll = tag.getString("pendingReroll");
+        greeted = tag.getBoolean("greeted");
+        markChanged();
+    }
+}

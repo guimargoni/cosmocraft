@@ -1,0 +1,180 @@
+package com.cosmocraft.client;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.armor.ArmorManager;
+import com.cosmocraft.armor.CosmoArmor;
+import com.cosmocraft.armor.CosmoArmors;
+import com.cosmocraft.client.screen.KnightMenuScreen;
+import com.cosmocraft.client.screen.MasterDialogScreen;
+import com.cosmocraft.client.screen.RouletteScreen;
+import com.cosmocraft.network.Payloads;
+import com.cosmocraft.player.PlayerData;
+import com.cosmocraft.player.PlayerProgress;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Development only: with {@code -Dcosmocraft.autotest=true} the client plays a scripted session in singleplayer
+ * (armors, every technique, screens) and saves screenshots to {@code run/screenshots}, then quits.
+ * Used to check the visuals without a person at the keyboard.
+ */
+public final class ClientAutoTest {
+    public static final boolean ENABLED = Boolean.getBoolean("cosmocraft.autotest");
+
+    private record Step(int delay, Runnable action) {}
+
+    private static final List<Step> STEPS = new ArrayList<>();
+    private static int index = 0;
+    private static int wait = 200;
+    private static boolean built = false;
+
+    private ClientAutoTest() {}
+
+    private static void add(int delay, Runnable action) {
+        STEPS.add(new Step(delay, action));
+    }
+
+    private static void server(java.util.function.Consumer<ServerPlayer> action) {
+        Minecraft mc = Minecraft.getInstance();
+        MinecraftServer server = mc.getSingleplayerServer();
+        if (server == null || mc.player == null) {
+            return;
+        }
+        server.execute(() -> {
+            ServerPlayer player = server.getPlayerList().getPlayer(mc.player.getUUID());
+            if (player != null) {
+                action.accept(player);
+            }
+        });
+    }
+
+    private static void shot(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        Screenshot.grab(mc.gameDirectory, "autotest_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
+        Cosmocraft.LOGGER.info("[AutoTest] screenshot {}", name);
+    }
+
+    private static void setupArmor(CosmoArmor armor) {
+        server(p -> {
+            PlayerData data = PlayerProgress.data(p);
+            data.resetUnlocks(armor.id());
+            ArmorManager.switchArmor(p, armor, true);
+            for (int slot = 0; slot < 5; slot++) {
+                data.unlock(armor.id(), slot);
+            }
+            PlayerProgress.setLevel(p, 25, false);
+            p.setYRot(0);
+            p.setXRot(0);
+            p.connection.teleport(p.getX(), p.getY(), p.getZ(), 0, 5);
+            PlayerProgress.sync(p);
+        });
+    }
+
+    private static void dummies() {
+        server(p -> {
+            p.serverLevel().getEntitiesOfClass(Zombie.class, p.getBoundingBox().inflate(40)).forEach(z -> z.discard());
+            for (int i = -1; i <= 1; i++) {
+                Zombie z = EntityType.ZOMBIE.create(p.serverLevel());
+                z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+                z.setHealth(500);
+                z.setNoAi(true);
+                z.setSilent(true);
+                z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
+                Vec3 at = p.position().add(i * 2.5, 0, 6);
+                z.moveTo(at.x, at.y, at.z, 180, 0);
+                p.serverLevel().addFreshEntity(z);
+            }
+        });
+    }
+
+    private static void technique(CosmoArmor armor, int slot, int shotDelay) {
+        add(10, () -> server(p -> {
+            PlayerData data = PlayerProgress.data(p);
+            data.setCosmo(PlayerProgress.maxCosmo(data));
+            data.clearCooldowns();
+            PlayerProgress.sync(p);
+        }));
+        add(4, () -> PacketDistributor.sendToServer(new Payloads.UseTechnique(slot)));
+        add(shotDelay, () -> shot(armor.id() + "_t" + (slot + 1)));
+        add(55 - shotDelay, () -> {});
+    }
+
+    private static void build() {
+        built = true;
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.pauseOnLostFocus = false;
+        add(0, () -> server(p -> {
+            p.serverLevel().setDayTime(13000); // dusk: particles read better
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        }));
+        add(60, () -> shot("first_join"));
+        add(5, () -> mc.setScreen(new MasterDialogScreen(-1, false)));
+        add(60, () -> shot("master_dialog"));
+        add(5, () -> mc.setScreen(new RouletteScreen(new Payloads.RouletteResult("cygnus", false, "", false))));
+        add(40, () -> shot("roulette_spin"));
+        add(120, () -> shot("roulette_reveal"));
+        add(5, () -> mc.setScreen(null));
+
+        for (CosmoArmor armor : List.of(CosmoArmors.PEGASUS, CosmoArmors.DRAGON, CosmoArmors.CYGNUS, CosmoArmors.ANDROMEDA,
+                CosmoArmors.PHOENIX, CosmoArmors.ARIES, CosmoArmors.TAURUS, CosmoArmors.GEMINI)) {
+            add(5, () -> setupArmor(armor));
+            add(40, ClientAutoTest::dummies);
+            add(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+            add(30, () -> shot(armor.id() + "_equipped"));
+            add(2, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+            int[] delays = armor == CosmoArmors.PEGASUS ? new int[] {6, 6, 22, 14, 18} : new int[] {12, 10, 14, 12, 22};
+            for (int slot = 0; slot < 5; slot++) {
+                technique(armor, slot, delays[slot]);
+            }
+            if (armor == CosmoArmors.PEGASUS) {
+                add(5, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.STATUS)));
+                add(20, () -> shot("menu_status"));
+                add(5, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.TECHNIQUES)));
+                add(20, () -> shot("menu_techniques"));
+                add(5, () -> mc.setScreen(null));
+            }
+        }
+        add(5, () -> mc.setScreen(new RouletteScreen(new Payloads.RouletteResult("gemini", true, "pegasus", true))));
+        add(140, () -> shot("reroll_gold"));
+        add(5, () -> mc.setScreen(null));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+    /** Called every client tick. */
+    public static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (!ENABLED || mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) {
+            return;
+        }
+        if (!built) {
+            build();
+        }
+        if (wait > 0) {
+            wait--;
+            return;
+        }
+        if (index < STEPS.size()) {
+            Step step = STEPS.get(index++);
+            try {
+                step.action().run();
+            } catch (RuntimeException e) {
+                Cosmocraft.LOGGER.error("[AutoTest] step failed", e);
+            }
+            wait = index < STEPS.size() ? STEPS.get(index).delay() : 0;
+        }
+    }
+}

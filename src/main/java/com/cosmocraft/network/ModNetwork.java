@@ -1,0 +1,50 @@
+package com.cosmocraft.network;
+
+import com.cosmocraft.armor.ArmorManager;
+import com.cosmocraft.armor.Roulette;
+import com.cosmocraft.client.ClientPayloadHandler;
+import com.cosmocraft.cosmo.MovementHandler;
+import com.cosmocraft.player.PlayerProgress;
+import com.cosmocraft.technique.TechniqueManager;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+
+/** The single place where every payload is registered. */
+public final class ModNetwork {
+    private ModNetwork() {}
+
+    public static void register(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar r = event.registrar("1");
+
+        // server -> client (client handlers are only called on the client, so the client class is never loaded on a server)
+        r.playToClient(Payloads.SyncData.TYPE, Payloads.SyncData.CODEC, (p, c) -> ClientPayloadHandler.syncData(p));
+        r.playToClient(Payloads.Vfx.TYPE, Payloads.Vfx.CODEC, (p, c) -> ClientPayloadHandler.vfx(p));
+        r.playToClient(Payloads.OpenMaster.TYPE, Payloads.OpenMaster.CODEC, (p, c) -> ClientPayloadHandler.openMaster(p));
+        r.playToClient(Payloads.RouletteResult.TYPE, Payloads.RouletteResult.CODEC, (p, c) -> ClientPayloadHandler.rouletteResult(p));
+
+        // client -> server
+        r.playToServer(Payloads.UseTechnique.TYPE, Payloads.UseTechnique.CODEC,
+                (p, c) -> server(c, player -> TechniqueManager.tryUse(player, p.slot())));
+        r.playToServer(Payloads.Movement.TYPE, Payloads.Movement.CODEC,
+                (p, c) -> server(c, player -> MovementHandler.handle(player, p)));
+        r.playToServer(Payloads.SpendPoint.TYPE, Payloads.SpendPoint.CODEC,
+                (p, c) -> server(c, player -> PlayerProgress.spendPoint(player, p.attribute())));
+        r.playToServer(Payloads.UnlockTechnique.TYPE, Payloads.UnlockTechnique.CODEC,
+                (p, c) -> server(c, player -> PlayerProgress.unlockTechnique(player, p.slot())));
+        r.playToServer(Payloads.ToggleArmor.TYPE, Payloads.ToggleArmor.CODEC,
+                (p, c) -> server(c, ArmorManager::toggle));
+        r.playToServer(Payloads.Awaken.TYPE, Payloads.Awaken.CODEC,
+                (p, c) -> server(c, player -> Roulette.awaken(player, p.masterId())));
+        r.playToServer(Payloads.RerollChoice.TYPE, Payloads.RerollChoice.CODEC,
+                (p, c) -> server(c, player -> Roulette.choose(player, p.keepNew())));
+    }
+
+    private static void server(IPayloadContext context, java.util.function.Consumer<ServerPlayer> action) {
+        if (context.player() instanceof ServerPlayer player) {
+            action.accept(player);
+        }
+    }
+}

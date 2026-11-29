@@ -1,0 +1,128 @@
+package com.cosmocraft.client;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.client.screen.KnightMenuScreen;
+import com.cosmocraft.client.vfx.CameraShake;
+import com.cosmocraft.client.vfx.VfxManager;
+import com.cosmocraft.core.ClientConfig;
+import com.cosmocraft.network.Payloads;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Client game events: keys, universal movements input, camera shake, vanilla HUD hiding. */
+@EventBusSubscriber(modid = Cosmocraft.MODID, value = Dist.CLIENT)
+public final class ClientEvents {
+    private static boolean jumpWasDown = false;
+    private static boolean sneakWasDown = false;
+    private static int lastSneakTap = -100;
+    private static int ticks = 0;
+
+    private ClientEvents() {}
+
+    @SubscribeEvent
+    static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        ticks++;
+        com.cosmocraft.client.vfx.P.tick();
+        VfxManager.tick();
+        CameraShake.tick();
+        ClientAutoTest.tick();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null) {
+            return;
+        }
+        ClientData.shownCosmo += (ClientData.get().cosmo() - ClientData.shownCosmo) * 0.35f;
+        ClientData.shownStamina += (ClientData.get().stamina() - ClientData.shownStamina) * 0.5f;
+        ClientData.shownHealth += (player.getHealth() - ClientData.shownHealth) * 0.3f;
+
+        if (mc.screen != null) {
+            return;
+        }
+        for (int i = 0; i < KeyBindings.TECHNIQUES.length; i++) {
+            while (KeyBindings.TECHNIQUES[i].consumeClick()) {
+                PacketDistributor.sendToServer(new Payloads.UseTechnique(i));
+            }
+        }
+        while (KeyBindings.TOGGLE_ARMOR.consumeClick()) {
+            PacketDistributor.sendToServer(Payloads.ToggleArmor.INSTANCE);
+        }
+        while (KeyBindings.STATUS.consumeClick()) {
+            mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.STATUS));
+        }
+        while (KeyBindings.TECHNIQUE_MENU.consumeClick()) {
+            mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.TECHNIQUES));
+        }
+        while (KeyBindings.DASH.consumeClick()) {
+            dash(player);
+        }
+
+        // double tap sneak = dash
+        boolean sneakDown = mc.options.keyShift.isDown();
+        if (sneakDown && !sneakWasDown && ClientConfig.DOUBLE_TAP_SNEAK_DASH.get()) {
+            if (ticks - lastSneakTap <= 6) {
+                dash(player);
+                lastSneakTap = -100;
+            } else {
+                lastSneakTap = ticks;
+            }
+        }
+        sneakWasDown = sneakDown;
+
+        // jump pressed in the air = Cosmo jump
+        boolean jumpDown = mc.options.keyJump.isDown();
+        if (jumpDown && !jumpWasDown && !player.onGround() && !player.getAbilities().flying && !player.isInWater()
+                && !player.onClimbable() && !player.isPassenger() && player.getDeltaMovement().y < 0.35) {
+            PacketDistributor.sendToServer(new Payloads.Movement(Payloads.Movement.COSMO_JUMP, 0, 0));
+        }
+        jumpWasDown = jumpDown;
+    }
+
+    private static void dash(LocalPlayer player) {
+        float forward = player.input.forwardImpulse;
+        float strafe = player.input.leftImpulse;
+        Vec3 dir = Vec3.ZERO;
+        if (Math.abs(forward) > 0.01f || Math.abs(strafe) > 0.01f) {
+            float yaw = (float) Math.toRadians(player.getYRot());
+            double sin = Math.sin(yaw), cos = Math.cos(yaw);
+            dir = new Vec3(strafe * cos - forward * sin, 0, forward * cos + strafe * sin);
+        }
+        PacketDistributor.sendToServer(new Payloads.Movement(Payloads.Movement.DASH, (float) dir.x, (float) dir.z));
+    }
+
+    @SubscribeEvent
+    static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        CameraShake.apply(event);
+    }
+
+    @SubscribeEvent
+    static void onFov(ViewportEvent.ComputeFov event) {
+        event.setFOV(event.getFOV() * CameraShake.fovMultiplier());
+    }
+
+    @SubscribeEvent
+    static void onRenderLayer(RenderGuiLayerEvent.Pre event) {
+        if (!ClientConfig.HIDE_VANILLA_HEALTH.get()) {
+            return;
+        }
+        if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) || event.getName().equals(VanillaGuiLayers.ARMOR_LEVEL)) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        ClientData.reset();
+        VfxManager.clear();
+    }
+}

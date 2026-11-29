@@ -1,0 +1,52 @@
+package com.cosmocraft.core;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Client-only visual options. */
+public final class ClientConfig {
+    public enum ParticleQuality {
+        LOW(0.3f), MEDIUM(0.65f), HIGH(1.0f);
+
+        public final float factor;
+
+        ParticleQuality(float factor) {
+            this.factor = factor;
+        }
+    }
+
+    private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
+
+    public static final ModConfigSpec.EnumValue<ParticleQuality> PARTICLE_QUALITY = B
+            .comment("Particle amount of the techniques")
+            .defineEnum("particleQuality", ParticleQuality.HIGH);
+    public static final ModConfigSpec.BooleanValue SCREEN_SHAKE = B
+            .comment("Screen shake on impacts")
+            .define("screenShake", true);
+    public static final ModConfigSpec.DoubleValue SHAKE_STRENGTH = B
+            .defineInRange("shakeStrength", 1.0, 0.0, 3.0);
+    public static final ModConfigSpec.BooleanValue REDUCE_OTHERS_EFFECTS = B
+            .comment("Fewer particles for techniques of other players")
+            .define("reduceOtherPlayersEffects", false);
+    public static final ModConfigSpec.BooleanValue SHOW_ULTIMATE_TITLE = B
+            .comment("Big technique name on screen when using an ultimate")
+            .define("showUltimateTitle", true);
+    public static final ModConfigSpec.BooleanValue HIDE_VANILLA_HEALTH = B
+            .comment("Hide vanilla hearts and armor (the Cosmocraft HUD shows health)")
+            .define("hideVanillaHealth", true);
+    public static final ModConfigSpec.BooleanValue DOUBLE_TAP_SNEAK_DASH = B
+            .comment("Dash by tapping sneak twice")
+            .define("doubleTapSneakDash", true);
+
+    public static final ModConfigSpec SPEC = B.build();
+
+    private ClientConfig() {}
+
+    /** Particle multiplier, with the reduction for other players' effects. */
+    public static float particles(boolean ownEffect) {
+        float f = PARTICLE_QUALITY.get().factor;
+        if (!ownEffect && REDUCE_OTHERS_EFFECTS.get()) {
+            f *= 0.4f;
+        }
+        return f;
+    }
+}

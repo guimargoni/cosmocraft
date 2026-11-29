@@ -1,0 +1,52 @@
+package com.cosmocraft.client.render;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.armor.ClothArmorItem;
+import com.cosmocraft.armor.CosmoArmor;
+
+import net.minecraft.resources.ResourceLocation;
+import software.bernie.geckolib.model.GeoModel;
+import software.bernie.geckolib.renderer.GeoArmorRenderer;
+import software.bernie.geckolib.renderer.GeoRenderer;
+
+/**
+ * GeckoLib renderer of the cloths. One placeholder model ({@code geo/armor/cloth.geo.json}) is shared by every armor;
+ * the texture comes from the armor id of the worn piece. A per-armor model can replace it later.
+ */
+public class CosmoArmorRenderer extends GeoArmorRenderer<ClothArmorItem> {
+    public CosmoArmorRenderer() {
+        super(new Model());
+    }
+
+    private static final class Model extends GeoModel<ClothArmorItem> {
+        private static final ResourceLocation GEO = Cosmocraft.id("geo/armor/cloth.geo.json");
+        private static final ResourceLocation ANIMATION = Cosmocraft.id("animations/armor/cloth.animation.json");
+        private static final ResourceLocation FALLBACK = Cosmocraft.id("textures/armor/pegasus.png");
+
+        @Override
+        public ResourceLocation getModelResource(ClothArmorItem animatable) {
+            return GEO;
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(ClothArmorItem animatable) {
+            return FALLBACK;
+        }
+
+        @Override
+        public ResourceLocation getTextureResource(ClothArmorItem animatable, GeoRenderer<ClothArmorItem> renderer) {
+            if (renderer instanceof GeoArmorRenderer<?> armorRenderer && armorRenderer.getCurrentStack() != null) {
+                CosmoArmor armor = ClothArmorItem.armorOf(armorRenderer.getCurrentStack());
+                if (armor != null) {
+                    return armor.armorTexture();
+                }
+            }
+            return FALLBACK;
+        }
+
+        @Override
+        public ResourceLocation getAnimationResource(ClothArmorItem animatable) {
+            return ANIMATION;
+        }
+    }
+}

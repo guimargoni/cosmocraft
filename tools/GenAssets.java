@@ -1,0 +1,446 @@
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import javax.imageio.ImageIO;
+
+/**
+ * Generates the placeholder assets of Cosmocraft: the shared GeckoLib cloth model, one texture per armor
+ * (UVs always match the model), item icons and the Grand Master skin.
+ *
+ * Run from the project root:  java tools/GenAssets.java
+ * Final art from Blockbench can replace any of these files.
+ */
+public class GenAssets {
+    static final Path ASSETS = Path.of("src/main/resources/assets/cosmocraft");
+    static final int TEX = 128;
+
+    // ------------------------------------------------------------------ model
+
+    record Cube(String bone, double ox, double oy, double oz, int sx, int sy, int sz, double inflate, String part) {
+        int uvW() { return 2 * (sx + sz); }
+        int uvH() { return sy + sz; }
+    }
+
+    record Bone(String name, double px, double py, double pz) {}
+
+    static final List<Bone> BONES = List.of(
+            new Bone("armorHead", 0, 24, 0),
+            new Bone("armorBody", 0, 24, 0),
+            new Bone("armorRightArm", -5, 22, 0),
+            new Bone("armorLeftArm", 5, 22, 0),
+            new Bone("armorRightLeg", -1.9, 12, 0),
+            new Bone("armorLeftLeg", 1.9, 12, 0),
+            new Bone("armorRightBoot", -1.9, 12, 0),
+            new Bone("armorLeftBoot", 1.9, 12, 0));
+
+    static final List<Cube> CUBES = List.of(
+            // helmet (tiara, crest, side wings)
+            new Cube("armorHead", -4, 28, -4, 8, 2, 8, 0.6, "metal"),
+            new Cube("armorHead", -1, 29, -5, 2, 4, 1, 0.15, "accent"),
+            new Cube("armorHead", -5.6, 28, -2, 1, 3, 5, 0.1, "trim"),
+            new Cube("armorHead", 4.6, 28, -2, 1, 3, 5, 0.1, "trim"),
+            // body
+            new Cube("armorBody", -4, 17, -2, 8, 7, 4, 0.7, "metal"),
+            new Cube("armorBody", -4, 12, -2, 8, 2, 4, 0.5, "trim"),
+            new Cube("armorBody", -2, 19, -3.4, 4, 3, 1, 0.0, "accent"),
+            // arms
+            new Cube("armorRightArm", -9, 21, -3, 5, 4, 6, 0.3, "metal"),
+            new Cube("armorRightArm", -8, 12, -2, 4, 5, 4, 0.5, "trim"),
+            new Cube("armorLeftArm", 4, 21, -3, 5, 4, 6, 0.3, "metal"),
+            new Cube("armorLeftArm", 4, 12, -2, 4, 5, 4, 0.5, "trim"),
+            // legs (knee guards)
+            new Cube("armorRightLeg", -3.9, 5, -2, 4, 4, 4, 0.5, "metal"),
+            new Cube("armorLeftLeg", -0.1, 5, -2, 4, 4, 4, 0.5, "metal"),
+            // boots
+            new Cube("armorRightBoot", -3.9, 0, -2, 4, 4, 4, 0.45, "metal"),
+            new Cube("armorRightBoot", -3.9, 0, -3, 4, 2, 1, 0.45, "trim"),
+            new Cube("armorLeftBoot", -0.1, 0, -2, 4, 4, 4, 0.45, "metal"),
+            new Cube("armorLeftBoot", -0.1, 0, -3, 4, 2, 1, 0.45, "trim"));
+
+    /** Shelf packing of the box UVs. */
+    static int[][] packUvs() {
+        int[][] uv = new int[CUBES.size()][2];
+        int x = 0, y = 0, rowH = 0;
+        for (int i = 0; i < CUBES.size(); i++) {
+            Cube c = CUBES.get(i);
+            if (x + c.uvW() > TEX) {
+                x = 0;
+                y += rowH + 1;
+                rowH = 0;
+            }
+            uv[i][0] = x;
+            uv[i][1] = y;
+            x += c.uvW() + 1;
+            rowH = Math.max(rowH, c.uvH());
+        }
+        if (y + rowH > TEX) {
+            throw new IllegalStateException("UVs do not fit");
+        }
+        return uv;
+    }
+
+    static String num(double d) {
+        return d == Math.rint(d) ? String.valueOf((long) d) : String.valueOf(d);
+    }
+
+    static void writeModel(int[][] uv) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\n  \"format_version\": \"1.12.0\",\n  \"minecraft:geometry\": [{\n");
+        sb.append("    \"description\": {\"identifier\": \"geometry.cosmocraft.cloth\", \"texture_width\": ").append(TEX)
+                .append(", \"texture_height\": ").append(TEX)
+                .append(", \"visible_bounds_width\": 3, \"visible_bounds_height\": 3.5, \"visible_bounds_offset\": [0, 1.25, 0]},\n");
+        sb.append("    \"bones\": [\n");
+        for (int b = 0; b < BONES.size(); b++) {
+            Bone bone = BONES.get(b);
+            sb.append("      {\"name\": \"").append(bone.name()).append("\", \"pivot\": [").append(num(bone.px())).append(", ")
+                    .append(num(bone.py())).append(", ").append(num(bone.pz())).append("], \"cubes\": [");
+            boolean first = true;
+            for (int i = 0; i < CUBES.size(); i++) {
+                Cube c = CUBES.get(i);
+                if (!c.bone().equals(bone.name())) {
+                    continue;
+                }
+                if (!first) {
+                    sb.append(", ");
+                }
+                first = false;
+                sb.append("\n        {\"origin\": [").append(num(c.ox())).append(", ").append(num(c.oy())).append(", ").append(num(c.oz()))
+                        .append("], \"size\": [").append(c.sx()).append(", ").append(c.sy()).append(", ").append(c.sz())
+                        .append("], \"inflate\": ").append(num(c.inflate()))
+                        .append(", \"uv\": [").append(uv[i][0]).append(", ").append(uv[i][1]).append("]}");
+            }
+            sb.append("\n      ]}").append(b + 1 < BONES.size() ? ",\n" : "\n");
+        }
+        sb.append("    ]\n  }]\n}\n");
+        write(ASSETS.resolve("geo/armor/cloth.geo.json"), sb.toString());
+        write(ASSETS.resolve("animations/armor/cloth.animation.json"),
+                "{\n  \"format_version\": \"1.8.0\",\n  \"animations\": {\n    \"idle\": {\"loop\": true, \"bones\": {}}\n  },\n  \"geckolib_format_version\": 2\n}\n");
+    }
+
+    // ------------------------------------------------------------------ armor textures
+
+    record Palette(String id, int metal, int trim, int accent) {}
+
+    static final List<Palette> PALETTES = List.of(
+            new Palette("pegasus", 0xE6EBF2, 0x6FA9D8, 0xD23A3A),
+            new Palette("dragon", 0x2FA460, 0x1B6B3E, 0xD8C070),
+            new Palette("cygnus", 0xF4FAFF, 0x8CCDEB, 0x4FA8E0),
+            new Palette("andromeda", 0xF29AC4, 0xB85D8A, 0xFFF4FA),
+            new Palette("phoenix", 0x2C335C, 0xE0A23A, 0xFF7A1A),
+            new Palette("aries", 0xF2C94C, 0xB88A1E, 0xB993FF),
+            new Palette("taurus", 0xF0C445, 0xB0801A, 0xD04A2A),
+            new Palette("gemini", 0xF4CF55, 0xB0861E, 0x7F5BFF));
+
+    static void writeArmorTextures(int[][] uv) throws IOException {
+        for (Palette p : PALETTES) {
+            BufferedImage img = new BufferedImage(TEX, TEX, BufferedImage.TYPE_INT_ARGB);
+            Random random = new Random(p.id().hashCode());
+            for (int i = 0; i < CUBES.size(); i++) {
+                Cube c = CUBES.get(i);
+                int base = switch (c.part()) {
+                    case "trim" -> p.trim();
+                    case "accent" -> p.accent();
+                    default -> p.metal();
+                };
+                paintBox(img, uv[i][0], uv[i][1], c.sx(), c.sy(), c.sz(), base, random, c.part().equals("accent"));
+            }
+            ImageIO.write(img, "png", file(ASSETS.resolve("textures/armor/" + p.id() + ".png")));
+        }
+    }
+
+    static void paintBox(BufferedImage img, int u, int v, int w, int h, int d, int base, Random random, boolean gem) {
+        // faces: top, bottom, east, front(north), west, back
+        face(img, u + d, v, w, d, shade(base, 1.15), random, false);
+        face(img, u + d + w, v, w, d, shade(base, 0.7), random, false);
+        face(img, u, v + d, d, h, shade(base, 0.9), random, false);
+        face(img, u + d, v + d, w, h, base, random, gem);
+        face(img, u + d + w, v + d, d, h, shade(base, 0.9), random, false);
+        face(img, u + 2 * d + w, v + d, w, h, shade(base, 0.8), random, false);
+    }
+
+    static void face(BufferedImage img, int x, int y, int w, int h, int color, Random random, boolean gem) {
+        for (int i = 0; i < w; i++) {
+            for (int j = 0; j < h; j++) {
+                double grad = 1.12 - 0.25 * j / Math.max(1, h - 1);
+                double noise = 0.94 + random.nextDouble() * 0.1;
+                int c = shade(color, grad * noise);
+                boolean edge = i == 0 || j == 0 || i == w - 1 || j == h - 1;
+                if (edge && w > 2 && h > 2) {
+                    c = shade(color, 0.62);
+                }
+                if (j == 1 && i > 0 && i < w - 1 && h > 3) {
+                    c = shade(color, 1.35); // shine line
+                }
+                set(img, x + i, y + j, c);
+            }
+        }
+        if (gem && w >= 2 && h >= 2) {
+            int cx = x + w / 2, cy = y + h / 2;
+            set(img, cx, cy, 0xFFFFFF);
+            set(img, cx - 1, cy, shade(color, 1.4));
+            set(img, cx, cy - 1, shade(color, 1.4));
+        }
+    }
+
+    // ------------------------------------------------------------------ items (16x16)
+
+    static void writeItems() throws IOException {
+        // urn: grayscale body (tinted with the Cosmo color) + golden overlay
+        BufferedImage urn = img16();
+        BufferedImage urnOverlay = img16();
+        for (int x = 2; x <= 13; x++) {
+            for (int y = 5; y <= 14; y++) {
+                int g = (int) (150 + 90 * (1 - (y - 5) / 9.0));
+                set(urn, x, y, gray(x == 2 || x == 13 || y == 14 ? g - 70 : g));
+            }
+        }
+        for (int x = 1; x <= 14; x++) { // lid
+            for (int y = 2; y <= 4; y++) {
+                set(urn, x, y, gray(y == 2 ? 235 : 200));
+            }
+        }
+        for (int x = 1; x <= 14; x++) {
+            set(urnOverlay, x, 4, 0xE8C766);
+            set(urnOverlay, x, 2, 0xFFE08A);
+        }
+        for (int x = 2; x <= 13; x++) {
+            set(urnOverlay, x, 14, 0xB88A1E);
+        }
+        for (int y = 6; y <= 12; y++) {
+            set(urnOverlay, 7, y, 0xE8C766);
+            set(urnOverlay, 8, y, 0xFFE08A);
+        }
+        for (int x = 5; x <= 10; x++) {
+            set(urnOverlay, x, 9, 0xE8C766);
+        }
+        set(urnOverlay, 7, 9, 0xFFFFFF);
+        set(urnOverlay, 8, 9, 0xFFFFFF);
+        save(urn, "item/urn");
+        save(urnOverlay, "item/urn_overlay");
+
+        // destiny stone: purple faceted gem
+        BufferedImage stone = img16();
+        for (int x = 0; x < 16; x++) {
+            for (int y = 0; y < 16; y++) {
+                double dx = (x - 7.5) / 6.0, dy = (y - 7.5) / 7.0;
+                if (Math.abs(dx) + Math.abs(dy) <= 1.0) {
+                    double light = 1.2 - (x + y) / 30.0;
+                    int c = shade(0x9B4DFF, light);
+                    if (Math.abs(dx) + Math.abs(dy) > 0.85) {
+                        c = 0x3A1470;
+                    }
+                    set(stone, x, y, c);
+                }
+            }
+        }
+        set(stone, 6, 4, 0xFFFFFF);
+        set(stone, 5, 5, 0xF0D8FF);
+        set(stone, 7, 5, 0xF0D8FF);
+        save(stone, "item/destiny_stone");
+
+        // cloth pieces (grayscale, tinted)
+        BufferedImage helmet = img16();
+        rect(helmet, 2, 6, 13, 8, 220);
+        rect(helmet, 7, 2, 8, 6, 245);
+        rect(helmet, 1, 4, 2, 8, 190);
+        rect(helmet, 13, 4, 14, 8, 190);
+        rect(helmet, 4, 9, 11, 10, 160);
+        save(helmet, "item/cloth_helmet");
+
+        BufferedImage chest = img16();
+        rect(chest, 3, 3, 12, 10, 220);
+        rect(chest, 1, 2, 4, 6, 190);
+        rect(chest, 11, 2, 14, 6, 190);
+        rect(chest, 4, 11, 11, 13, 170);
+        rect(chest, 6, 5, 9, 8, 250);
+        save(chest, "item/cloth_chestplate");
+
+        BufferedImage legs = img16();
+        rect(legs, 3, 2, 12, 4, 200);
+        rect(legs, 3, 5, 6, 13, 215);
+        rect(legs, 9, 5, 12, 13, 215);
+        rect(legs, 3, 8, 6, 9, 250);
+        rect(legs, 9, 8, 12, 9, 250);
+        save(legs, "item/cloth_leggings");
+
+        BufferedImage boots = img16();
+        rect(boots, 2, 5, 6, 12, 215);
+        rect(boots, 9, 5, 13, 12, 215);
+        rect(boots, 1, 11, 7, 13, 185);
+        rect(boots, 8, 11, 14, 13, 185);
+        rect(boots, 2, 5, 6, 6, 250);
+        rect(boots, 9, 5, 13, 6, 250);
+        save(boots, "item/cloth_boots");
+    }
+
+    // ------------------------------------------------------------------ Grand Master skin (64x64)
+
+    static void writeMasterSkin() throws IOException {
+        BufferedImage s = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        int robe = 0x1B2340, robeDark = 0x11172C, gold = 0xE8C766, goldDark = 0xB88A1E, red = 0x9A1F2B, skin = 0xD9B08C;
+        // head (0,0) 8x8x8: golden helmet, dark mask on the face
+        box(s, 0, 0, 8, 8, 8, gold);
+        fill(s, 8, 8, 16, 16, 0x202028); // face/mask
+        fill(s, 9, 11, 11, 12, 0xFFFFFF);
+        fill(s, 13, 11, 15, 12, 0xFFFFFF);
+        fill(s, 8, 8, 16, 9, goldDark);
+        fill(s, 11, 8, 13, 10, red);
+        // hat overlay (32,0): crest on top
+        fill(s, 43, 0, 45, 8, gold);
+        fill(s, 40, 8, 48, 9, goldDark);
+        // body (16,16) 8x12x4: robe with gold line and collar
+        box(s, 16, 16, 8, 12, 4, robe);
+        fill(s, 23, 20, 25, 32, gold);
+        fill(s, 20, 20, 28, 22, red);
+        fill(s, 20, 30, 28, 31, goldDark);
+        // jacket overlay (16,32): long robe border
+        fill(s, 20, 44, 28, 48, robeDark);
+        // arms (40,16) and (32,48): sleeves with hands
+        box(s, 40, 16, 4, 12, 4, robe);
+        fill(s, 44, 29, 48, 32, skin);
+        fill(s, 40, 28, 56, 29, gold);
+        box(s, 32, 48, 4, 12, 4, robe);
+        fill(s, 36, 61, 40, 64, skin);
+        fill(s, 32, 60, 48, 61, gold);
+        // legs (0,16) and (16,48): robe
+        box(s, 0, 16, 4, 12, 4, robeDark);
+        fill(s, 0, 30, 16, 32, goldDark);
+        box(s, 16, 48, 4, 12, 4, robeDark);
+        fill(s, 16, 62, 32, 64, goldDark);
+        ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/grand_master.png")));
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    static void box(BufferedImage img, int u, int v, int w, int h, int d, int color) {
+        fill(img, u + d, v, u + d + w * 2, v + d, shade(color, 1.1));
+        fill(img, u, v + d, u + 2 * (w + d), v + d + h, color);
+    }
+
+    static void fill(BufferedImage img, int x0, int y0, int x1, int y1, int color) {
+        for (int x = x0; x < x1; x++) {
+            for (int y = y0; y < y1; y++) {
+                set(img, x, y, color);
+            }
+        }
+    }
+
+    static void rect(BufferedImage img, int x0, int y0, int x1, int y1, int g) {
+        for (int x = x0; x <= x1; x++) {
+            for (int y = y0; y <= y1; y++) {
+                boolean edge = x == x0 || y == y0 || x == x1 || y == y1;
+                set(img, x, y, gray(edge ? g - 80 : g));
+            }
+        }
+    }
+
+    static BufferedImage img16() {
+        return new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+    }
+
+    static int gray(int g) {
+        g = Math.max(0, Math.min(255, g));
+        return (g << 16) | (g << 8) | g;
+    }
+
+    static int shade(int color, double f) {
+        int r = (int) Math.min(255, ((color >> 16) & 0xFF) * f);
+        int g = (int) Math.min(255, ((color >> 8) & 0xFF) * f);
+        int b = (int) Math.min(255, (color & 0xFF) * f);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    static void set(BufferedImage img, int x, int y, int rgb) {
+        if (x >= 0 && y >= 0 && x < img.getWidth() && y < img.getHeight()) {
+            img.setRGB(x, y, 0xFF000000 | rgb);
+        }
+    }
+
+    static void save(BufferedImage img, String name) throws IOException {
+        ImageIO.write(img, "png", file(ASSETS.resolve("textures/" + name + ".png")));
+    }
+
+    static File file(Path path) throws IOException {
+        Files.createDirectories(path.getParent());
+        return path.toFile();
+    }
+
+    static void write(Path path, String text) throws IOException {
+        Files.createDirectories(path.getParent());
+        Files.writeString(path, text, StandardCharsets.UTF_8);
+    }
+
+    // ------------------------------------------------------------------ empty structure for game tests
+
+    /** Writes data/cosmocraft/structure/empty.nbt: an 8x20x8 structure with a single air block. */
+    static void writeEmptyStructure() throws IOException {
+        Path path = Path.of("src/main/resources/data/cosmocraft/structure/empty.nbt");
+        Files.createDirectories(path.getParent());
+        try (var out = new java.io.DataOutputStream(new java.util.zip.GZIPOutputStream(Files.newOutputStream(path)))) {
+            out.writeByte(10); // root compound
+            out.writeUTF("");
+            intTag(out, "DataVersion", 3955);
+            intList(out, "size", 8, 20, 8);
+            // palette: [{Name: "minecraft:air"}]
+            out.writeByte(9);
+            out.writeUTF("palette");
+            out.writeByte(10);
+            out.writeInt(1);
+            out.writeByte(8);
+            out.writeUTF("Name");
+            out.writeUTF("minecraft:air");
+            out.writeByte(0);
+            // blocks: [{pos: [0,0,0], state: 0}]
+            out.writeByte(9);
+            out.writeUTF("blocks");
+            out.writeByte(10);
+            out.writeInt(1);
+            intList(out, "pos", 0, 0, 0);
+            intTag(out, "state", 0);
+            out.writeByte(0);
+            // entities: []
+            out.writeByte(9);
+            out.writeUTF("entities");
+            out.writeByte(10);
+            out.writeInt(0);
+            out.writeByte(0); // end root
+        }
+    }
+
+    static void intTag(java.io.DataOutputStream out, String name, int value) throws IOException {
+        out.writeByte(3);
+        out.writeUTF(name);
+        out.writeInt(value);
+    }
+
+    static void intList(java.io.DataOutputStream out, String name, int... values) throws IOException {
+        out.writeByte(9);
+        out.writeUTF(name);
+        out.writeByte(3);
+        out.writeInt(values.length);
+        for (int v : values) {
+            out.writeInt(v);
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        writeEmptyStructure();
+        int[][] uv = packUvs();
+        writeModel(uv);
+        writeArmorTextures(uv);
+        writeItems();
+        writeMasterSkin();
+        List<String> done = new ArrayList<>();
+        done.add("model + " + PALETTES.size() + " armor textures + items + master skin");
+        System.out.println("Generated: " + done);
+        new Color(0); // keep java.desktop loaded
+    }
+}

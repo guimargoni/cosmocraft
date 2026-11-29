@@ -1,0 +1,201 @@
+package com.cosmocraft.core;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.cosmocraft.armor.ArmorTier;
+import com.cosmocraft.technique.TechniqueStats;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Server config with every balancing number of the mod. NeoForge syncs SERVER configs to clients,
+ * so screens can show the same costs and cooldowns the server uses.
+ */
+public final class CosmoConfig {
+    private static final ModConfigSpec.Builder B = new ModConfigSpec.Builder();
+
+    // ---- Cosmo ----
+    public static final ModConfigSpec.DoubleValue COSMO_BASE_MAX;
+    public static final ModConfigSpec.DoubleValue COSMO_MAX_PER_POINT;
+    public static final ModConfigSpec.DoubleValue COSMO_BASE_REGEN;
+    public static final ModConfigSpec.DoubleValue COSMO_REGEN_PER_POINT;
+    public static final ModConfigSpec.DoubleValue COSMO_IDLE_REGEN_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue COSMO_REGEN_WITHOUT_ARMOR;
+
+    // ---- Stamina (Fôlego) ----
+    public static final ModConfigSpec.DoubleValue STAMINA_MAX;
+    public static final ModConfigSpec.DoubleValue STAMINA_REGEN;
+    public static final ModConfigSpec.DoubleValue STAMINA_REGEN_DELAY;
+    public static final ModConfigSpec.DoubleValue DASH_COST;
+    public static final ModConfigSpec.DoubleValue DASH_STRENGTH;
+    public static final ModConfigSpec.DoubleValue COSMO_JUMP_COST;
+    public static final ModConfigSpec.DoubleValue COSMO_JUMP_STRENGTH;
+
+    // ---- Leveling ----
+    public static final ModConfigSpec.IntValue MAX_LEVEL;
+    public static final ModConfigSpec.IntValue POINTS_PER_LEVEL;
+    public static final ModConfigSpec.DoubleValue XP_BASE;
+    public static final ModConfigSpec.DoubleValue XP_EXPONENT;
+    public static final ModConfigSpec.DoubleValue XP_PER_MOB_HEALTH;
+    public static final ModConfigSpec.DoubleValue XP_MOD_MOB_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue XP_BOSS_MULTIPLIER;
+    public static final ModConfigSpec.IntValue XP_MIN_PER_KILL;
+
+    // ---- Attributes ----
+    public static final ModConfigSpec.IntValue MAX_POINTS_PER_ATTRIBUTE;
+    public static final ModConfigSpec.DoubleValue HEALTH_PER_POINT;
+    public static final ModConfigSpec.DoubleValue STRENGTH_PER_POINT;
+    public static final ModConfigSpec.DoubleValue DEFENSE_PER_POINT;
+    public static final ModConfigSpec.DoubleValue SPEED_PER_POINT;
+    public static final ModConfigSpec.DoubleValue COSMO_DAMAGE_PER_POINT;
+    public static final ModConfigSpec.DoubleValue COSMO_RESIST_PER_POINT;
+    public static final ModConfigSpec.DoubleValue COSMO_RESIST_CAP;
+
+    // ---- Armor tier bonuses ----
+    public static final Map<ArmorTier, TierBonus> TIER_BONUS = new HashMap<>();
+
+    public record TierBonus(ModConfigSpec.DoubleValue health, ModConfigSpec.DoubleValue defense,
+                            ModConfigSpec.DoubleValue strength, ModConfigSpec.DoubleValue cosmo,
+                            ModConfigSpec.DoubleValue speed, ModConfigSpec.DoubleValue cosmoDamage) {}
+
+    // ---- Techniques ----
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> UNLOCK_COSTS;
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> MASTERY_USES;
+    public static final ModConfigSpec.DoubleValue MASTERY_DAMAGE_BONUS;
+    public static final ModConfigSpec.DoubleValue MASTERY_COOLDOWN_REDUCTION;
+    public static final ModConfigSpec.DoubleValue TECHNIQUE_DAMAGE_MULTIPLIER;
+    public static final ModConfigSpec.DoubleValue TECHNIQUE_COOLDOWN_MULTIPLIER;
+    public static final Map<String, TechniqueValues> TECHNIQUES = new HashMap<>();
+
+    public record TechniqueValues(ModConfigSpec.DoubleValue cost, ModConfigSpec.DoubleValue cooldown,
+                                  ModConfigSpec.DoubleValue damage) {}
+
+    // ---- Roulette ----
+    public static final ModConfigSpec.IntValue ROULETTE_BRONZE_WEIGHT;
+    public static final ModConfigSpec.IntValue ROULETTE_SILVER_WEIGHT;
+    public static final ModConfigSpec.IntValue ROULETTE_GOLD_WEIGHT;
+    public static final ModConfigSpec.IntValue PITY_REROLLS;
+    public static final ModConfigSpec.BooleanValue ANNOUNCE_GOLD;
+
+    // ---- World and effects ----
+    public static final ModConfigSpec.BooleanValue SPAWN_MASTER_ON_FIRST_JOIN;
+    public static final ModConfigSpec.BooleanValue ULTIMATE_SLOW_MOTION;
+    public static final ModConfigSpec.DoubleValue SLOW_MOTION_TICK_RATE;
+    public static final ModConfigSpec.IntValue SLOW_MOTION_TICKS;
+    public static final ModConfigSpec.IntValue HIT_STOP_TICKS;
+
+    public static final ModConfigSpec SPEC;
+
+    static {
+        B.comment("Cosmo bar: spent by techniques").push("cosmo");
+        COSMO_BASE_MAX = B.defineInRange("baseMax", 100.0, 1, 100000);
+        COSMO_MAX_PER_POINT = B.comment("Max Cosmo gained per point in the Max Cosmo attribute").defineInRange("maxPerPoint", 12.0, 0, 10000);
+        COSMO_BASE_REGEN = B.comment("Cosmo per second").defineInRange("baseRegen", 3.0, 0, 10000);
+        COSMO_REGEN_PER_POINT = B.defineInRange("regenPerPoint", 0.6, 0, 10000);
+        COSMO_IDLE_REGEN_MULTIPLIER = B.comment("Regen multiplier while standing still").defineInRange("idleRegenMultiplier", 2.0, 1, 100);
+        COSMO_REGEN_WITHOUT_ARMOR = B.comment("Regen multiplier without the armor equipped").defineInRange("regenWithoutArmor", 0.5, 0, 10);
+        B.pop();
+
+        B.comment("Stamina (Fôlego): spent by dash and Cosmo jump").push("stamina");
+        STAMINA_MAX = B.defineInRange("max", 100.0, 1, 10000);
+        STAMINA_REGEN = B.comment("Stamina per second").defineInRange("regen", 35.0, 0, 10000);
+        STAMINA_REGEN_DELAY = B.comment("Seconds without regen after spending stamina").defineInRange("regenDelay", 0.6, 0, 60);
+        DASH_COST = B.defineInRange("dashCost", 30.0, 0, 10000);
+        DASH_STRENGTH = B.defineInRange("dashStrength", 1.5, 0, 10);
+        COSMO_JUMP_COST = B.defineInRange("cosmoJumpCost", 25.0, 0, 10000);
+        COSMO_JUMP_STRENGTH = B.defineInRange("cosmoJumpStrength", 0.72, 0, 10);
+        B.pop();
+
+        B.comment("Levels and experience").push("leveling");
+        MAX_LEVEL = B.defineInRange("maxLevel", 100, 1, 10000);
+        POINTS_PER_LEVEL = B.defineInRange("pointsPerLevel", 3, 0, 1000);
+        XP_BASE = B.comment("XP to go from level n to n+1 = base * n^exponent").defineInRange("xpBase", 40.0, 1, 1e9);
+        XP_EXPONENT = B.defineInRange("xpExponent", 1.5, 0, 5);
+        XP_PER_MOB_HEALTH = B.comment("XP per point of max health of a killed vanilla mob").defineInRange("xpPerMobHealth", 0.6, 0, 1000);
+        XP_MOD_MOB_MULTIPLIER = B.comment("Multiplier for Cosmocraft mobs").defineInRange("modMobMultiplier", 3.0, 0, 1000);
+        XP_BOSS_MULTIPLIER = B.comment("Multiplier for bosses").defineInRange("bossMultiplier", 10.0, 0, 1000);
+        XP_MIN_PER_KILL = B.defineInRange("minXpPerKill", 1, 0, 100000);
+        B.pop();
+
+        B.comment("Attributes bought with points").push("attributes");
+        MAX_POINTS_PER_ATTRIBUTE = B.defineInRange("maxPointsPerAttribute", 50, 1, 10000);
+        HEALTH_PER_POINT = B.comment("Max health per point (2 = one heart)").defineInRange("healthPerPoint", 1.0, 0, 100);
+        STRENGTH_PER_POINT = B.comment("Melee damage per point").defineInRange("strengthPerPoint", 0.25, 0, 100);
+        DEFENSE_PER_POINT = B.comment("Armor points per point").defineInRange("defensePerPoint", 0.4, 0, 100);
+        SPEED_PER_POINT = B.comment("Movement speed fraction per point (0.006 = +0.6%)").defineInRange("speedPerPoint", 0.006, 0, 1);
+        COSMO_DAMAGE_PER_POINT = B.comment("Technique damage fraction per point").defineInRange("cosmoDamagePerPoint", 0.03, 0, 10);
+        COSMO_RESIST_PER_POINT = B.comment("Technique damage reduction fraction per point").defineInRange("cosmoResistPerPoint", 0.015, 0, 1);
+        COSMO_RESIST_CAP = B.defineInRange("cosmoResistCap", 0.6, 0, 1);
+        B.pop();
+
+        B.comment("Bonus given by the equipped armor, by tier").push("armorTiers");
+        tier(ArmorTier.BRONZE, 4, 3, 1, 20, 0.02, 0.0);
+        tier(ArmorTier.SILVER, 8, 6, 2.5, 60, 0.04, 0.15);
+        tier(ArmorTier.GOLD, 14, 10, 5, 140, 0.07, 0.35);
+        B.pop();
+
+        B.comment("Techniques").push("techniques");
+        UNLOCK_COSTS = B.comment("Points to unlock T1..T5").defineList("unlockCosts", List.of(0, 2, 3, 4, 6), () -> 0, o -> o instanceof Integer i && i >= 0);
+        MASTERY_USES = B.comment("Total uses needed for mastery levels 2..5").defineList("masteryUses", List.of(15, 50, 120, 250), () -> 0, o -> o instanceof Integer i && i >= 0);
+        MASTERY_DAMAGE_BONUS = B.comment("Damage bonus per mastery level above 1").defineInRange("masteryDamageBonus", 0.06, 0, 10);
+        MASTERY_COOLDOWN_REDUCTION = B.comment("Cooldown reduction per mastery level above 1").defineInRange("masteryCooldownReduction", 0.04, 0, 0.2);
+        TECHNIQUE_DAMAGE_MULTIPLIER = B.comment("Global multiplier for all technique damage").defineInRange("damageMultiplier", 1.0, 0, 100);
+        TECHNIQUE_COOLDOWN_MULTIPLIER = B.comment("Global multiplier for all cooldowns").defineInRange("cooldownMultiplier", 1.0, 0, 100);
+        TechniqueStats.DEFAULTS.forEach((id, d) -> {
+            B.push(id);
+            TECHNIQUES.put(id, new TechniqueValues(
+                    B.defineInRange("cost", d.cost(), 0, 100000),
+                    B.comment("Seconds").defineInRange("cooldown", d.cooldown(), 0, 100000),
+                    B.defineInRange("damage", d.damage(), 0, 100000)));
+            B.pop();
+        });
+        B.pop();
+
+        B.comment("Armor roulette (gacha). Weights of tiers that have no armor yet are ignored").push("roulette");
+        ROULETTE_BRONZE_WEIGHT = B.defineInRange("bronzeWeight", 70, 0, 100000);
+        ROULETTE_SILVER_WEIGHT = B.defineInRange("silverWeight", 25, 0, 100000);
+        ROULETTE_GOLD_WEIGHT = B.defineInRange("goldWeight", 5, 0, 100000);
+        PITY_REROLLS = B.comment("Rerolls without Gold before the next one is a guaranteed Gold (0 = off)").defineInRange("pityRerolls", 10, 0, 1000);
+        ANNOUNCE_GOLD = B.comment("Announce Gold armors in chat with a light beam").define("announceGold", true);
+        B.pop();
+
+        B.push("world");
+        SPAWN_MASTER_ON_FIRST_JOIN = B.comment("Spawn the Grand Master near a player without armor on first join (until the prologue exists)")
+                .define("spawnMasterOnFirstJoin", true);
+        B.pop();
+
+        B.push("effects");
+        ULTIMATE_SLOW_MOTION = B.comment("Real slow motion on ultimates. Only in singleplayer").define("ultimateSlowMotion", true);
+        SLOW_MOTION_TICK_RATE = B.defineInRange("slowMotionTickRate", 8.0, 1, 20);
+        SLOW_MOTION_TICKS = B.comment("Duration in (slowed) ticks").defineInRange("slowMotionTicks", 7, 1, 100);
+        HIT_STOP_TICKS = B.comment("Ticks a target is frozen on strong hits (0 = off)").defineInRange("hitStopTicks", 3, 0, 20);
+        B.pop();
+
+        SPEC = B.build();
+    }
+
+    private CosmoConfig() {}
+
+    private static void tier(ArmorTier tier, double health, double defense, double strength, double cosmo, double speed, double cosmoDamage) {
+        B.push(tier.id());
+        TIER_BONUS.put(tier, new TierBonus(
+                B.defineInRange("health", health, 0, 1000),
+                B.defineInRange("defense", defense, 0, 1000),
+                B.defineInRange("strength", strength, 0, 1000),
+                B.defineInRange("cosmo", cosmo, 0, 100000),
+                B.defineInRange("speed", speed, 0, 1),
+                B.comment("Extra technique damage fraction").defineInRange("cosmoDamage", cosmoDamage, 0, 10)));
+        B.pop();
+    }
+
+    public static TechniqueValues technique(String id) {
+        return TECHNIQUES.get(id);
+    }
+
+    public static int unlockCost(int slot) {
+        List<? extends Integer> costs = UNLOCK_COSTS.get();
+        return slot < costs.size() ? costs.get(slot) : 99;
+    }
+}

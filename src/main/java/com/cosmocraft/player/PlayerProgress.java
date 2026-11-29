@@ -1,0 +1,236 @@
+package com.cosmocraft.player;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.armor.ArmorTier;
+import com.cosmocraft.armor.CosmoArmor;
+import com.cosmocraft.core.CosmoConfig;
+import com.cosmocraft.core.ModRegistries;
+import com.cosmocraft.network.Payloads;
+import com.cosmocraft.network.VfxSender;
+import com.cosmocraft.network.VfxType;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/** Levels, XP, points, attributes and the attribute modifiers they create. Server side. */
+public final class PlayerProgress {
+    private static final ResourceLocation HEALTH_ID = Cosmocraft.id("attribute_health");
+    private static final ResourceLocation STRENGTH_ID = Cosmocraft.id("attribute_strength");
+    private static final ResourceLocation DEFENSE_ID = Cosmocraft.id("attribute_defense");
+    private static final ResourceLocation SPEED_ID = Cosmocraft.id("attribute_speed");
+    private static final ResourceLocation KNOCKBACK_ID = Cosmocraft.id("bull_stance");
+
+    private PlayerProgress() {}
+
+    public static PlayerData data(Player player) {
+        return player.getData(ModRegistries.PLAYER_DATA);
+    }
+
+    // ---------------- sync ----------------
+
+    public static void sync(ServerPlayer player) {
+        PlayerData data = data(player);
+        data.dirty = false;
+        data.urgent = false;
+        data.lastSentCosmo = data.cosmo();
+        PacketDistributor.sendToPlayer(player, new Payloads.SyncData(data.serializeNBT(player.registryAccess())));
+    }
+
+    // ---------------- derived values ----------------
+
+    public static float maxCosmo(PlayerData data) {
+        double max = CosmoConfig.COSMO_BASE_MAX.get() + data.attribute(CosmoAttribute.MAX_COSMO) * CosmoConfig.COSMO_MAX_PER_POINT.get();
+        CosmoArmor armor = data.armor();
+        if (armor != null && data.armorEquipped()) {
+            max += CosmoConfig.TIER_BONUS.get(armor.tier()).cosmo().get();
+        }
+        return (float) max;
+    }
+
+    public static float cosmoRegenPerSecond(PlayerData data) {
+        return (float) (CosmoConfig.COSMO_BASE_REGEN.get() + data.attribute(CosmoAttribute.COSMO_REGEN) * CosmoConfig.COSMO_REGEN_PER_POINT.get());
+    }
+
+    /** Technique damage multiplier from the Cosmo Damage attribute and the armor tier. */
+    public static double cosmoDamageMultiplier(PlayerData data) {
+        double mult = 1 + data.attribute(CosmoAttribute.COSMO_DAMAGE) * CosmoConfig.COSMO_DAMAGE_PER_POINT.get();
+        CosmoArmor armor = data.armor();
+        if (armor != null && data.armorEquipped()) {
+            mult += CosmoConfig.TIER_BONUS.get(armor.tier()).cosmoDamage().get();
+        }
+        return mult;
+    }
+
+    /** Fraction of technique damage ignored. */
+    public static double cosmoResistance(PlayerData data) {
+        return Math.min(CosmoConfig.COSMO_RESIST_CAP.get(), data.attribute(CosmoAttribute.COSMO_RESISTANCE) * CosmoConfig.COSMO_RESIST_PER_POINT.get());
+    }
+
+    public static long xpForNextLevel(int level) {
+        return Math.max(1, Math.round(CosmoConfig.XP_BASE.get() * Math.pow(level, CosmoConfig.XP_EXPONENT.get())));
+    }
+
+    // ---------------- XP and levels ----------------
+
+    public static void addXp(ServerPlayer player, long amount) {
+        if (amount <= 0) {
+            return;
+        }
+        PlayerData data = data(player);
+        int maxLevel = CosmoConfig.MAX_LEVEL.get();
+        if (data.level() >= maxLevel) {
+            return;
+        }
+        long xp = data.xp() + amount;
+        int levelsGained = 0;
+        while (data.level() + levelsGained < maxLevel && xp >= xpForNextLevel(data.level() + levelsGained)) {
+            xp -= xpForNextLevel(data.level() + levelsGained);
+            levelsGained++;
+        }
+        data.setXp(data.level() + levelsGained >= maxLevel ? 0 : xp);
+        if (levelsGained > 0) {
+            setLevel(player, data.level() + levelsGained, true);
+        }
+    }
+
+    /** Sets the level, giving the points of the levels gained (or taking them back when lowering). */
+    public static void setLevel(ServerPlayer player, int newLevel, boolean celebrate) {
+        PlayerData data = data(player);
+        newLevel = Math.max(1, Math.min(CosmoConfig.MAX_LEVEL.get(), newLevel));
+        int diff = newLevel - data.level();
+        data.setLevel(newLevel);
+        data.setPoints(data.points() + diff * CosmoConfig.POINTS_PER_LEVEL.get());
+        if (diff > 0 && celebrate) {
+            CosmoArmor armor = data.armor();
+            int color = armor != null ? armor.color() : 0xFFE08A;
+            VfxSender.of(VfxType.LEVEL_UP).entity(player).color(color).duration(40).send(player.serverLevel());
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 0.8f);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8f, 1.4f);
+            player.displayClientMessage(Component.translatable("message.cosmocraft.level_up", newLevel,
+                    diff * CosmoConfig.POINTS_PER_LEVEL.get()).withStyle(ChatFormatting.GOLD), false);
+            player.setHealth(player.getMaxHealth());
+            data.setCosmo(maxCosmo(data));
+        }
+        applyModifiers(player);
+    }
+
+    // ---------------- points ----------------
+
+    public static void spendPoint(ServerPlayer player, int attributeIndex) {
+        if (attributeIndex < 0 || attributeIndex >= CosmoAttribute.VALUES.length) {
+            return;
+        }
+        PlayerData data = data(player);
+        CosmoAttribute attribute = CosmoAttribute.VALUES[attributeIndex];
+        if (data.points() <= 0 || data.attribute(attribute) >= CosmoConfig.MAX_POINTS_PER_ATTRIBUTE.get()) {
+            return;
+        }
+        data.setPoints(data.points() - 1);
+        data.setAttribute(attribute, data.attribute(attribute) + 1);
+        applyModifiers(player);
+        player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1.4f);
+    }
+
+    public static void unlockTechnique(ServerPlayer player, int slot) {
+        PlayerData data = data(player);
+        CosmoArmor armor = data.armor();
+        if (armor == null || slot < 0 || slot > 4 || data.isUnlocked(armor.id(), slot)) {
+            return;
+        }
+        int cost = CosmoConfig.unlockCost(slot);
+        if (data.points() < cost) {
+            player.displayClientMessage(Component.translatable("message.cosmocraft.not_enough_points", cost).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        data.setPoints(data.points() - cost);
+        data.unlock(armor.id(), slot);
+        player.playNotifySound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 1.2f);
+        player.displayClientMessage(Component.translatable("message.cosmocraft.technique_unlocked",
+                Component.translatable("technique.cosmocraft." + armor.techniques().get(slot))).withStyle(ChatFormatting.AQUA), false);
+    }
+
+    /** Points spent on technique unlocks of an armor (used when giving points back on reroll). */
+    public static int pointsInTechniques(PlayerData data, String armorId) {
+        int sum = 0;
+        int mask = data.unlockedMask(armorId);
+        for (int slot = 0; slot < 5; slot++) {
+            if ((mask & (1 << slot)) != 0) {
+                sum += CosmoConfig.unlockCost(slot);
+            }
+        }
+        return sum;
+    }
+
+    /** Gives back every point spent in attributes and in techniques of every armor. */
+    public static void refundAllPoints(ServerPlayer player) {
+        PlayerData data = data(player);
+        int refund = data.spentAttributePoints();
+        for (CosmoAttribute attribute : CosmoAttribute.VALUES) {
+            data.setAttribute(attribute, 0);
+        }
+        for (String armorId : data.collection()) {
+            refund += pointsInTechniques(data, armorId);
+            data.resetUnlocks(armorId);
+        }
+        data.setPoints(data.points() + refund);
+        applyModifiers(player);
+    }
+
+    // ---------------- attribute modifiers ----------------
+
+    /** Re-applies every modifier from attributes, armor tier and buffs. Call after any change. */
+    public static void applyModifiers(ServerPlayer player) {
+        PlayerData data = data(player);
+        CosmoArmor armor = data.equippedArmor();
+        CosmoConfig.TierBonus tier = armor != null ? CosmoConfig.TIER_BONUS.get(armor.tier()) : null;
+
+        double health = data.attribute(CosmoAttribute.HEALTH) * CosmoConfig.HEALTH_PER_POINT.get() + (tier != null ? tier.health().get() : 0);
+        double strength = data.attribute(CosmoAttribute.STRENGTH) * CosmoConfig.STRENGTH_PER_POINT.get() + (tier != null ? tier.strength().get() : 0);
+        double defense = data.attribute(CosmoAttribute.DEFENSE) * CosmoConfig.DEFENSE_PER_POINT.get() + (tier != null ? tier.defense().get() : 0);
+        double speed = data.attribute(CosmoAttribute.SPEED) * CosmoConfig.SPEED_PER_POINT.get() + (tier != null ? tier.speed().get() : 0);
+
+        set(player, Attributes.MAX_HEALTH, HEALTH_ID, health, AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.ATTACK_DAMAGE, STRENGTH_ID, strength, AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.ARMOR, DEFENSE_ID, defense, AttributeModifier.Operation.ADD_VALUE);
+        set(player, Attributes.MOVEMENT_SPEED, SPEED_ID, speed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        boolean stance = data.hasBuff(Buff.BULL_STANCE, player.level().getGameTime());
+        set(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_ID, stance ? 1.0 : 0.0, AttributeModifier.Operation.ADD_VALUE);
+
+        if (player.getHealth() > player.getMaxHealth()) {
+            player.setHealth(player.getMaxHealth());
+        }
+        float max = maxCosmo(data);
+        if (data.cosmo() > max) {
+            data.setCosmo(max);
+        }
+        data.dirty = true;
+    }
+
+    private static void set(ServerPlayer player, Holder<Attribute> attribute, ResourceLocation id, double amount, AttributeModifier.Operation op) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        if (amount == 0) {
+            instance.removeModifier(id);
+        } else {
+            instance.addOrUpdateTransientModifier(new AttributeModifier(id, amount, op));
+        }
+    }
+
+    /** Tier helper for messages. */
+    public static Component tierName(ArmorTier tier) {
+        return Component.translatable(tier.translationKey()).withStyle(tier.formatting());
+    }
+}

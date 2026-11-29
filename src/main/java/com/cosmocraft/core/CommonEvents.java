@@ -1,0 +1,231 @@
+package com.cosmocraft.core;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.armor.ArmorManager;
+import com.cosmocraft.armor.ClothArmorItem;
+import com.cosmocraft.cosmo.CosmoTicker;
+import com.cosmocraft.entity.MasterEntity;
+import com.cosmocraft.network.VfxSender;
+import com.cosmocraft.network.VfxType;
+import com.cosmocraft.player.Buff;
+import com.cosmocraft.player.PlayerData;
+import com.cosmocraft.player.PlayerProgress;
+import com.cosmocraft.technique.TechniqueManager;
+import com.cosmocraft.technique.impl.PhoenixRebirth;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/** Game events of the mod (server logic). */
+@EventBusSubscriber(modid = Cosmocraft.MODID)
+public final class CommonEvents {
+    private CommonEvents() {}
+
+    // ---------------- ticks ----------------
+
+    @SubscribeEvent
+    static void onServerTick(ServerTickEvent.Post event) {
+        ServerScheduler.tick();
+    }
+
+    @SubscribeEvent
+    static void onServerStopped(ServerStoppedEvent event) {
+        ServerScheduler.clear();
+    }
+
+    @SubscribeEvent
+    static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            CosmoTicker.tick(player);
+            if (player.tickCount % 10 == 0) {
+                ArmorManager.validate(player);
+            }
+        }
+    }
+
+    // ---------------- login, respawn ----------------
+
+    @SubscribeEvent
+    static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        PlayerData data = PlayerProgress.data(player);
+        PlayerProgress.applyModifiers(player);
+        PlayerProgress.sync(player);
+        if (!data.greeted()) {
+            data.setGreeted(true);
+            data.setCosmo(PlayerProgress.maxCosmo(data));
+            player.sendSystemMessage(Component.translatable("message.cosmocraft.welcome").withStyle(ChatFormatting.GOLD));
+            if (!data.hasArmor()) {
+                player.sendSystemMessage(Component.translatable("message.cosmocraft.welcome_master").withStyle(ChatFormatting.YELLOW));
+                if (CosmoConfig.SPAWN_MASTER_ON_FIRST_JOIN.get()) {
+                    ServerScheduler.later(40, () -> spawnMasterNear(player));
+                }
+            }
+        }
+    }
+
+    /** Places the Grand Master in front of the player if there is none around. */
+    public static void spawnMasterNear(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        if (!level.getEntitiesOfClass(MasterEntity.class, player.getBoundingBox().inflate(48)).isEmpty()) {
+            return;
+        }
+        Vec3 look = player.getLookAngle();
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
+        Vec3 at = player.position().add(flat.scale(4));
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
+        MasterEntity master = ModRegistries.MASTER.get().spawn(level, BlockPos.containing(at.x, y, at.z), MobSpawnType.EVENT);
+        if (master != null) {
+            master.lookAt(player, 180, 180);
+            VfxSender.of(VfxType.LIGHT_PILLAR).pos(master.position()).color(0xFFD54A).duration(40).send(level);
+            VfxSender.of(VfxType.TELEPORT).pos(master.position().add(0, 1, 0)).color(0xFFD54A).send(level);
+        }
+    }
+
+    @SubscribeEvent
+    static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PlayerData data = PlayerProgress.data(player);
+            data.setArmorEquipped(false);
+            data.setCosmo(PlayerProgress.maxCosmo(data) * 0.5f);
+            PlayerProgress.applyModifiers(player);
+            player.setHealth(player.getMaxHealth());
+            PlayerProgress.sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            PlayerProgress.applyModifiers(player);
+            PlayerProgress.sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        TechniqueManager.clear(event.getEntity().getUUID());
+    }
+
+    // ---------------- death, XP, drops ----------------
+
+    @SubscribeEvent
+    static void onDeath(LivingDeathEvent event) {
+        LivingEntity dead = event.getEntity();
+        if (dead.level().isClientSide) {
+            return;
+        }
+        if (dead instanceof ServerPlayer player && PhoenixRebirth.tryRevive(player)) {
+            event.setCanceled(true);
+            return;
+        }
+        if (event.getSource().getEntity() instanceof ServerPlayer killer && !(dead instanceof Player) && killer != dead) {
+            long xp = xpFor(dead);
+            PlayerProgress.addXp(killer, xp);
+            killer.displayClientMessage(Component.translatable("message.cosmocraft.xp_gain", xp).withStyle(ChatFormatting.AQUA), true);
+        }
+    }
+
+    private static long xpFor(LivingEntity entity) {
+        double xp = entity.getMaxHealth() * CosmoConfig.XP_PER_MOB_HEALTH.get();
+        if (Cosmocraft.MODID.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace())) {
+            xp *= CosmoConfig.XP_MOD_MOB_MULTIPLIER.get();
+        }
+        if (entity.getType().is(Tags.EntityTypes.BOSSES)) {
+            xp *= CosmoConfig.XP_BOSS_MULTIPLIER.get();
+        }
+        return Math.max(CosmoConfig.XP_MIN_PER_KILL.get(), Math.round(xp));
+    }
+
+    @SubscribeEvent
+    static void onDrops(LivingDropsEvent event) {
+        event.getDrops().removeIf(item -> item.getItem().getItem() instanceof ClothArmorItem);
+    }
+
+    // ---------------- damage ----------------
+
+    @SubscribeEvent
+    static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        DamageSource source = event.getSource();
+        boolean cosmo = source.is(ModRegistries.COSMO_DAMAGE);
+
+        // attacker buffs apply to melee and other damage (techniques already include them)
+        if (!cosmo && source.getEntity() instanceof ServerPlayer attacker && source.getDirectEntity() == attacker) {
+            event.setAmount((float) (event.getAmount() * TechniqueManager.buffDamageMultiplier(attacker, PlayerProgress.data(attacker))));
+        }
+
+        if (target instanceof ServerPlayer player) {
+            PlayerData data = PlayerProgress.data(player);
+            long now = player.level().getGameTime();
+            float amount = event.getAmount();
+            if (cosmo) {
+                amount *= (float) (1 - PlayerProgress.cosmoResistance(data));
+            }
+            if (data.hasBuff(Buff.REFLECT_SHIELD, now)) {
+                amount *= 0.4f;
+            }
+            if (data.hasBuff(Buff.BULL_STANCE, now)) {
+                amount *= 0.5f;
+            }
+            if (data.hasBuff(Buff.DRAGON_AWAKENING, now)) {
+                amount *= player.getHealth() < player.getMaxHealth() * 0.5f ? 0.7f : 0.9f;
+            }
+            event.setAmount(amount);
+        }
+    }
+
+    @SubscribeEvent
+    static void onProjectileImpact(ProjectileImpactEvent event) {
+        if (!(event.getRayTraceResult() instanceof EntityHitResult hit) || !(hit.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        Projectile projectile = event.getProjectile();
+        PlayerData data = PlayerProgress.data(player);
+        long now = player.level().getGameTime();
+        if (data.hasBuff(Buff.REFLECT_SHIELD, now)) {
+            event.setCanceled(true);
+            projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1.2));
+            projectile.setOwner(player);
+            projectile.hurtMarked = true;
+            VfxSender.of(VfxType.IMPACT).pos(projectile.position()).color(PlayerProgress.data(player).armor().color()).scale(0.8f).send(player.serverLevel());
+        } else if (data.hasBuff(Buff.ROLLING_DEFENSE, now)) {
+            event.setCanceled(true);
+            VfxSender.of(VfxType.IMPACT).pos(projectile.position()).color(PlayerProgress.data(player).armor().color()).scale(0.6f).send(player.serverLevel());
+            projectile.discard();
+        }
+    }
+
+    // ---------------- commands ----------------
+
+    @SubscribeEvent
+    static void onCommands(RegisterCommandsEvent event) {
+        ModCommands.register(event.getDispatcher());
+    }
+}

@@ -1,0 +1,148 @@
+package com.cosmocraft.technique;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import com.cosmocraft.armor.CosmoArmor;
+import com.cosmocraft.core.CosmoConfig;
+import com.cosmocraft.core.ServerScheduler;
+import com.cosmocraft.player.Buff;
+import com.cosmocraft.player.PlayerData;
+import com.cosmocraft.player.PlayerProgress;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+
+/** Casting techniques on the server: checks, Cosmo cost, cooldowns, mastery and the windup. */
+public final class TechniqueManager {
+    /** Players in the middle of a windup, with the game time when it ends. */
+    private static final Map<UUID, Long> CASTING = new HashMap<>();
+
+    private TechniqueManager() {}
+
+    public static void tryUse(ServerPlayer player, int slot) {
+        if (!player.isAlive() || player.isSpectator()) {
+            return;
+        }
+        PlayerData data = PlayerProgress.data(player);
+        CosmoArmor armor = data.armor();
+        if (armor == null) {
+            fail(player, "message.cosmocraft.no_armor");
+            return;
+        }
+        if (!data.armorEquipped()) {
+            fail(player, "message.cosmocraft.wear_armor");
+            return;
+        }
+        Technique technique = TechniqueRegistry.of(armor, slot);
+        if (technique == null) {
+            return;
+        }
+        if (!data.isUnlocked(armor.id(), slot)) {
+            fail(player, "message.cosmocraft.technique_locked");
+            return;
+        }
+        if (technique.isPassive()) {
+            player.displayClientMessage(Component.translatable("message.cosmocraft.passive", technique.displayName()).withStyle(ChatFormatting.GOLD), true);
+            return;
+        }
+        long now = player.level().getGameTime();
+        Long castEnd = CASTING.get(player.getUUID());
+        if (castEnd != null && castEnd > now) {
+            return;
+        }
+        if (data.cooldownEnd(technique.id()) > now) {
+            return;
+        }
+        double cost = technique.cost();
+        if (data.cosmo() < cost) {
+            fail(player, "message.cosmocraft.not_enough_cosmo");
+            return;
+        }
+
+        data.setCosmo((float) (data.cosmo() - cost));
+        data.setCooldownEnd(technique.id(), now + technique.windup() + cooldownTicks(technique, data));
+        data.addMasteryUse(technique.id());
+        PlayerProgress.sync(player);
+
+        TechniqueContext ctx = new TechniqueContext(player, player.serverLevel(), data, armor, technique, power(player, data, technique));
+        technique.prepare(ctx);
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS,
+                technique.isUltimate() ? 1.2f : 0.5f, technique.isUltimate() ? 0.7f : 1.6f);
+
+        if (technique.windup() <= 0) {
+            run(ctx);
+        } else {
+            CASTING.put(player.getUUID(), now + technique.windup());
+            ServerScheduler.later(technique.windup(), () -> run(ctx));
+        }
+    }
+
+    private static void run(TechniqueContext ctx) {
+        ServerPlayer player = ctx.player();
+        CASTING.remove(player.getUUID());
+        if (!player.isAlive() || player.isRemoved() || !ctx.data().armorEquipped() || ctx.data().armor() != ctx.armor()) {
+            return;
+        }
+        if (ctx.technique().isUltimate()) {
+            Combat.slowMotion(ctx);
+            player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.7f, 1.3f);
+        }
+        ctx.technique().execute(ctx);
+    }
+
+    private static void fail(ServerPlayer player, String key) {
+        player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.RED), true);
+        player.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.PLAYERS, 0.6f, 0.6f);
+    }
+
+    // ---------------- numbers (also used by the client screens) ----------------
+
+    /** Mastery level 1..5 from the number of uses. */
+    public static int masteryLevel(int uses) {
+        List<? extends Integer> thresholds = CosmoConfig.MASTERY_USES.get();
+        int level = 1;
+        for (int threshold : thresholds) {
+            if (uses >= threshold) {
+                level++;
+            }
+        }
+        return Math.min(level, 1 + thresholds.size());
+    }
+
+    public static int cooldownTicks(Technique technique, PlayerData data) {
+        int mastery = masteryLevel(data.masteryUses(technique.id()));
+        double reduction = (mastery - 1) * CosmoConfig.MASTERY_COOLDOWN_REDUCTION.get();
+        return (int) Math.round(technique.baseCooldownTicks() * Math.max(0.2, 1 - reduction));
+    }
+
+    public static double power(ServerPlayer player, PlayerData data, Technique technique) {
+        int mastery = masteryLevel(data.masteryUses(technique.id()));
+        double power = PlayerProgress.cosmoDamageMultiplier(data)
+                * (1 + (mastery - 1) * CosmoConfig.MASTERY_DAMAGE_BONUS.get())
+                * CosmoConfig.TECHNIQUE_DAMAGE_MULTIPLIER.get();
+        return power * buffDamageMultiplier(player, data);
+    }
+
+    /** Damage multiplier from active buffs, used for techniques and melee. */
+    public static double buffDamageMultiplier(ServerPlayer player, PlayerData data) {
+        long now = player.level().getGameTime();
+        double mult = 1;
+        if (data.hasBuff(Buff.BURNING_COSMO, now)) {
+            mult *= 1.4;
+        }
+        if (data.hasBuff(Buff.DRAGON_AWAKENING, now)) {
+            mult *= player.getHealth() < player.getMaxHealth() * 0.5f ? 1.5 : 1.2;
+        }
+        return mult;
+    }
+
+    public static void clear(UUID player) {
+        CASTING.remove(player);
+    }
+}

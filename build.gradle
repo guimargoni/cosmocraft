@@ -66,6 +66,13 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Development only: scripted singleplayer session that saves screenshots (see ClientAutoTest)
+        clientAutotest {
+            client()
+            systemProperty 'cosmocraft.autotest', 'true'
+            programArguments.addAll '--quickPlaySingleplayer', 'CosmoTest'
+        }
+
         server {
             server()
             programArgument '--nogui'

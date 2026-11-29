@@ -1,0 +1,107 @@
+package com.cosmocraft.armor;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** All armors of the mod. Order here is the order shown in the roulette and in commands. */
+public final class CosmoArmors {
+    private static final Map<String, CosmoArmor> BY_ID = new LinkedHashMap<>();
+
+    public static final CosmoArmor PEGASUS = register(new CosmoArmor("pegasus", ArmorTier.BRONZE, 0x6FCBFF, 0xFFFFFF,
+            Constellation.builder()
+                    .star(0.55f, 0.35f).star(0.85f, 0.33f).star(0.86f, 0.64f).star(0.56f, 0.66f) // great square 0-3
+                    .star(0.42f, 0.73f).star(0.30f, 0.79f).star(0.12f, 0.86f) // neck and head 4-6
+                    .star(0.42f, 0.24f).star(0.28f, 0.17f).star(0.16f, 0.12f) // front leg 7-9
+                    .star(0.38f, 0.44f).star(0.24f, 0.47f).star(0.10f, 0.52f) // front leg 10-12
+                    .path(0, 1, 2, 3, 0).path(3, 4, 5, 6).path(0, 7, 8, 9).path(0, 10, 11, 12)
+                    .build(),
+            List.of("pegasus_meteor", "pegasus_rush", "pegasus_comet", "pegasus_rolling_crash", "pegasus_burning_cosmo"),
+            "seiya"));
+
+    public static final CosmoArmor DRAGON = register(new CosmoArmor("dragon", ArmorTier.BRONZE, 0x2EE88A, 0x9BFFD0,
+            Constellation.builder()
+                    .star(0.12f, 0.88f).star(0.24f, 0.76f).star(0.36f, 0.81f).star(0.46f, 0.66f)
+                    .star(0.40f, 0.50f).star(0.55f, 0.40f).star(0.70f, 0.46f).star(0.80f, 0.31f)
+                    .star(0.70f, 0.18f).star(0.62f, 0.10f).star(0.76f, 0.06f).star(0.84f, 0.15f)
+                    .path(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 8)
+                    .build(),
+            List.of("dragon_rising_dragon", "dragon_shield", "dragon_flying_dragon", "dragon_awakening", "dragon_hundred_dragons"),
+            "shiryu"));
+
+    public static final CosmoArmor CYGNUS = register(new CosmoArmor("cygnus", ArmorTier.BRONZE, 0xCFF4FF, 0x7FD8FF,
+            Constellation.builder()
+                    .star(0.50f, 0.07f).star(0.50f, 0.40f).star(0.50f, 0.63f).star(0.50f, 0.93f)
+                    .star(0.30f, 0.36f).star(0.10f, 0.28f).star(0.70f, 0.44f).star(0.90f, 0.52f)
+                    .path(0, 1, 2, 3).path(1, 4, 5).path(1, 6, 7)
+                    .build(),
+            List.of("cygnus_diamond_dust", "cygnus_aurora_thunder", "cygnus_ice_coffin", "cygnus_ice_hurricane", "cygnus_aurora_execution"),
+            "hyoga"));
+
+    public static final CosmoArmor ANDROMEDA = register(new CosmoArmor("andromeda", ArmorTier.BRONZE, 0xFF6FB5, 0xFFC2E0,
+            Constellation.builder()
+                    .star(0.12f, 0.52f).star(0.34f, 0.46f).star(0.56f, 0.40f).star(0.82f, 0.28f)
+                    .star(0.40f, 0.26f).star(0.46f, 0.10f).star(0.62f, 0.60f).star(0.72f, 0.82f)
+                    .path(0, 1, 2, 3).path(1, 4, 5).path(2, 6, 7)
+                    .build(),
+            List.of("andromeda_nebula_chain", "andromeda_rolling_defense", "andromeda_thunder_wave", "andromeda_chain_net", "andromeda_nebula_storm"),
+            "shun"));
+
+    public static final CosmoArmor PHOENIX = register(new CosmoArmor("phoenix", ArmorTier.BRONZE, 0xFF7A1A, 0xFFD23F,
+            Constellation.builder()
+                    .star(0.50f, 0.50f).star(0.22f, 0.36f).star(0.05f, 0.24f).star(0.78f, 0.36f).star(0.95f, 0.24f)
+                    .star(0.50f, 0.27f).star(0.50f, 0.12f).star(0.38f, 0.76f).star(0.62f, 0.76f).star(0.50f, 0.93f)
+                    .path(2, 1, 0, 3, 4).path(0, 5, 6).path(0, 7, 9, 8, 0)
+                    .build(),
+            List.of("phoenix_phoenix_wing", "phoenix_flaming_rush", "phoenix_phantom_fist", "phoenix_phoenix_flames", "phoenix_rebirth"),
+            "ikki"));
+
+    public static final CosmoArmor ARIES = register(new CosmoArmor("aries", ArmorTier.GOLD, 0xFFD54A, 0xD9B8FF,
+            Constellation.builder()
+                    .star(0.12f, 0.58f).star(0.46f, 0.40f).star(0.70f, 0.42f).star(0.88f, 0.56f)
+                    .path(0, 1, 2, 3)
+                    .build(),
+            List.of("aries_stardust_revolution", "aries_crystal_wall", "aries_teleport", "aries_crystal_net", "aries_starlight_extinction"),
+            "mu"));
+
+    public static final CosmoArmor TAURUS = register(new CosmoArmor("taurus", ArmorTier.GOLD, 0xFFC93C, 0xFFF1B0,
+            Constellation.builder()
+                    .star(0.55f, 0.58f).star(0.45f, 0.63f).star(0.37f, 0.55f).star(0.28f, 0.44f).star(0.10f, 0.12f)
+                    .star(0.62f, 0.48f).star(0.75f, 0.35f).star(0.90f, 0.18f).star(0.80f, 0.82f)
+                    .path(1, 0, 5, 6, 7).path(1, 2, 3, 4).path(1, 8)
+                    .build(),
+            List.of("taurus_great_horn", "taurus_bull_stance", "taurus_bull_charge", "taurus_titans_nova", "taurus_supreme_great_horn"),
+            "aldebaran"));
+
+    public static final CosmoArmor GEMINI = register(new CosmoArmor("gemini", ArmorTier.GOLD, 0xFFDB6E, 0xB58CFF,
+            Constellation.builder()
+                    .star(0.30f, 0.10f).star(0.56f, 0.12f)
+                    .star(0.26f, 0.36f).star(0.21f, 0.62f).star(0.15f, 0.90f)
+                    .star(0.56f, 0.38f).star(0.60f, 0.63f).star(0.66f, 0.90f)
+                    .path(0, 2, 3, 4).path(1, 5, 6, 7).path(2, 5).path(3, 6)
+                    .build(),
+            List.of("gemini_demon_emperor_fist", "gemini_labyrinth", "gemini_another_dimension", "gemini_golden_triangle", "gemini_galaxian_explosion"),
+            "saga"));
+
+    private CosmoArmors() {}
+
+    private static CosmoArmor register(CosmoArmor armor) {
+        BY_ID.put(armor.id(), armor);
+        return armor;
+    }
+
+    /** @return the armor with this id, or {@code null} for an empty or unknown id. */
+    public static CosmoArmor get(String id) {
+        return id == null ? null : BY_ID.get(id);
+    }
+
+    public static List<CosmoArmor> all() {
+        return Collections.unmodifiableList(new ArrayList<>(BY_ID.values()));
+    }
+
+    public static List<CosmoArmor> ofTier(ArmorTier tier) {
+        return BY_ID.values().stream().filter(a -> a.tier() == tier).toList();
+    }
+}

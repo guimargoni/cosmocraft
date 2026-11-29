@@ -1,0 +1,224 @@
+package com.cosmocraft.core;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.armor.ArmorManager;
+import com.cosmocraft.armor.ArmorTier;
+import com.cosmocraft.armor.CosmoArmor;
+import com.cosmocraft.armor.CosmoArmors;
+import com.cosmocraft.armor.Roulette;
+import com.cosmocraft.player.PlayerData;
+import com.cosmocraft.player.PlayerProgress;
+import com.cosmocraft.technique.Technique;
+import com.cosmocraft.technique.TechniqueManager;
+import com.cosmocraft.technique.TechniqueRegistry;
+import com.cosmocraft.technique.impl.PhoenixRebirth;
+import com.mojang.authlib.GameProfile;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * Automated checks run by {@code gradlew runGameTestServer}: every technique of every armor is cast against
+ * a dummy, then the roulette, the reroll and the Phoenix rebirth are exercised.
+ */
+@GameTestHolder(Cosmocraft.MODID)
+@PrefixGameTestTemplate(false)
+public final class SelfTests {
+    private static final String TEMPLATE = "empty";
+    private static final int GAP = 70;
+
+    private SelfTests() {}
+
+    private static FakePlayer player(GameTestHelper helper, String name) {
+        ServerLevel level = helper.getLevel();
+        return FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
+    }
+
+    private static void armorTest(GameTestHelper helper, CosmoArmor armor) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer fp = player(helper, "cosmo_" + armor.id());
+        BlockPos base = helper.absolutePos(new BlockPos(3, 8, 3));
+        Vec3 at = Vec3.atBottomCenterOf(base);
+        fp.moveTo(at.x, at.y, at.z, 0, 0); // facing +Z
+
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        data.resetUnlocks(armor.id());
+        ArmorManager.switchArmor(fp, armor, true);
+        for (int slot = 0; slot < 5; slot++) {
+            data.unlock(armor.id(), slot);
+        }
+        if (!data.armorEquipped()) {
+            helper.fail("armor not equipped: " + armor.id());
+            return;
+        }
+
+        Zombie dummy = EntityType.ZOMBIE.create(level);
+        dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        dummy.setHealth(1000);
+        dummy.setNoAi(true);
+        dummy.setNoGravity(true);
+        dummy.setSilent(true);
+        dummy.moveTo(at.x, at.y, at.z + 2.5, 180, 0);
+        level.addFreshEntity(dummy);
+
+        int errorsBefore = ServerScheduler.errors();
+        Map<String, Float> damage = new LinkedHashMap<>();
+        for (int slot = 0; slot < 5; slot++) {
+            int s = slot;
+            helper.runAfterDelay(1 + slot * GAP, () -> {
+                fp.moveTo(at.x, at.y, at.z, 0, 0);
+                dummy.moveTo(at.x, at.y, at.z + 2.5, 180, 0);
+                dummy.setDeltaMovement(Vec3.ZERO);
+                dummy.setHealth(1000);
+                dummy.clearFire();
+                data.setCosmo(PlayerProgress.maxCosmo(data));
+                Technique technique = TechniqueRegistry.of(armor, s);
+                TechniqueManager.tryUse(fp, s);
+                helper.runAfterDelay(GAP - 5, () -> damage.put(technique.id(), 1000 - dummy.getHealth()));
+            });
+        }
+        helper.runAfterDelay(5 * GAP + 5, () -> {
+            StringBuilder report = new StringBuilder("[SelfTest] ").append(armor.id()).append(':');
+            damage.forEach((id, d) -> report.append(' ').append(id).append('=').append(String.format("%.1f", d)));
+            Cosmocraft.LOGGER.info(report.toString());
+            dummy.discard();
+            if (ServerScheduler.errors() > errorsBefore) {
+                helper.fail("technique task errors for " + armor.id());
+            } else {
+                helper.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void pegasus(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.PEGASUS);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void dragon(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.DRAGON);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void cygnus(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.CYGNUS);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void andromeda(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.ANDROMEDA);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void phoenix(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.PHOENIX);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void aries(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.ARIES);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void taurus(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.TAURUS);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void gemini(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.GEMINI);
+    }
+
+    /** Roulette weights: about 70% Bronze / 5% Gold with the default config (Silver has no armor yet, so it is skipped). */
+    @GameTest(template = TEMPLATE)
+    public static void rouletteOdds(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(42);
+        int gold = 0, total = 20000;
+        for (int i = 0; i < total; i++) {
+            if (Roulette.roll(random, false).tier() == ArmorTier.GOLD) {
+                gold++;
+            }
+        }
+        double rate = gold / (double) total;
+        Cosmocraft.LOGGER.info("[SelfTest] roulette gold rate = {}", rate);
+        // 5 / (70 + 5) = 6.7% because Silver is skipped
+        helper.assertTrue(rate > 0.05 && rate < 0.085, "unexpected gold rate " + rate);
+        helper.assertTrue(Roulette.roll(random, true).tier() == ArmorTier.GOLD, "pity must give Gold");
+        helper.succeed();
+    }
+
+    /** Reroll: level kept, points refunded, new armor starts with T1 only. */
+    @GameTest(template = TEMPLATE)
+    public static void rerollKeepsLevel(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_reroll");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        data.resetUnlocks(CosmoArmors.PEGASUS.id());
+        ArmorManager.switchArmor(fp, CosmoArmors.PEGASUS, true);
+        PlayerProgress.setLevel(fp, 10, false);
+        int points = data.points();
+        PlayerProgress.spendPoint(fp, 0);
+        PlayerProgress.unlockTechnique(fp, 1);
+        helper.assertTrue(data.points() < points, "points were not spent");
+
+        helper.assertTrue(Roulette.reroll(fp), "reroll refused");
+        CosmoArmor rolled = CosmoArmors.get(data.pendingReroll());
+        helper.assertTrue(rolled != null, "no pending reroll");
+        Roulette.choose(fp, true);
+        if (rolled != CosmoArmors.PEGASUS) {
+            helper.assertTrue(data.armor() == rolled, "armor not switched");
+            helper.assertTrue(data.points() == points, "points not refunded: " + data.points() + " vs " + points);
+            helper.assertTrue(data.isUnlocked(rolled.id(), 0) && !data.isUnlocked(rolled.id(), 1), "unlocks wrong");
+        }
+        helper.assertTrue(data.level() == 10, "level changed");
+        helper.assertTrue(data.pendingReroll().isEmpty(), "pending not cleared");
+        helper.succeed();
+    }
+
+    /** Phoenix T5: the death is cancelled once, then the cooldown blocks it. */
+    @GameTest(template = TEMPLATE)
+    public static void phoenixRebirth(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_phoenix_rebirth");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        data.resetUnlocks(CosmoArmors.PHOENIX.id());
+        ArmorManager.switchArmor(fp, CosmoArmors.PHOENIX, true);
+        helper.assertFalse(PhoenixRebirth.tryRevive(fp), "revived without unlocking T5");
+        data.unlock(CosmoArmors.PHOENIX.id(), PhoenixRebirth.SLOT);
+        fp.setHealth(1);
+        helper.assertTrue(PhoenixRebirth.tryRevive(fp), "did not revive");
+        helper.assertTrue(fp.getHealth() > 1, "health not restored");
+        helper.assertFalse(PhoenixRebirth.tryRevive(fp), "revived twice");
+        helper.succeed();
+    }
+
+    /** XP curve and level up points. */
+    @GameTest(template = TEMPLATE)
+    public static void leveling(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_leveling");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        long need = PlayerProgress.xpForNextLevel(1) + PlayerProgress.xpForNextLevel(2);
+        PlayerProgress.addXp(fp, need);
+        helper.assertTrue(data.level() == 3, "expected level 3, got " + data.level());
+        helper.assertTrue(data.points() == 2 * CosmoConfig.POINTS_PER_LEVEL.get(), "wrong points " + data.points());
+        helper.succeed();
+    }
+}
