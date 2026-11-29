@@ -279,6 +279,11 @@ public final class ClientAutoTest {
             }
         }));
         add(80, () -> shot("dungeon_boss_phase3"));
+        add(5, () -> mc.setScreen(new com.cosmocraft.client.screen.DungeonDeathScreen()));
+        add(15, () -> shot("dungeon_death_choice"));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> com.cosmocraft.player.XpPotionItem.dropFor(p, 1260)));
+        add(20, () -> shot("xp_potions_drop"));
         add(5, () -> server(p -> {
             var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
             if (run != null && run.boss != null && p.serverLevel().getEntity(run.boss) instanceof net.minecraft.world.entity.LivingEntity boss) {

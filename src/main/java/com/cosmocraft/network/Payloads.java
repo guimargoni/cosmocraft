@@ -155,6 +155,30 @@ public final class Payloads {
         }
     }
 
+    /** Server -> client: the player died in a dungeon, ask whether to stay or give up. */
+    public record DungeonDeath() implements CustomPacketPayload {
+        public static final DungeonDeath INSTANCE = new DungeonDeath();
+        public static final Type<DungeonDeath> TYPE = typeOf("dungeon_death");
+        public static final StreamCodec<ByteBuf, DungeonDeath> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<DungeonDeath> type() {
+            return TYPE;
+        }
+    }
+
+    /** Client -> server: give up the dungeon and go home. */
+    public record DungeonGiveUp() implements CustomPacketPayload {
+        public static final DungeonGiveUp INSTANCE = new DungeonGiveUp();
+        public static final Type<DungeonGiveUp> TYPE = typeOf("dungeon_give_up");
+        public static final StreamCodec<ByteBuf, DungeonGiveUp> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<DungeonGiveUp> type() {
+            return TYPE;
+        }
+    }
+
     /** "Yes, awaken my Cosmo" in the Grand Master dialog. */
     public record Awaken(int masterId) implements CustomPacketPayload {
         public static final Type<Awaken> TYPE = typeOf("awaken");

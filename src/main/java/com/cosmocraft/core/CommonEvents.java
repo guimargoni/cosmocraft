@@ -183,8 +183,12 @@ public final class CommonEvents {
             com.cosmocraft.quest.QuestManager.onKill(killer, dead);
             com.cosmocraft.economy.Economy.onKill(killer, dead);
             long xp = xpFor(dead);
-            PlayerProgress.addXp(killer, xp);
-            killer.displayClientMessage(Component.translatable("message.cosmocraft.xp_gain", xp).withStyle(ChatFormatting.AQUA), true);
+            if (CosmoConfig.XP_AS_POTIONS.get()) {
+                com.cosmocraft.player.XpPotionItem.dropFor(dead, xp);
+            } else {
+                PlayerProgress.addXp(killer, xp);
+                killer.displayClientMessage(Component.translatable("message.cosmocraft.xp_gain", xp).withStyle(ChatFormatting.AQUA), true);
+            }
         }
     }
 

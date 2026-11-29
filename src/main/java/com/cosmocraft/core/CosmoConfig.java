@@ -42,6 +42,8 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue XP_MOD_MOB_MULTIPLIER;
     public static final ModConfigSpec.DoubleValue XP_BOSS_MULTIPLIER;
     public static final ModConfigSpec.IntValue XP_MIN_PER_KILL;
+    public static final ModConfigSpec.BooleanValue XP_AS_POTIONS;
+    public static final ModConfigSpec.IntValue[] XP_POTION_VALUES = new ModConfigSpec.IntValue[4];
 
     // ---- Attributes ----
     public static final ModConfigSpec.IntValue MAX_POINTS_PER_ATTRIBUTE;
@@ -151,6 +153,12 @@ public final class CosmoConfig {
         XP_MOD_MOB_MULTIPLIER = B.comment("Multiplier for Cosmocraft mobs").defineInRange("modMobMultiplier", 3.0, 0, 1000);
         XP_BOSS_MULTIPLIER = B.comment("Multiplier for bosses").defineInRange("bossMultiplier", 10.0, 0, 1000);
         XP_MIN_PER_KILL = B.defineInRange("minXpPerKill", 1, 0, 100000);
+        XP_AS_POTIONS = B.comment("Killed mobs drop experience potions instead of giving XP directly (like Black Clover Republic)").define("xpAsPotions", true);
+        String[] potionNames = {"minor", "common", "greater", "supreme"};
+        int[] potionXp = {10, 50, 200, 1000};
+        for (int i = 0; i < 4; i++) {
+            XP_POTION_VALUES[i] = B.comment("XP of one " + potionNames[i] + " experience potion").defineInRange("xpPotion_" + potionNames[i], potionXp[i], 1, 10_000_000);
+        }
         B.pop();
 
         B.comment("Attributes bought with points").push("attributes");

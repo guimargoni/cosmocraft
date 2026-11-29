@@ -41,6 +41,10 @@ public final class ShopCatalog {
         // monster drops (bought by the shop)
         add(Category.DROPS, "cosmocraft:star_fragment", 0, 12);
         add(Category.DROPS, "cosmocraft:shadow_fragment", 0, 30);
+        add(Category.DROPS, "cosmocraft:xp_potion_minor", 0, 2);
+        add(Category.DROPS, "cosmocraft:xp_potion_common", 0, 10);
+        add(Category.DROPS, "cosmocraft:xp_potion_greater", 0, 40);
+        add(Category.DROPS, "cosmocraft:xp_potion_supreme", 0, 200);
         add(Category.DROPS, "minecraft:rotten_flesh", 0, 1);
         add(Category.DROPS, "minecraft:bone", 0, 2);
         add(Category.DROPS, "minecraft:string", 0, 2);

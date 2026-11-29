@@ -592,7 +592,19 @@ public final class DungeonManager {
         ServerLevel level = player.server.getLevel(DIMENSION);
         if (run != null && level != null) {
             sendTo(player, run.checkpoint, level);
+            if (run.stage != DungeonRun.Stage.DONE && run.stage != DungeonRun.Stage.TREASURE) {
+                net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, com.cosmocraft.network.Payloads.DungeonDeath.INSTANCE);
+            }
         }
+    }
+
+/** The player gives up after dying: back home, the key used to enter is lost. */
+    public static void giveUp(ServerPlayer player) {
+        if (runOf(player) == null) {
+            return;
+        }
+        leave(player);
+        player.displayClientMessage(Component.translatable("message.cosmocraft.dungeon_gave_up").withStyle(ChatFormatting.GRAY), false);
     }
 
     public static void onLogout(ServerPlayer player) {

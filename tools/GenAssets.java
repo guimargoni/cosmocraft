@@ -485,6 +485,40 @@ public class GenAssets {
         set(core, 7, 6, 0xE0C8FF);
         save(core, "item/dungeon_core");
 
+        // experience potions: a round bottle with a cork, one liquid colour per tier
+        String[] potionNames = {"minor", "common", "greater", "supreme"};
+        int[] potionColors = {0x6BE36B, 0x4FB8FF, 0xB46BFF, 0xFFD54A};
+        for (int t = 0; t < 4; t++) {
+            BufferedImage potion = img16();
+            for (int x = 0; x < 16; x++) {
+                for (int y = 0; y < 16; y++) {
+                    double dx = (x - 7.5) / 5.0, dy = (y - 10.5) / 4.8;
+                    double d = dx * dx + dy * dy;
+                    if (d <= 1) {
+                        int c = d > 0.78 ? 0x2A3440 : y < 8 ? 0xBFD8E8 : shade(potionColors[t], 1.25 - d * 0.5 - (y - 8) * 0.04);
+                        set(potion, x, y, c);
+                    }
+                }
+            }
+            for (int y = 2; y <= 5; y++) {
+                set(potion, 6, y, 0x2A3440);
+                set(potion, 9, y, 0x2A3440);
+                set(potion, 7, y, 0xBFD8E8);
+                set(potion, 8, y, 0xBFD8E8);
+            }
+            for (int x = 6; x <= 9; x++) {
+                set(potion, x, 1, 0x8A5A30);
+                set(potion, x, 2, 0xA8743E);
+            }
+            set(potion, 5, 9, 0xFFFFFF);
+            set(potion, 5, 10, 0xE8F4FF);
+            if (t == 3) {
+                set(potion, 9, 11, 0xFFFFFF);
+                set(potion, 7, 13, 0xFFF6C0);
+            }
+            save(potion, "item/xp_potion_" + potionNames[t]);
+        }
+
         // Cosmo essence: golden flask with glowing content
         BufferedImage essence = img16();
         for (int x = 4; x <= 11; x++) {

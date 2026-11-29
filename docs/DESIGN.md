@@ -96,7 +96,7 @@ O jogador é um novo Cavaleiro que vive os grandes arcos do anime ao lado dos pr
 
 O jogador sobe de nível em combate e gasta pontos em técnicas novas ou em 8 atributos, espelhando o sistema do Black Clover Republic.
 
-- **XP:** vem de matar mobs. Mobs do mod e bosses dão bem mais XP que os vanilla.
+- **XP:** como no Black Clover Republic, matar mobs não dá XP direto: eles soltam **Poções de Experiência** (Menor 10, Comum 50, Maior 200, Suprema 1000 XP, valores na config), somando o XP que o mob vale. Um clique bebe uma na hora (sem tempo de beber), Shift + clique bebe a pilha toda. Dá para guardar, vender na Loja e, no futuro, negociar no Mercado. Mobs do mod e bosses valem bem mais que os vanilla. Quests e dungeons continuam dando XP direto. (Mudança pedida pelo usuário em 29/11/2026.)
 - **Pontos:** cada nível dá pontos para desbloquear técnicas ou subir atributos.
 - **Cosmo:** é o recurso gasto pelas técnicas. Regenera com o tempo, mais rápido parado ou com a Aura ativa.
 
@@ -295,9 +295,9 @@ Poucos inimigos aparecem de dia também, em grupos pequenos nas rotas entre as q
 
 | Mob | Quando e onde | Drops |
 | --- | --- | --- |
-| Soldado renegado | Dia e noite, grupos de 2 ou 3 perto de estradas e vilas | XP, Fragmentos de Estrela (9 formam a primeira chave), materiais de forja |
-| Aprendiz caçador | Dia, perto de ruínas | XP, itens de cura, Fragmentos de Estrela |
-| Cavaleiro Negro | Noite e em ruínas, mais raro | Muito XP, Fragmentos Sombrios, chance de item de Cosmo |
+| Soldado renegado | Dia e noite, grupos de 2 ou 3 perto de estradas e vilas | Poções de XP, Fragmentos de Estrela (9 formam a primeira chave), materiais de forja |
+| Aprendiz caçador | Dia, perto de ruínas | Poções de XP, itens de cura, Fragmentos de Estrela |
+| Cavaleiro Negro | Noite e em ruínas, mais raro | Muitas Poções de XP, Fragmentos Sombrios, chance de item de Cosmo |
 | Marina menor | Litoral | Escamas (materiais do tier marinho) |
 | Espectro menor | Noite, depois do midgame | Essência do Inferno |
 

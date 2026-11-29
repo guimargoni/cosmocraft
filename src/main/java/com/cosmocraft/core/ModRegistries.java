@@ -93,6 +93,10 @@ public final class ModRegistries {
             () -> new com.cosmocraft.economy.EconomyItems.TreasureKey(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> DUNGEON_CORE = ITEMS.register("dungeon_core",
             () -> new com.cosmocraft.economy.EconomyItems.Tooltip("item.cosmocraft.dungeon_core.tooltip", new Item.Properties().rarity(Rarity.EPIC)));
+    /** Experience potions, tiers 0..3 (minor, common, greater, supreme). */
+    public static final List<DeferredItem<com.cosmocraft.player.XpPotionItem>> XP_POTIONS = List.of(
+            xpPotion("xp_potion_minor", 0, Rarity.COMMON), xpPotion("xp_potion_common", 1, Rarity.UNCOMMON),
+            xpPotion("xp_potion_greater", 2, Rarity.RARE), xpPotion("xp_potion_supreme", 3, Rarity.EPIC));
     public static final DeferredItem<Item> COSMO_ESSENCE = ITEMS.register("cosmo_essence",
             () -> new com.cosmocraft.economy.EconomyItems.CosmoEssence(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> SHADOW_FRAGMENT = ITEMS.register("shadow_fragment", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
@@ -166,6 +170,7 @@ public final class ModRegistries {
                 output.accept(new ItemStack(COSMO_ESSENCE.get()));
                 output.accept(new ItemStack(DEATH_QUEEN_KEY.get()));
                 output.accept(new ItemStack(TREASURE_KEY.get()));
+                XP_POTIONS.forEach(p -> output.accept(new ItemStack(p.get(), 64)));
                 output.accept(new ItemStack(DUNGEON_CORE.get()));
                 for (var rarity : com.cosmocraft.economy.Gear.Rarity.values()) {
                     for (var slot : com.cosmocraft.economy.Gear.Slot.values()) {
@@ -179,6 +184,10 @@ public final class ModRegistries {
             }).build());
 
     private ModRegistries() {}
+
+    private static DeferredItem<com.cosmocraft.player.XpPotionItem> xpPotion(String name, int tier, Rarity rarity) {
+        return ITEMS.register(name, () -> new com.cosmocraft.player.XpPotionItem(tier, new Item.Properties().stacksTo(64).rarity(rarity)));
+    }
 
     private static DeferredItem<ClothArmorItem> cloth(String name, ArmorItem.Type type) {
         return ITEMS.register(name, () -> new ClothArmorItem(CLOTH_MATERIAL, type, new Item.Properties().stacksTo(1).fireResistant()));

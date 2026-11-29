@@ -429,5 +429,16 @@
   "message.cosmocraft.black_leader_phase_3": "The Leader is enraged!",
   "cosmocraft.configuration.showMobHealth": "Monster health above them",
   "message.cosmocraft.dungeon_no_skip": "The gates are closed: finish this part first!",
-  "message.cosmocraft.treasure_door_label": "Treasure Room\nUse the Treasure Key"
+  "message.cosmocraft.treasure_door_label": "Treasure Room\nUse the Treasure Key",
+  "item.cosmocraft.xp_potion_minor": "Minor Experience Potion",
+  "item.cosmocraft.xp_potion_common": "Experience Potion",
+  "item.cosmocraft.xp_potion_greater": "Greater Experience Potion",
+  "item.cosmocraft.xp_potion_supreme": "Supreme Experience Potion",
+  "item.cosmocraft.xp_potion.tooltip": "+%s XP",
+  "item.cosmocraft.xp_potion.hint": "Right-click drinks one · Shift + right-click drinks all",
+  "screen.cosmocraft.dungeon_death.title": "You fell on the Island",
+  "screen.cosmocraft.dungeon_death.text": "You are back at the last point of the Island. You can try again or give up and go home. If you give up, the key used to enter is lost.",
+  "screen.cosmocraft.dungeon_death.stay": "Stay on the Island",
+  "screen.cosmocraft.dungeon_death.leave": "Give up and go home",
+  "message.cosmocraft.dungeon_gave_up": "You gave up the Death Queen Island. Come back when you are stronger!"
 }

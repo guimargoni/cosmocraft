@@ -26,6 +26,7 @@ public final class ModNetwork {
         r.playToClient(Payloads.RouletteResult.TYPE, Payloads.RouletteResult.CODEC, (p, c) -> ClientPayloadHandler.rouletteResult(p));
         r.playToClient(Payloads.OpenDialog.TYPE, Payloads.OpenDialog.CODEC, (p, c) -> ClientPayloadHandler.openDialog(p));
         r.playToClient(Payloads.OpenMap.TYPE, Payloads.OpenMap.CODEC, (p, c) -> ClientPayloadHandler.openMap(p));
+        r.playToClient(Payloads.DungeonDeath.TYPE, Payloads.DungeonDeath.CODEC, (p, c) -> ClientPayloadHandler.dungeonDeath());
 
         // client -> server
         r.playToServer(Payloads.UseTechnique.TYPE, Payloads.UseTechnique.CODEC,
@@ -56,6 +57,8 @@ public final class ModNetwork {
         }));
         r.playToServer(Payloads.UnequipGear.TYPE, Payloads.UnequipGear.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.economy.GearManager.unequip(player, p.slot())));
+        r.playToServer(Payloads.DungeonGiveUp.TYPE, Payloads.DungeonGiveUp.CODEC,
+                (p, c) -> server(c, com.cosmocraft.world.dungeon.DungeonManager::giveUp));
         r.playToServer(Payloads.TrackQuest.TYPE, Payloads.TrackQuest.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.quest.QuestManager.track(player, p.questId())));
     }

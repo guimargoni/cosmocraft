@@ -389,4 +389,27 @@ public final class SelfTests {
             helper.succeed();
         });
     }
+
+    /** Experience potions: a click drinks one at once, kills become potions worth about the same XP. */
+    @GameTest(template = TEMPLATE)
+    public static void xpPotions(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_xp_potions");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        var potion = ModRegistries.XP_POTIONS.get(1).get();
+        fp.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(potion, 3));
+        potion.use(helper.getLevel(), fp, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(fp.getMainHandItem().getCount() == 2, "potion not consumed");
+        helper.assertTrue(data.xp() + (data.level() > 1 ? 1 : 0) > 0, "no XP from the potion");
+        Zombie dead = helper.spawn(EntityType.ZOMBIE, new BlockPos(3, 2, 3));
+        com.cosmocraft.player.XpPotionItem.dropFor(dead, 1260);
+        long total = 0;
+        for (var item : helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, dead.getBoundingBox().inflate(3))) {
+            if (item.getItem().getItem() instanceof com.cosmocraft.player.XpPotionItem p) {
+                total += com.cosmocraft.player.XpPotionItem.xpOf(p.tier()) * item.getItem().getCount();
+            }
+        }
+        helper.assertTrue(total >= 1250 && total <= 1270, "potions worth " + total + " instead of 1260");
+        helper.succeed();
+    }
 }
