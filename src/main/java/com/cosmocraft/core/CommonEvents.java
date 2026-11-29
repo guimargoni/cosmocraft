@@ -148,6 +148,22 @@ public final class CommonEvents {
         }
     }
 
+    // ---------------- dungeons: nothing is broken or placed ----------------
+
+    @SubscribeEvent
+    static void onBreak(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+        if (event.getPlayer() != null && !event.getPlayer().isCreative() && com.cosmocraft.world.dungeon.DungeonManager.isInDungeon(event.getPlayer())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    static void onPlace(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
+        if (event.getEntity() instanceof Player player && !player.isCreative() && com.cosmocraft.world.dungeon.DungeonManager.isInDungeon(player)) {
+            event.setCanceled(true);
+        }
+    }
+
     // ---------------- death, XP, drops ----------------
 
     @SubscribeEvent

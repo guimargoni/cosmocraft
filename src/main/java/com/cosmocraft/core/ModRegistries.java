@@ -134,7 +134,7 @@ public final class ModRegistries {
             () -> EntityType.Builder.of(com.cosmocraft.entity.BlackKnight::new, MobCategory.MONSTER).sized(0.6f, 1.95f).clientTrackingRange(10).build("black_knight"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.BlackLeader>> BLACK_LEADER = ENTITIES.register("black_leader",
-            () -> EntityType.Builder.of(com.cosmocraft.entity.BlackLeader::new, MobCategory.MONSTER).sized(0.75f, 2.4f).clientTrackingRange(12).build("black_leader"));
+            () -> EntityType.Builder.of(com.cosmocraft.entity.BlackLeader::new, MobCategory.MONSTER).fireImmune().sized(0.75f, 2.4f).clientTrackingRange(12).build("black_leader"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.DungeonAltarEntity>> DUNGEON_ALTAR = ENTITIES.register("dungeon_altar",
             () -> EntityType.Builder.of(com.cosmocraft.entity.DungeonAltarEntity::new, MobCategory.MISC).sized(1.4f, 1.6f).clientTrackingRange(16).build("dungeon_altar"));
 

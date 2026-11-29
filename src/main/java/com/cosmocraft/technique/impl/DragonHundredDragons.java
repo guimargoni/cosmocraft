@@ -23,6 +23,7 @@ public class DragonHundredDragons extends Technique {
     @Override
     public void execute(TechniqueContext ctx) {
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.DRAGON_ROAR.get(), 1.4f, 0.9f);
+        Fx.sound(ctx, net.minecraft.sounds.SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 0.9f, 0.8f); // the waterfall of Rozan rushing
         ServerScheduler.repeat(0, 4, WAVES, wave -> {
             var player = ctx.player();
             if (!player.isAlive()) {

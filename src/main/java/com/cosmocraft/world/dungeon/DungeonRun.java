@@ -19,6 +19,9 @@ public class DungeonRun {
     public final Set<UUID> players = new HashSet<>();
     public final Map<UUID, GlobalPos> returnTo = new HashMap<>();
     public final Set<UUID> mobs = new HashSet<>();
+    /** Arena center and radius of each mob: thrown out, it is brought back. */
+    public final Map<UUID, BlockPos> mobHome = new HashMap<>();
+    public final Map<UUID, Integer> mobRadius = new HashMap<>();
     public Stage stage = Stage.AWAIT_1;
     public long startTick;
     public long endTick = -1;

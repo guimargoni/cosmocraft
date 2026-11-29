@@ -238,6 +238,19 @@ public final class ClientAutoTest {
         }));
         add(70, () -> shot("dungeon_boss"));
         add(60, () -> shot("dungeon_boss_attack"));
+        // throw the boss off the island: he must come back to the arena
+        add(5, () -> server(p -> {
+            var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
+            var boss = run == null || run.boss == null ? null : p.serverLevel().getEntity(run.boss);
+            if (boss != null) {
+                boss.teleportTo(boss.getX() + 40, boss.getY() - 10, boss.getZ());
+            }
+        }));
+        add(30, () -> server(p -> {
+            var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
+            var boss = run == null || run.boss == null ? null : p.serverLevel().getEntity(run.boss);
+            Cosmocraft.LOGGER.info("[AutoTest] boss after throw: {} (arena {})", boss == null ? null : boss.blockPosition(), run == null ? null : run.at(com.cosmocraft.world.dungeon.IslandBuilder.BOSS));
+        }));
         add(5, () -> server(p -> {
             var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
             if (run != null && run.boss != null && p.serverLevel().getEntity(run.boss) instanceof net.minecraft.world.entity.LivingEntity boss) {

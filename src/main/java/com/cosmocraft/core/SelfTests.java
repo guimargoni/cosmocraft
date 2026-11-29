@@ -358,6 +358,13 @@ public final class SelfTests {
         BlockPos door = origin.offset(com.cosmocraft.world.dungeon.IslandBuilder.TREASURE_DOOR_X, 1, com.cosmocraft.world.dungeon.IslandBuilder.TREASURE.getZ());
         helper.assertTrue(dungeon.getBlockState(door).is(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN), "treasure not sealed");
         com.cosmocraft.world.dungeon.IslandBuilder.openTreasure(dungeon, origin);
+        for (int i = 0; i < 20; i++) {
+            BlockPos spot = com.cosmocraft.world.dungeon.DungeonManager.safeSpot(dungeon, origin.offset(com.cosmocraft.world.dungeon.IslandBuilder.BOSS), 9);
+            helper.assertTrue(dungeon.getBlockState(spot).isAir() && dungeon.getBlockState(spot.above()).isAir(), "boss spot inside a block at " + spot);
+            helper.assertTrue(dungeon.getFluidState(spot.below()).isEmpty() && !dungeon.getBlockState(spot.below()).isAir(), "boss spot without solid floor at " + spot);
+        }
+        helper.assertTrue(dungeon.getBlockState(origin.offset(0, 10, com.cosmocraft.world.dungeon.IslandBuilder.GATE_2_Z)).is(net.minecraft.world.level.block.Blocks.BARRIER), "no barrier above the gate");
+        helper.assertTrue(dungeon.getBlockState(origin.offset(28, 0, com.cosmocraft.world.dungeon.IslandBuilder.GATE_2_Z)).is(net.minecraft.world.level.block.Blocks.BARRIER), "no barrier around the wall");
         helper.assertTrue(dungeon.getBlockState(door).isAir(), "treasure door not open");
         helper.succeed();
     }

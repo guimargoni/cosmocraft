@@ -91,7 +91,24 @@
     "subtitle": "subtitles.cosmocraft.dragon_roar",
     "sounds": [
       {
-        "name": "cosmocraft:dragon_roar"
+        "name": "minecraft:mob/enderdragon/growl1",
+        "pitch": 1.35,
+        "volume": 0.55
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl2",
+        "pitch": 1.35,
+        "volume": 0.55
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl3",
+        "pitch": 1.35,
+        "volume": 0.55
+      },
+      {
+        "name": "minecraft:mob/enderdragon/growl4",
+        "pitch": 1.35,
+        "volume": 0.55
       }
     ]
   },

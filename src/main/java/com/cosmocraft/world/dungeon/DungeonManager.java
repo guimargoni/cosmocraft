@@ -163,6 +163,9 @@ public final class DungeonManager {
                     p.hurt(p.damageSources().fellOutOfWorld(), 4);
                 }
             }
+            if (level.getGameTime() % 5 == 0) {
+                rescueMobs(level, run);
+            }
             step(level, run, players);
             if (run.stage == DungeonRun.Stage.DONE && level.getGameTime() % 20 == 0) {
                 long left = run.endTick + EXIT_SECONDS * 20L - server.overworld().getGameTime();
@@ -256,6 +259,13 @@ public final class DungeonManager {
                     IslandBuilder.gate(level, run.origin, IslandBuilder.GATE_3_Z, false);
                     run.checkpoint = run.at(IslandBuilder.BOSS);
                     announce(players, "message.cosmocraft.dungeon_boss_defeated", 0);
+                    // the key goes straight to every player: it can never be lost in the lava or the void
+                    for (ServerPlayer p : players) {
+                        ItemStack key = new ItemStack(ModRegistries.TREASURE_KEY.get());
+                        if (!p.getInventory().add(key)) {
+                            p.drop(key, false);
+                        }
+                    }
                     players.forEach(p -> p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_treasure_hint").withStyle(ChatFormatting.YELLOW)));
                     run.stage = DungeonRun.Stage.TREASURE;
                 } else if (run.bossBar != null) {
@@ -270,10 +280,63 @@ public final class DungeonManager {
         }
     }
 
+/** Mobs (and the boss) knocked out of their arena or off the island come back to a safe spot inside it. */
+    private static void rescueMobs(ServerLevel level, DungeonRun run) {
+        for (var entry : run.mobHome.entrySet()) {
+            Entity e = level.getEntity(entry.getKey());
+            if (e == null || !e.isAlive()) {
+                continue;
+            }
+            BlockPos home = entry.getValue();
+            int radius = run.mobRadius.getOrDefault(entry.getKey(), 8);
+            double dx = e.getX() - (home.getX() + 0.5), dz = e.getZ() - (home.getZ() + 0.5);
+            boolean out = dx * dx + dz * dz > (radius + 1.5) * (radius + 1.5) || e.getY() < home.getY() - 3 || e.getY() > home.getY() + 20;
+            if (out || e.isInLava()) {
+                BlockPos to = safeSpot(level, home, Math.max(2, radius - 3));
+                e.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+                e.setDeltaMovement(Vec3.ZERO);
+                e.fallDistance = 0;
+                e.clearFire();
+                VfxSender.of(VfxType.TELEPORT).pos(e.position().add(0, 1, 0)).color(0x7A3CFF).send(level);
+            }
+        }
+    }
+
+    /** A free spot on the floor near center: solid ground (not lava), air for feet and head, nothing burning around. */
+    public static BlockPos safeSpot(ServerLevel level, BlockPos center, int radius) {
+        for (int attempt = 0; attempt < 40; attempt++) {
+            double a = level.random.nextDouble() * Math.PI * 2;
+            double r = attempt < 30 ? 1 + level.random.nextDouble() * radius : 0;
+            BlockPos at = center.offset((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r));
+            if (isSafe(level, at)) {
+                return at;
+            }
+        }
+        return center;
+    }
+
+    private static boolean isSafe(ServerLevel level, BlockPos feet) {
+        var below = level.getBlockState(feet.below());
+        if (!below.isFaceSturdy(level, feet.below(), Direction.UP) || below.is(Blocks.MAGMA_BLOCK) || !below.getFluidState().isEmpty()) {
+            return false;
+        }
+        for (int y = 0; y <= 2; y++) {
+            var state = level.getBlockState(feet.above(y));
+            if (!state.getCollisionShape(level, feet.above(y)).isEmpty() || !state.getFluidState().isEmpty()) {
+                return false;
+            }
+        }
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            if (!level.getFluidState(feet.relative(d)).isEmpty() || !level.getFluidState(feet.below().relative(d)).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private static void spawnWave(ServerLevel level, DungeonRun run, BlockPos center, EntityType<? extends Mob> type, int amount) {
         for (int i = 0; i < amount; i++) {
-            double a = level.random.nextDouble() * Math.PI * 2;
-            BlockPos at = center.offset((int) Math.round(Math.cos(a) * 6), 0, (int) Math.round(Math.sin(a) * 6));
+            BlockPos at = safeSpot(level, center, 6);
             Mob mob = type.create(level);
             if (mob == null) {
                 continue;
@@ -283,6 +346,8 @@ public final class DungeonManager {
             mob.setPersistenceRequired();
             level.addFreshEntity(mob);
             run.mobs.add(mob.getUUID());
+            run.mobHome.put(mob.getUUID(), center);
+            run.mobRadius.put(mob.getUUID(), 8);
             VfxSender.of(VfxType.TELEPORT).pos(mob.position().add(0, 1, 0)).color(0x7A3CFF).send(level);
         }
         level.playSound(null, center, SoundEvents.WITHER_SKELETON_AMBIENT, SoundSource.HOSTILE, 1.5f, 0.7f);
@@ -293,12 +358,14 @@ public final class DungeonManager {
         if (boss == null) {
             return;
         }
-        BlockPos at = run.at(IslandBuilder.BOSS).offset(0, 0, -6);
+        BlockPos at = safeSpot(level, run.at(IslandBuilder.BOSS).offset(0, 0, -4), 3);
         boss.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
         boss.scaleForPlayers(players.size());
         boss.setPersistenceRequired();
         level.addFreshEntity(boss);
         run.boss = boss.getUUID();
+        run.mobHome.put(boss.getUUID(), run.at(IslandBuilder.BOSS));
+        run.mobRadius.put(boss.getUUID(), 11);
         run.bossBar = boss.bossBar();
         players.forEach(run.bossBar::addPlayer);
         VfxSender.of(VfxType.LIGHT_PILLAR).pos(boss.position()).color(0x7A3CFF).duration(40).send(level);
@@ -446,6 +513,8 @@ public final class DungeonManager {
         for (DungeonRun run : RUNS.values()) {
             if (boss.getUUID().equals(run.boss)) {
                 run.mobs.add(mob.getUUID());
+                run.mobHome.put(mob.getUUID(), run.at(IslandBuilder.BOSS));
+                run.mobRadius.put(mob.getUUID(), 11);
                 mob.setPersistenceRequired();
             }
         }

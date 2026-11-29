@@ -23,6 +23,8 @@ public final class IslandBuilder {
     public static final int GATE_1_Z = 15, GATE_2_Z = 0, GATE_3_Z = -17;
     /** West wall of the treasure room, where the sealed door is. */
     public static final int TREASURE_DOOR_X = 12;
+    /** Height of the invisible barrier above the walls. */
+    private static final int WALL_TOP = 40;
 
     private IslandBuilder() {}
 
@@ -110,11 +112,15 @@ public final class IslandBuilder {
                 }
             }
         }
+        // the volcano foot reaches the boss arena: carve it again so the floor is clean
+        arena(level, origin, BOSS, 11);
         // lava falls down the slope towards the boss arena
         for (int h = 18; h >= 2; h--) {
             int r = (int) Math.round(11 * (1 - (h - 1) / 23.0));
-            set(level, origin, -2, h, v.getZ() + r, Blocks.MAGMA_BLOCK.defaultBlockState());
-            set(level, origin, 2, h, v.getZ() + r, Blocks.MAGMA_BLOCK.defaultBlockState());
+            if (!disc(-2, v.getZ() + r, BOSS, 12)) {
+                set(level, origin, -2, h, v.getZ() + r, Blocks.MAGMA_BLOCK.defaultBlockState());
+                set(level, origin, 2, h, v.getZ() + r, Blocks.MAGMA_BLOCK.defaultBlockState());
+            }
         }
         // ---- lanterns along the path ----
         for (int z = 24; z >= -26; z -= 6) {
@@ -150,12 +156,20 @@ public final class IslandBuilder {
         }
         // ---- walls across the island at the gates (the gate is the only way through) ----
         for (int gz : new int[] {GATE_1_Z, GATE_2_Z, GATE_3_Z}) {
-            for (int x = -24; x <= 24; x++) {
-                if (Math.abs(x) <= 2 || !inside(x, gz)) {
-                    continue;
-                }
-                for (int y = 1; y <= 5; y++) {
-                    set(level, origin, x, y, gz, y == 5 && Math.abs(x) == 3 ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+            for (int x = -30; x <= 30; x++) {
+                boolean island = inside(x, gz);
+                for (int y = -12; y <= WALL_TOP; y++) {
+                    BlockState state;
+                    if (island && y >= 1 && y <= 6 && (Math.abs(x) > 2 || y >= 5)) {
+                        // stone wall, with a lintel over the gate
+                        state = y == 6 && Math.abs(x) == 3 ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+                    } else if (y > 6 || (!island && y >= -12)) {
+                        // invisible barrier: no jumping over the wall nor around it over the void
+                        state = Blocks.BARRIER.defaultBlockState();
+                    } else {
+                        continue;
+                    }
+                    set(level, origin, x, y, gz, state);
                 }
             }
         }

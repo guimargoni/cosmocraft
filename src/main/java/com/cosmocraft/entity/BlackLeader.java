@@ -225,8 +225,8 @@ public class BlackLeader extends Monster {
                         if (knight == null) {
                             continue;
                         }
-                        double a = random.nextDouble() * Math.PI * 2;
-                        knight.moveTo(getX() + Math.cos(a) * 4, getY(), getZ() + Math.sin(a) * 4, random.nextFloat() * 360, 0);
+                        net.minecraft.core.BlockPos at = DungeonManager.safeSpot(level, blockPosition(), 5);
+                        knight.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360, 0);
                         knight.finalizeSpawn(level, level.getCurrentDifficultyAt(knight.blockPosition()), MobSpawnType.MOB_SUMMONED, null);
                         knight.setTarget(target);
                         level.addFreshEntity(knight);
@@ -263,7 +263,6 @@ public class BlackLeader extends Monster {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
-        spawnAtLocation(new ItemStack(ModRegistries.TREASURE_KEY.get()));
         spawnAtLocation(new ItemStack(ModRegistries.DUNGEON_CORE.get()));
         spawnAtLocation(new ItemStack(ModRegistries.SHADOW_FRAGMENT.get(), 4 + random.nextInt(3)));
         spawnAtLocation(com.cosmocraft.economy.GearManager.random(random, 2));
