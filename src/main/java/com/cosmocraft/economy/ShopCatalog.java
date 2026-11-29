@@ -41,10 +41,6 @@ public final class ShopCatalog {
         // monster drops (bought by the shop)
         add(Category.DROPS, "cosmocraft:star_fragment", 0, 12);
         add(Category.DROPS, "cosmocraft:shadow_fragment", 0, 30);
-        add(Category.DROPS, "cosmocraft:xp_potion_minor", 0, 2);
-        add(Category.DROPS, "cosmocraft:xp_potion_common", 0, 10);
-        add(Category.DROPS, "cosmocraft:xp_potion_greater", 0, 40);
-        add(Category.DROPS, "cosmocraft:xp_potion_supreme", 0, 200);
         add(Category.DROPS, "minecraft:rotten_flesh", 0, 1);
         add(Category.DROPS, "minecraft:bone", 0, 2);
         add(Category.DROPS, "minecraft:string", 0, 2);
@@ -58,6 +54,11 @@ public final class ShopCatalog {
         add(Category.MATERIALS, "minecraft:diamond", 200, 60);
         add(Category.MATERIALS, "minecraft:amethyst_shard", 15, 4);
         // consumables
+        // experience potions: bought for 1 Dracma per XP, sold for a fifth of that (keys and Destiny Stones are never sold)
+        add(Category.CONSUMABLES, "cosmocraft:xp_potion_minor", 10, 2);
+        add(Category.CONSUMABLES, "cosmocraft:xp_potion_common", 50, 10);
+        add(Category.CONSUMABLES, "cosmocraft:xp_potion_greater", 200, 40);
+        add(Category.CONSUMABLES, "cosmocraft:xp_potion_supreme", 1000, 200);
         add(Category.CONSUMABLES, "cosmocraft:healing_herb", 25, 6);
         add(Category.CONSUMABLES, "cosmocraft:cosmo_essence", 90, 20);
         add(Category.CONSUMABLES, "minecraft:torch", 1, 0);

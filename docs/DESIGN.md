@@ -96,7 +96,7 @@ O jogador é um novo Cavaleiro que vive os grandes arcos do anime ao lado dos pr
 
 O jogador sobe de nível em combate e gasta pontos em técnicas novas ou em 8 atributos, espelhando o sistema do Black Clover Republic.
 
-- **XP:** como no Black Clover Republic, matar mobs não dá XP direto: eles soltam **Poções de Experiência** (Menor 10, Comum 50, Maior 200, Suprema 1000 XP, valores na config), somando o XP que o mob vale. Um clique bebe uma na hora (sem tempo de beber), Shift + clique bebe a pilha toda. Dá para guardar, vender na Loja e, no futuro, negociar no Mercado. Mobs do mod e bosses valem bem mais que os vanilla. Quests e dungeons continuam dando XP direto. (Mudança pedida pelo usuário em 29/11/2026.)
+- **XP:** como no Black Clover Republic, matar mobs não dá XP direto: eles soltam **Poções de Experiência** (Menor 10, Comum 50, Maior 200, Suprema 1000 XP, valores na config), somando o XP que o mob vale. Um clique bebe uma na hora (sem tempo de beber), Shift + clique bebe a pilha toda. Dá para guardar, vender na Loja (1/5 do valor) e comprar na Loja, mais caro (1 Dracma por XP), e no futuro negociar no Mercado. Chaves de dungeon e Pedras do Destino nunca são vendidas na Loja. Mobs do mod e bosses valem bem mais que os vanilla. Quests e dungeons continuam dando XP direto. (Mudança pedida pelo usuário em 29/11/2026.)
 - **Pontos:** cada nível dá pontos para desbloquear técnicas ou subir atributos.
 - **Cosmo:** é o recurso gasto pelas técnicas. Regenera com o tempo, mais rápido parado ou com a Aura ativa.
 
