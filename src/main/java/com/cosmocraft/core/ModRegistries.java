@@ -57,6 +57,10 @@ public final class ModRegistries {
 
     // ---------------- data components ----------------
 
+    /** Rolled bonuses of a Cosmo item. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.cosmocraft.economy.Gear>> GEAR = COMPONENTS.registerComponentType("gear",
+            b -> b.persistent(com.cosmocraft.economy.Gear.CODEC).networkSynchronized(com.cosmocraft.economy.Gear.STREAM_CODEC));
+
     /** Which armor an urn or a cloth piece belongs to. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ARMOR_ID = COMPONENTS.registerComponentType("armor_id",
             b -> b.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
@@ -90,6 +94,13 @@ public final class ModRegistries {
     public static final DeferredItem<Item> SHADOW_FRAGMENT = ITEMS.register("shadow_fragment", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     public static final DeferredItem<com.cosmocraft.armor.HealingHerbItem> HEALING_HERB = ITEMS.register("healing_herb",
             () -> new com.cosmocraft.armor.HealingHerbItem(new Item.Properties().stacksTo(16)));
+
+    public static final DeferredItem<com.cosmocraft.economy.CosmoGearItem> COSMO_AMULET = ITEMS.register("cosmo_amulet",
+            () -> new com.cosmocraft.economy.CosmoGearItem(com.cosmocraft.economy.Gear.Slot.AMULET, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.cosmocraft.economy.CosmoGearItem> COSMO_BRACELET = ITEMS.register("cosmo_bracelet",
+            () -> new com.cosmocraft.economy.CosmoGearItem(com.cosmocraft.economy.Gear.Slot.BRACELET, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<com.cosmocraft.economy.CosmoGearItem> COSMO_RELIC = ITEMS.register("cosmo_relic",
+            () -> new com.cosmocraft.economy.CosmoGearItem(com.cosmocraft.economy.Gear.Slot.RELIC, new Item.Properties().stacksTo(1)));
 
     public static final DeferredItem<ClothArmorItem> CLOTH_HELMET = cloth("cloth_helmet", ArmorItem.Type.HELMET);
     public static final DeferredItem<ClothArmorItem> CLOTH_CHESTPLATE = cloth("cloth_chestplate", ArmorItem.Type.CHESTPLATE);
@@ -145,6 +156,11 @@ public final class ModRegistries {
                 output.accept(new ItemStack(HEALING_HERB.get()));
                 output.accept(new ItemStack(COSMO_ESSENCE.get()));
                 output.accept(new ItemStack(DEATH_QUEEN_KEY.get()));
+                for (var rarity : com.cosmocraft.economy.Gear.Rarity.values()) {
+                    for (var slot : com.cosmocraft.economy.Gear.Slot.values()) {
+                        output.accept(com.cosmocraft.economy.GearManager.stackOf(com.cosmocraft.economy.Gear.roll(slot, rarity, net.minecraft.util.RandomSource.create(slot.ordinal() * 7L + rarity.ordinal()))));
+                    }
+                }
                 output.accept(new ItemStack(MASTER_SPAWN_EGG.get()));
                 output.accept(new ItemStack(RENEGADE_SOLDIER_SPAWN_EGG.get()));
                 output.accept(new ItemStack(APPRENTICE_HUNTER_SPAWN_EGG.get()));

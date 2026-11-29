@@ -68,6 +68,11 @@ public class CosmocraftClient {
     }
 
     private static void onItemColors(RegisterColorHandlersEvent.Item event) {
+        // gem of the Cosmo items takes the rarity color
+        event.register((stack, layer) -> {
+            var gear = com.cosmocraft.economy.CosmoGearItem.gearOf(stack);
+            return layer == 1 ? FastColor.ARGB32.opaque(gear != null ? gear.rarityType().color : 0xBBBBBB) : 0xFFFFFFFF;
+        }, ModRegistries.COSMO_AMULET.get(), ModRegistries.COSMO_BRACELET.get(), ModRegistries.COSMO_RELIC.get());
         // layer 0 of urns and cloth icons is tinted with the Cosmo color of the armor
         event.register((stack, layer) -> {
             CosmoArmor armor = UrnItem.armorOf(stack);

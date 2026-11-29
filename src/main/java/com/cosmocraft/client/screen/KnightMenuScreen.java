@@ -26,7 +26,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Knight Menu (equivalent of the grimoire): Status and Techniques pages. Opens with K and J. */
 public class KnightMenuScreen extends Screen {
-    public enum Page { STATUS, TECHNIQUES, QUESTS, SETTINGS }
+    public enum Page { STATUS, TECHNIQUES, ITEMS, QUESTS, SETTINGS }
 
     private static final long URN_MS = 450;
     private static long lastOpen = 0;
@@ -65,7 +65,7 @@ public class KnightMenuScreen extends Screen {
         for (int i = 0; i < pages.length; i++) {
             Page p = pages[i];
             addRenderableWidget(Button.builder(Component.translatable("screen.cosmocraft.page." + p.name().toLowerCase()), b -> switchPage(p))
-                    .bounds(left + 108 + i * 57, top + 10, 55, 16).build()).active = page != p;
+                    .bounds(left + 106 + i * 46, top + 10, 45, 16).build()).active = page != p;
         }
 
         if (page == Page.STATUS) {
@@ -74,6 +74,14 @@ public class KnightMenuScreen extends Screen {
                 Button b = Button.builder(Component.literal("+"), btn -> PacketDistributor.sendToServer(new Payloads.SpendPoint(index)))
                         .bounds(left + W - 30, top + 36 + i * 20, 16, 16).build();
                 plusButtons.add(addRenderableWidget(b));
+            }
+        } else if (page == Page.ITEMS) {
+            for (int slot = 0; slot < 3; slot++) {
+                int index = slot;
+                Button b = Button.builder(Component.translatable("screen.cosmocraft.gear.remove"), btn -> PacketDistributor.sendToServer(new Payloads.UnequipGear(index)))
+                        .bounds(left + W - 70, top + 38 + slot * 46, 56, 16).build();
+                b.active = ClientData.get().gear(slot) != null;
+                addRenderableWidget(b);
             }
         } else if (page == Page.QUESTS) {
             initQuests();
@@ -158,6 +166,8 @@ public class KnightMenuScreen extends Screen {
 
         if (page == Page.STATUS) {
             renderStatus(g, data, mouseX, mouseY);
+        } else if (page == Page.ITEMS) {
+            renderGear(g, data);
         } else if (page == Page.QUESTS) {
             renderQuests(g, data);
         } else if (page == Page.SETTINGS) {
@@ -269,6 +279,35 @@ public class KnightMenuScreen extends Screen {
         GuiDraw.outline(g, cx - w / 2 - 4, lidY, w + 8, 10, 0xFF5A4410);
         // glow from inside
         g.fill(cx - w / 2 + 4, cy - h / 2 - 2, cx + w / 2 - 4, cy - h / 2 + 2, ((int) (255 * lift) << 24) | (color & 0xFFFFFF));
+    }
+
+    // ---------------- Cosmo items ----------------
+
+    private void renderGear(GuiGraphics g, PlayerData data) {
+        int x = left + 110;
+        for (int slot = 0; slot < 3; slot++) {
+            int y = top + 34 + slot * 46;
+            g.fill(x, y, left + W - 12, y + 42, slot % 2 == 0 ? 0x30FFFFFF : 0x18FFFFFF);
+            com.cosmocraft.economy.Gear gear = data.gear(slot);
+            com.cosmocraft.economy.Gear.Slot type = com.cosmocraft.economy.Gear.Slot.values()[slot];
+            g.drawString(font, Component.translatable("gear.cosmocraft.slot." + type.name().toLowerCase()), x + 4, y + 3, 0xFF8FA3C8, false);
+            if (gear == null) {
+                g.drawString(font, Component.translatable("screen.cosmocraft.gear.empty"), x + 4, y + 16, 0xFF777777, false);
+                continue;
+            }
+            g.renderItem(com.cosmocraft.economy.GearManager.stackOf(gear), x + 4, y + 14);
+            g.drawString(font, gear.name(), x + 24, y + 14, gear.rarityType().color | 0xFF000000, false);
+            StringBuilder stats = new StringBuilder();
+            for (com.cosmocraft.economy.Gear.Stat stat : gear.stats()) {
+                stats.append(stats.length() > 0 ? "  " : "").append(stat.describe().getString());
+            }
+            g.pose().pushPose();
+            g.pose().translate(x + 24, y + 26, 0);
+            g.pose().scale(0.75f, 0.75f, 1);
+            g.drawString(font, stats.toString(), 0, 0, 0xFF7FD8FF, false);
+            g.pose().popPose();
+        }
+        g.drawString(font, Component.translatable("screen.cosmocraft.gear.hint"), x + 4, top + 176, 0xFF9AA6BD, false);
     }
 
     // ---------------- quests ----------------

@@ -51,6 +51,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 
     // Economy
     private long dracmas = 0;
+    private final com.cosmocraft.economy.Gear[] gear = new com.cosmocraft.economy.Gear[3];
 
     // World: activated Athena statues, fast travel and quests
     private final Set<String> statues = new HashSet<>();
@@ -82,6 +83,17 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     }
 
     // ---------------- getters / setters ----------------
+
+    public com.cosmocraft.economy.Gear gear(int slot) {
+        return slot >= 0 && slot < gear.length ? gear[slot] : null;
+    }
+
+    public void setGear(int slot, com.cosmocraft.economy.Gear value) {
+        if (slot >= 0 && slot < gear.length) {
+            gear[slot] = value;
+            markChanged();
+        }
+    }
 
     public long dracmas() {
         return dracmas;
@@ -332,6 +344,14 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         tag.putString("pendingReroll", pendingReroll);
         tag.putBoolean("greeted", greeted);
         tag.putLong("dracmas", dracmas);
+        CompoundTag gearTag = new CompoundTag();
+        for (int i = 0; i < gear.length; i++) {
+            if (gear[i] != null) {
+                final int slot = i;
+                com.cosmocraft.economy.Gear.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, gear[i]).result().ifPresent(t -> gearTag.put(String.valueOf(slot), t));
+            }
+        }
+        tag.put("gear", gearTag);
         CompoundTag statueTag = new CompoundTag();
         statues.forEach(id -> statueTag.putBoolean(id, true));
         tag.put("statues", statueTag);
@@ -377,6 +397,11 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         pendingReroll = tag.getString("pendingReroll");
         greeted = tag.getBoolean("greeted");
         dracmas = tag.getLong("dracmas");
+        CompoundTag gearTag = tag.getCompound("gear");
+        for (int i = 0; i < gear.length; i++) {
+            gear[i] = gearTag.contains(String.valueOf(i))
+                    ? com.cosmocraft.economy.Gear.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, gearTag.get(String.valueOf(i))).result().orElse(null) : null;
+        }
         statues.clear();
         statues.addAll(tag.getCompound("statues").getAllKeys());
         travelCooldownEnd = tag.getLong("travelCooldown");

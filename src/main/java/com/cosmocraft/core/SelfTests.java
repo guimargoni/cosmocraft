@@ -303,6 +303,29 @@ public final class SelfTests {
         helper.succeed();
     }
 
+    /** Cosmo items: equipping applies the bonus, swapping returns the old one, removing takes it off. */
+    @GameTest(template = TEMPLATE)
+    public static void cosmoItems(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_gear");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        fp.getInventory().clearContent();
+        float base = PlayerProgress.maxCosmo(data);
+        var gear = new com.cosmocraft.economy.Gear(0, 3, java.util.List.of(new com.cosmocraft.economy.Gear.Stat(com.cosmocraft.economy.Gear.StatType.MAX_COSMO.ordinal(), 40)), 0);
+        var stack = com.cosmocraft.economy.GearManager.stackOf(gear);
+        com.cosmocraft.economy.GearManager.equip(fp, stack);
+        helper.assertTrue(stack.isEmpty(), "item not consumed");
+        helper.assertTrue(Math.abs(PlayerProgress.maxCosmo(data) - base - 40) < 0.01, "bonus not applied");
+        var other = com.cosmocraft.economy.GearManager.stackOf(com.cosmocraft.economy.Gear.roll(com.cosmocraft.economy.Gear.Slot.AMULET,
+                com.cosmocraft.economy.Gear.Rarity.COMMON, RandomSource.create(3)));
+        com.cosmocraft.economy.GearManager.equip(fp, other);
+        helper.assertTrue(com.cosmocraft.economy.Economy.count(fp.getInventory(), ModRegistries.COSMO_AMULET.get()) == 1, "old amulet not returned");
+        com.cosmocraft.economy.GearManager.unequip(fp, 0);
+        helper.assertTrue(data.gear(0) == null, "not removed");
+        helper.assertTrue(Math.abs(PlayerProgress.maxCosmo(data) - base) < 0.01, "bonus stayed after removing");
+        helper.succeed();
+    }
+
     /** XP curve and level up points. */
     @GameTest(template = TEMPLATE)
     public static void leveling(GameTestHelper helper) {

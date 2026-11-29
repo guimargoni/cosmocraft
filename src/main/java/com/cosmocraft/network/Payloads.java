@@ -261,4 +261,15 @@ public final class Payloads {
             return TYPE;
         }
     }
+
+    /** Take off the Cosmo item of a slot (0 amulet, 1 bracelet, 2 relic). */
+    public record UnequipGear(int slot) implements CustomPacketPayload {
+        public static final Type<UnequipGear> TYPE = typeOf("unequip_gear");
+        public static final StreamCodec<ByteBuf, UnequipGear> CODEC = ByteBufCodecs.VAR_INT.map(UnequipGear::new, UnequipGear::slot);
+
+        @Override
+        public Type<UnequipGear> type() {
+            return TYPE;
+        }
+    }
 }

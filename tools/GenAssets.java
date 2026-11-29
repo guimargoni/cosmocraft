@@ -462,6 +462,59 @@ public class GenAssets {
         }
         set(essence, 6, 10, 0xFFFFFF);
         save(essence, "item/cosmo_essence");
+
+        // Cosmo items: golden base (layer0) + grayscale gem tinted with the rarity color (layer1)
+        BufferedImage amulet = img16(), amuletGem = img16();
+        for (int i = 0; i < 7; i++) {
+            set(amulet, 3 + i, 2 + (i < 4 ? i : 6 - i) / 2, 0xC9973A);
+            set(amulet, 12 - i, 2 + (i < 4 ? i : 6 - i) / 2, 0xC9973A);
+        }
+        for (int x = 5; x <= 10; x++) {
+            for (int y = 7; y <= 13; y++) {
+                double dx = (x - 7.5) / 3, dy = (y - 10) / 3.5;
+                if (Math.abs(dx) + Math.abs(dy) <= 1) {
+                    set(amulet, x, y, 0xE8C766);
+                    if (Math.abs(dx) + Math.abs(dy) <= 0.6) {
+                        set(amuletGem, x, y, gray(170 + (13 - y) * 12));
+                    }
+                }
+            }
+        }
+        set(amuletGem, 7, 9, 0xFFFFFF);
+        save(amulet, "item/cosmo_amulet");
+        save(amuletGem, "item/cosmo_amulet_gem");
+
+        BufferedImage bracelet = img16(), braceletGem = img16();
+        for (int x = 2; x <= 13; x++) {
+            for (int y = 5; y <= 10; y++) {
+                boolean edge = y == 5 || y == 10;
+                set(bracelet, x, y, edge ? 0x8C6A1E : shade(0xE8C766, 0.85 + (x % 3) * 0.08));
+            }
+        }
+        for (int x = 6; x <= 9; x++) {
+            for (int y = 6; y <= 9; y++) {
+                set(braceletGem, x, y, gray(200 + (x - y) * 10));
+            }
+        }
+        save(bracelet, "item/cosmo_bracelet");
+        save(braceletGem, "item/cosmo_bracelet_gem");
+
+        BufferedImage relic = img16(), relicGem = img16();
+        for (int y = 3; y <= 14; y++) {
+            int half = y < 6 ? (y - 2) : y > 11 ? 14 - y + 1 : 4;
+            for (int x = 8 - half; x <= 7 + half; x++) {
+                set(relic, x, y, x == 8 - half || x == 7 + half ? 0x8C6A1E : 0xD8C9A0);
+            }
+        }
+        for (int y = 6; y <= 11; y++) {
+            set(relicGem, 7, y, gray(230));
+            set(relicGem, 8, y, gray(200));
+        }
+        for (int x = 5; x <= 10; x++) {
+            set(relicGem, x, 8, gray(215));
+        }
+        save(relic, "item/cosmo_relic");
+        save(relicGem, "item/cosmo_relic_gem");
     }
 
     /** Athena statue: white marble with a golden helmet. */

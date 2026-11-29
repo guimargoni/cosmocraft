@@ -120,7 +120,8 @@ public final class TechniqueManager {
 
     public static int cooldownTicks(Technique technique, PlayerData data) {
         int mastery = masteryLevel(data.masteryUses(technique.id()));
-        double reduction = (mastery - 1) * CosmoConfig.MASTERY_COOLDOWN_REDUCTION.get();
+        double reduction = (mastery - 1) * CosmoConfig.MASTERY_COOLDOWN_REDUCTION.get()
+                + Math.min(0.5, com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.COOLDOWN));
         return (int) Math.round(technique.baseCooldownTicks() * Math.max(0.2, 1 - reduction));
     }
 

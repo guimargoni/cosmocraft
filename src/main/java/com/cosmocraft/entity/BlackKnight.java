@@ -159,6 +159,9 @@ public class BlackKnight extends Monster {
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         spawnAtLocation(new ItemStack(ModRegistries.SHADOW_FRAGMENT.get(), 1 + random.nextInt(2)));
+        if (random.nextFloat() < 0.15f) {
+            spawnAtLocation(com.cosmocraft.economy.GearManager.random(random, 1));
+        }
         if (random.nextFloat() < 0.3f) {
             spawnAtLocation(new ItemStack(ModRegistries.STAR_FRAGMENT.get(), 2));
         }

@@ -55,6 +55,9 @@ public class RenegadeSoldier extends Monster {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
+        if (random.nextFloat() < 0.03f) {
+            spawnAtLocation(com.cosmocraft.economy.GearManager.random(random, 0));
+        }
         if (random.nextFloat() < 0.4f) {
             spawnAtLocation(new ItemStack(ModRegistries.STAR_FRAGMENT.get(), 1 + random.nextInt(2)));
         }

@@ -13,7 +13,7 @@ import net.minecraft.world.item.Items;
  * Prices are written to the server config the first time; the config values are the ones used.
  */
 public final class ShopCatalog {
-    public enum Category { FOOD, DROPS, MATERIALS, CONSUMABLES }
+    public enum Category { FOOD, DROPS, MATERIALS, CONSUMABLES, COSMO_ITEMS }
 
     /** @param buy price to buy one (0 = not sold), @param sell price paid for one (0 = not bought) */
     public record Entry(Category category, String item, int buy, int sell) {
@@ -59,6 +59,10 @@ public final class ShopCatalog {
         add(Category.CONSUMABLES, "minecraft:torch", 1, 0);
         add(Category.CONSUMABLES, "minecraft:arrow", 2, 0);
         add(Category.CONSUMABLES, "minecraft:ender_pearl", 40, 15);
+        // common Cosmo items (bonuses rolled when equipped)
+        add(Category.COSMO_ITEMS, "cosmocraft:cosmo_amulet", 150, 30);
+        add(Category.COSMO_ITEMS, "cosmocraft:cosmo_bracelet", 150, 30);
+        add(Category.COSMO_ITEMS, "cosmocraft:cosmo_relic", 150, 30);
     }
 
     private ShopCatalog() {}

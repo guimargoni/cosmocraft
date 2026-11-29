@@ -57,11 +57,13 @@ public final class PlayerProgress {
         if (armor != null && data.armorEquipped()) {
             max += CosmoConfig.TIER_BONUS.get(armor.tier()).cosmo().get();
         }
+        max += com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.MAX_COSMO);
         return (float) max;
     }
 
     public static float cosmoRegenPerSecond(PlayerData data) {
-        return (float) (CosmoConfig.COSMO_BASE_REGEN.get() + data.attribute(CosmoAttribute.COSMO_REGEN) * CosmoConfig.COSMO_REGEN_PER_POINT.get());
+        return (float) (CosmoConfig.COSMO_BASE_REGEN.get() + data.attribute(CosmoAttribute.COSMO_REGEN) * CosmoConfig.COSMO_REGEN_PER_POINT.get()
+                + com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.COSMO_REGEN));
     }
 
     /** Technique damage multiplier from the Cosmo Damage attribute and the armor tier. */
@@ -71,6 +73,7 @@ public final class PlayerProgress {
         if (armor != null && data.armorEquipped()) {
             mult += CosmoConfig.TIER_BONUS.get(armor.tier()).cosmoDamage().get();
         }
+        mult += com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.COSMO_DAMAGE);
         return mult;
     }
 
@@ -202,6 +205,9 @@ public final class PlayerProgress {
         double strength = data.attribute(CosmoAttribute.STRENGTH) * CosmoConfig.STRENGTH_PER_POINT.get() + (tier != null ? tier.strength().get() : 0);
         double defense = data.attribute(CosmoAttribute.DEFENSE) * CosmoConfig.DEFENSE_PER_POINT.get() + (tier != null ? tier.defense().get() : 0);
         double speed = data.attribute(CosmoAttribute.SPEED) * CosmoConfig.SPEED_PER_POINT.get() + (tier != null ? tier.speed().get() : 0);
+        health += com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.HEALTH);
+        defense += com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.DEFENSE);
+        speed += com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.SPEED);
 
         set(player, Attributes.MAX_HEALTH, HEALTH_ID, health, AttributeModifier.Operation.ADD_VALUE);
         set(player, Attributes.ATTACK_DAMAGE, STRENGTH_ID, strength, AttributeModifier.Operation.ADD_VALUE);

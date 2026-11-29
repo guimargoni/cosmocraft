@@ -54,6 +54,8 @@ public final class ModNetwork {
                 com.cosmocraft.player.PlayerProgress.sync(player);
             }
         }));
+        r.playToServer(Payloads.UnequipGear.TYPE, Payloads.UnequipGear.CODEC,
+                (p, c) -> server(c, player -> com.cosmocraft.economy.GearManager.unequip(player, p.slot())));
         r.playToServer(Payloads.TrackQuest.TYPE, Payloads.TrackQuest.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.quest.QuestManager.track(player, p.questId())));
     }
