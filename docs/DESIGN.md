@@ -303,6 +303,37 @@ Poucos inimigos aparecem de dia também, em grupos pequenos nas rotas entre as q
 
 A taxa de spawn de dia fica baixa e configurável, para não virar incômodo.
 
+**Regiões por arco e nível dos mobs (proposta, 29/11/2026, aguardando confirmação do usuário)**
+
+O mundo final será enorme e cresce a cada saga. Ele é dividido em regiões, uma por arco, cada vez mais longe do Santuário. Cada região tem seus "mobs comuns" e uma faixa de nível. O mod constrói as estruturas principais nos mesmos lugares em toda seed (abordagem "seed oficial + o mod constrói"), e estruturas novas aparecem sozinhas em mundos antigos.
+
+| Região (arco) | Nível dos mobs | Mobs comuns (exemplos) |
+| --- | --- | --- |
+| Rodório e arredores do Santuário (Prólogo) | 1–8 | Soldados renegados, aprendizes caçadores |
+| Coliseu da Guerra Galáctica (Ato 1) | 6–15 | Lutadores de arena, Cavaleiros Negros à noite |
+| Terras de Prata (Ato 2) | 15–28 | Soldados do Santuário, aprendizes de Prata, Cavaleiros Negros |
+| Montanha das 12 Casas (Ato 3, fim do MVP) | 28–50 | Guardas do Santuário, servos das Casas |
+| Asgard (saga futura) | 50–65 | Guerreiros do gelo, lobos de Asgard |
+| Mares de Poseidon (saga futura) | 65–80 | Soldados marinas, criaturas do mar |
+| Inferno (saga futura) | 80–100 | Espectros, esqueletos do Hades |
+
+- O nível do mob aparece na barra de vida ("Nv. 12 Soldado Renegado"). Vida, dano e XP crescem com o nível (porcentagens na config). O mesmo mob pode existir em várias regiões com níveis diferentes.
+- Assim o grind acontece andando pelo mapa da história, como pedem as diretrizes da campanha, e quem volta a uma região fácil não upa nela.
+- As sagas futuras podem ser regiões distantes no mesmo mundo ou dimensões próprias. As duas formas cabem nesse modelo.
+
+**Nível máximo por saga (proposta)**
+
+O teto de nível sobe a cada saga, como as expansões de um MMO: o jogador nunca fica muito acima do conteúdo que existe.
+
+| Até | Nível máximo |
+| --- | --- |
+| 12 Casas (MVP) | 50 |
+| Asgard | 65 |
+| Poseidon | 80 |
+| Hades | 100 |
+
+Hoje a curva pede cerca de 276 mil XP até o nível 50. Com o XP dos mobs crescendo pelo nível da região, isso dá algumas horas de jogo ao longo da campanha. Os números serão ajustados em testes.
+
 **World bosses**
 
 Como no Black Clover Republic, a cada 30 minutos (configurável) um world boss surge perto dos jogadores: um General Marina, um Guerreiro Deus de Asgard ou um Juiz do Inferno. Eles dão muito XP e Pedras do Destino.
