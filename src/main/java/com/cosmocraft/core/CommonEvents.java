@@ -49,6 +49,7 @@ public final class CommonEvents {
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
         ServerScheduler.tick();
+        com.cosmocraft.world.dungeon.DungeonManager.tick(event.getServer());
     }
 
     @SubscribeEvent
@@ -76,6 +77,8 @@ public final class CommonEvents {
         PlayerData data = PlayerProgress.data(player);
         PlayerProgress.applyModifiers(player);
         PlayerProgress.sync(player);
+        com.cosmocraft.world.dungeon.DungeonManager.onLogin(player);
+        com.cosmocraft.world.PrologueSetup.ensureAltar(player.server);
         if (!data.greeted()) {
             data.setGreeted(true);
             data.setCosmo(PlayerProgress.maxCosmo(data));
@@ -125,6 +128,7 @@ public final class CommonEvents {
             PlayerProgress.applyModifiers(player);
             player.setHealth(player.getMaxHealth());
             PlayerProgress.sync(player);
+            com.cosmocraft.world.dungeon.DungeonManager.onRespawn(player);
         }
     }
 
@@ -139,6 +143,9 @@ public final class CommonEvents {
     @SubscribeEvent
     static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         TechniqueManager.clear(event.getEntity().getUUID());
+        if (event.getEntity() instanceof ServerPlayer player) {
+            com.cosmocraft.world.dungeon.DungeonManager.onLogout(player);
+        }
     }
 
     // ---------------- death, XP, drops ----------------
@@ -152,6 +159,9 @@ public final class CommonEvents {
         if (dead instanceof ServerPlayer player && PhoenixRebirth.tryRevive(player)) {
             event.setCanceled(true);
             return;
+        }
+        if (dead instanceof ServerPlayer player) {
+            com.cosmocraft.world.dungeon.DungeonManager.onPlayerDeath(player);
         }
         if (event.getSource().getEntity() instanceof ServerPlayer killer && !(dead instanceof Player) && killer != dead) {
             com.cosmocraft.quest.QuestManager.onKill(killer, dead);

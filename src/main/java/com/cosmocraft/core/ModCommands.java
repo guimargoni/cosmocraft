@@ -70,6 +70,14 @@ public final class ModCommands {
                     }
                     PlayerProgress.sync(p);
                 }, "command.cosmocraft.unlockall"))))
+                .then(Commands.literal("dungeon").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    var level = p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION);
+                    if (level != null && com.cosmocraft.world.dungeon.DungeonManager.runOf(p) == null) {
+                        com.cosmocraft.world.dungeon.DungeonManager.start(java.util.List.of(p), level);
+                    }
+                    return 1;
+                }))
                 .then(Commands.literal("master").executes(ctx -> {
                     CommonEvents.spawnMasterNear(ctx.getSource().getPlayerOrException());
                     return 1;

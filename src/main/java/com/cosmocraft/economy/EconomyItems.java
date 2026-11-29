@@ -81,6 +81,48 @@ public final class EconomyItems {
         }
     }
 
+    /** Key dropped by the Black Leader: opens the treasure room of the island (right-click near the sealed door). */
+    public static class TreasureKey extends Item {
+        public TreasureKey(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (player instanceof ServerPlayer sp && com.cosmocraft.world.dungeon.DungeonManager.useTreasureKey(sp)) {
+                stack.shrink(1);
+                return InteractionResultHolder.consume(stack);
+            }
+            return InteractionResultHolder.pass(stack);
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Component.translatable("item.cosmocraft.treasure_key.tooltip").withStyle(ChatFormatting.GOLD));
+        }
+
+        @Override
+        public boolean isFoil(ItemStack stack) {
+            return true;
+        }
+    }
+
+    /** Plain item with one line of description (Island Core). */
+    public static class Tooltip extends Item {
+        private final String key;
+
+        public Tooltip(String key, Properties properties) {
+            super(properties);
+            this.key = key;
+        }
+
+        @Override
+        public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+            tooltip.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
     /** Cosmo Essence: refills the whole Cosmo bar. */
     public static class CosmoEssence extends Item {
         public CosmoEssence(Properties properties) {

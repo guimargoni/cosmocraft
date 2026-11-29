@@ -27,6 +27,8 @@ public class WorldData extends SavedData {
     private final Map<String, Statue> statues = new LinkedHashMap<>();
     private final Map<String, GlobalPos> anchors = new LinkedHashMap<>();
     private boolean prologueBuilt = false;
+    private boolean altarBuilt = false;
+    private int dungeonInstances = 0;
 
     public static WorldData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
@@ -64,6 +66,22 @@ public class WorldData extends SavedData {
         setDirty();
     }
 
+    public boolean altarBuilt() {
+        return altarBuilt;
+    }
+
+    public void setAltarBuilt(boolean built) {
+        altarBuilt = built;
+        setDirty();
+    }
+
+    /** Next free slot of the dungeon dimension (each run gets its own island). */
+    public int nextDungeonInstance() {
+        dungeonInstances++;
+        setDirty();
+        return dungeonInstances;
+    }
+
     // ---------------- save ----------------
 
     private static CompoundTag writePos(GlobalPos pos) {
@@ -91,6 +109,8 @@ public class WorldData extends SavedData {
         anchors.forEach((name, pos) -> anchorTag.put(name, writePos(pos)));
         tag.put("anchors", anchorTag);
         tag.putBoolean("prologueBuilt", prologueBuilt);
+        tag.putBoolean("altarBuilt", altarBuilt);
+        tag.putInt("dungeonInstances", dungeonInstances);
         return tag;
     }
 
@@ -106,6 +126,8 @@ public class WorldData extends SavedData {
             data.anchors.put(name, readPos(anchorTag.getCompound(name)));
         }
         data.prologueBuilt = tag.getBoolean("prologueBuilt");
+        data.altarBuilt = tag.getBoolean("altarBuilt");
+        data.dungeonInstances = tag.getInt("dungeonInstances");
         return data;
     }
 }

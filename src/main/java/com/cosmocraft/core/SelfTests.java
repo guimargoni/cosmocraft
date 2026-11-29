@@ -338,4 +338,48 @@ public final class SelfTests {
         helper.assertTrue(data.points() == 2 * CosmoConfig.POINTS_PER_LEVEL.get(), "wrong points " + data.points());
         helper.succeed();
     }
+
+    /** The Death Queen Island is built in the dungeon dimension, its gates close and open and the treasure door opens. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void dungeonIsland(GameTestHelper helper) {
+        ServerLevel dungeon = helper.getLevel().getServer().getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION);
+        if (dungeon == null) {
+            // the gametest server only creates the overworld; the builder is checked there
+            Cosmocraft.LOGGER.info("[SelfTest] dungeonIsland: no dungeon dimension in the test server, building in the overworld");
+            dungeon = helper.getLevel();
+        }
+        BlockPos origin = new BlockPos(-40000, 90, 0);
+        com.cosmocraft.world.dungeon.IslandBuilder.build(dungeon, origin, RandomSource.create(1));
+        helper.assertTrue(dungeon.getBlockState(origin.offset(0, 1, com.cosmocraft.world.dungeon.IslandBuilder.GATE_1_Z)).is(net.minecraft.world.level.block.Blocks.IRON_BARS), "gate 1 not closed");
+        helper.assertTrue(!dungeon.getBlockState(origin.offset(com.cosmocraft.world.dungeon.IslandBuilder.ENTRANCE).below()).isAir(), "no floor at the entrance");
+        helper.assertTrue(!dungeon.getBlockState(origin.offset(com.cosmocraft.world.dungeon.IslandBuilder.BOSS).below()).isAir(), "no floor in the boss arena");
+        com.cosmocraft.world.dungeon.IslandBuilder.gate(dungeon, origin, com.cosmocraft.world.dungeon.IslandBuilder.GATE_1_Z, false);
+        helper.assertTrue(dungeon.getBlockState(origin.offset(0, 1, com.cosmocraft.world.dungeon.IslandBuilder.GATE_1_Z)).isAir(), "gate 1 not open");
+        BlockPos door = origin.offset(com.cosmocraft.world.dungeon.IslandBuilder.TREASURE_DOOR_X, 1, com.cosmocraft.world.dungeon.IslandBuilder.TREASURE.getZ());
+        helper.assertTrue(dungeon.getBlockState(door).is(net.minecraft.world.level.block.Blocks.CRYING_OBSIDIAN), "treasure not sealed");
+        com.cosmocraft.world.dungeon.IslandBuilder.openTreasure(dungeon, origin);
+        helper.assertTrue(dungeon.getBlockState(door).isAir(), "treasure door not open");
+        helper.succeed();
+    }
+
+    /** The boss scales with the group, goes through its phases and hurts its target without errors. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void blackLeader(GameTestHelper helper) {
+        var boss = helper.spawn(ModRegistries.BLACK_LEADER.get(), new BlockPos(2, 2, 2));
+        boss.scaleForPlayers(2);
+        helper.assertTrue(boss.getMaxHealth() > 300, "boss health did not scale: " + boss.getMaxHealth());
+        Zombie dummy = helper.spawn(EntityType.ZOMBIE, new BlockPos(6, 2, 6));
+        dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        dummy.setHealth(1000);
+        dummy.setNoAi(true);
+        boss.setTarget(dummy);
+        boss.setHealth(boss.getMaxHealth() * 0.25f);
+        int errors = ServerScheduler.errors();
+        helper.runAfterDelay(420, () -> {
+            Cosmocraft.LOGGER.info("[SelfTest] blackLeader: dummy took {} damage", 1000 - dummy.getHealth());
+            helper.assertTrue(dummy.getHealth() < 1000, "the boss did not hurt its target");
+            helper.assertTrue(ServerScheduler.errors() == errors, "errors in boss attacks");
+            helper.succeed();
+        });
+    }
 }

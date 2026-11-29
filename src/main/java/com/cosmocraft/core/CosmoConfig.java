@@ -94,6 +94,13 @@ public final class CosmoConfig {
 
     public record ShopValues(ModConfigSpec.IntValue buy, ModConfigSpec.IntValue sell) {}
 
+    // ---- Dungeons ----
+    public static final ModConfigSpec.IntValue DUNGEON_BOSS_HEALTH;
+    public static final ModConfigSpec.DoubleValue DUNGEON_BOSS_HEALTH_PER_PLAYER;
+    public static final ModConfigSpec.IntValue DUNGEON_KEY_FRAGMENTS;
+    public static final ModConfigSpec.IntValue[] DUNGEON_GRADE_SECONDS = new ModConfigSpec.IntValue[3];
+    public static final ModConfigSpec.IntValue[] DUNGEON_GRADE_DRACMAS = new ModConfigSpec.IntValue[5];
+
     // ---- Universal movements ----
     public static final ModConfigSpec.IntValue DODGE_LEVEL;
     public static final ModConfigSpec.IntValue GUARD_LEVEL;
@@ -213,6 +220,22 @@ public final class CosmoConfig {
         WALL_RUN_COST = B.comment("Stamina per second").defineInRange("wallRunCost", 30.0, 0, 1000);
         LANDING_COST = B.defineInRange("landingCost", 20.0, 0, 1000);
         LANDING_DAMAGE = B.defineInRange("landingDamage", 6.0, 0, 1000);
+        B.pop();
+
+        B.comment("Dungeons (Death Queen Island)").push("dungeons");
+        DUNGEON_BOSS_HEALTH = B.comment("Health of the Leader of the Black Knights for one player").defineInRange("bossHealth", 260, 10, 100000);
+        DUNGEON_BOSS_HEALTH_PER_PLAYER = B.comment("Extra boss health for each extra player (0.6 = +60%)").defineInRange("bossHealthPerPlayer", 0.6, 0, 10);
+        DUNGEON_KEY_FRAGMENTS = B.comment("Star Fragments the altar accepts instead of the key").defineInRange("keyFragments", 9, 1, 64);
+        String[] gradeNames = {"S", "A", "B"};
+        int[] gradeSeconds = {300, 480, 720};
+        for (int i = 0; i < 3; i++) {
+            DUNGEON_GRADE_SECONDS[i] = B.comment("Max seconds for grade " + gradeNames[i]).defineInRange("seconds" + gradeNames[i], gradeSeconds[i], 1, 100000);
+        }
+        String[] rewardNames = {"S", "A", "B", "C", "D"};
+        int[] rewards = {400, 250, 150, 80, 40};
+        for (int i = 0; i < 5; i++) {
+            DUNGEON_GRADE_DRACMAS[i] = B.comment("Dracmas and XP for grade " + rewardNames[i]).defineInRange("reward" + rewardNames[i], rewards[i], 0, 1000000);
+        }
         B.pop();
 
         B.comment("Dracmas and the Shop").push("economy");

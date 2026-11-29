@@ -33,6 +33,25 @@ public final class ClientEvents {
     private ClientEvents() {}
 
     @SubscribeEvent
+    static void onScreenOpen(net.neoforged.neoforge.client.event.ScreenEvent.Opening event) {
+        if (ClientAutoTest.ENABLED && event.getNewScreen() != null) {
+            com.cosmocraft.Cosmocraft.LOGGER.info("[AutoTest] screen {} '{}'", event.getNewScreen().getClass().getName(), event.getNewScreen().getTitle().getString());
+            // the one-time "experimental settings" warning of worlds with the dungeon dimension: accept it alone
+            if (event.getNewScreen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen backup) {
+                try {
+                    var field = net.minecraft.client.gui.screens.BackupConfirmScreen.class.getDeclaredField("onProceed");
+                    field.setAccessible(true);
+                    var listener = (net.minecraft.client.gui.screens.BackupConfirmScreen.Listener) field.get(backup);
+                    event.setCanceled(true);
+                    Minecraft.getInstance().execute(() -> listener.proceed(false, false));
+                } catch (ReflectiveOperationException e) {
+                    com.cosmocraft.Cosmocraft.LOGGER.error("[AutoTest] could not accept the warning", e);
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         ticks++;

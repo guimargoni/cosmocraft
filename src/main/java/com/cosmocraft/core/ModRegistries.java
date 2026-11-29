@@ -89,6 +89,10 @@ public final class ModRegistries {
             () -> new com.cosmocraft.economy.EconomyItems.StarFragment(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> DEATH_QUEEN_KEY = ITEMS.register("death_queen_key",
             () -> new com.cosmocraft.economy.EconomyItems.DungeonKey(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final DeferredItem<Item> TREASURE_KEY = ITEMS.register("treasure_key",
+            () -> new com.cosmocraft.economy.EconomyItems.TreasureKey(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final DeferredItem<Item> DUNGEON_CORE = ITEMS.register("dungeon_core",
+            () -> new com.cosmocraft.economy.EconomyItems.Tooltip("item.cosmocraft.dungeon_core.tooltip", new Item.Properties().rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> COSMO_ESSENCE = ITEMS.register("cosmo_essence",
             () -> new com.cosmocraft.economy.EconomyItems.CosmoEssence(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> SHADOW_FRAGMENT = ITEMS.register("shadow_fragment", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
@@ -129,6 +133,11 @@ public final class ModRegistries {
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.BlackKnight>> BLACK_KNIGHT = ENTITIES.register("black_knight",
             () -> EntityType.Builder.of(com.cosmocraft.entity.BlackKnight::new, MobCategory.MONSTER).sized(0.6f, 1.95f).clientTrackingRange(10).build("black_knight"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.BlackLeader>> BLACK_LEADER = ENTITIES.register("black_leader",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.BlackLeader::new, MobCategory.MONSTER).sized(0.75f, 2.4f).clientTrackingRange(12).build("black_leader"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.DungeonAltarEntity>> DUNGEON_ALTAR = ENTITIES.register("dungeon_altar",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.DungeonAltarEntity::new, MobCategory.MISC).sized(1.4f, 1.6f).clientTrackingRange(16).build("dungeon_altar"));
+
     public static final DeferredItem<DeferredSpawnEggItem> RENEGADE_SOLDIER_SPAWN_EGG = ITEMS.register("renegade_soldier_spawn_egg",
             () -> new DeferredSpawnEggItem(RENEGADE_SOLDIER, 0x6B4A2B, 0x9E1F1F, new Item.Properties()));
     public static final DeferredItem<DeferredSpawnEggItem> APPRENTICE_HUNTER_SPAWN_EGG = ITEMS.register("apprentice_hunter_spawn_egg",
@@ -156,6 +165,8 @@ public final class ModRegistries {
                 output.accept(new ItemStack(HEALING_HERB.get()));
                 output.accept(new ItemStack(COSMO_ESSENCE.get()));
                 output.accept(new ItemStack(DEATH_QUEEN_KEY.get()));
+                output.accept(new ItemStack(TREASURE_KEY.get()));
+                output.accept(new ItemStack(DUNGEON_CORE.get()));
                 for (var rarity : com.cosmocraft.economy.Gear.Rarity.values()) {
                     for (var slot : com.cosmocraft.economy.Gear.Slot.values()) {
                         output.accept(com.cosmocraft.economy.GearManager.stackOf(com.cosmocraft.economy.Gear.roll(slot, rarity, net.minecraft.util.RandomSource.create(slot.ordinal() * 7L + rarity.ordinal()))));

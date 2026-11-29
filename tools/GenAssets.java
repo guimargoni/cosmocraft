@@ -446,6 +446,45 @@ public class GenAssets {
         set(key, 13, 10, 0xC9973A);
         save(key, "item/death_queen_key");
 
+        // treasure key of the island: golden key with a purple gem
+        BufferedImage tkey = img16();
+        for (int x = 2; x <= 7; x++) {
+            for (int y = 2; y <= 7; y++) {
+                if (x == 2 || x == 7 || y == 2 || y == 7) {
+                    set(tkey, x, y, 0xFFD54A);
+                }
+            }
+        }
+        set(tkey, 4, 4, 0xA24CFF);
+        set(tkey, 5, 5, 0xC98CFF);
+        set(tkey, 4, 5, 0x7A3CFF);
+        set(tkey, 5, 4, 0x7A3CFF);
+        for (int i = 0; i < 7; i++) {
+            set(tkey, 8 + i, 8 + i, 0xFFE07A);
+            set(tkey, 7 + i, 8 + i, 0xB8862E);
+        }
+        set(tkey, 12, 14, 0xFFE07A);
+        set(tkey, 13, 11, 0xFFE07A);
+        set(tkey, 10, 13, 0xFFE07A);
+        save(tkey, "item/treasure_key");
+
+        // Island Core: a black rock orb with glowing purple and lava cracks
+        BufferedImage core = img16();
+        for (int x = 0; x < 16; x++) {
+            for (int y = 0; y < 16; y++) {
+                double dx = (x - 7.5) / 6.0, dy = (y - 7.5) / 6.0;
+                double d = dx * dx + dy * dy;
+                if (d <= 1) {
+                    boolean crack = (x * 3 + y * 5) % 7 == 0 || (x == y && d < 0.6);
+                    int c = crack ? (y < 8 ? 0xC98CFF : 0xFF7A2A) : shade(0x2A2433, 1.2 - d * 0.6);
+                    set(core, x, y, d > 0.85 ? 0x120E18 : c);
+                }
+            }
+        }
+        set(core, 6, 5, 0xF0E0FF);
+        set(core, 7, 6, 0xE0C8FF);
+        save(core, "item/dungeon_core");
+
         // Cosmo essence: golden flask with glowing content
         BufferedImage essence = img16();
         for (int x = 4; x <= 11; x++) {

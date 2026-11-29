@@ -48,6 +48,8 @@ public class CosmocraftClient {
         event.registerEntityRenderer(ModRegistries.RENEGADE_SOLDIER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.0f));
         event.registerEntityRenderer(ModRegistries.APPRENTICE_HUNTER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "apprentice_hunter", 0.95f));
         event.registerEntityRenderer(ModRegistries.BLACK_KNIGHT.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "black_knight", 1.0f, true));
+        event.registerEntityRenderer(ModRegistries.BLACK_LEADER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "black_knight", 1.25f, true));
+        event.registerEntityRenderer(ModRegistries.DUNGEON_ALTAR.get(), com.cosmocraft.client.render.DungeonAltarRenderer::new);
     }
 
     private static void onGuiLayers(RegisterGuiLayersEvent event) {

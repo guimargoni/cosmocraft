@@ -119,6 +119,13 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("dungeon".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+            add(20, () -> server(p -> com.cosmocraft.world.FastTravel.travel(p, "sanctuary")));
+            add(40, () -> {});
+            dungeonSteps();
+            return;
+        }
         // prologue: tracker, guide dialog, map, menu pages
         add(5, () -> server(p -> com.cosmocraft.quest.QuestManager.onTalk(p, "guide")));
         add(5, () -> mc.setScreen(new com.cosmocraft.client.screen.NpcDialogScreen("guide", "dialog.cosmocraft.guide.welcome")));
@@ -201,10 +208,85 @@ public final class ClientAutoTest {
         add(5, () -> mc.setScreen(new RouletteScreen(new Payloads.RouletteResult("gemini", true, "pegasus", true))));
         add(140, () -> shot("reroll_gold"));
         add(5, () -> mc.setScreen(null));
+        dungeonSteps();
+    }
+
+    /** First dungeon (Phase 4.6): altar at the Sanctuary, the island, waves, boss, treasure; then quits. */
+    private static void dungeonSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> server(p -> {
+            var anchor = com.cosmocraft.world.WorldData.get(p.server).anchor("dungeon_altar");
+            if (anchor != null) {
+                var a = anchor.pos();
+                p.teleportTo(p.server.getLevel(anchor.dimension()), a.getX() + 0.5, a.getY(), a.getZ() + 4.5, 180, 15);
+            }
+        }));
+        add(40, () -> shot("dungeon_altar"));
+        add(5, () -> server(p -> com.cosmocraft.world.dungeon.DungeonManager.start(java.util.List.of(p),
+                p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION))));
+        add(80, () -> shot("dungeon_entrance"));
+        add(5, () -> server(p -> dungeonGo(p, com.cosmocraft.world.dungeon.IslandBuilder.ARENA_1, 0, 3)));
+        add(50, () -> shot("dungeon_wave1"));
+        add(5, () -> server(ClientAutoTest::clearRunMobs));
+        add(30, () -> server(p -> dungeonGo(p, com.cosmocraft.world.dungeon.IslandBuilder.ARENA_2, 0, 3)));
+        add(50, () -> shot("dungeon_wave2"));
+        add(5, () -> server(ClientAutoTest::clearRunMobs));
+        add(30, () -> server(p -> {
+            dungeonGo(p, com.cosmocraft.world.dungeon.IslandBuilder.BOSS, 0, 6);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
+            p.setHealth(400);
+        }));
+        add(70, () -> shot("dungeon_boss"));
+        add(60, () -> shot("dungeon_boss_attack"));
+        add(5, () -> server(p -> {
+            var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
+            if (run != null && run.boss != null && p.serverLevel().getEntity(run.boss) instanceof net.minecraft.world.entity.LivingEntity boss) {
+                boss.setHealth(boss.getMaxHealth() * 0.3f);
+            }
+        }));
+        add(80, () -> shot("dungeon_boss_phase3"));
+        add(5, () -> server(p -> {
+            var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
+            if (run != null && run.boss != null && p.serverLevel().getEntity(run.boss) instanceof net.minecraft.world.entity.LivingEntity boss) {
+                boss.hurt(p.damageSources().playerAttack(p), 100000);
+            }
+        }));
+        add(40, () -> shot("dungeon_boss_defeated"));
+        add(5, () -> server(p -> {
+            var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
+            if (run != null) {
+                var door = run.origin.offset(com.cosmocraft.world.dungeon.IslandBuilder.TREASURE_DOOR_X - 4, 1, com.cosmocraft.world.dungeon.IslandBuilder.TREASURE.getZ());
+                p.teleportTo(p.serverLevel(), door.getX() + 0.5, door.getY(), door.getZ() + 0.5, -90, 10);
+                com.cosmocraft.world.dungeon.DungeonManager.useTreasureKey(p);
+            }
+        }));
+        add(50, () -> shot("dungeon_treasure"));
+        add(5, () -> server(com.cosmocraft.world.dungeon.DungeonManager::leave));
+        add(40, () -> shot("dungeon_back_home"));
         add(20, () -> {
             Cosmocraft.LOGGER.info("[AutoTest] done");
             mc.stop();
         });
+    }
+
+    private static void dungeonGo(ServerPlayer p, net.minecraft.core.BlockPos part, int dx, int dz) {
+        var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
+        if (run != null) {
+            var at = run.at(part).offset(dx, 0, dz);
+            p.teleportTo(p.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 10);
+        }
+    }
+
+    private static void clearRunMobs(ServerPlayer p) {
+        var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
+        if (run != null) {
+            run.mobs.forEach(id -> {
+                var e = p.serverLevel().getEntity(id);
+                if (e != null) {
+                    e.discard();
+                }
+            });
+        }
     }
 
     /** Called every client tick. */

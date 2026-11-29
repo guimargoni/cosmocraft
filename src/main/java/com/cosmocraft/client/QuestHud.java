@@ -63,7 +63,8 @@ public final class QuestHud {
         int width = Math.max(font.width(title), Math.max(font.width(text) + 8, font.width(act))) + 12;
         width = Math.min(width, 200);
         int x = g.guiWidth() - width - 6;
-        int y = 6;
+        // below the boss bar inside the dungeons
+        int y = mc.level != null && mc.level.dimension().equals(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION) ? 26 : 6;
         int h = distance != null ? 46 : 36;
         g.fillGradient(x, y, x + width, y + h, 0xB00B1226, 0xB0162246);
         g.fill(x, y, x + 2, y + h, 0xFFE8C766);

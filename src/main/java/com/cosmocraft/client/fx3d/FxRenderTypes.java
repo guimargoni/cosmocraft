@@ -26,5 +26,13 @@ public final class FxRenderTypes {
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .createCompositeState(false));
 
+    /** Opaque with depth: props that stand in the world (dungeon altar). */
+    public static final RenderType OPAQUE = RenderType.create("cosmocraft_fx_opaque", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
+            8192, false, false, RenderType.CompositeState.builder()
+                    .setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
+                    .createCompositeState(false));
+
     private FxRenderTypes() {}
 }

@@ -47,7 +47,31 @@ public final class PrologueSetup {
         data.putAnchor("master", GlobalPos.of(level.dimension(), masterPos));
 
         data.setPrologueBuilt(true);
+        ensureAltar(server);
         Cosmocraft.LOGGER.info("Prologue placed: guide {}, Rodorio {}, Sanctuary {}", guidePos, rodorio, sanctuary);
+    }
+
+    /** The dungeon altar next to the Sanctuary statue (task 4.6); also added to worlds made before it existed. */
+    public static void ensureAltar(MinecraftServer server) {
+        WorldData data = WorldData.get(server);
+        WorldData.Statue sanctuary = data.statue(SANCTUARY);
+        if (data.altarBuilt() || sanctuary == null) {
+            return;
+        }
+        ServerLevel level = server.getLevel(sanctuary.pos().dimension());
+        if (level == null) {
+            return;
+        }
+        BlockPos pos = ground(level, sanctuary.pos().pos().offset(-6, 0, 4));
+        com.cosmocraft.entity.DungeonAltarEntity altar = ModRegistries.DUNGEON_ALTAR.get().create(level);
+        if (altar == null) {
+            return;
+        }
+        altar.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(altar);
+        data.putAnchor("dungeon_altar", GlobalPos.of(level.dimension(), pos));
+        data.setAltarBuilt(true);
+        Cosmocraft.LOGGER.info("Dungeon altar placed at {}", pos);
     }
 
     /** Top of the ground at a column (generates the chunk if needed). */
