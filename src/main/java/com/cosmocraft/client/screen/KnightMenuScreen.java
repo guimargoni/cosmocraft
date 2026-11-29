@@ -370,14 +370,15 @@ public class KnightMenuScreen extends Screen {
             var values = com.cosmocraft.core.ClientConfig.ParticleQuality.values();
             com.cosmocraft.core.ClientConfig.PARTICLE_QUALITY.set(values[(com.cosmocraft.core.ClientConfig.PARTICLE_QUALITY.get().ordinal() + 1) % values.length]);
             saveSettings();
-        }).bounds(x, y, w, 18).build());
-        toggle(x, y + 22, w / 2 - 2, "screenShake", com.cosmocraft.core.ClientConfig.SCREEN_SHAKE);
-        toggle(x + w / 2 + 2, y + 22, w / 2 - 2, "screenFlash", com.cosmocraft.core.ClientConfig.SCREEN_FLASH);
-        toggle(x, y + 44, w, "showUltimateTitle", com.cosmocraft.core.ClientConfig.SHOW_ULTIMATE_TITLE);
-        toggle(x, y + 66, w, "reduceOtherPlayersEffects", com.cosmocraft.core.ClientConfig.REDUCE_OTHERS_EFFECTS);
-        toggle(x, y + 88, w, "hideVanillaHealth", com.cosmocraft.core.ClientConfig.HIDE_VANILLA_HEALTH);
-        toggle(x, y + 110, w, "doubleTapSneakDash", com.cosmocraft.core.ClientConfig.DOUBLE_TAP_SNEAK_DASH);
-        toggle(x, y + 132, w, "markerEdgeArrow", com.cosmocraft.core.ClientConfig.MARKER_EDGE_ARROW);
+        }).bounds(x, y, w, 17).build());
+        toggle(x, y + 19, w / 2 - 2, "screenShake", com.cosmocraft.core.ClientConfig.SCREEN_SHAKE);
+        toggle(x + w / 2 + 2, y + 19, w / 2 - 2, "screenFlash", com.cosmocraft.core.ClientConfig.SCREEN_FLASH);
+        toggle(x, y + 38, w, "showUltimateTitle", com.cosmocraft.core.ClientConfig.SHOW_ULTIMATE_TITLE);
+        toggle(x, y + 57, w, "reduceOtherPlayersEffects", com.cosmocraft.core.ClientConfig.REDUCE_OTHERS_EFFECTS);
+        toggle(x, y + 76, w, "hideVanillaHealth", com.cosmocraft.core.ClientConfig.HIDE_VANILLA_HEALTH);
+        toggle(x, y + 95, w, "doubleTapSneakDash", com.cosmocraft.core.ClientConfig.DOUBLE_TAP_SNEAK_DASH);
+        toggle(x, y + 114, w, "markerEdgeArrow", com.cosmocraft.core.ClientConfig.MARKER_EDGE_ARROW);
+        toggle(x, y + 133, w, "showMobHealth", com.cosmocraft.core.ClientConfig.SHOW_MOB_HEALTH);
     }
 
     private Component settingText(String key, Component value) {
@@ -388,7 +389,7 @@ public class KnightMenuScreen extends Screen {
         addRenderableWidget(Button.builder(settingText(key, Component.translatable(value.get() ? "options.on" : "options.off")), b -> {
             value.set(!value.get());
             saveSettings();
-        }).bounds(x, y, w, 18).build());
+        }).bounds(x, y, w, 17).build());
     }
 
     private void saveSettings() {

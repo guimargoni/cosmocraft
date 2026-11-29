@@ -114,6 +114,8 @@ public final class DungeonManager {
             dungeon.addFreshEntity(exit);
             run.exitAltar = exit.getUUID();
         }
+        run.doorLabel = label(dungeon, origin.offset(IslandBuilder.TREASURE_DOOR_X - 2, 4, IslandBuilder.TREASURE.getZ()),
+                Component.translatable("message.cosmocraft.treasure_door_label").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         run.startTick = dungeon.getServer().overworld().getGameTime();
         RUNS.put(id, run);
         for (ServerPlayer p : party) {
@@ -128,6 +130,24 @@ public final class DungeonManager {
         dungeon.playSound(null, run.checkpoint, ModSounds.STATUE.get(), SoundSource.PLAYERS, 1.5f, 0.7f);
         Cosmocraft.LOGGER.info("Dungeon run {} started at {} with {} player(s)", id, origin, party.size());
         return run;
+    }
+
+/** A floating text (vanilla text display) that always faces the player. */
+    private static UUID label(ServerLevel level, BlockPos pos, Component text) {
+        var display = EntityType.TEXT_DISPLAY.create(level);
+        if (display == null) {
+            return null;
+        }
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
+        tag.putString("billboard", "center");
+        tag.putString("alignment", "center");
+        tag.putInt("background", 0x99000000);
+        tag.putInt("line_width", 160);
+        display.load(tag);
+        display.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(display);
+        return display.getUUID();
     }
 
     private static void sendTo(ServerPlayer player, BlockPos pos, ServerLevel level) {
@@ -157,14 +177,27 @@ public final class DungeonManager {
                 return e == null || !e.isAlive();
             });
             for (ServerPlayer p : players) {
+                if (!p.isAlive()) {
+                    continue;
+                }
                 if (p.getY() < run.origin.getY() - 18) {
                     // fell from the island
                     sendTo(p, run.checkpoint, level);
                     p.hurt(p.damageSources().fellOutOfWorld(), 4);
+                } else if (!p.isCreative() && !p.isSpectator() && outOfStage(run, p)) {
+                    // a dash or a teleport went past a closed gate: back to the current part
+                    sendTo(p, run.checkpoint, level);
+                    p.displayClientMessage(Component.translatable("message.cosmocraft.dungeon_no_skip").withStyle(ChatFormatting.RED), true);
                 }
             }
             if (level.getGameTime() % 5 == 0) {
                 rescueMobs(level, run);
+            }
+            if (run.stage == DungeonRun.Stage.TREASURE && level.getGameTime() % 40 == 0) {
+                // golden light in front of the sealed door until it is opened
+                BlockPos door = run.origin.offset(IslandBuilder.TREASURE_DOOR_X - 2, 1, IslandBuilder.TREASURE.getZ());
+                VfxSender.of(VfxType.LIGHT_PILLAR).pos(Vec3.atBottomCenterOf(door)).color(0xFFD54A).duration(36).send(level);
+                VfxSender.of(VfxType.SHOCKWAVE).pos(Vec3.atBottomCenterOf(door)).color(0xFFD54A).scale(3).send(level);
             }
             step(level, run, players);
             if (run.stage == DungeonRun.Stage.DONE && level.getGameTime() % 20 == 0) {
@@ -176,6 +209,21 @@ public final class DungeonManager {
                 }
             }
         }
+    }
+
+/** Whether the player is beyond the closed gates of the current stage. */
+    private static boolean outOfStage(DungeonRun run, ServerPlayer p) {
+        double z = p.getZ() - run.origin.getZ();
+        double min, max;
+        switch (run.stage) {
+            case AWAIT_1 -> { min = IslandBuilder.GATE_2_Z + 0.5; max = 1000; }
+            case WAVE_1 -> { min = IslandBuilder.GATE_2_Z + 0.5; max = IslandBuilder.GATE_1_Z; }
+            case AWAIT_2 -> { min = IslandBuilder.GATE_3_Z + 0.5; max = 1000; }
+            case WAVE_2 -> { min = IslandBuilder.GATE_3_Z + 0.5; max = IslandBuilder.GATE_2_Z; }
+            case BOSS -> { min = -1000; max = IslandBuilder.GATE_3_Z; }
+            default -> { return false; }
+        }
+        return z < min || z > max;
     }
 
     private static List<ServerPlayer> players(MinecraftServer server, DungeonRun run) {
@@ -206,6 +254,7 @@ public final class DungeonManager {
                     IslandBuilder.gate(level, run.origin, IslandBuilder.GATE_1_Z, true);
                     spawnWave(level, run, run.at(IslandBuilder.ARENA_1), ModRegistries.RENEGADE_SOLDIER.get(), 3 + count);
                     spawnWave(level, run, run.at(IslandBuilder.ARENA_1), ModRegistries.APPRENTICE_HUNTER.get(), 1 + count);
+                    run.checkpoint = run.at(IslandBuilder.ARENA_1).offset(0, 0, 4);
                     announce(players, "message.cosmocraft.dungeon_wave", 1);
                     run.stage = DungeonRun.Stage.WAVE_1;
                 }
@@ -224,6 +273,7 @@ public final class DungeonManager {
                     IslandBuilder.gate(level, run.origin, IslandBuilder.GATE_2_Z, true);
                     spawnWave(level, run, run.at(IslandBuilder.ARENA_2), ModRegistries.BLACK_KNIGHT.get(), 1 + (count + 1) / 2);
                     spawnWave(level, run, run.at(IslandBuilder.ARENA_2), ModRegistries.RENEGADE_SOLDIER.get(), 2 + count);
+                    run.checkpoint = run.at(IslandBuilder.ARENA_2).offset(0, 0, 4);
                     announce(players, "message.cosmocraft.dungeon_wave", 2);
                     run.stage = DungeonRun.Stage.WAVE_2;
                 }
@@ -241,6 +291,7 @@ public final class DungeonManager {
                 if (near(players, run.at(IslandBuilder.BOSS), 9)) {
                     IslandBuilder.gate(level, run.origin, IslandBuilder.GATE_3_Z, true);
                     spawnBoss(level, run, players);
+                    run.checkpoint = run.at(IslandBuilder.BOSS).offset(0, 0, 8);
                     run.stage = DungeonRun.Stage.BOSS;
                 }
             }
@@ -397,12 +448,15 @@ public final class DungeonManager {
             return false;
         }
         BlockPos door = run.origin.offset(IslandBuilder.TREASURE_DOOR_X, 1, IslandBuilder.TREASURE.getZ());
-        if (player.blockPosition().distSqr(door) > 8 * 8) {
+        if (player.blockPosition().distSqr(door) > 10 * 10) {
             player.displayClientMessage(Component.translatable("message.cosmocraft.dungeon_treasure_far").withStyle(ChatFormatting.YELLOW), true);
             return false;
         }
         ServerLevel level = player.serverLevel();
         IslandBuilder.openTreasure(level, run.origin);
+        if (run.doorLabel != null && level.getEntity(run.doorLabel) != null) {
+            level.getEntity(run.doorLabel).discard();
+        }
         placeChest(level, run.at(IslandBuilder.TREASURE).offset(2, 0, -2), 2);
         placeChest(level, run.at(IslandBuilder.TREASURE).offset(2, 0, 2), 1);
         level.playSound(null, door, ModSounds.GOLD_FANFARE.get(), SoundSource.PLAYERS, 1.5f, 1.0f);
@@ -498,6 +552,9 @@ public final class DungeonManager {
             if (e != null) {
                 e.discard();
             }
+        }
+        if (run.doorLabel != null && level.getEntity(run.doorLabel) != null) {
+            level.getEntity(run.doorLabel).discard();
         }
         if (run.exitAltar != null && level.getEntity(run.exitAltar) != null) {
             level.getEntity(run.exitAltar).discard();

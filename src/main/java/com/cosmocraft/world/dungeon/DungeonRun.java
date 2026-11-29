@@ -28,6 +28,8 @@ public class DungeonRun {
     public int deaths = 0;
     public UUID boss;
     public UUID exitAltar;
+    /** Floating sign over the treasure door. */
+    public UUID doorLabel;
     public ServerBossEvent bossBar;
     /** Where players come back after dying or falling. */
     public BlockPos checkpoint;

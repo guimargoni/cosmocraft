@@ -222,6 +222,18 @@ public final class ClientAutoTest {
             }
         }));
         add(40, () -> shot("dungeon_altar"));
+        add(5, () -> server(p -> {
+            for (int i = 0; i < 2; i++) {
+                var mob = (i == 0 ? com.cosmocraft.core.ModRegistries.RENEGADE_SOLDIER.get() : com.cosmocraft.core.ModRegistries.BLACK_KNIGHT.get()).create(p.serverLevel());
+                Vec3 at = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(5)).add(i * 2.5 - 1.25, 0, 0);
+                mob.moveTo(at.x, at.y, at.z, p.getYRot() + 180, 0);
+                mob.setNoAi(true);
+                mob.setHealth(mob.getMaxHealth() * (i == 0 ? 0.5f : 0.2f));
+                p.serverLevel().addFreshEntity(mob);
+            }
+        }));
+        add(20, () -> shot("mob_health_bars"));
+        add(5, () -> server(p -> p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, p.getBoundingBox().inflate(20)).forEach(m -> m.discard())));
         add(5, () -> server(p -> com.cosmocraft.world.dungeon.DungeonManager.start(java.util.List.of(p),
                 p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION))));
         add(80, () -> shot("dungeon_entrance"));
@@ -230,6 +242,15 @@ public final class ClientAutoTest {
         add(5, () -> server(ClientAutoTest::clearRunMobs));
         add(30, () -> server(p -> dungeonGo(p, com.cosmocraft.world.dungeon.IslandBuilder.ARENA_2, 0, 3)));
         add(50, () -> shot("dungeon_wave2"));
+        // try to skip the wave past the closed gate: must be sent back
+        add(5, () -> server(p -> dungeonGo(p, com.cosmocraft.world.dungeon.IslandBuilder.BOSS, 0, 0)));
+        add(15, () -> server(p -> {
+            var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
+            Cosmocraft.LOGGER.info("[AutoTest] skip check: player z {} (must be > {})", p.getZ() - run.origin.getZ(), com.cosmocraft.world.dungeon.IslandBuilder.GATE_3_Z);
+        }));
+        add(5, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.SETTINGS)));
+        add(10, () -> shot("menu_settings_dungeon"));
+        add(5, () -> mc.setScreen(null));
         add(5, () -> server(ClientAutoTest::clearRunMobs));
         add(30, () -> server(p -> {
             dungeonGo(p, com.cosmocraft.world.dungeon.IslandBuilder.BOSS, 0, 6);
@@ -269,10 +290,11 @@ public final class ClientAutoTest {
             var run = com.cosmocraft.world.dungeon.DungeonManager.runOf(p);
             if (run != null) {
                 var door = run.origin.offset(com.cosmocraft.world.dungeon.IslandBuilder.TREASURE_DOOR_X - 4, 1, com.cosmocraft.world.dungeon.IslandBuilder.TREASURE.getZ());
-                p.teleportTo(p.serverLevel(), door.getX() + 0.5, door.getY(), door.getZ() + 0.5, -90, 10);
-                com.cosmocraft.world.dungeon.DungeonManager.useTreasureKey(p);
+                p.teleportTo(p.serverLevel(), door.getX() - 2.5, door.getY(), door.getZ() + 0.5, -90, -5);
             }
         }));
+        add(45, () -> shot("dungeon_treasure_door"));
+        add(5, () -> server(p -> com.cosmocraft.world.dungeon.DungeonManager.useTreasureKey(p)));
         add(50, () -> shot("dungeon_treasure"));
         add(5, () -> server(com.cosmocraft.world.dungeon.DungeonManager::leave));
         add(40, () -> shot("dungeon_back_home"));

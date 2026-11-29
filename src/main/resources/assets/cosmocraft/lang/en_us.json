@@ -421,10 +421,13 @@
   "message.cosmocraft.dungeon_wave": "Arena %s: defeat every enemy!",
   "message.cosmocraft.dungeon_cleared": "Arena cleared! The gate is open.",
   "message.cosmocraft.dungeon_boss_defeated": "The Leader of the Black Knights has fallen!",
-  "message.cosmocraft.dungeon_treasure_hint": "Take the Treasure Key and use it near the sealed door, right of the second arena.",
+  "message.cosmocraft.dungeon_treasure_hint": "You got the Treasure Key! Go to the golden portal right of the second arena and use the key (right-click) near it.",
   "message.cosmocraft.dungeon_treasure_far": "Get closer to the sealed door of the treasure room",
   "message.cosmocraft.dungeon_grade": "Island cleared! Grade %s — time %s, deaths %s. Reward: %s Dracmas",
   "message.cosmocraft.dungeon_exit_in": "Going home in %s s (or use the golden altar)",
   "message.cosmocraft.black_leader_phase_2": "The Leader calls the Black Phoenix!",
-  "message.cosmocraft.black_leader_phase_3": "The Leader is enraged!"
+  "message.cosmocraft.black_leader_phase_3": "The Leader is enraged!",
+  "cosmocraft.configuration.showMobHealth": "Monster health above them",
+  "message.cosmocraft.dungeon_no_skip": "The gates are closed: finish this part first!",
+  "message.cosmocraft.treasure_door_label": "Treasure Room\nUse the Treasure Key"
 }

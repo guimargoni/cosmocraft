@@ -421,10 +421,13 @@
   "message.cosmocraft.dungeon_wave": "Arena %s: derrote todos os inimigos!",
   "message.cosmocraft.dungeon_cleared": "Arena livre! O portão se abriu.",
   "message.cosmocraft.dungeon_boss_defeated": "O Líder dos Cavaleiros Negros caiu!",
-  "message.cosmocraft.dungeon_treasure_hint": "Pegue a Chave do Tesouro e use-a perto da porta selada, à direita da segunda arena.",
+  "message.cosmocraft.dungeon_treasure_hint": "Você recebeu a Chave do Tesouro! Vá até o portal dourado à direita da segunda arena e use a chave (botão direito) perto dele.",
   "message.cosmocraft.dungeon_treasure_far": "Chegue mais perto da porta selada da sala do tesouro",
   "message.cosmocraft.dungeon_grade": "Ilha concluída! Nota %s — tempo %s, mortes %s. Recompensa: %s Dracmas",
   "message.cosmocraft.dungeon_exit_in": "Voltando para casa em %s s (ou use o altar dourado)",
   "message.cosmocraft.black_leader_phase_2": "O Líder invoca a Fênix Negra!",
-  "message.cosmocraft.black_leader_phase_3": "O Líder está enfurecido!"
+  "message.cosmocraft.black_leader_phase_3": "O Líder está enfurecido!",
+  "cosmocraft.configuration.showMobHealth": "Vida dos monstros acima deles",
+  "message.cosmocraft.dungeon_no_skip": "Os portões estão fechados: termine esta parte primeiro!",
+  "message.cosmocraft.treasure_door_label": "Sala do Tesouro\nUse a Chave do Tesouro"
 }

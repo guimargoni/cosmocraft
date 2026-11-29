@@ -149,9 +149,22 @@ public final class IslandBuilder {
             }
         }
         set(level, origin, tx, 4, tz, Blocks.SHROOMLIGHT.defaultBlockState());
-        for (int x = 5; x <= 11; x++) {
+        // a real doorway: gold columns, an arch on top, a gold path and lanterns, so nobody walks past it
+        for (int y = 1; y <= 5; y++) {
+            set(level, origin, TREASURE_DOOR_X - 1, y, tz - 2, Blocks.GOLD_BLOCK.defaultBlockState());
+            set(level, origin, TREASURE_DOOR_X - 1, y, tz + 2, Blocks.GOLD_BLOCK.defaultBlockState());
+        }
+        for (int z = -2; z <= 2; z++) {
+            set(level, origin, TREASURE_DOOR_X - 1, 5, tz + z, Blocks.GOLD_BLOCK.defaultBlockState());
+            set(level, origin, TREASURE_DOOR_X - 1, 6, tz + z, Math.abs(z) == 2 ? Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState() : Blocks.GILDED_BLACKSTONE.defaultBlockState());
+        }
+        set(level, origin, TREASURE_DOOR_X - 1, 7, tz, Blocks.SHROOMLIGHT.defaultBlockState());
+        set(level, origin, TREASURE_DOOR_X - 1, 1, tz - 3, Blocks.SOUL_LANTERN.defaultBlockState());
+        set(level, origin, TREASURE_DOOR_X - 1, 1, tz + 3, Blocks.SOUL_LANTERN.defaultBlockState());
+        set(level, origin, TREASURE_DOOR_X - 1, 6, tz - 2, Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
+        for (int x = 5; x <= TREASURE_DOOR_X - 1; x++) {
             for (int z = -1; z <= 1; z++) {
-                set(level, origin, x, 0, tz + z, Blocks.SMOOTH_BASALT.defaultBlockState());
+                set(level, origin, x, 0, tz + z, z == 0 ? Blocks.GOLD_BLOCK.defaultBlockState() : Blocks.GILDED_BLACKSTONE.defaultBlockState());
             }
         }
         // ---- walls across the island at the gates (the gate is the only way through) ----
