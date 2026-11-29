@@ -300,5 +300,15 @@
   "subtitles.cosmocraft.ultimate_sting": "Técnica suprema",
   "subtitles.cosmocraft.wind": "Vendaval",
   "cosmocraft.configuration.screenFlash": "Clarões na tela",
-  "subtitles.cosmocraft.frost_wind": "Rajada gelada"
+  "subtitles.cosmocraft.frost_wind": "Rajada gelada",
+  "entity.cosmocraft.renegade_soldier": "Soldado Renegado",
+  "entity.cosmocraft.apprentice_hunter": "Aprendiz Caçador",
+  "entity.cosmocraft.black_knight": "Cavaleiro Negro",
+  "item.cosmocraft.renegade_soldier_spawn_egg": "Ovo Gerador de Soldado Renegado",
+  "item.cosmocraft.apprentice_hunter_spawn_egg": "Ovo Gerador de Aprendiz Caçador",
+  "item.cosmocraft.black_knight_spawn_egg": "Ovo Gerador de Cavaleiro Negro",
+  "item.cosmocraft.star_fragment": "Fragmento de Estrela",
+  "item.cosmocraft.shadow_fragment": "Fragmento Sombrio",
+  "item.cosmocraft.healing_herb": "Erva de Rodório",
+  "item.cosmocraft.healing_herb.tooltip": "Cura %s corações e recupera %s de Cosmo"
 }

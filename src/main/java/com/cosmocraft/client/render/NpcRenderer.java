@@ -16,7 +16,17 @@ public class NpcRenderer<T extends Mob> extends HumanoidMobRenderer<T, PlayerMod
     private final float size;
 
     public NpcRenderer(EntityRendererProvider.Context context, String texture, float size) {
+        this(context, texture, size, false);
+    }
+
+    /** @param armor draw worn armor (the GeckoLib cloths of the Black Knights) */
+    public NpcRenderer(EntityRendererProvider.Context context, String texture, float size, boolean armor) {
         super(context, new PlayerModel<>(context.bakeLayer(ModelLayers.PLAYER), false), 0.5f * size);
+        if (armor) {
+            addLayer(new net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<>(this,
+                    new net.minecraft.client.model.HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
+                    new net.minecraft.client.model.HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
+        }
         this.texture = Cosmocraft.id("textures/entity/" + texture + ".png");
         this.size = size;
     }

@@ -81,6 +81,11 @@ public final class ModRegistries {
     public static final DeferredItem<DestinyStoneItem> DESTINY_STONE = ITEMS.register("destiny_stone",
             () -> new DestinyStoneItem(new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.EPIC)));
 
+    public static final DeferredItem<Item> STAR_FRAGMENT = ITEMS.register("star_fragment", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> SHADOW_FRAGMENT = ITEMS.register("shadow_fragment", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+    public static final DeferredItem<com.cosmocraft.armor.HealingHerbItem> HEALING_HERB = ITEMS.register("healing_herb",
+            () -> new com.cosmocraft.armor.HealingHerbItem(new Item.Properties().stacksTo(16)));
+
     public static final DeferredItem<ClothArmorItem> CLOTH_HELMET = cloth("cloth_helmet", ArmorItem.Type.HELMET);
     public static final DeferredItem<ClothArmorItem> CLOTH_CHESTPLATE = cloth("cloth_chestplate", ArmorItem.Type.CHESTPLATE);
     public static final DeferredItem<ClothArmorItem> CLOTH_LEGGINGS = cloth("cloth_leggings", ArmorItem.Type.LEGGINGS);
@@ -101,6 +106,20 @@ public final class ModRegistries {
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.AthenaStatueEntity>> ATHENA_STATUE = ENTITIES.register("athena_statue",
             () -> EntityType.Builder.of(com.cosmocraft.entity.AthenaStatueEntity::new, MobCategory.MISC).sized(0.9f, 2.9f).clientTrackingRange(16).build("athena_statue"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.RenegadeSoldier>> RENEGADE_SOLDIER = ENTITIES.register("renegade_soldier",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.RenegadeSoldier::new, MobCategory.MONSTER).sized(0.6f, 1.95f).clientTrackingRange(8).build("renegade_soldier"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.ApprenticeHunter>> APPRENTICE_HUNTER = ENTITIES.register("apprentice_hunter",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.ApprenticeHunter::new, MobCategory.MONSTER).sized(0.6f, 1.95f).clientTrackingRange(8).build("apprentice_hunter"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.BlackKnight>> BLACK_KNIGHT = ENTITIES.register("black_knight",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.BlackKnight::new, MobCategory.MONSTER).sized(0.6f, 1.95f).clientTrackingRange(10).build("black_knight"));
+
+    public static final DeferredItem<DeferredSpawnEggItem> RENEGADE_SOLDIER_SPAWN_EGG = ITEMS.register("renegade_soldier_spawn_egg",
+            () -> new DeferredSpawnEggItem(RENEGADE_SOLDIER, 0x6B4A2B, 0x9E1F1F, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> APPRENTICE_HUNTER_SPAWN_EGG = ITEMS.register("apprentice_hunter_spawn_egg",
+            () -> new DeferredSpawnEggItem(APPRENTICE_HUNTER, 0x4A6B2B, 0xE8C060, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> BLACK_KNIGHT_SPAWN_EGG = ITEMS.register("black_knight_spawn_egg",
+            () -> new DeferredSpawnEggItem(BLACK_KNIGHT, 0x15101F, 0x7A3CFF, new Item.Properties()));
+
     public static final DeferredItem<DeferredSpawnEggItem> MASTER_SPAWN_EGG = ITEMS.register("grand_master_spawn_egg",
             () -> new DeferredSpawnEggItem(MASTER, 0x1B2340, 0xFFD54A, new Item.Properties()));
 
@@ -116,7 +135,13 @@ public final class ModRegistries {
             .displayItems((params, output) -> {
                 CosmoArmors.all().forEach(armor -> output.accept(UrnItem.forArmor(armor)));
                 output.accept(new ItemStack(DESTINY_STONE.get()));
+                output.accept(new ItemStack(STAR_FRAGMENT.get()));
+                output.accept(new ItemStack(SHADOW_FRAGMENT.get()));
+                output.accept(new ItemStack(HEALING_HERB.get()));
                 output.accept(new ItemStack(MASTER_SPAWN_EGG.get()));
+                output.accept(new ItemStack(RENEGADE_SOLDIER_SPAWN_EGG.get()));
+                output.accept(new ItemStack(APPRENTICE_HUNTER_SPAWN_EGG.get()));
+                output.accept(new ItemStack(BLACK_KNIGHT_SPAWN_EGG.get()));
             }).build());
 
     private ModRegistries() {}

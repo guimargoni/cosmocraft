@@ -247,6 +247,29 @@ public final class SelfTests {
         helper.succeed();
     }
 
+    /** The monsters spawn, have their gear and the Black Knight uses its dark techniques on a target. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 300)
+    public static void monsters(GameTestHelper helper) {
+        var soldier = helper.spawn(ModRegistries.RENEGADE_SOLDIER.get(), new BlockPos(1, 2, 1));
+        var hunter = helper.spawn(ModRegistries.APPRENTICE_HUNTER.get(), new BlockPos(3, 2, 1));
+        var knight = helper.spawn(ModRegistries.BLACK_KNIGHT.get(), new BlockPos(5, 2, 1));
+        helper.assertTrue(!soldier.getMainHandItem().isEmpty(), "soldier without sword");
+        helper.assertTrue(knight.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).get(ModRegistries.ARMOR_ID.get()) != null, "knight without cloth");
+        Zombie dummy = helper.spawn(EntityType.ZOMBIE, new BlockPos(5, 2, 5));
+        dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+        dummy.setHealth(500);
+        dummy.setNoAi(true);
+        knight.setTarget(dummy);
+        hunter.setTarget(dummy);
+        int errors = ServerScheduler.errors();
+        helper.runAfterDelay(260, () -> {
+            Cosmocraft.LOGGER.info("[SelfTest] monsters: dummy took {} damage", 500 - dummy.getHealth());
+            helper.assertTrue(dummy.getHealth() < 500, "the monsters did not hurt their target");
+            helper.assertTrue(ServerScheduler.errors() == errors, "errors in monster attacks");
+            helper.succeed();
+        });
+    }
+
     /** XP curve and level up points. */
     @GameTest(template = TEMPLATE)
     public static void leveling(GameTestHelper helper) {

@@ -45,6 +45,9 @@ public class CosmocraftClient {
         event.registerEntityRenderer(ModRegistries.MASTER.get(), MasterRenderer::new);
         event.registerEntityRenderer(ModRegistries.GUIDE.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "sanctuary_guide", 1.0f));
         event.registerEntityRenderer(ModRegistries.ATHENA_STATUE.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "athena_statue", 1.5f));
+        event.registerEntityRenderer(ModRegistries.RENEGADE_SOLDIER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.0f));
+        event.registerEntityRenderer(ModRegistries.APPRENTICE_HUNTER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "apprentice_hunter", 0.95f));
+        event.registerEntityRenderer(ModRegistries.BLACK_KNIGHT.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "black_knight", 1.0f, true));
     }
 
     private static void onGuiLayers(RegisterGuiLayersEvent event) {

@@ -162,6 +162,29 @@ public final class ClientAutoTest {
                 add(5, () -> mc.setScreen(null));
             }
         }
+        // enemies of the world (Phase 4)
+        add(5, () -> server(p -> {
+            p.serverLevel().getEntitiesOfClass(Zombie.class, p.getBoundingBox().inflate(40)).forEach(z -> z.discard());
+            Vec3 front = p.position().add(p.getLookAngle().multiply(1, 0, 1).normalize().scale(5));
+            var types = java.util.List.of(com.cosmocraft.core.ModRegistries.RENEGADE_SOLDIER.get(), com.cosmocraft.core.ModRegistries.APPRENTICE_HUNTER.get(),
+                    com.cosmocraft.core.ModRegistries.BLACK_KNIGHT.get());
+            for (int i = 0; i < types.size(); i++) {
+                var mob = types.get(i).create(p.serverLevel());
+                Vec3 at = front.add(p.getLookAngle().yRot((float) Math.PI / 2).multiply(1, 0, 1).normalize().scale((i - 1) * 2.0));
+                mob.moveTo(at.x, at.y, at.z, p.getYRot() + 180, 0);
+                mob.setNoAi(true);
+                p.serverLevel().addFreshEntity(mob);
+            }
+        }));
+        add(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        add(30, () -> shot("enemies"));
+        add(5, () -> server(p -> p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.BlackKnight.class, p.getBoundingBox().inflate(20)).forEach(k -> {
+            k.setNoAi(false);
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            k.setTarget(p);
+        })));
+        add(40, () -> shot("black_knight_attack"));
+        add(5, () -> server(p -> p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, p.getBoundingBox().inflate(30)).forEach(m -> m.discard())));
         add(5, () -> mc.setScreen(new RouletteScreen(new Payloads.RouletteResult("gemini", true, "pegasus", true))));
         add(140, () -> shot("reroll_gold"));
         add(5, () -> mc.setScreen(null));

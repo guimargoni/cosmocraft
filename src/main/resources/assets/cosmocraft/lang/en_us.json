@@ -300,5 +300,15 @@
   "subtitles.cosmocraft.ultimate_sting": "Ultimate technique",
   "subtitles.cosmocraft.wind": "Gale",
   "cosmocraft.configuration.screenFlash": "Screen flashes",
-  "subtitles.cosmocraft.frost_wind": "Icy gust"
+  "subtitles.cosmocraft.frost_wind": "Icy gust",
+  "entity.cosmocraft.renegade_soldier": "Renegade Soldier",
+  "entity.cosmocraft.apprentice_hunter": "Apprentice Hunter",
+  "entity.cosmocraft.black_knight": "Black Saint",
+  "item.cosmocraft.renegade_soldier_spawn_egg": "Renegade Soldier Spawn Egg",
+  "item.cosmocraft.apprentice_hunter_spawn_egg": "Apprentice Hunter Spawn Egg",
+  "item.cosmocraft.black_knight_spawn_egg": "Black Saint Spawn Egg",
+  "item.cosmocraft.star_fragment": "Star Fragment",
+  "item.cosmocraft.shadow_fragment": "Shadow Fragment",
+  "item.cosmocraft.healing_herb": "Rodorio Herb",
+  "item.cosmocraft.healing_herb.tooltip": "Heals %s hearts and restores %s Cosmo"
 }

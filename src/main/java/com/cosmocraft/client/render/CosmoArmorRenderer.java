@@ -42,6 +42,11 @@ public class CosmoArmorRenderer extends GeoArmorRenderer<ClothArmorItem> {
                 if (armor != null) {
                     return armor.armorTexture();
                 }
+                // cloths of enemies that are not playable armors (Black Knights...)
+                String id = armorRenderer.getCurrentStack().get(com.cosmocraft.core.ModRegistries.ARMOR_ID.get());
+                if (id != null && !id.isEmpty()) {
+                    return Cosmocraft.id("textures/armor/" + id + ".png");
+                }
             }
             return FALLBACK;
         }

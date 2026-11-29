@@ -137,7 +137,8 @@ public class GenAssets {
             new Palette("phoenix", 0x2C335C, 0xE0A23A, 0xFF7A1A),
             new Palette("aries", 0xF2C94C, 0xB88A1E, 0xB993FF),
             new Palette("taurus", 0xF0C445, 0xB0801A, 0xD04A2A),
-            new Palette("gemini", 0xF4CF55, 0xB0861E, 0x7F5BFF));
+            new Palette("gemini", 0xF4CF55, 0xB0861E, 0x7F5BFF),
+            new Palette("black_knight", 0x2A2236, 0x4B2E7A, 0x9B5CFF));
 
     static void writeArmorTextures(int[][] uv) throws IOException {
         for (Palette p : PALETTES) {
@@ -345,6 +346,85 @@ public class GenAssets {
         box(s, 16, 48, 4, 12, 4, tunic);
         fill(s, 16, 58, 32, 64, leather);
         ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/sanctuary_guide.png")));
+    }
+
+    /** Generic humanoid skin: head color, face details, tunic, sleeves, pants, boots and an accent. */
+    static void humanoid(String name, int skin, int hair, int tunic, int sleeves, int pants, int boots, int accent, boolean hood) throws IOException {
+        BufferedImage s = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        box(s, 0, 0, 8, 8, 8, skin);
+        fill(s, 0, 0, 32, 8, hair);                 // top and sides of the head
+        fill(s, 8, 8, 16, 10, hair);                // fringe
+        fill(s, 9, 11, 11, 12, 0x2A2030);           // eyes
+        fill(s, 13, 11, 15, 12, 0x2A2030);
+        fill(s, 11, 14, 13, 15, shade(skin, 0.7));  // mouth
+        if (hood) {
+            fill(s, 32, 0, 64, 16, 0x00000000);
+            fill(s, 32, 8, 64, 10, hair);
+        }
+        box(s, 16, 16, 8, 12, 4, tunic);
+        fill(s, 20, 28, 28, 30, accent);            // belt
+        box(s, 40, 16, 4, 12, 4, sleeves);
+        fill(s, 44, 29, 48, 32, skin);              // hands
+        box(s, 32, 48, 4, 12, 4, sleeves);
+        fill(s, 36, 61, 40, 64, skin);
+        box(s, 0, 16, 4, 12, 4, pants);
+        fill(s, 0, 27, 16, 32, boots);
+        box(s, 16, 48, 4, 12, 4, pants);
+        fill(s, 16, 59, 32, 64, boots);
+        ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/" + name + ".png")));
+    }
+
+    static void writeEnemies() throws IOException {
+        // renegade soldier: worn Sanctuary armor, torn dark red cape colors
+        humanoid("renegade_soldier", 0xC9946A, 0x4A3020, 0x6B4A2B, 0x5A3E22, 0x4A3A2A, 0x2A1E14, 0x9E1F1F, false);
+        // apprentice hunter: green hood, leather
+        humanoid("apprentice_hunter", 0xD9A47A, 0x3E5A2A, 0x4A6B2B, 0x3E5A2A, 0x5A4A30, 0x3A2A1A, 0xE8C060, true);
+        // black knight: pale skin, black hair (the cloth covers the rest)
+        humanoid("black_knight", 0xB8A8B8, 0x15101F, 0x1E1828, 0x1E1828, 0x15101F, 0x0E0A14, 0x7A3CFF, false);
+
+        // items
+        BufferedImage star = img16();
+        for (int x = 0; x < 16; x++) {
+            for (int y = 0; y < 16; y++) {
+                double dx = (x - 7.5) / 7.5, dy = (y - 7.5) / 7.5;
+                double v = Math.max(Math.exp(-Math.abs(dy) * 9) * (1 - Math.abs(dx)), Math.exp(-Math.abs(dx) * 9) * (1 - Math.abs(dy)));
+                v = Math.max(v, Math.exp(-(dx * dx + dy * dy) * 6));
+                if (v > 0.25) {
+                    set(star, x, y, shade(0xFFD54A, 0.6 + v * 0.6));
+                }
+            }
+        }
+        set(star, 7, 7, 0xFFFFFF);
+        set(star, 8, 8, 0xFFFFFF);
+        save(star, "item/star_fragment");
+
+        BufferedImage shadow = img16();
+        for (int x = 0; x < 16; x++) {
+            for (int y = 0; y < 16; y++) {
+                double dx = (x - 7.5) / 3.5, dy = (y - 7.5) / 7.0;
+                if (Math.abs(dx) + Math.abs(dy) <= 1.0) {
+                    int c = Math.abs(dx) + Math.abs(dy) > 0.8 ? 0x1A0A30 : shade(0x7A3CFF, 0.6 + (15 - y) / 30.0);
+                    set(shadow, x, y, c);
+                }
+            }
+        }
+        set(shadow, 7, 4, 0xD8B8FF);
+        save(shadow, "item/shadow_fragment");
+
+        BufferedImage herb = img16();
+        int[][] leaves = {{7, 2, 9, 7}, {3, 5, 7, 9}, {9, 5, 13, 9}, {5, 9, 8, 12}, {8, 9, 11, 12}};
+        for (int[] l : leaves) {
+            for (int x = l[0]; x <= l[2]; x++) {
+                for (int y = l[1]; y <= l[3]; y++) {
+                    set(herb, x, y, shade(0x3FBF5A, 0.75 + (x + y) % 3 * 0.12));
+                }
+            }
+        }
+        for (int y = 9; y <= 14; y++) {
+            set(herb, 8, y, 0x2E7A38);
+        }
+        set(herb, 8, 5, 0xFFF6A0);
+        save(herb, "item/healing_herb");
     }
 
     /** Athena statue: white marble with a golden helmet. */
@@ -639,6 +719,7 @@ public class GenAssets {
         writeMasterSkin();
         writeGuideSkin();
         writeStatueSkin();
+        writeEnemies();
         List<String> done = new ArrayList<>();
         done.add("model + " + PALETTES.size() + " armor textures + items + master skin");
         System.out.println("Generated: " + done);
