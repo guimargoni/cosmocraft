@@ -270,6 +270,39 @@ public final class SelfTests {
         });
     }
 
+    /** Shop and crafting: sell, buy, not enough money, fusion of 9 Star Fragments into the key. */
+    @GameTest(template = TEMPLATE)
+    public static void economy(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_economy");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        fp.getInventory().clearContent();
+        fp.getInventory().add(new net.minecraft.world.item.ItemStack(ModRegistries.STAR_FRAGMENT.get(), 12));
+
+        // sell 3 fragments
+        com.cosmocraft.economy.Economy.trade(fp, "cosmocraft:star_fragment", com.cosmocraft.economy.ShopCatalog.Category.DROPS.ordinal(), 3, false);
+        long earned = data.dracmas();
+        helper.assertTrue(earned == 3L * CosmoConfig.SHOP_PRICES.get("cosmocraft_star_fragment").sell().get(), "wrong sell value " + earned);
+        helper.assertTrue(com.cosmocraft.economy.Economy.count(fp.getInventory(), ModRegistries.STAR_FRAGMENT.get()) == 9, "fragments not removed");
+
+        // buy 2 breads
+        com.cosmocraft.economy.Economy.trade(fp, "minecraft:bread", com.cosmocraft.economy.ShopCatalog.Category.FOOD.ordinal(), 2, true);
+        helper.assertTrue(com.cosmocraft.economy.Economy.count(fp.getInventory(), net.minecraft.world.item.Items.BREAD) == 2, "bread not bought");
+        helper.assertTrue(data.dracmas() == earned - 2L * CosmoConfig.SHOP_PRICES.get("minecraft_bread").buy().get(), "wrong buy value");
+
+        // cannot buy a diamond with little money
+        long before = data.dracmas();
+        com.cosmocraft.economy.Economy.trade(fp, "minecraft:diamond", com.cosmocraft.economy.ShopCatalog.Category.MATERIALS.ordinal(), 64, true);
+        helper.assertTrue(data.dracmas() == before, "bought without money");
+
+        // fusion: 9 fragments -> key
+        helper.assertTrue(com.cosmocraft.economy.Economy.fuseStarFragments(fp), "fusion failed");
+        helper.assertTrue(com.cosmocraft.economy.Economy.count(fp.getInventory(), ModRegistries.DEATH_QUEEN_KEY.get()) == 1, "no key");
+        helper.assertTrue(com.cosmocraft.economy.Economy.count(fp.getInventory(), ModRegistries.STAR_FRAGMENT.get()) == 0, "fragments left");
+        helper.assertFalse(com.cosmocraft.economy.Economy.craft(fp, "death_queen_key"), "crafted without materials");
+        helper.succeed();
+    }
+
     /** XP curve and level up points. */
     @GameTest(template = TEMPLATE)
     public static void leveling(GameTestHelper helper) {

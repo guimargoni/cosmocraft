@@ -235,4 +235,30 @@ public final class Payloads {
             return TYPE;
         }
     }
+
+    // ================= Economy =================
+
+    /** Buy or sell in the Shop. quantity -1 = sell all. */
+    public record ShopTrade(String item, int category, int quantity, boolean buy) implements CustomPacketPayload {
+        public static final Type<ShopTrade> TYPE = typeOf("shop_trade");
+        public static final StreamCodec<ByteBuf, ShopTrade> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, ShopTrade::item, ByteBufCodecs.VAR_INT, ShopTrade::category,
+                ByteBufCodecs.INT, ShopTrade::quantity, ByteBufCodecs.BOOL, ShopTrade::buy, ShopTrade::new);
+
+        @Override
+        public Type<ShopTrade> type() {
+            return TYPE;
+        }
+    }
+
+    /** Craft a recipe of the mod's crafting menu. */
+    public record Craft(String recipe) implements CustomPacketPayload {
+        public static final Type<Craft> TYPE = typeOf("craft");
+        public static final StreamCodec<ByteBuf, Craft> CODEC = ByteBufCodecs.STRING_UTF8.map(Craft::new, Craft::recipe);
+
+        @Override
+        public Type<Craft> type() {
+            return TYPE;
+        }
+    }
 }

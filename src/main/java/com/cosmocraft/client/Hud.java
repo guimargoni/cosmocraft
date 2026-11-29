@@ -87,6 +87,7 @@ public final class Hud {
         long need = PlayerProgress.xpForNextLevel(data.level());
         GuiDraw.bar(g, bx, y + 27, bw, 3, Mth.clamp(data.xp() / (float) need, 0, 1), 0xFF5B2B8C, 0xFFC98BFF);
 
+        g.drawString(font, Component.translatable("hud.cosmocraft.dracmas", data.dracmas()), x + portrait + 5, y + portrait - 3, 0xFFFFD54A, true);
         if (data.points() > 0) {
             Component points = Component.translatable("hud.cosmocraft.points", data.points(), KeyBindings.STATUS.getTranslatedKeyMessage());
             g.drawString(font, points, x, y + portrait + 5, 0xFFFFE066, true);

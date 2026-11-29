@@ -155,6 +155,7 @@ public final class CommonEvents {
         }
         if (event.getSource().getEntity() instanceof ServerPlayer killer && !(dead instanceof Player) && killer != dead) {
             com.cosmocraft.quest.QuestManager.onKill(killer, dead);
+            com.cosmocraft.economy.Economy.onKill(killer, dead);
             long xp = xpFor(dead);
             PlayerProgress.addXp(killer, xp);
             killer.displayClientMessage(Component.translatable("message.cosmocraft.xp_gain", xp).withStyle(ChatFormatting.AQUA), true);

@@ -24,6 +24,8 @@ public final class KeyBindings {
     public static final KeyMapping TECHNIQUE_MENU = key("techniques", GLFW.GLFW_KEY_J);
     public static final KeyMapping DASH = key("dash", GLFW.GLFW_KEY_LEFT_ALT);
     public static final KeyMapping MAP = key("map", GLFW.GLFW_KEY_M);
+    public static final KeyMapping CRAFTING = key("crafting", GLFW.GLFW_KEY_N);
+    public static final KeyMapping SHOP = key("shop", GLFW.GLFW_KEY_L);
 
     private KeyBindings() {}
 
@@ -40,5 +42,7 @@ public final class KeyBindings {
         event.register(TECHNIQUE_MENU);
         event.register(DASH);
         event.register(MAP);
+        event.register(CRAFTING);
+        event.register(SHOP);
     }
 }

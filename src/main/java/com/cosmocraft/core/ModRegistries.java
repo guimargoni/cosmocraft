@@ -81,7 +81,12 @@ public final class ModRegistries {
     public static final DeferredItem<DestinyStoneItem> DESTINY_STONE = ITEMS.register("destiny_stone",
             () -> new DestinyStoneItem(new Item.Properties().stacksTo(16).fireResistant().rarity(Rarity.EPIC)));
 
-    public static final DeferredItem<Item> STAR_FRAGMENT = ITEMS.register("star_fragment", () -> new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> STAR_FRAGMENT = ITEMS.register("star_fragment",
+            () -> new com.cosmocraft.economy.EconomyItems.StarFragment(new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> DEATH_QUEEN_KEY = ITEMS.register("death_queen_key",
+            () -> new com.cosmocraft.economy.EconomyItems.DungeonKey(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final DeferredItem<Item> COSMO_ESSENCE = ITEMS.register("cosmo_essence",
+            () -> new com.cosmocraft.economy.EconomyItems.CosmoEssence(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> SHADOW_FRAGMENT = ITEMS.register("shadow_fragment", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     public static final DeferredItem<com.cosmocraft.armor.HealingHerbItem> HEALING_HERB = ITEMS.register("healing_herb",
             () -> new com.cosmocraft.armor.HealingHerbItem(new Item.Properties().stacksTo(16)));
@@ -138,6 +143,8 @@ public final class ModRegistries {
                 output.accept(new ItemStack(STAR_FRAGMENT.get()));
                 output.accept(new ItemStack(SHADOW_FRAGMENT.get()));
                 output.accept(new ItemStack(HEALING_HERB.get()));
+                output.accept(new ItemStack(COSMO_ESSENCE.get()));
+                output.accept(new ItemStack(DEATH_QUEEN_KEY.get()));
                 output.accept(new ItemStack(MASTER_SPAWN_EGG.get()));
                 output.accept(new ItemStack(RENEGADE_SOLDIER_SPAWN_EGG.get()));
                 output.accept(new ItemStack(APPRENTICE_HUNTER_SPAWN_EGG.get()));

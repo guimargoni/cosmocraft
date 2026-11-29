@@ -185,6 +185,19 @@ public final class ClientAutoTest {
         })));
         add(40, () -> shot("black_knight_attack"));
         add(5, () -> server(p -> p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, p.getBoundingBox().inflate(30)).forEach(m -> m.discard())));
+        // economy (Phase 4.3-4.4)
+        add(5, () -> server(p -> {
+            PlayerProgress.data(p).setDracmas(1250);
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(com.cosmocraft.core.ModRegistries.STAR_FRAGMENT.get(), 7));
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(com.cosmocraft.core.ModRegistries.SHADOW_FRAGMENT.get(), 2));
+            p.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 3));
+            PlayerProgress.sync(p);
+        }));
+        add(10, () -> mc.setScreen(new com.cosmocraft.client.screen.ShopScreen()));
+        add(20, () -> shot("shop"));
+        add(5, () -> mc.setScreen(new com.cosmocraft.client.screen.CraftScreen()));
+        add(20, () -> shot("crafting"));
+        add(5, () -> mc.setScreen(null));
         add(5, () -> mc.setScreen(new RouletteScreen(new Payloads.RouletteResult("gemini", true, "pegasus", true))));
         add(140, () -> shot("reroll_gold"));
         add(5, () -> mc.setScreen(null));

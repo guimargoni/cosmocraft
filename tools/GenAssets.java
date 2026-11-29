@@ -425,6 +425,43 @@ public class GenAssets {
         }
         set(herb, 8, 5, 0xFFF6A0);
         save(herb, "item/healing_herb");
+
+        // key of the Death Queen Island: dark bronze key with a red gem
+        BufferedImage key = img16();
+        for (int x = 3; x <= 7; x++) {
+            for (int y = 2; y <= 6; y++) {
+                boolean ring = (x == 3 || x == 7 || y == 2 || y == 6);
+                if (ring) {
+                    set(key, x, y, 0xB8862E);
+                }
+            }
+        }
+        set(key, 5, 4, 0xD02A2A);
+        for (int i = 0; i < 8; i++) {
+            set(key, 7 + i, 7 + i, 0xC9973A);
+            set(key, 6 + i, 7 + i, 0x7A5418);
+        }
+        set(key, 11, 13, 0xC9973A);
+        set(key, 12, 12, 0xC9973A);
+        set(key, 13, 10, 0xC9973A);
+        save(key, "item/death_queen_key");
+
+        // Cosmo essence: golden flask with glowing content
+        BufferedImage essence = img16();
+        for (int x = 4; x <= 11; x++) {
+            for (int y = 6; y <= 14; y++) {
+                double dx = (x - 7.5) / 4, dy = (y - 10.5) / 4.5;
+                if (dx * dx + dy * dy <= 1) {
+                    set(essence, x, y, y < 9 ? 0xFFF6C0 : shade(0xFFD54A, 1.1 - (y - 9) * 0.06));
+                }
+            }
+        }
+        for (int y = 2; y <= 5; y++) {
+            set(essence, 7, y, 0xC0C8D0);
+            set(essence, 8, y, 0xE0E8F0);
+        }
+        set(essence, 6, 10, 0xFFFFFF);
+        save(essence, "item/cosmo_essence");
     }
 
     /** Athena statue: white marble with a golden helmet. */

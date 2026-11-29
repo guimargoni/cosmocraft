@@ -49,6 +49,9 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     // Flags
     private boolean greeted = false;
 
+    // Economy
+    private long dracmas = 0;
+
     // World: activated Athena statues, fast travel and quests
     private final Set<String> statues = new HashSet<>();
     private long travelCooldownEnd = 0;
@@ -79,6 +82,15 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     }
 
     // ---------------- getters / setters ----------------
+
+    public long dracmas() {
+        return dracmas;
+    }
+
+    public void setDracmas(long value) {
+        dracmas = Math.max(0, value);
+        markChanged();
+    }
 
     public Set<String> statues() {
         return statues;
@@ -319,6 +331,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         tag.putInt("rerollsWithoutGold", rerollsWithoutGold);
         tag.putString("pendingReroll", pendingReroll);
         tag.putBoolean("greeted", greeted);
+        tag.putLong("dracmas", dracmas);
         CompoundTag statueTag = new CompoundTag();
         statues.forEach(id -> statueTag.putBoolean(id, true));
         tag.put("statues", statueTag);
@@ -363,6 +376,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         rerollsWithoutGold = tag.getInt("rerollsWithoutGold");
         pendingReroll = tag.getString("pendingReroll");
         greeted = tag.getBoolean("greeted");
+        dracmas = tag.getLong("dracmas");
         statues.clear();
         statues.addAll(tag.getCompound("statues").getAllKeys());
         travelCooldownEnd = tag.getLong("travelCooldown");

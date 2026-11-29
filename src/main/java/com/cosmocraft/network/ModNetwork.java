@@ -47,6 +47,13 @@ public final class ModNetwork {
                 (p, c) -> server(c, player -> com.cosmocraft.world.FastTravel.travel(player, p.statueId())));
         r.playToServer(Payloads.Guard.TYPE, Payloads.Guard.CODEC,
                 (p, c) -> server(c, player -> MovementHandler.guard(player, p.active())));
+        r.playToServer(Payloads.ShopTrade.TYPE, Payloads.ShopTrade.CODEC,
+                (p, c) -> server(c, player -> com.cosmocraft.economy.Economy.trade(player, p.item(), p.category(), p.quantity(), p.buy())));
+        r.playToServer(Payloads.Craft.TYPE, Payloads.Craft.CODEC, (p, c) -> server(c, player -> {
+            if (com.cosmocraft.economy.Economy.craft(player, p.recipe())) {
+                com.cosmocraft.player.PlayerProgress.sync(player);
+            }
+        }));
         r.playToServer(Payloads.TrackQuest.TYPE, Payloads.TrackQuest.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.quest.QuestManager.track(player, p.questId())));
     }

@@ -73,6 +73,12 @@ public final class ClientEvents {
             dash(player);
         }
 
+        while (KeyBindings.CRAFTING.consumeClick()) {
+            mc.setScreen(new com.cosmocraft.client.screen.CraftScreen());
+        }
+        while (KeyBindings.SHOP.consumeClick()) {
+            mc.setScreen(new com.cosmocraft.client.screen.ShopScreen());
+        }
         while (KeyBindings.MAP.consumeClick()) {
             PacketDistributor.sendToServer(new Payloads.Movement(Payloads.Movement.OPEN_MAP, 0, 0));
         }

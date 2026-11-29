@@ -87,6 +87,13 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue MOB_NIGHT_CHANCE;
     public static final ModConfigSpec.IntValue SAFE_ZONE_RADIUS;
 
+    // ---- Economy ----
+    public static final ModConfigSpec.DoubleValue DRACMAS_MOD_MOB;
+    public static final ModConfigSpec.DoubleValue DRACMAS_VANILLA_MOB;
+    public static final Map<String, ShopValues> SHOP_PRICES = new HashMap<>();
+
+    public record ShopValues(ModConfigSpec.IntValue buy, ModConfigSpec.IntValue sell) {}
+
     // ---- Universal movements ----
     public static final ModConfigSpec.IntValue DODGE_LEVEL;
     public static final ModConfigSpec.IntValue GUARD_LEVEL;
@@ -206,6 +213,21 @@ public final class CosmoConfig {
         WALL_RUN_COST = B.comment("Stamina per second").defineInRange("wallRunCost", 30.0, 0, 1000);
         LANDING_COST = B.defineInRange("landingCost", 20.0, 0, 1000);
         LANDING_DAMAGE = B.defineInRange("landingDamage", 6.0, 0, 1000);
+        B.pop();
+
+        B.comment("Dracmas and the Shop").push("economy");
+        DRACMAS_MOD_MOB = B.comment("Dracmas per point of max health of a defeated Cosmocraft monster").defineInRange("dracmasModMob", 0.6, 0, 1000);
+        DRACMAS_VANILLA_MOB = B.comment("Dracmas per point of max health of a defeated vanilla monster").defineInRange("dracmasVanillaMob", 0.15, 0, 1000);
+        B.comment("Prices of the Shop: buy = price to buy one (0 = not sold), sell = paid for one (0 = not bought)").push("shop");
+        com.cosmocraft.economy.ShopCatalog.DEFAULTS.forEach(e -> {
+            if (SHOP_PRICES.containsKey(e.key())) {
+                return;
+            }
+            B.push(e.key());
+            SHOP_PRICES.put(e.key(), new ShopValues(B.defineInRange("buy", e.buy(), 0, 1_000_000), B.defineInRange("sell", e.sell(), 0, 1_000_000)));
+            B.pop();
+        });
+        B.pop();
         B.pop();
 
         B.push("effects");
