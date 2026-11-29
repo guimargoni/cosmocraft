@@ -14,7 +14,7 @@ public class PhoenixPhoenixWing extends ProjectileTechnique {
     public PhoenixPhoenixWing() {
         super("phoenix_phoenix_wing", 10, false);
         speed = 1.5;
-        size = 1.0f;
+        size = 1.4f;
         style = CosmoProjectile.FIRE_BIRD;
         life = 40;
         explosionRadius = 2.6f;

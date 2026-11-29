@@ -45,10 +45,13 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
 
     private static int trailLength(int style) {
         return switch (style) {
-            case CosmoProjectile.METEOR, CosmoProjectile.STAR -> 6;
+            case CosmoProjectile.METEOR -> 4;
+            case CosmoProjectile.STAR -> 6;
             case CosmoProjectile.COMET, CosmoProjectile.GALAXY -> 14;
-            case CosmoProjectile.DRAGON, CosmoProjectile.FIRE_BIRD -> 10;
+            case CosmoProjectile.DRAGON -> 18;
+            case CosmoProjectile.FIRE_BIRD -> 8;
             case CosmoProjectile.LIGHTNING -> 9;
+            case CosmoProjectile.ICE_SHARD -> 2;
             default -> 7;
         };
     }
@@ -82,18 +85,23 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
                 if (style == CosmoProjectile.LIGHTNING && i > 0) {
                     // zigzag like a bolt
                     rel = rel.add(Math.sin(time * 3 + i * 2.3) * 0.25, Math.cos(time * 2.7 + i * 1.9) * 0.25, 0);
+                } else if (style == CosmoProjectile.DRAGON && i > 0) {
+                    // the body of the dragon undulates like a snake
+                    double wave = Math.sin(time * 0.6 - i * 0.7) * 0.45 * Math.min(1, i / 3.0);
+                    rel = rel.add(0, wave, Math.cos(time * 0.5 - i * 0.7) * 0.3 * Math.min(1, i / 3.0));
                 }
                 points.add(rel);
                 i++;
             }
             Vec3 cam = entityRenderDispatcher.camera.getPosition().subtract(origin);
             float width = switch (style) {
-                case CosmoProjectile.METEOR -> 0.10f;
+                case CosmoProjectile.METEOR -> 0.42f * size;
                 case CosmoProjectile.COMET -> 0.55f * size;
                 case CosmoProjectile.GALAXY -> 0.8f * size;
-                case CosmoProjectile.DRAGON -> 0.45f;
+                case CosmoProjectile.DRAGON -> 0.6f;
                 case CosmoProjectile.FIRE_BIRD -> 0.4f;
                 case CosmoProjectile.LIGHTNING -> 0.12f;
+                case CosmoProjectile.ICE_SHARD -> 0.05f;
                 default -> 0.12f;
             };
             VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
@@ -107,7 +115,7 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
         VertexConsumer glow = buffers.getBuffer(FxDraw.glowType(FxDraw.GLOW));
         float pulse = 1 + 0.12f * (float) Math.sin(time * 0.9f);
         float core = switch (style) {
-            case CosmoProjectile.METEOR -> 0.45f;
+            case CosmoProjectile.METEOR -> 1.5f * size;
             case CosmoProjectile.ICE_SHARD, CosmoProjectile.STAR -> 0.6f;
             case CosmoProjectile.LIGHTNING -> 0.55f;
             default -> 1.6f * size;
@@ -120,6 +128,23 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
             float spin = time * (style == CosmoProjectile.GALAXY ? 0.12f : 0.06f);
             FxDraw.billboard(pose, flare, camera, core * 3.2f, spin, color, 0.75f * fade);
             FxDraw.billboard(pose, flare, camera, core * 2.0f, -spin * 1.3f, 0xFFFFFF, 0.5f * fade);
+        }
+        if (style == CosmoProjectile.FIRE_BIRD) {
+            Vec3 vel = p.getDeltaMovement();
+            Vec3 fwd = vel.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : vel.normalize();
+            Vec3 side = fwd.cross(new Vec3(0, 1, 0));
+            side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
+            float flap = (float) Math.sin(time * 0.9f);
+            VertexConsumer wing = buffers.getBuffer(FxDraw.glowType(FxDraw.FLARE));
+            for (int s = -1; s <= 1; s += 2) {
+                for (int k = 1; k <= 3; k++) {
+                    pose.pushPose();
+                    Vec3 off = side.scale(s * k * 0.7 * size).add(0, flap * k * 0.28 * size, 0).subtract(fwd.scale(k * k * 0.12 * size));
+                    pose.translate(off.x, off.y, off.z);
+                    FxDraw.billboard(pose, wing, camera, (1.9f - k * 0.35f) * size, time * 0.05f * s, k == 1 ? 0xFFD040 : color, 0.85f * fade);
+                    pose.popPose();
+                }
+            }
         }
         pose.popPose();
         super.render(p, yaw, partial, pose, buffers, light);

@@ -27,6 +27,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> EXPLOSION_COSMIC = register("explosion_cosmic");
     public static final DeferredHolder<SoundEvent, SoundEvent> FIRE = register("fire");
     public static final DeferredHolder<SoundEvent, SoundEvent> FREEZE = register("freeze");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FROST_WIND = register("frost_wind");
     public static final DeferredHolder<SoundEvent, SoundEvent> GOLD_FANFARE = register("gold_fanfare");
     public static final DeferredHolder<SoundEvent, SoundEvent> GUARD_BLOCK = register("guard_block");
     public static final DeferredHolder<SoundEvent, SoundEvent> HEARTBEAT = register("heartbeat");

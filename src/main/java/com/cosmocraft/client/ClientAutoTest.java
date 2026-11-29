@@ -150,7 +150,7 @@ public final class ClientAutoTest {
             add(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
             add(30, () -> shot(armor.id() + "_equipped"));
             add(2, () -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
-            int[] delays = armor == CosmoArmors.PEGASUS ? new int[] {6, 6, 22, 14, 18} : new int[] {12, 10, 14, 12, 22};
+            int[] delays = armor == CosmoArmors.PEGASUS ? new int[] {13, 10, 22, 14, 18} : new int[] {13, 10, 15, 12, 24};
             for (int slot = 0; slot < 5; slot++) {
                 technique(armor, slot, delays[slot]);
             }

@@ -14,12 +14,13 @@ import net.minecraft.world.entity.LivingEntity;
 public class CygnusDiamondDust extends VolleyTechnique {
     public CygnusDiamondDust() {
         super("cygnus_diamond_dust", 8, false);
-        count = 4;
+        // a freezing gust: many small crystals in a cone
+        count = 6;
         interval = 2;
-        perShot = 2;
-        spreadDegrees = 6;
+        perShot = 3;
+        spreadDegrees = 12;
         speed = 1.8;
-        size = 0.5f;
+        size = 0.35f;
         style = CosmoProjectile.ICE_SHARD;
         impactStrength = 0.9f;
     }
@@ -32,6 +33,9 @@ public class CygnusDiamondDust extends VolleyTechnique {
 
     @Override
     protected void onShot(TechniqueContext ctx, int index) {
-        Fx.sound(ctx, com.cosmocraft.core.ModSounds.ICE.get(), 0.8f, 1.1f);
+        if (index == 0) {
+            Fx.beam(ctx, ctx.handPos(), ctx.look(), 11, 2.4f, 12, "frost");
+            Fx.sound(ctx, com.cosmocraft.core.ModSounds.FROST_WIND.get(), 1.2f, 1.0f);
+        }
     }
 }

@@ -119,6 +119,14 @@
       }
     ]
   },
+  "frost_wind": {
+    "subtitle": "subtitles.cosmocraft.frost_wind",
+    "sounds": [
+      {
+        "name": "cosmocraft:frost_wind"
+      }
+    ]
+  },
   "gold_fanfare": {
     "subtitle": "subtitles.cosmocraft.gold_fanfare",
     "sounds": [

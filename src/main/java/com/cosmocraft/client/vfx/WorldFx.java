@@ -27,7 +27,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
  */
 @EventBusSubscriber(modid = Cosmocraft.MODID, value = Dist.CLIENT)
 public final class WorldFx {
-    private enum Kind { RING, BURST, AURA }
+    private enum Kind { RING, BURST, AURA, DRAGON, DISC, ARC }
 
     private static final class Fx {
         final Kind kind;
@@ -37,6 +37,7 @@ public final class WorldFx {
         final float size;
         final float extra;
         final int life;
+        Vec3 dir = Vec3.ZERO;
         int delay;
         int age;
 
@@ -74,6 +75,23 @@ public final class WorldFx {
      */
     public static void aura(int entityId, Vec3 pos, int color, float height, float intensity, int life) {
         EFFECTS.add(new Fx(Kind.AURA, pos, entityId, color, height, intensity, life, 0));
+    }
+
+    /** Chinese dragon of light rising in a spiral (Rising Dragon). */
+    public static void dragon(Vec3 pos, int color, int life) {
+        EFFECTS.add(new Fx(Kind.DRAGON, pos, -1, color, 7f, 0, life, 0));
+    }
+
+    /** Shield in front of an entity, following where it looks: round (Dragon Shield) or a hexagonal crystal wall. */
+    public static void disc(int entityId, int color, float radius, boolean hexagon, int life) {
+        EFFECTS.add(new Fx(Kind.DISC, Vec3.ZERO, entityId, color, radius, hexagon ? 1 : 0, life, 0));
+    }
+
+    /** Wall of pressure opening in a fan from pos along dir (Great Horn). */
+    public static void arc(Vec3 pos, Vec3 dir, float range, int color, int life) {
+        Fx fx = new Fx(Kind.ARC, pos, -1, color, range, 0, life, 0);
+        fx.dir = new Vec3(dir.x, 0, dir.z).normalize();
+        EFFECTS.add(fx);
     }
 
     public static void tick() {
@@ -157,6 +175,16 @@ public final class WorldFx {
                 float eased = 1 - (1 - t) * (1 - t);
                 FxDraw.ring(pose.last().pose(), lines, fx.pos.subtract(cam), fx.size * eased, 0.25f + fx.size * 0.08f, fx.color, (1 - t) * 0.9f, 0.08f);
                 FxDraw.ring(pose.last().pose(), lines, fx.pos.subtract(cam), fx.size * eased * 0.92f, 0.08f, 0xFFFFFF, (1 - t) * 0.7f, 0.09f);
+            } else if (fx.kind == Kind.DRAGON) {
+                renderDragon(pose, lines, fx, t, cam, time);
+            } else if (fx.kind == Kind.ARC) {
+                renderArc(pose, lines, fx, t, cam);
+            } else if (fx.kind == Kind.DISC) {
+                Entity e = mc.level.getEntity(fx.entityId);
+                // in first person the shield would cover the whole screen: only others see it
+                if (e != null && !(e == mc.player && mc.options.getCameraType().isFirstPerson())) {
+                    renderDisc(pose, lines, fx, e, partial, cam, time);
+                }
             } else if (fx.kind == Kind.AURA) {
                 Vec3 base = fx.pos;
                 float radius = 0.55f;
@@ -199,5 +227,95 @@ public final class WorldFx {
             pose.popPose();
         }
         buffers.endBatch(FxDraw.glowType(FxDraw.FLARE));
+    }
+
+    private static void renderDragon(PoseStack pose, VertexConsumer vc, Fx fx, float t, Vec3 cam, float time) {
+        // the body grows upward during the first half, then fades
+        float grow = Math.min(1, t * 2.2f);
+        float alpha = t < 0.6f ? 1 : (1 - t) / 0.4f;
+        int segments = 26;
+        List<Vec3> body = new ArrayList<>();
+        for (int k = segments; k >= 0; k--) {
+            float s = k / (float) segments * grow;
+            double h = s * fx.size;
+            double a = s * 9.0 + time * 0.15;
+            double radius = 0.5 + 0.6 * Math.sin(s * Math.PI);
+            body.add(fx.pos.add(Math.cos(a) * radius, h, Math.sin(a) * radius).subtract(cam));
+        }
+        FxDraw.ribbon(pose.last().pose(), vc, body, Vec3.ZERO, 0.55f, fx.color, alpha);
+        FxDraw.ribbon(pose.last().pose(), vc, body, Vec3.ZERO, 0.2f, 0xFFFFFF, alpha * 0.8f);
+        Vec3 head = body.get(0);
+        for (int side = -1; side <= 1; side += 2) {
+            List<Vec3> whisker = new ArrayList<>();
+            for (int k = 0; k < 6; k++) {
+                whisker.add(head.add(side * k * 0.18, -k * 0.12 + Math.sin(time * 0.4 + k) * 0.08, k * 0.05));
+            }
+            FxDraw.ribbon(pose.last().pose(), vc, whisker, Vec3.ZERO, 0.08f, fx.color, alpha);
+        }
+    }
+
+    private static void renderArc(PoseStack pose, VertexConsumer vc, Fx fx, float t, Vec3 cam) {
+        float eased = 1 - (1 - t) * (1 - t);
+        float radius = 1 + fx.size * eased;
+        float alpha = (1 - t) * 0.95f;
+        int r = (fx.color >> 16) & 0xFF, g = (fx.color >> 8) & 0xFF, b = fx.color & 0xFF;
+        int a = (int) (255 * alpha);
+        double yaw = Math.atan2(fx.dir.z, fx.dir.x);
+        double half = Math.toRadians(32);
+        int steps = 16;
+        float height = 2.4f * (1 - t * 0.4f);
+        org.joml.Matrix4f m = pose.last().pose();
+        for (int i = 0; i < steps; i++) {
+            double a0 = yaw - half + 2 * half * i / steps, a1 = yaw - half + 2 * half * (i + 1) / steps;
+            Vec3 p0 = fx.pos.add(Math.cos(a0) * radius, 0.1, Math.sin(a0) * radius).subtract(cam);
+            Vec3 p1 = fx.pos.add(Math.cos(a1) * radius, 0.1, Math.sin(a1) * radius).subtract(cam);
+            float edge = (float) Math.sin(Math.PI * (i + 0.5) / steps);
+            int aa = (int) (a * edge);
+            for (int face = 0; face < 2; face++) {
+                Vec3 q0 = face == 0 ? p0 : p1, q1 = face == 0 ? p1 : p0;
+                vc.addVertex(m, (float) q0.x, (float) q0.y, (float) q0.z).setColor(r, g, b, aa);
+                vc.addVertex(m, (float) q0.x, (float) q0.y + height, (float) q0.z).setColor(r, g, b, 0);
+                vc.addVertex(m, (float) q1.x, (float) q1.y + height, (float) q1.z).setColor(r, g, b, 0);
+                vc.addVertex(m, (float) q1.x, (float) q1.y, (float) q1.z).setColor(r, g, b, aa);
+            }
+        }
+    }
+
+    private static void renderDisc(PoseStack pose, VertexConsumer vc, Fx fx, Entity e, float partial, Vec3 cam, float time) {
+        float fadeIn = Mth.clamp((fx.age + partial) / 3f, 0, 1);
+        float fadeOut = Mth.clamp((fx.life - fx.age - partial) / 6f, 0, 1);
+        float alpha = Math.min(fadeIn, fadeOut);
+        boolean hex = fx.extra > 0.5f;
+        Vec3 look = e.getViewVector(partial);
+        Vec3 flat = new Vec3(look.x, 0, look.z);
+        flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
+        Vec3 right = new Vec3(-flat.z, 0, flat.x);
+        Vec3 up = new Vec3(0, 1, 0);
+        Vec3 base = new Vec3(Mth.lerp(partial, e.xo, e.getX()), Mth.lerp(partial, e.yo, e.getY()), Mth.lerp(partial, e.zo, e.getZ()));
+        Vec3 center = base.add(flat.scale(hex ? 1.4 : 0.85)).add(0, hex ? 1.2 : 1.15, 0).subtract(cam);
+        int sides = hex ? 6 : 32;
+        float radius = fx.size * (1 + 0.04f * (float) Math.sin(time * 0.5));
+        int r = (fx.color >> 16) & 0xFF, g = (fx.color >> 8) & 0xFF, b = fx.color & 0xFF;
+        org.joml.Matrix4f m = pose.last().pose();
+        double rot = hex ? Math.PI / 6 : time * 0.05;
+        int inner = (int) (60 * alpha), rim = (int) (230 * alpha);
+        List<Vec3> rimLine = new ArrayList<>();
+        for (int i = 0; i < sides; i++) {
+            double a0 = rot + i * Math.PI * 2 / sides, a1 = rot + (i + 1) * Math.PI * 2 / sides;
+            Vec3 o0 = center.add(right.scale(Math.cos(a0) * radius)).add(up.scale(Math.sin(a0) * radius));
+            Vec3 o1 = center.add(right.scale(Math.cos(a1) * radius)).add(up.scale(Math.sin(a1) * radius));
+            rimLine.add(o0);
+            for (int face = 0; face < 2; face++) {
+                Vec3 q0 = face == 0 ? o0 : o1, q1 = face == 0 ? o1 : o0;
+                vc.addVertex(m, (float) center.x, (float) center.y, (float) center.z).setColor(r, g, b, inner);
+                vc.addVertex(m, (float) q0.x, (float) q0.y, (float) q0.z).setColor(r, g, b, rim);
+                vc.addVertex(m, (float) q1.x, (float) q1.y, (float) q1.z).setColor(r, g, b, rim);
+                vc.addVertex(m, (float) center.x, (float) center.y, (float) center.z).setColor(r, g, b, inner);
+            }
+        }
+        rimLine.add(rimLine.get(0));
+        for (int i = 0; i < rimLine.size() - 1; i++) {
+            FxDraw.ribbon(m, vc, List.of(rimLine.get(i), rimLine.get(i + 1)), Vec3.ZERO, 0.06f, 0xFFFFFF, alpha);
+        }
     }
 }

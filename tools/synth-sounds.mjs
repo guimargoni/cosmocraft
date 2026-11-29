@@ -233,15 +233,16 @@ function pad(sec, freqs, cutoff = 1800) {
 const sounds = {
   // Preparation: Cosmo gathering
   charge() {
-    const sec = 0.75;
-    const whine = mul(osc(sec, (t) => 220 * Math.pow(4.5, t / sec) * (1 + 0.015 * Math.sin(TAU * 7 * t))), envPts(sec, [[0, 0], [0.6, 0.6], [sec, 0]]));
-    const air = mul(highpass(whiteNoise(sec), 3000), envPts(sec, [[0, 0], [0.65, 0.35], [sec, 0]]));
-    return reverb(mix(mix(whine, air), sparkle(sec, 10, 3000, 8000, 0.2)), 0.25, 0.8, 0.5);
+    // air gathering around the body: rising wind swell, a low hum and a little shimmer (no electronic whine)
+    const sec = 0.8;
+    const swell = mul(bandpass(whiteNoise(sec), (t) => 400 + 1800 * t / sec, 1.2), envPts(sec, [[0, 0], [0.65, 1], [sec, 0]]));
+    const hum = mul(lowpass(whiteNoise(sec), 140), envPts(sec, [[0, 0], [0.6, 0.9], [sec, 0]]));
+    return reverb(mix(mix(swell, hum, 0, 1.2), sparkle(sec, 8, 3000, 7000, 0.12), 0, 1), 0.25, 0.8, 0.5);
   },
   charge_ultimate() {
     const sec = 1.6;
     const choir = mul(pad(sec, [220, 261.6, 329.6, 440, 523.3], 2200), envPts(sec, [[0, 0], [1.3, 1], [sec, 0.2]]));
-    const rise = mul(osc(sec, (t) => 110 * Math.pow(8, t / sec)), envPts(sec, [[0, 0], [1.4, 0.35], [sec, 0]]));
+    const rise = mul(bandpass(whiteNoise(sec), (t) => 300 + 2500 * t / sec, 1.0), envPts(sec, [[0, 0], [1.4, 0.7], [sec, 0]]));
     const rumble = mul(lowpass(whiteNoise(sec), 120), envPts(sec, [[0, 0], [1.5, 0.8], [sec, 0]]));
     return reverb(mix(mix(mix(choir, rise, 0), rumble, 0, 1.5), sparkle(sec, 25, 2500, 7000, 0.15)), 0.4, 0.86, 1.5);
   },
@@ -257,9 +258,11 @@ const sounds = {
 
   // Execution
   meteor_shot() {
-    const sec = 0.18;
-    const zap = mul(osc(sec, (t) => 1600 * Math.exp(-t * 18) + 380, "triangle"), envExp(sec, 0.002, 0.04));
-    return mix(zap, mul(highpass(whiteNoise(0.03), 2000), envExp(0.03, 0.001, 0.008)), 0, 0.6);
+    // a fist cutting the air: short whoosh plus a soft body thump
+    const sec = 0.16;
+    const swish = mul(bandpass(whiteNoise(sec), (t) => 1800 - 6000 * t, 1.5), envExp(sec, 0.004, 0.035));
+    const thump = mul(osc(sec, (t) => 140 - 300 * t), envExp(sec, 0.002, 0.025));
+    return mix(swish, thump, 0, 0.7);
   },
   dash() {
     return whoosh(0.4, 2600, 350, 1.8);
@@ -268,23 +271,28 @@ const sounds = {
     return mix(whoosh(0.22, 4000, 900, 2.5), sparkle(0.2, 4, 4000, 8000, 0.3));
   },
   jump() {
-    const sec = 0.35;
-    return mix(mul(osc(sec, (t) => 260 + 500 * t / sec), envExp(sec, 0.005, 0.07)), whoosh(sec, 800, 3000, 2), 0, 0.8);
+    // a burst of air under the feet
+    return mix(whoosh(0.32, 600, 2400, 1.4), boom(0.3, 120, 60, 0.04), 0, 0.5);
   },
   beam() {
+    // rushing energy: a roaring wind with a deep rumble, no tones
     const sec = 1.3;
-    const core = buf(sec);
-    for (const [f, g] of [[220, 0.5], [331, 0.3], [662, 0.15]]) {
-      mix(core, osc(sec, (t) => f * (1 + 0.02 * Math.sin(TAU * 31 * t)), "saw"), 0, g);
-    }
-    const hum = lowpass(core, 2500);
-    const hiss = highpass(whiteNoise(sec), 4500);
-    return mul(mix(hum, hiss, 0, 0.25), envPts(sec, [[0, 0], [0.04, 1], [1.0, 0.8], [sec, 0]]));
+    const roar = mul(lowpass(whiteNoise(sec), (t) => 900 + 500 * Math.sin(TAU * 3 * t)), envPts(sec, [[0, 0], [0.06, 1], [1.0, 0.85], [sec, 0]]));
+    const air = mul(bandpass(whiteNoise(sec), 2200, 1.2), envPts(sec, [[0, 0], [0.08, 0.5], [1.1, 0.4], [sec, 0]]));
+    const rumble = mul(lowpass(whiteNoise(sec), 90), envPts(sec, [[0, 0], [0.1, 1], [sec, 0]]));
+    return drive(mix(mix(roar, air, 0, 0.6), rumble, 0, 1.6), 1.4);
   },
   beam_big() {
     const sec = 2.2;
-    return reverb(mix(mix(sounds.beam().slice(0, Math.round(sec * SR)), boom(sec, 70, 28, 0.6), 0, 1.4),
-      mul(lowpass(whiteNoise(sec), 300), envPts(sec, [[0, 0], [0.1, 1], [1.8, 0.6], [sec, 0]])), 0, 0.8), 0.3, 0.85, 1.0);
+    const roar = mul(lowpass(whiteNoise(sec), (t) => 700 + 400 * Math.sin(TAU * 2 * t)), envPts(sec, [[0, 0], [0.08, 1], [1.7, 0.8], [sec, 0]]));
+    const rumble = mul(lowpass(whiteNoise(sec), 70), envPts(sec, [[0, 0], [0.12, 1], [sec, 0]]));
+    return reverb(drive(mix(mix(roar, rumble, 0, 2.0), boom(sec, 70, 28, 0.5), 0, 1.0), 1.6), 0.3, 0.85, 1.0);
+  },
+  frost_wind() {
+    // icy gust full of glittering crystals (Diamond Dust)
+    const sec = 0.9;
+    const gust = mul(bandpass(whiteNoise(sec), (t) => 2500 - 1200 * t, 0.9), envPts(sec, [[0, 0], [0.12, 1], [0.6, 0.6], [sec, 0]]));
+    return reverb(mix(gust, sparkle(sec, 30, 3500, 9000, 0.22)), 0.3, 0.8, 0.6);
   },
   ice() {
     const sec = 0.9;
@@ -394,9 +402,9 @@ const sounds = {
     return reverb(mix(out, sparkle(sec, 25, 3000, 9000, 0.12)), 0.4, 0.86, 1.4);
   },
   teleport() {
-    const sec = 0.75;
-    const warp = mul(osc(sec, (t) => 180 * Math.pow(7, t / sec) + 40 * Math.sin(TAU * 25 * t)), envPts(sec, [[0, 0], [0.3, 0.6], [sec, 0]]));
-    return reverb(mix(mix(warp, whoosh(sec, 300, 5000, 2), 0, 0.6), sparkle(sec, 14), 0, 0.6), 0.35, 0.82, 0.7);
+    // vanishing in a gust of light: air rush up and sparkles, no sweep tone
+    const sec = 0.7;
+    return reverb(mix(whoosh(sec, 400, 4500, 1.6), sparkle(sec, 16, 3000, 8000, 0.25), 0, 1), 0.35, 0.82, 0.6);
   },
   statue() {
     const sec = 2.4;

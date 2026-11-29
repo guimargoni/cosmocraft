@@ -15,7 +15,7 @@ public final class TechniqueStats {
 
     static {
         // Pegasus
-        put("pegasus_meteor", 15, 3, 2.5);
+        put("pegasus_meteor", 15, 3, 1.4);
         put("pegasus_rush", 20, 6, 7);
         put("pegasus_comet", 35, 10, 14);
         put("pegasus_rolling_crash", 40, 16, 18);

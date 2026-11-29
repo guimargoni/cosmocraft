@@ -161,7 +161,18 @@ public final class VfxManager {
                 }
             }
             case CHARGE -> WorldFx.aura(v.entityId(), pos, c, 2.4f * v.scale(), 1.0f, Math.max(6, v.duration()));
-            case AURA -> WorldFx.aura(v.entityId(), pos, c, 2.3f, 0.55f, v.duration());
+            case AURA -> {
+                switch (v.text()) {
+                    case "shield" -> WorldFx.disc(v.entityId(), c, 0.95f, false, v.duration());
+                    case "crystal" -> WorldFx.disc(v.entityId(), 0xE6D2FF, 1.6f, true, v.duration());
+                    default -> WorldFx.aura(v.entityId(), pos, c, 2.3f, 0.55f, v.duration());
+                }
+            }
+            case BEAM -> {
+                if ("horn".equals(v.text())) {
+                    WorldFx.arc(pos, new Vec3(v.dx(), v.dy(), v.dz()), (float) new Vec3(v.dx(), v.dy(), v.dz()).length(), c, 12);
+                }
+            }
             case LEVEL_UP -> {
                 WorldFx.aura(v.entityId(), pos, c, 7f, 1.0f, 40);
                 WorldFx.ring(pos, c, 3.5f, 16);
@@ -179,7 +190,7 @@ public final class VfxManager {
                 WorldFx.ring(pos, 0xFF7A1A, 6f, 18);
             }
             case LIGHT_PILLAR -> WorldFx.aura(-1, pos, c, 40f, 1.0f, v.duration());
-            case DRAGON_RISE -> WorldFx.aura(-1, pos, c, 7f, 0.9f, 20);
+            case DRAGON_RISE -> WorldFx.dragon(pos, c, 26);
             default -> {}
         }
     }
@@ -244,7 +255,8 @@ public final class VfxManager {
                 flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
                 Vec3 behind = e.position().add(flat.scale(-1.1)).add(0, 1.6, 0);
                 float brightness = Math.min(1f, (t + 1) / (float) Math.max(1, v.duration()));
-                drawConstellation(armor.constellation(), behind, flat, 1.8 * scale, v.color(), 0.5f + brightness, own, brightness > 0.6f);
+                drawConstellation(armor.constellation(), behind, flat, 1.8 * scale, v.color(), 0.5f + brightness, own, brightness > 0.6f,
+                        Math.max(1, Math.round(armor.constellation().stars().size() * Math.min(1f, brightness * 1.3f))));
             }
             return true;
         }
@@ -256,16 +268,26 @@ public final class VfxManager {
      * @param lines also draw the lines between stars
      */
     static void drawConstellation(Constellation c, Vec3 center, Vec3 normal, double size, int color, float starScale, boolean own, boolean lines) {
+        drawConstellation(c, center, normal, size, color, starScale, own, lines, c.stars().size());
+    }
+
+    static void drawConstellation(Constellation c, Vec3 center, Vec3 normal, double size, int color, float starScale, boolean own, boolean lines, int shownStars) {
         Vec3 right = new Vec3(-normal.z, 0, normal.x).normalize();
         Vec3 up = new Vec3(0, 1, 0);
         List<Vec3> points = new ArrayList<>();
+        int index = 0;
         for (float[] s : c.stars()) {
             Vec3 p = center.add(right.scale((s[0] - 0.5) * size)).add(up.scale((0.5 - s[1]) * size));
             points.add(p);
-            P.add(P.star(P.lighten(color, 0.6f), starScale), p);
+            if (index++ < shownStars) {
+                P.add(P.star(P.lighten(color, 0.6f), starScale), p);
+            }
         }
         if (lines) {
             for (int[] line : c.lines()) {
+                if (line[0] >= shownStars || line[1] >= shownStars) {
+                    continue;
+                }
                 Vec3 a = points.get(line[0]);
                 Vec3 b = points.get(line[1]);
                 int steps = Math.max(2, (int) (a.distanceTo(b) / 0.25));
@@ -671,7 +693,9 @@ public final class VfxManager {
                 default -> v.color();
             };
             float width = "phantom".equals(v.text()) ? 0.3f : v.scale();
-            BeamRenderer.add(start, end, width, color, v.duration() + 2, true);
+            if (!"horn".equals(v.text()) && !"frost".equals(v.text())) {
+                BeamRenderer.add(start, end, width, color, v.duration() + 2, true);
+            }
             if ("aurora".equals(v.text())) {
                 BeamRenderer.add(start, end, width * 0.7f, 0xC77DFF, v.duration() + 2, true);
             }
@@ -696,6 +720,15 @@ public final class VfxManager {
                 double d = shown * i / Math.max(1, steps);
                 Vec3 p = start.add(dir.scale(d));
                 switch (v.text()) {
+                    case "frost" -> {
+                        Vec3 spread = P.onSphere(width * (0.2 + d / length));
+                        P.add(P.crystal(i % 3 == 0 ? 0xFFFFFF : 0xBFEFFF, 0.9f), p.add(spread), dir.scale(0.6).add(spread.scale(0.05)));
+                        if (i % 2 == 0) {
+                            P.add(ParticleTypes.SNOWFLAKE, p.add(spread.scale(1.3)), dir.scale(0.45));
+                        }
+                        P.add(P.glow(0xDDF6FF, 1.4f), p.add(spread.scale(1.2)), dir.scale(0.3));
+                        P.add(ParticleTypes.SNOWFLAKE, p.add(spread.scale(0.8)), dir.scale(0.55).add(spread.scale(0.04)));
+                    }
                     case "aurora" -> {
                         int[] colors = {0x7FFFD4, 0x7FD8FF, 0xC77DFF, 0x9BFFB0};
                         int c = colors[(i + t) % colors.length];

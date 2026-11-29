@@ -11,12 +11,13 @@ import net.minecraft.sounds.SoundEvents;
 public class PegasusMeteor extends VolleyTechnique {
     public PegasusMeteor() {
         super("pegasus_meteor", 8, false);
-        count = 16;
+        // a barrage of punches: dozens of fat meteors of light
+        count = 15;
         interval = 1;
-        perShot = 1;
-        spreadDegrees = 9;
-        speed = 2.6;
-        size = 0.4f;
+        perShot = 2;
+        spreadDegrees = 11;
+        speed = 2.2;
+        size = 0.55f;
         style = CosmoProjectile.METEOR;
         impactStrength = 0.7f;
         knockback = 0.12;
