@@ -32,6 +32,7 @@ public class PhoenixPhantomFist extends Technique {
                 mob.setTarget(null); // lost in the illusion
             }
             Fx.root(ctx, target, 100, "phantom");
+            Fx.object(ctx, "phantom_mark", target, target.position(), ctx.look(), 100, 1.0f);
         }
     }
 }

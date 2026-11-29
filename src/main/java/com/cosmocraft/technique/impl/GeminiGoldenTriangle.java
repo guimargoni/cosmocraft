@@ -23,6 +23,7 @@ public class GeminiGoldenTriangle extends Technique {
     public void execute(TechniqueContext ctx) {
         Vec3 center = Combat.lookPoint(ctx, 20).add(0, 0.5, 0);
         Fx.vortex(ctx, center, (float) RADIUS, DURATION, "triangle");
+        Fx.object(ctx, "golden_triangle", null, center, ctx.look(), DURATION, (float) RADIUS * 0.9f);
         Fx.sound(ctx, center, com.cosmocraft.core.ModSounds.CHARGE.get(), 1.4f, 0.7f);
         ServerScheduler.repeat(0, 5, DURATION / 5, i -> {
             for (LivingEntity target : Combat.inRadius(ctx, center, RADIUS + 2)) {

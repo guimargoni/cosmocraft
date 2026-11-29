@@ -24,6 +24,7 @@ public class AriesCrystalNet extends Technique {
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.ICE.get(), 1.2f, 0.7f);
         for (LivingEntity target : Combat.inRadius(ctx, ctx.player().position(), RADIUS)) {
             Fx.root(ctx, target, DURATION, "crystal");
+            Fx.object(ctx, "crystal_bind", target, target.position(), ctx.look(), DURATION, 1.0f);
             Combat.lock(target, DURATION);
             ServerScheduler.repeat(0, 20, 3, i -> {
                 if (target.isAlive()) {

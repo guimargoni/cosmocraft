@@ -30,6 +30,7 @@ public class CygnusAuroraExecution extends Technique {
             Combat.lock(target, 20);
             target.setTicksFrozen(target.getTicksRequiredToFreeze() + 140);
             Fx.icePrison(ctx, target, 20);
+            Fx.object(ctx, "ice_coffin", target, target.position(), look, 20, 1.0f);
             ServerScheduler.later(20, () -> {
                 if (target.isAlive()) {
                     Combat.hit(ctx, target, ctx.damage(), start, 1.2, 0.4, 3.5f);

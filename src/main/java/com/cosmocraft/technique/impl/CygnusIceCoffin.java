@@ -25,6 +25,7 @@ public class CygnusIceCoffin extends Technique {
             return;
         }
         Fx.icePrison(ctx, target, DURATION);
+        Fx.object(ctx, "ice_coffin", target, target.position(), ctx.look(), DURATION, 1.0f);
         Fx.sound(ctx, target.position(), com.cosmocraft.core.ModSounds.FREEZE.get(), 1.2f, 0.9f);
         Combat.lock(target, DURATION);
         target.setTicksFrozen(target.getTicksRequiredToFreeze() + DURATION);

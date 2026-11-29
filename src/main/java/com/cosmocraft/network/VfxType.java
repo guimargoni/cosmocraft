@@ -49,5 +49,7 @@ public enum VfxType {
     /** Spiral of light around the entity (Rolling Crash). */
     SPIRAL,
     /** Screen shake only. scale = strength. */
-    SHAKE
+    SHAKE,
+    /** Animated 3D objects: text = script name (technique id or a named effect), entity = caster or target. */
+    OBJECT
 }

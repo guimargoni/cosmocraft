@@ -66,6 +66,7 @@ public class PhoenixRebirth extends Technique {
         PlayerProgress.sync(player);
 
         VfxSender.of(VfxType.REVIVE).entity(player).color(armor.color()).duration(40).send(player.serverLevel());
+        VfxSender.of(VfxType.OBJECT).entity(player).color(armor.color()).duration(40).text("phoenix_rebirth").send(player.serverLevel());
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.0f, 0.8f);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.2f, 0.5f);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.FIRE.get(), SoundSource.PLAYERS, 1.5f, 0.8f);

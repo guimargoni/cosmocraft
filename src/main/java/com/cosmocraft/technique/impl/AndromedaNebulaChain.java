@@ -25,6 +25,7 @@ public class AndromedaNebulaChain extends Technique {
         Vec3 from = ctx.handPos();
         Vec3 to = target != null ? target.position().add(0, target.getBbHeight() * 0.6, 0) : Combat.lookPoint(ctx, RANGE);
         Fx.chain(ctx, from, to);
+        Fx.object(ctx, "chain_line", null, from, to.subtract(from), 12, (float) from.distanceTo(to));
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.CHAIN.get(), 1.2f, 1.0f);
         if (target != null) {
             // strike and pull a little towards the player

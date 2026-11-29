@@ -1,0 +1,199 @@
+package com.cosmocraft.client.fx3d;
+
+import java.util.Random;
+
+/**
+ * Library of the effect models, Minecraft style (boxes and simple solids). Units are blocks; models face +Z
+ * and stand on y = 0 unless noted. Energy models are white and get the Cosmo color as tint.
+ */
+public final class Meshes {
+    private static final int W = 0xFFFFFF;
+    private static final int LIGHT = 0xE8EEFF;
+
+    private Meshes() {}
+
+    // ------------------------------------------------------------------ fist of Cosmo
+
+    /** Closed fist punching towards +Z, centered on the knuckles. */
+    public static final Mesh FIST = Mesh.builder()
+            .box(-0.28f, -0.22f, -0.30f, 0.28f, 0.22f, 0.10f, W)            // back of the hand
+            .box(-0.30f, -0.16f, 0.10f, 0.30f, 0.20f, 0.30f, LIGHT)         // knuckle row
+            .box(-0.30f, 0.06f, 0.10f, -0.15f, 0.22f, 0.32f, W)             // fingers
+            .box(-0.14f, 0.06f, 0.10f, 0.00f, 0.22f, 0.34f, W)
+            .box(0.01f, 0.06f, 0.10f, 0.15f, 0.22f, 0.34f, W)
+            .box(0.16f, 0.06f, 0.10f, 0.30f, 0.22f, 0.31f, W)
+            .box(-0.36f, -0.20f, -0.05f, -0.24f, 0.02f, 0.24f, LIGHT)       // thumb
+            .box(-0.20f, -0.18f, -0.70f, 0.20f, 0.16f, -0.30f, 0xC8D2FF)    // wrist
+            .build();
+
+    // ------------------------------------------------------------------ dragon
+
+    /** Chinese dragon head facing +Z: snout, jaw, horns, mane, eyes. */
+    public static final Mesh DRAGON_HEAD = Mesh.builder()
+            .box(-0.35f, -0.25f, -0.40f, 0.35f, 0.30f, 0.20f, W)            // skull
+            .box(-0.25f, -0.15f, 0.20f, 0.25f, 0.15f, 0.75f, W)             // snout
+            .box(-0.22f, -0.35f, 0.10f, 0.22f, -0.20f, 0.65f, LIGHT)        // jaw
+            .box(-0.27f, 0.10f, 0.55f, -0.12f, 0.20f, 0.75f, LIGHT)         // nostrils
+            .box(0.12f, 0.10f, 0.55f, 0.27f, 0.20f, 0.75f, LIGHT)
+            .box(-0.30f, 0.12f, 0.05f, -0.16f, 0.24f, 0.18f, 0xFFF6B0)      // eyes
+            .box(0.16f, 0.12f, 0.05f, 0.30f, 0.24f, 0.18f, 0xFFF6B0)
+            .push().translate(-0.22f, 0.28f, -0.25f).rotateX(-55).rotateZ(15).cone(4, 0.08f, 0.6f, LIGHT).pop()   // horns
+            .push().translate(0.22f, 0.28f, -0.25f).rotateX(-55).rotateZ(-15).cone(4, 0.08f, 0.6f, LIGHT).pop()
+            .box(-0.30f, 0.25f, -0.45f, 0.30f, 0.40f, -0.10f, 0xD8FFE8)    // mane
+            .push().translate(-0.33f, -0.05f, 0.60f).rotateY(-60).rotateZ(20).box(0, -0.03f, 0, 0.5f, 0.03f, 0.06f, W).pop() // whiskers
+            .push().translate(0.33f, -0.05f, 0.60f).rotateY(240).rotateZ(-20).box(0, -0.03f, 0, 0.5f, 0.03f, 0.06f, W).pop()
+            .build();
+
+    /** One body segment with a spike on the back. */
+    public static final Mesh DRAGON_SEGMENT = Mesh.builder()
+            .box(-0.26f, -0.22f, -0.22f, 0.26f, 0.22f, 0.22f, W)
+            .push().translate(0, 0.2f, 0).cone(4, 0.1f, 0.25f, LIGHT).pop()
+            .build();
+
+    // ------------------------------------------------------------------ bull
+
+    /** Charging bull of light facing +Z, about 2 blocks long. */
+    public static final Mesh BULL = Mesh.builder()
+            .box(-0.50f, 0.65f, -0.90f, 0.50f, 1.45f, 0.70f, W)             // body
+            .box(-0.55f, 0.80f, 0.30f, 0.55f, 1.55f, 0.80f, LIGHT)          // shoulders hump
+            .box(-0.30f, 0.80f, 0.75f, 0.30f, 1.35f, 1.30f, W)              // head
+            .box(-0.22f, 0.80f, 1.25f, 0.22f, 1.10f, 1.45f, LIGHT)          // muzzle
+            .push().translate(-0.30f, 1.30f, 1.0f).rotateZ(70).rotateX(20).cone(5, 0.09f, 0.5f, 0xFFF2C0).pop()   // horns
+            .push().translate(-0.62f, 1.45f, 1.05f).rotateZ(10).rotateX(30).cone(5, 0.06f, 0.35f, 0xFFF2C0).pop()
+            .push().translate(0.30f, 1.30f, 1.0f).rotateZ(-70).rotateX(20).cone(5, 0.09f, 0.5f, 0xFFF2C0).pop()
+            .push().translate(0.62f, 1.45f, 1.05f).rotateZ(-10).rotateX(30).cone(5, 0.06f, 0.35f, 0xFFF2C0).pop()
+            .box(-0.45f, 0.0f, 0.35f, -0.22f, 0.70f, 0.58f, W)              // legs
+            .box(0.22f, 0.0f, 0.35f, 0.45f, 0.70f, 0.58f, W)
+            .box(-0.45f, 0.0f, -0.80f, -0.22f, 0.70f, -0.57f, W)
+            .box(0.22f, 0.0f, -0.80f, 0.45f, 0.70f, -0.57f, W)
+            .push().translate(0, 1.25f, -0.9f).rotateX(-140).box(-0.04f, 0, -0.04f, 0.04f, 0.6f, 0.04f, W).pop() // tail
+            .build();
+
+    // ------------------------------------------------------------------ ice and crystal
+
+    /** Ice crystal shard along +Y. */
+    public static final Mesh CRYSTAL = Mesh.builder().crystal(6, 0.22f, 0.9f, 0.35f, true, 0xCFF4FF).build();
+
+    /** Small sharp shard. */
+    public static final Mesh SHARD = Mesh.builder().crystal(4, 0.08f, 0.22f, 0.14f, true, 0xE6FAFF).build();
+
+    /** Ice coffin: a big hexagonal crystal with smaller ones grown on its sides (about 1.4 x 2.6 blocks). */
+    public static final Mesh ICE_COFFIN = buildCoffin();
+
+    private static Mesh buildCoffin() {
+        Mesh.Builder b = Mesh.builder().crystal(6, 0.75f, 2.1f, 0.6f, false, 0xBFEFFF);
+        float[][] side = {{0.75f, 0.2f, 0.1f, 35}, {-0.7f, 0.5f, -0.2f, -30}, {0.1f, 0.1f, 0.75f, 0}, {-0.2f, 1.2f, -0.7f, 20}, {0.6f, 1.4f, -0.4f, -25}};
+        for (float[] s : side) {
+            b.push().translate(s[0], s[1], s[2]).rotateZ(s[3]).rotateX(s[3] * 0.5f).crystal(5, 0.2f, 0.6f, 0.3f, false, 0xE0F8FF).pop();
+        }
+        return b.build();
+    }
+
+    /** Hexagonal crystal wall panel (Crystal Wall), facing +Z, centered. */
+    public static final Mesh CRYSTAL_PANEL = Mesh.builder()
+            .push().rotateX(90).crystal(6, 0.55f, 0.08f, 0.0f, false, 0xEDE2FF).pop()
+            .build();
+
+    // ------------------------------------------------------------------ rock, sphere, star
+
+    /** Rough rock / meteor (seeded cluster of boxes), radius about 0.5. */
+    public static Mesh rock(long seed, int color) {
+        Random r = new Random(seed);
+        Mesh.Builder b = Mesh.builder();
+        b.cube(0, 0, 0, 0.32f, 0.3f, 0.34f, color);
+        for (int i = 0; i < 7; i++) {
+            float x = (r.nextFloat() - 0.5f) * 0.5f, y = (r.nextFloat() - 0.5f) * 0.5f, z = (r.nextFloat() - 0.5f) * 0.5f;
+            float s = 0.12f + r.nextFloat() * 0.14f;
+            b.cube(x, y, z, s, s * (0.7f + r.nextFloat() * 0.6f), s, Mesh.lighten(color, r.nextFloat() * 0.2f));
+        }
+        return b.build();
+    }
+
+    public static final Mesh METEOR_ROCK = rock(42, 0x6A4A3A);
+    public static final Mesh STONE_CHUNK = rock(7, 0x7A7066);
+
+    public static final Mesh SPHERE = Mesh.builder().sphere(0.5f, 4, W).build();
+    public static final Mesh SPHERE_LOW = Mesh.builder().sphere(0.5f, 2, W).build();
+
+    public static final Mesh STAR = Mesh.builder().star(0.5f, 0.22f, 0.12f, W).build();
+
+    // ------------------------------------------------------------------ chains
+
+    /** One chain link (stretched ring in the XY plane). */
+    public static final Mesh CHAIN_LINK = Mesh.builder().ring(0.16f, 0.28f, 0.07f, 10, W).build();
+
+    /** Triangle tip of the Andromeda chain, pointing +Z. */
+    public static final Mesh CHAIN_TIP = Mesh.builder()
+            .push().rotateX(90).cone(3, 0.28f, 0.55f, W).pop()
+            .build();
+
+    // ------------------------------------------------------------------ birds and wings
+
+    /** Body of the phoenix (head, beak, tail), facing +Z; wings are separate to flap. */
+    public static final Mesh BIRD_BODY = Mesh.builder()
+            .box(-0.25f, -0.22f, -0.55f, 0.25f, 0.22f, 0.40f, W)
+            .box(-0.17f, 0.0f, 0.35f, 0.17f, 0.32f, 0.70f, LIGHT)                    // head
+            .push().translate(0, 0.12f, 0.70f).rotateX(90).cone(4, 0.08f, 0.3f, 0xFFF0A0).pop() // beak
+            .push().translate(0, 0.32f, 0.5f).rotateX(-35).cone(4, 0.07f, 0.45f, LIGHT).pop()  // crest
+            .push().translate(0, 0, -0.5f).rotateX(-100).cone(5, 0.25f, 1.3f, W).pop()        // tail
+            .push().translate(-0.15f, 0.05f, -0.55f).rotateX(-115).rotateZ(15).cone(4, 0.1f, 1.1f, LIGHT).pop()
+            .push().translate(0.15f, 0.05f, -0.55f).rotateX(-115).rotateZ(-15).cone(4, 0.1f, 1.1f, LIGHT).pop()
+            .build();
+
+    /** Wing extending along +X from the origin (mirror with scale -1 on X for the other side). */
+    public static final Mesh WING = buildWing(0xFFFFFF);
+
+    private static Mesh buildWing(int color) {
+        Mesh.Builder b = Mesh.builder();
+        b.box(0, -0.05f, -0.25f, 0.6f, 0.05f, 0.25f, color);
+        for (int i = 0; i < 6; i++) {
+            float x = 0.45f + i * 0.22f;
+            float len = 0.55f + i * 0.08f - Math.max(0, i - 3) * 0.12f;
+            b.push().translate(x, 0, 0.15f).rotateY(-8 - i * 6).box(-0.09f, -0.03f, -len, 0.09f, 0.03f, 0.05f, Mesh.lighten(color, 0.1f)).pop();
+        }
+        return b.build();
+    }
+
+    /** Winged horse of light (Pegasus spirit), facing +Z, about 2 blocks long; wings separate. */
+    public static final Mesh HORSE = Mesh.builder()
+            .box(-0.35f, 0.9f, -0.8f, 0.35f, 1.45f, 0.6f, W)                           // body
+            .push().translate(0, 1.35f, 0.55f).rotateX(-35).box(-0.18f, 0, -0.18f, 0.18f, 0.75f, 0.18f, W).pop() // neck
+            .push().translate(0, 1.95f, 0.95f).rotateX(55).box(-0.16f, -0.15f, -0.2f, 0.16f, 0.15f, 0.45f, LIGHT).pop() // head
+            .box(-0.06f, 1.95f, 0.75f, 0.06f, 2.2f, 1.0f, LIGHT)                       // mane
+            .box(-0.32f, 0, 0.3f, -0.14f, 0.95f, 0.48f, W)                             // legs
+            .box(0.14f, 0, 0.3f, 0.32f, 0.95f, 0.48f, W)
+            .box(-0.32f, 0, -0.7f, -0.14f, 0.95f, -0.52f, W)
+            .box(0.14f, 0, -0.7f, 0.32f, 0.95f, -0.52f, W)
+            .push().translate(0, 1.35f, -0.8f).rotateX(-150).box(-0.08f, 0, -0.08f, 0.08f, 0.8f, 0.08f, LIGHT).pop() // tail
+            .build();
+
+    // ------------------------------------------------------------------ shapes
+
+    /** Golden triangle frame in the XY plane, side about 2. */
+    public static final Mesh TRIANGLE = buildTriangle();
+
+    private static Mesh buildTriangle() {
+        Mesh.Builder b = Mesh.builder();
+        for (int i = 0; i < 3; i++) {
+            b.push().rotateZ(i * 120).translate(0, -0.58f, 0).box(-1.0f, -0.07f, -0.07f, 1.0f, 0.07f, 0.07f, W).pop();
+        }
+        return b.build();
+    }
+
+    /** Portal ring (Another Dimension), radius 1 in the XY plane. */
+    public static final Mesh PORTAL_RING = Mesh.builder().ring(1.0f, 1.0f, 0.12f, 24, W).build();
+
+    /** Flat mirror panel (Gemini labyrinth), 1 x 2.2, facing +Z. */
+    public static final Mesh MIRROR = Mesh.builder().box(-0.5f, 0, -0.03f, 0.5f, 2.2f, 0.03f, 0xEAE0FF).build();
+
+    /** Small flame tongue along +Y. */
+    public static final Mesh FLAME = Mesh.builder().crystal(4, 0.14f, 0.2f, 0.45f, false, W).build();
+
+    /** Big golden fist seen from above, punching down (-Y): Titan's Nova. */
+    public static final Mesh GIANT_FIST = Mesh.builder().rotateX(90).box(-0.28f, -0.22f, -0.30f, 0.28f, 0.22f, 0.10f, W)
+            .box(-0.30f, -0.16f, 0.10f, 0.30f, 0.20f, 0.30f, LIGHT)
+            .box(-0.30f, 0.06f, 0.10f, 0.30f, 0.22f, 0.34f, W)
+            .box(-0.36f, -0.20f, -0.05f, -0.24f, 0.02f, 0.24f, LIGHT)
+            .box(-0.20f, -0.18f, -0.70f, 0.20f, 0.16f, -0.30f, 0xFFF2C0)
+            .build();
+}

@@ -104,6 +104,10 @@ public final class VfxManager {
                 CameraShake.add(v.scale());
                 yield null;
             }
+            case OBJECT -> {
+                com.cosmocraft.client.fx3d.ObjectScripts.play(v);
+                yield null;
+            }
         };
         if (effect != null) {
             EFFECTS.add(effect);

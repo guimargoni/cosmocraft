@@ -29,6 +29,7 @@ public class GeminiDemonEmperorFist extends Technique {
             return;
         }
         Fx.root(ctx, target, 200, "phantom");
+        Fx.object(ctx, "phantom_mark", target, target.position(), ctx.look(), 200, 1.0f);
         if (target instanceof Mob mob) {
             // under control: attacks the nearest other creature
             List<LivingEntity> others = Combat.inRadius(ctx, mob.position(), 16).stream().filter(e -> e != mob).toList();

@@ -94,6 +94,8 @@ public final class TechniqueManager {
             Combat.slowMotion(ctx);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.ULTIMATE_STING.get(), SoundSource.PLAYERS, 1.6f, 1.0f);
         }
+        // object layer of the technique (fists, dragons, bulls, crystals...)
+        Fx.object(ctx, ctx.technique().id(), player, player.getEyePosition(), player.getLookAngle(), ctx.technique().windup() + 40, 1);
         ctx.technique().execute(ctx);
     }
 

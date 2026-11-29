@@ -147,7 +147,86 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
             }
         }
         pose.popPose();
+        renderModel(p, partial, pose, buffers, origin, time, fade, history);
         super.render(p, yaw, partial, pose, buffers, light);
+    }
+
+    /** 3D model of the projectile (dragon, phoenix, star, crystal, sphere, chain). */
+    private void renderModel(CosmoProjectile p, float partial, PoseStack pose, MultiBufferSource buffers, Vec3 origin, float time, float fade,
+                             ArrayDeque<Vec3> history) {
+        int style = p.style();
+        float size = p.size();
+        Vec3 vel = p.getDeltaMovement();
+        Vec3 fwd = vel.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : vel.normalize();
+        float yaw = (float) Math.atan2(fwd.x, fwd.z);
+        float pitch = (float) -Math.asin(Mth.clamp(fwd.y, -1, 1));
+        Vec3 center = new Vec3(0, p.getBbHeight() * 0.5, 0);
+        org.joml.Matrix4f base = pose.last().pose();
+        java.util.function.BiFunction<Vec3, Float, org.joml.Matrix4f> at = (pos, scale) ->
+                new org.joml.Matrix4f(base).translate((float) pos.x, (float) pos.y, (float) pos.z).rotateY(yaw).rotateX(pitch).scale(scale);
+        switch (style) {
+            case CosmoProjectile.DRAGON -> {
+                com.cosmocraft.client.fx3d.Meshes.DRAGON_HEAD.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), at.apply(center, 1.3f * size + 0.4f), p.color(), 0.95f * fade);
+                if (history != null) {
+                    int i = 0;
+                    for (Vec3 h : history) {
+                        if (i++ == 0 || i % 2 == 1) {
+                            continue;
+                        }
+                        Vec3 rel = h.subtract(origin).add(0, Math.sin(time * 0.6 - i * 0.7) * 0.45 * Math.min(1, i / 3.0), 0);
+                        float s = (1.1f - i * 0.05f) * size + 0.2f;
+                        com.cosmocraft.client.fx3d.Meshes.DRAGON_SEGMENT.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), at.apply(rel, Math.max(0.2f, s)), p.color(), 0.85f * fade);
+                    }
+                }
+            }
+            case CosmoProjectile.FIRE_BIRD -> {
+                com.cosmocraft.client.fx3d.Meshes.BIRD_BODY.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), at.apply(center, size * 1.2f), p.color(), 0.95f * fade);
+                float flap = (float) Math.sin(time * 0.7f) * 0.6f;
+                for (int s = -1; s <= 1; s += 2) {
+                    org.joml.Matrix4f m = at.apply(center, size * 1.2f).rotateZ(s > 0 ? flap : (float) Math.PI - flap);
+                    com.cosmocraft.client.fx3d.Meshes.WING.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), m, 0xFFC040, 0.95f * fade);
+                }
+            }
+            case CosmoProjectile.STAR -> {
+                org.joml.Matrix4f m = at.apply(center, 0.7f).rotateZ(time * 0.5f);
+                com.cosmocraft.client.fx3d.Meshes.STAR.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), m, p.color(), 0.95f * fade);
+            }
+            case CosmoProjectile.ICE_SHARD -> {
+                org.joml.Matrix4f m = at.apply(center, 1.4f).rotateX((float) Math.PI / 2).rotateY(time * 0.4f);
+                com.cosmocraft.client.fx3d.Meshes.SHARD.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.SOLID), m, 0xE6FAFF, 0.85f * fade);
+            }
+            case CosmoProjectile.COMET -> {
+                org.joml.Matrix4f m = at.apply(center, size * 1.1f).rotateY(time * 0.2f).rotateX(time * 0.13f);
+                com.cosmocraft.client.fx3d.Meshes.SPHERE.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), m, p.color(), 0.7f * fade);
+            }
+            case CosmoProjectile.GALAXY -> {
+                org.joml.Matrix4f m = at.apply(center, size * 1.0f).rotateY(time * 0.3f);
+                com.cosmocraft.client.fx3d.Meshes.SPHERE.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), m, 0xB58CFF, 0.6f * fade);
+                int[] colors = {0xFFD54A, 0x6FCBFF, 0xFF7A5A, 0x9BFFB0};
+                for (int i = 0; i < 4; i++) {
+                    double a = time * 0.25 + i * Math.PI / 2;
+                    Vec3 orbit = center.add(Math.cos(a) * size * 1.4, Math.sin(a * 1.3) * size * 0.4, Math.sin(a) * size * 1.4);
+                    com.cosmocraft.client.fx3d.Meshes.SPHERE.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.SOLID), at.apply(orbit, size * 0.35f), colors[i], 0.95f * fade);
+                }
+            }
+            case CosmoProjectile.LIGHTNING -> {
+                com.cosmocraft.client.fx3d.Meshes.CHAIN_TIP.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), at.apply(center, 1.1f), p.color(), 0.95f * fade);
+                if (history != null) {
+                    int i = 0;
+                    for (Vec3 h : history) {
+                        if (i++ == 0) {
+                            continue;
+                        }
+                        org.joml.Matrix4f m = at.apply(h.subtract(origin), 0.9f).rotateY((float) Math.PI / 2);
+                        if (i % 2 == 0) {
+                            m.rotateZ((float) Math.PI / 2);
+                        }
+                        com.cosmocraft.client.fx3d.Meshes.CHAIN_LINK.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), m.rotateX((float) Math.PI / 2), p.color(), 0.9f * fade);
+                    }
+                }
+            }
+            default -> {}
+        }
     }
 
     @Override

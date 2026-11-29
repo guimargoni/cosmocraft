@@ -23,6 +23,7 @@ public class AriesStarlightExtinction extends Technique {
         Vec3 point = Combat.lookPoint(ctx, 28);
         Fx.beam(ctx, ctx.handPos(), point.subtract(ctx.handPos()), point.distanceTo(ctx.handPos()), 1.2f, 16, "gold");
         Fx.vortex(ctx, point, (float) RADIUS, 30, "stars");
+        Fx.object(ctx, "starlight", null, point, ctx.look(), 30, (float) RADIUS);
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.CHARGE.get(), 1.5f, 0.6f);
         ServerScheduler.later(14, () -> {
             Fx.explosion(ctx, point, (float) RADIUS);

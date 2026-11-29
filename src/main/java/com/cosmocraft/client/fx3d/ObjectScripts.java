@@ -1,0 +1,642 @@
+package com.cosmocraft.client.fx3d;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
+import com.cosmocraft.network.Payloads;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Choreography of the 3D objects of every technique, keyed by technique id (played when the technique executes)
+ * or by a named effect sent by the technique (ice coffin, chains binding a target...).
+ * New techniques must add their script here: each power has its own animated objects.
+ */
+public final class ObjectScripts {
+    private static final Map<String, Consumer<Payloads.Vfx>> SCRIPTS = new HashMap<>();
+    private static final RandomSource R = RandomSource.create();
+
+    private ObjectScripts() {}
+
+    public static void play(Payloads.Vfx v) {
+        Consumer<Payloads.Vfx> script = SCRIPTS.get(v.text());
+        if (script != null && Minecraft.getInstance().level != null) {
+            script.accept(v);
+        }
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    private static Entity entity(Payloads.Vfx v) {
+        return Minecraft.getInstance().level.getEntity(v.entityId());
+    }
+
+    private static Vec3 pos(Payloads.Vfx v) {
+        return new Vec3(v.x(), v.y(), v.z());
+    }
+
+    private static Vec3 dir(Payloads.Vfx v) {
+        Vec3 d = new Vec3(v.dx(), v.dy(), v.dz());
+        return d.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : d.normalize();
+    }
+
+    private static Vec3 flat(Vec3 d) {
+        Vec3 f = new Vec3(d.x, 0, d.z);
+        return f.lengthSqr() < 1.0E-6 ? new Vec3(0, 0, 1) : f.normalize();
+    }
+
+    private static Vec3 side(Vec3 d) {
+        Vec3 f = flat(d);
+        return new Vec3(-f.z, 0, f.x);
+    }
+
+    /** Point in front of the chest of the caster at cast time. */
+    private static Vec3 hand(Payloads.Vfx v) {
+        return pos(v).add(dir(v).scale(0.9)).add(0, -0.35, 0);
+    }
+
+    private static double r(double a) {
+        return (R.nextDouble() - 0.5) * 2 * a;
+    }
+
+    private static void shards(Vec3 at, int count, int color, double speed) {
+        for (int i = 0; i < count; i++) {
+            Vec3 velocity = new Vec3(r(1), R.nextDouble() * 0.8 + 0.2, r(1)).normalize().scale(speed * (0.5 + R.nextDouble()));
+            FxObjects.solid(Meshes.SHARD, at.add(r(0.5), r(0.6), r(0.5))).tint(color).vel(velocity).gravity(0.04).drag(0.96)
+                    .spin((float) r(25), (float) r(25), (float) r(25)).scale(1.2f + (float) R.nextDouble()).life(22 + R.nextInt(10)).fade(0, 8);
+        }
+    }
+
+    private static void rocks(Vec3 at, int count, double speed) {
+        for (int i = 0; i < count; i++) {
+            Vec3 velocity = new Vec3(r(1), 0.6 + R.nextDouble() * 0.6, r(1)).normalize().scale(speed * (0.6 + R.nextDouble() * 0.6));
+            FxObjects.solid(Meshes.STONE_CHUNK, at.add(r(1), 0.2, r(1))).vel(velocity).gravity(0.06).drag(0.98)
+                    .spin((float) r(20), (float) r(20), (float) r(20)).scale(0.5f + (float) R.nextDouble() * 0.5f).life(26).fade(0, 6);
+        }
+    }
+
+    /** A dragon (head + body) flying along a path function p(t) with t in 0..1. */
+    private static void dragonAlong(java.util.function.Function<Float, Vec3> path, int color, int life, float size, int segments, int delay) {
+        for (int k = segments; k >= 0; k--) {
+            final int index = k;
+            Mesh mesh = k == 0 ? Meshes.DRAGON_HEAD : Meshes.DRAGON_SEGMENT;
+            float segScale = k == 0 ? size : size * (1 - k / (float) (segments + 3));
+            FxObject part = FxObjects.glow(mesh, path.apply(0f)).tint(color).scale(segScale).life(life).fade(3, 8).delay(delay);
+            part.onTick(o -> {
+                float t = Math.max(0, (o.age - index * 1.4f) / (float) life);
+                Vec3 here = path.apply(t);
+                Vec3 ahead = path.apply(Math.min(1, t + 0.02f));
+                o.pos = here;
+                o.face(ahead.subtract(here));
+            });
+        }
+    }
+
+    /** Round shield (Dragon): a disc with a raised boss in the middle, facing +Z. */
+    private static final Mesh SHIELD = Mesh.builder()
+            .push().rotateX(90).crystal(16, 0.85f, 0.1f, 0.0f, false, 0xFFFFFF).pop()
+            .push().rotateX(90).translate(0, 0.1f, 0).crystal(8, 0.3f, 0.12f, 0.15f, false, 0xE8FFF0).pop()
+            .build();
+
+    /** Humanoid afterimage (Aries teleport). */
+    private static final Mesh SILHOUETTE = Mesh.builder()
+            .box(-0.25f, 1.4f, -0.25f, 0.25f, 1.9f, 0.25f, 0xFFFFFF)
+            .box(-0.25f, 0.7f, -0.13f, 0.25f, 1.4f, 0.13f, 0xFFFFFF)
+            .box(-0.45f, 0.7f, -0.12f, -0.25f, 1.4f, 0.12f, 0xFFFFFF)
+            .box(0.25f, 0.7f, -0.12f, 0.45f, 1.4f, 0.12f, 0xFFFFFF)
+            .box(-0.24f, 0f, -0.12f, -0.01f, 0.7f, 0.12f, 0xFFFFFF)
+            .box(0.01f, 0f, -0.12f, 0.24f, 0.7f, 0.12f, 0xFFFFFF)
+            .build();
+
+    static {
+        // ============================== PEGASUS ==============================
+
+        // Meteoro de Pégaso: a barrage of fists of light punching forward, alternating arms
+        SCRIPTS.put("pegasus_meteor", v -> {
+            Vec3 d = dir(v), s = side(d);
+            for (int i = 0; i < 16; i++) {
+                Vec3 start = hand(v).add(s.scale(i % 2 == 0 ? 0.35 : -0.35)).add(r(0.15), r(0.15), r(0.15));
+                Vec3 aim = d.add(r(0.12), r(0.08), r(0.12)).normalize();
+                FxObjects.glow(Meshes.FIST, start).tint(v.color()).face(aim).vel(aim.scale(1.6)).scale(0.7f).growTo(1.2f, 0.3f)
+                        .life(7).fade(0, 4).delay(i);
+            }
+        });
+        // Investida de Pégaso: wings of light open on the back during the rush
+        SCRIPTS.put("pegasus_rush", v -> wings(v, 0xFFFFFF, 14, 1.4f));
+        // Cometa de Pégaso: meteors converge into the fist before the comet leaves
+        SCRIPTS.put("pegasus_comet", v -> {
+            Vec3 c = hand(v);
+            for (int i = 0; i < 10; i++) {
+                Vec3 from = c.add(r(2.5), r(2), r(2.5));
+                FxObjects.glow(Meshes.STAR, from).tint(v.color()).vel(c.subtract(from).scale(0.18)).spin(0, 0, 25).scale(0.6f)
+                        .growTo(0.15f, 0.15f).life(6).fade(1, 2);
+            }
+            FxObjects.glow(Meshes.SPHERE, c).tint(v.color()).scale(0.2f).growTo(1.4f, 0.4f).life(6).fade(1, 3);
+        });
+        // Rolling Crash: two rings of light spin around the pair while they rise
+        SCRIPTS.put("pegasus_rolling_crash", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            for (int i = 0; i < 2; i++) {
+                FxObjects.glow(Meshes.PORTAL_RING, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 0.6 + i * 1.0, 0))
+                        .rotate(90, 0, 0).spin(0, 0, 22 + i * 8).scale(1.3f).life(18).fade(2, 6);
+            }
+        });
+        // Cosmo Ardente: the Pegasus spirit (winged horse) rears behind the knight
+        SCRIPTS.put("pegasus_burning_cosmo", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            // the spirit rears above and slightly behind, translucent, so it never hides the knight
+            Vec3 back = flat(dir(v)).scale(-0.8);
+            FxObject horse = FxObjects.glow(Meshes.HORSE, e.position()).tint(v.color()).follow(e.getId(), back.add(0, 2.2, 0))
+                    .face(dir(v)).scale(0.6f).growTo(1.6f, 0.12f).life(50).fade(6, 14);
+            horse.alpha = 0.55f;
+            horse.rotate(-25, 0, 0);
+            wings(v, v.color(), 50, 1.9f);
+        });
+
+        // ============================== DRAGON ==============================
+
+        // Cólera do Dragão: a dragon rises in a spiral with the uppercut
+        SCRIPTS.put("dragon_rising_dragon", v -> {
+            Vec3 base = pos(v).add(flat(dir(v)).scale(1.5)).add(0, -1.4, 0);
+            dragonAlong(t -> base.add(Math.cos(t * 12) * (0.6 + t), t * 9, Math.sin(t * 12) * (0.6 + t)), v.color(), 28, 1.3f, 10, 0);
+        });
+        // Escudo do Dragão: the round shield of the cloth, glowing in front of the arm
+        SCRIPTS.put("dragon_shield", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObject shield = FxObjects.glow(SHIELD, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(0.9).add(0, 1.15, 0))
+                    .face(dir(v)).scale(0.3f).growTo(1.0f, 0.35f).life(100).fade(2, 8);
+            shield.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner != null) {
+                    Vec3 look = flat(owner.getLookAngle());
+                    o.offset = look.scale(0.9).add(0, 1.15, 0);
+                    o.face(look);
+                }
+            });
+        });
+        // Dragão Voador: the knight becomes a dragon: a head leads the rush and the body follows
+        SCRIPTS.put("dragon_flying_dragon", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.DRAGON_HEAD, e.position()).tint(v.color()).follow(e.getId(), d.scale(1.0).add(0, 1.0, 0)).face(d)
+                    .scale(1.4f).life(16).fade(2, 6);
+            for (int k = 1; k <= 6; k++) {
+                FxObjects.glow(Meshes.DRAGON_SEGMENT, e.position()).tint(v.color()).follow(e.getId(), d.scale(-0.5 * k).add(0, 1.0 + Math.sin(k) * 0.3, 0))
+                        .face(d).scale(1.3f - k * 0.12f).life(16).fade(2, 6);
+            }
+        });
+        // Despertar do Dragão: the dragon tattoo lights up on the back
+        SCRIPTS.put("dragon_awakening", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            Vec3 back = flat(dir(v)).scale(-0.45);
+            for (int k = 0; k < 7; k++) {
+                double y = 0.4 + k * 0.22;
+                double x = Math.sin(k * 1.1) * 0.25;
+                Vec3 off = back.add(side(dir(v)).scale(x)).add(0, y, 0);
+                FxObjects.glow(k == 6 ? Meshes.DRAGON_HEAD : Meshes.DRAGON_SEGMENT, e.position()).tint(v.color()).follow(e.getId(), off)
+                        .face(new Vec3(0, 1, 0)).scale(k == 6 ? 0.45f : 0.35f).life(80).fade(4, 20).delay(k * 2);
+            }
+        });
+        // Cem Dragões: dragons drawn by the projectile renderer; a giant dragon rises behind as the waves start
+        SCRIPTS.put("dragon_hundred_dragons", v -> {
+            Vec3 base = pos(v).add(flat(dir(v)).scale(-2)).add(0, -1, 0);
+            Vec3 d = flat(dir(v));
+            dragonAlong(t -> base.add(d.scale(t * 14)).add(0, Math.sin(t * Math.PI) * 6, 0).add(side(d).scale(Math.sin(t * 9) * 1.2)),
+                    v.color(), 34, 2.0f, 14, 0);
+        });
+
+        // ============================== CYGNUS ==============================
+
+        // Pó de Diamante: a freezing gust of real ice shards
+        SCRIPTS.put("cygnus_diamond_dust", v -> {
+            Vec3 d = dir(v);
+            for (int i = 0; i < 26; i++) {
+                Vec3 aim = d.add(r(0.25), r(0.18), r(0.25)).normalize();
+                FxObjects.solid(Meshes.SHARD, hand(v)).tint(0xE6FAFF).face(aim).rotate(90, 0, 0).vel(aim.scale(0.9 + R.nextDouble() * 0.6))
+                        .spin(0, 30, 0).scale(1.0f + (float) R.nextDouble()).life(14).fade(1, 5).delay(i / 3);
+            }
+        });
+        // Trovão Aurora: crystals grow along the beam
+        SCRIPTS.put("cygnus_aurora_thunder", v -> {
+            Vec3 d = dir(v);
+            for (int i = 0; i < 10; i++) {
+                Vec3 at = hand(v).add(d.scale(2 + i * 1.4)).add(r(0.4), r(0.4), r(0.4));
+                FxObjects.solid(Meshes.CRYSTAL, at).tint(0xCFF4FF).rotate((float) r(180), (float) r(180), 0).scale(0.1f).growTo(0.6f, 0.2f)
+                        .life(36).fade(2, 8).delay(i * 3);
+            }
+        });
+        // Esquife de Gelo (named effect on the target): the coffin grows from the ground and shatters at the end
+        SCRIPTS.put("ice_coffin", v -> {
+            Entity target = entity(v);
+            if (target == null) {
+                return;
+            }
+            float size = Math.max(0.8f, target.getBbHeight() / 2.1f) * v.scale();
+            FxObject coffin = FxObjects.solid(Meshes.ICE_COFFIN, target.position()).tint(0xFFFFFF).follow(target.getId(), new Vec3(0, -0.1, 0))
+                    .scale(size * 0.1f).growTo(size, 0.25f).life(Math.max(10, v.duration())).fade(2, 1);
+            coffin.alpha = 0.75f;
+            coffin.onDeath(o -> shards(o.pos.add(0, 1, 0), 18, 0xE6FAFF, 0.5));
+        });
+        // Furacão de Gelo: crystals spinning around in a tornado
+        SCRIPTS.put("cygnus_ice_hurricane", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            for (int i = 0; i < 14; i++) {
+                final double phase = i * Math.PI * 2 / 14;
+                final double height = (i % 5) * 0.9;
+                FxObject crystal = FxObjects.solid(Meshes.CRYSTAL, e.position()).tint(0xDFF7FF).scale(0.7f).life(60).fade(4, 10).spin(15, 20, 0);
+                crystal.onTick(o -> {
+                    double a = phase + o.age * 0.25;
+                    double radius = 1.5 + height * 0.8;
+                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                    Vec3 center = owner != null ? owner.position() : o.pos;
+                    o.pos = center.add(Math.cos(a) * radius, height + Math.sin(o.age * 0.2 + phase) * 0.3, Math.sin(a) * radius);
+                });
+            }
+        });
+        // Execução Aurora: a line of big crystals erupts along the beam, then shatters
+        SCRIPTS.put("cygnus_aurora_execution", v -> {
+            Vec3 d = dir(v);
+            for (int i = 0; i < 12; i++) {
+                Vec3 at = hand(v).add(d.scale(2.5 + i * 2.2)).add(r(1), r(1), r(1));
+                FxObject crystal = FxObjects.solid(Meshes.CRYSTAL, at).tint(0xBFEFFF).rotate((float) r(180), (float) r(180), (float) r(180))
+                        .scale(0.2f).growTo(1.6f, 0.25f).life(26).fade(2, 1).delay(i);
+                crystal.onDeath(o -> shards(o.pos, 5, 0xE6FAFF, 0.4));
+            }
+        });
+
+        // ============================== ANDROMEDA ==============================
+
+        // Corrente Nebulosa: real chain links stretch to the target with the triangle tip
+        SCRIPTS.put("andromeda_nebula_chain", v -> chainLine(hand(v), dir(v), 10, v.color(), 10));
+        // named: chain from pos along dir with length = scale
+        SCRIPTS.put("chain_line", v -> chainLine(pos(v), dir(v), v.scale(), v.color(), Math.max(8, v.duration())));
+        // Defesa Circular: the chain spins around the knight
+        SCRIPTS.put("andromeda_rolling_defense", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            for (int i = 0; i < 26; i++) {
+                final double phase = i * 0.42;
+                FxObject link = FxObjects.glow(Meshes.CHAIN_LINK, e.position()).tint(v.color()).scale(0.9f).life(120).fade(4, 10);
+                final boolean turned = i % 2 == 0;
+                link.onTick(o -> {
+                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                    if (owner == null) {
+                        return;
+                    }
+                    double a = phase + o.age * 0.32;
+                    double y = 0.2 + (phase / (26 * 0.42)) * 2.0;
+                    Vec3 offset = new Vec3(Math.cos(a) * 1.4, y, Math.sin(a) * 1.4);
+                    o.pos = owner.position().add(offset);
+                    o.face(new Vec3(-Math.sin(a), 0, Math.cos(a)));
+                    if (turned) {
+                        o.rot.rotateZ((float) Math.PI / 2);
+                    }
+                });
+            }
+        });
+        // Onda Relâmpago: drawn by the projectile renderer (chain tip and links)
+        // Rede de Corrente (named on each target): rings of chain holding the target
+        SCRIPTS.put("chain_bind", v -> {
+            Entity target = entity(v);
+            if (target == null) {
+                return;
+            }
+            for (int ring = 0; ring < 2; ring++) {
+                for (int i = 0; i < 10; i++) {
+                    final double phase = i * Math.PI * 2 / 10;
+                    final double y = 0.3 + ring * target.getBbHeight() * 0.45;
+                    final double radius = target.getBbWidth() * 0.8 + 0.2;
+                    FxObject link = FxObjects.glow(Meshes.CHAIN_LINK, target.position()).tint(v.color()).scale(0.7f).life(Math.max(10, v.duration())).fade(2, 6);
+                    link.onTick(o -> {
+                        Entity t = Minecraft.getInstance().level.getEntity(v.entityId());
+                        if (t == null) {
+                            return;
+                        }
+                        double a = phase + o.age * 0.05;
+                        o.pos = t.position().add(Math.cos(a) * radius, y, Math.sin(a) * radius);
+                        o.face(new Vec3(-Math.sin(a), 0, Math.cos(a)));
+                    });
+                }
+            }
+        });
+        SCRIPTS.put("andromeda_chain_net", v -> {});
+        // Tempestade Nebulosa: a pink nebula of clouds and stars spins around
+        SCRIPTS.put("andromeda_nebula_storm", v -> {
+            Entity e = entity(v);
+            Vec3 center = e != null ? e.position() : pos(v);
+            for (int i = 0; i < 16; i++) {
+                final double phase = i * Math.PI * 2 / 16;
+                final double radius = 2 + (i % 4) * 2;
+                final double y = 0.5 + (i % 3) * 1.2;
+                FxObject cloud = FxObjects.glow(i % 3 == 0 ? Meshes.STAR : Meshes.SPHERE_LOW, center).tint(i % 2 == 0 ? v.color() : 0xC9A0FF)
+                        .scale(i % 3 == 0 ? 0.6f : 1.2f + (float) R.nextDouble()).spin(5, 9, 0).life(50).fade(6, 12);
+                cloud.alpha = 0.55f;
+                cloud.onTick(o -> {
+                    double a = phase + o.age * 0.18;
+                    o.pos = center.add(Math.cos(a) * radius, y + Math.sin(o.age * 0.1 + phase) * 0.5, Math.sin(a) * radius);
+                });
+            }
+        });
+
+        // ============================== PHOENIX ==============================
+
+        // Ave Fênix: drawn by the projectile renderer (bird with flapping wings); wings open behind the knight
+        SCRIPTS.put("phoenix_phoenix_wing", v -> wings(v, v.color(), 16, 1.8f));
+        // Investida Flamejante: flames stay on the path
+        SCRIPTS.put("phoenix_flaming_rush", v -> {
+            Vec3 start = pos(v).add(0, -1.4, 0);
+            Vec3 d = flat(dir(v));
+            for (int i = 0; i < 12; i++) {
+                Vec3 at = start.add(d.scale(i * 0.8)).add(r(0.4), 0, r(0.4));
+                FxObjects.glow(Meshes.FLAME, at).tint(i % 2 == 0 ? v.color() : 0xFFD040).scale(0.6f).growTo(1.5f, 0.2f).spin(0, 12, 0)
+                        .life(50).fade(2, 15).delay(i / 2);
+            }
+        });
+        // Golpe Fantasma: a ghost fist leaves the finger and hits the head of the target
+        SCRIPTS.put("phoenix_phantom_fist", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.FIST, hand(v)).tint(0xB37BFF).face(d).vel(d.scale(1.8)).scale(0.5f).growTo(0.9f, 0.3f).life(10).fade(0, 4);
+        });
+        SCRIPTS.put("phantom_mark", v -> {
+            Entity target = entity(v);
+            if (target == null) {
+                return;
+            }
+            FxObjects.glow(Meshes.PORTAL_RING, target.position()).tint(0xB37BFF).follow(target.getId(), new Vec3(0, target.getBbHeight() + 0.3, 0))
+                    .rotate(90, 0, 0).spin(0, 0, 14).scale(0.35f).life(100).fade(4, 10);
+        });
+        // Chamas da Fênix: tongues of fire circle the knight
+        SCRIPTS.put("phoenix_phoenix_flames", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            for (int i = 0; i < 12; i++) {
+                final double phase = i * Math.PI * 2 / 12;
+                FxObject flame = FxObjects.glow(Meshes.FLAME, e.position()).tint(i % 2 == 0 ? v.color() : 0xFFD040).scale(1.3f).life(160).fade(4, 12);
+                flame.onTick(o -> {
+                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                    if (owner == null) {
+                        return;
+                    }
+                    double a = phase + o.age * 0.12;
+                    o.pos = owner.position().add(Math.cos(a) * 1.8, 0.05, Math.sin(a) * 1.8);
+                    o.scale = 1.1f + 0.35f * (float) Math.sin(o.age * 0.6 + phase * 3);
+                });
+            }
+        });
+        // Renascer das Cinzas: a giant phoenix rises from the knight
+        SCRIPTS.put("phoenix_rebirth", v -> {
+            Entity e = entity(v);
+            Vec3 at = e != null ? e.position() : pos(v);
+            bird(at.add(0, 0.5, 0), new Vec3(0, 1, 0.01), v.color(), 40, 2.6f, new Vec3(0, 0.12, 0));
+        });
+
+        // ============================== ARIES ==============================
+
+        // Revolução da Poeira Estelar: stars drawn by the projectile renderer; Mu opens his arms in a halo of stars
+        SCRIPTS.put("aries_stardust_revolution", v -> {
+            Vec3 c = hand(v);
+            for (int i = 0; i < 12; i++) {
+                double a = i * Math.PI * 2 / 12;
+                Vec3 at = c.add(side(dir(v)).scale(Math.cos(a) * 1.3)).add(0, Math.sin(a) * 1.3, 0);
+                FxObjects.glow(Meshes.STAR, at).tint(v.color()).face(dir(v)).spin(0, 0, 20).scale(0.4f).life(10).fade(2, 4);
+            }
+        });
+        // Parede de Cristal: a wall of hexagonal crystal panels in front of Mu
+        SCRIPTS.put("aries_crystal_wall", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            Vec3 d = flat(dir(v)), s = side(dir(v));
+            for (int row = 0; row < 3; row++) {
+                for (int col = -2; col <= 2; col++) {
+                    Vec3 off = d.scale(1.6).add(s.scale(col * 0.95 + (row % 2) * 0.47)).add(0, 0.35 + row * 0.82, 0);
+                    FxObject panel = FxObjects.solid(Meshes.CRYSTAL_PANEL, e.position()).tint(0xFFFFFF).follow(e.getId(), off).face(d)
+                            .scale(0.1f).growTo(1.0f, 0.3f).life(120).fade(2, 10).delay(Math.abs(col) + row);
+                    panel.alpha = 0.55f;
+                }
+            }
+        });
+        // Teletransporte: a golden afterimage stays where Mu was
+        SCRIPTS.put("aries_teleport", v -> {
+            Vec3 at = pos(v).add(0, -1.6, 0);
+            FxObjects.glow(SILHOUETTE, at).tint(v.color()).face(dir(v)).life(14).fade(0, 12).growTo(1.15f, 0.1f);
+        });
+        // Rede de Cristal (named on each target): crystal spikes close around the target
+        SCRIPTS.put("crystal_bind", v -> {
+            Entity target = entity(v);
+            if (target == null) {
+                return;
+            }
+            for (int i = 0; i < 6; i++) {
+                double a = i * Math.PI * 2 / 6;
+                Vec3 off = new Vec3(Math.cos(a) * 1.1, 0, Math.sin(a) * 1.1);
+                FxObject spike = FxObjects.solid(Meshes.CRYSTAL, target.position()).tint(0xEDE2FF).follow(target.getId(), off)
+                        .face(off.scale(-1).add(0, 1.2, 0)).rotate(90, 0, 0).scale(0.2f).growTo(1.0f, 0.3f).life(Math.max(10, v.duration())).fade(2, 6);
+                spike.alpha = 0.7f;
+            }
+        });
+        SCRIPTS.put("aries_crystal_net", v -> {});
+        // Extinção Estelar (named at the point): a giant star and a dome of starlight
+        SCRIPTS.put("starlight", v -> {
+            Vec3 at = pos(v);
+            FxObjects.glow(Meshes.STAR, at.add(0, 3, 0)).tint(v.color()).spin(0, 6, 0).scale(1f).growTo(6f, 0.2f).life(28).fade(4, 10);
+            FxObjects.glow(Meshes.SPHERE, at).tint(0xFFF6D0).scale(1f).growTo(v.scale() * 2.2f, 0.25f).life(20).fade(2, 12).alpha = 0.5f;
+        });
+        SCRIPTS.put("aries_starlight_extinction", v -> {});
+
+        // ============================== TAURUS ==============================
+
+        // Grande Chifre: a golden bull charges out of the punch
+        SCRIPTS.put("taurus_great_horn", v -> bull(pos(v).add(0, -1.6, 0), flat(dir(v)), v.color(), 1.3f, 1.1, 0));
+        // Postura do Touro: the spirit of the bull stands behind Aldebaran
+        SCRIPTS.put("taurus_bull_stance", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObject spirit = FxObjects.glow(Meshes.BULL, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(-0.6).add(0, 2.0, 0))
+                    .face(flat(dir(v))).scale(0.5f).growTo(1.5f, 0.15f).life(120).fade(6, 20);
+            spirit.alpha = 0.5f;
+        });
+        // Investida do Touro: a bull of light runs with Aldebaran
+        SCRIPTS.put("taurus_bull_charge", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObjects.glow(Meshes.BULL, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(0.6)).face(flat(dir(v)))
+                    .scale(1.3f).life(14).fade(2, 6);
+        });
+        // Nova Titânica: a giant golden fist falls from the sky and the ground bursts into rocks
+        SCRIPTS.put("taurus_titans_nova", v -> {
+            Vec3 ground = pos(v).add(0, -1.6, 0);
+            FxObject fist = FxObjects.glow(Meshes.GIANT_FIST, ground.add(0, 9, 0)).tint(v.color()).vel(new Vec3(0, -1.6, 0)).scale(4.5f)
+                    .life(6).fade(1, 1);
+            fist.onDeath(o -> rocks(ground, 14, 0.9));
+        });
+        // Grande Chifre Supremo: three bulls stampede
+        SCRIPTS.put("taurus_supreme_great_horn", v -> {
+            Vec3 d = flat(dir(v)), s = side(dir(v));
+            for (int i = 0; i < 3; i++) {
+                bull(pos(v).add(0, -1.6, 0).add(s.scale((i - 1) * 2.2)), d, v.color(), 2.0f, 1.3, i * 5);
+            }
+        });
+
+        // ============================== GEMINI ==============================
+
+        // Satã Imperial (named on the target): a ghost fist enters the head, an evil mark appears
+        SCRIPTS.put("gemini_demon_emperor_fist", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.FIST, hand(v)).tint(0xB58CFF).face(d).vel(d.scale(1.6)).scale(0.4f).life(12).fade(0, 4);
+        });
+        // Labirinto de Gêmeos: mirrors orbit around, reflecting the enemies
+        SCRIPTS.put("gemini_labyrinth", v -> {
+            Entity e = entity(v);
+            Vec3 center = e != null ? e.position() : pos(v);
+            for (int i = 0; i < 10; i++) {
+                final double phase = i * Math.PI * 2 / 10;
+                FxObject mirror = FxObjects.solid(Meshes.MIRROR, center).tint(0xFFFFFF).life(60).fade(6, 12);
+                mirror.alpha = 0.45f;
+                mirror.onTick(o -> {
+                    double a = phase + o.age * 0.06;
+                    o.pos = center.add(Math.cos(a) * 6, 0, Math.sin(a) * 6);
+                    o.face(new Vec3(-Math.cos(a), 0, -Math.sin(a)));
+                });
+            }
+        });
+        // Outra Dimensão (named on the target): a portal opens and swallows the target
+        SCRIPTS.put("dimension_portal", v -> {
+            Entity target = entity(v);
+            Vec3 at = target != null ? target.position().add(0, target.getBbHeight() * 0.5, 0) : pos(v);
+            FxObjects.glow(Meshes.PORTAL_RING, at).tint(0x8A50FF).face(dir(v)).spin(0, 0, 18).scale(0.3f).growTo(2.2f, 0.25f).life(26).fade(2, 6);
+            FxObjects.glow(Meshes.PORTAL_RING, at).tint(v.color()).face(dir(v)).spin(0, 0, -26).scale(0.2f).growTo(1.5f, 0.25f).life(26).fade(2, 6);
+            FxObject dark = FxObjects.solid(Meshes.SPHERE, at).tint(0x10051A).scale(0.2f).growTo(2.6f, 0.2f).life(26).fade(2, 6);
+            dark.alpha = 0.8f;
+        });
+        SCRIPTS.put("gemini_another_dimension", v -> {});
+        // Triângulo Dourado (named at the point): a golden triangle turns over the ground
+        SCRIPTS.put("golden_triangle", v -> {
+            Vec3 at = pos(v);
+            FxObjects.glow(Meshes.TRIANGLE, at.add(0, 0.2, 0)).tint(v.color()).rotate(90, 0, 0).spin(0, 0, 4).scale(0.5f).growTo(v.scale(), 0.15f)
+                    .life(Math.max(20, v.duration())).fade(6, 10);
+            FxObjects.glow(Meshes.TRIANGLE, at.add(0, 1.6, 0)).tint(0xFFF2C0).spin(0, 5, 0).scale(0.5f).growTo(v.scale() * 0.5f, 0.15f)
+                    .life(Math.max(20, v.duration())).fade(6, 10);
+        });
+        SCRIPTS.put("gemini_golden_triangle", v -> {});
+        // Explosão Galáctica: planets gather between the raised hands and fly with the galaxy
+        SCRIPTS.put("gemini_galaxian_explosion", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            int[] colors = {0xFFD54A, 0xB58CFF, 0x6FCBFF, 0xFF7A5A, 0xFFFFFF, 0x9BFFB0};
+            for (int i = 0; i < 6; i++) {
+                final double phase = i * Math.PI * 2 / 6;
+                final double radius = 0.9 + (i % 2) * 0.5;
+                FxObject planet = FxObjects.solid(Meshes.SPHERE, e.position()).tint(colors[i]).scale(0.35f + (i % 3) * 0.12f).life(26).fade(3, 4);
+                planet.onTick(o -> {
+                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                    if (owner == null) {
+                        return;
+                    }
+                    double a = phase + o.age * 0.35;
+                    double shrink = Math.max(0.1, 1 - o.age / 26.0);
+                    o.pos = owner.position().add(Math.cos(a) * radius * shrink, 3.0 + Math.sin(a * 2) * 0.3, Math.sin(a) * radius * shrink);
+                });
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ shared pieces
+
+    /** Wings of light open on the back of the caster (Pegasus, Phoenix). */
+    private static void wings(Payloads.Vfx v, int color, int life, float size) {
+        Entity e = entity(v);
+        if (e == null) {
+            return;
+        }
+        for (int s = -1; s <= 1; s += 2) {
+            final int sideSign = s;
+            FxObject wing = FxObjects.glow(Meshes.WING, e.position()).tint(color).scale(0.2f).growTo(size, 0.3f).life(life).fade(2, 8);
+            wing.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null) {
+                    return;
+                }
+                Vec3 look = flat(owner.getLookAngle());
+                o.pos = owner.position().add(look.scale(-0.35)).add(0, 1.35, 0);
+                float yaw = (float) Math.atan2(look.x, look.z);
+                float flap = (float) Math.sin(o.age * 0.5) * 0.35f;
+                o.rot.identity().rotateY(yaw).rotateY(sideSign < 0 ? (float) Math.PI : 0)
+                        .rotateZ(sideSign < 0 ? -0.35f - flap : 0.35f + flap).rotateY(sideSign * 0.4f);
+                if (sideSign < 0) {
+                    o.rot.rotateY((float) Math.PI);
+                }
+            });
+        }
+    }
+
+    /** Golden bull charging along dir. */
+    private static void bull(Vec3 start, Vec3 dir, int color, float size, double speed, int delay) {
+        FxObjects.glow(Meshes.BULL, start).tint(color).face(dir).vel(dir.scale(speed)).scale(size * 0.6f).growTo(size, 0.3f)
+                .life(14).fade(2, 6).delay(delay);
+    }
+
+    /** Phoenix bird flying along a velocity, wings flapping. */
+    public static void bird(Vec3 at, Vec3 dir, int color, int life, float size, Vec3 velocity) {
+        FxObject body = FxObjects.glow(Meshes.BIRD_BODY, at).tint(color).face(dir).vel(velocity).scale(size).life(life).fade(3, 10);
+        for (int s = -1; s <= 1; s += 2) {
+            final int sideSign = s;
+            FxObject wing = FxObjects.glow(Meshes.WING, at).tint(0xFFD040).scale(size).life(life).fade(3, 10);
+            wing.onTick(o -> {
+                o.pos = body.pos;
+                float flap = (float) Math.sin(o.age * 0.6) * 0.6f;
+                o.rot.set(body.rot).rotateZ(sideSign > 0 ? flap : (float) Math.PI - flap);
+            });
+        }
+    }
+
+    /** Chain of links from start along dir, appearing link by link. */
+    private static void chainLine(Vec3 start, Vec3 dir, float length, int color, int life) {
+        Vec3 d = dir.normalize();
+        int links = Math.max(3, (int) (length / 0.42));
+        for (int i = 0; i < links; i++) {
+            Vec3 at = start.add(d.scale(i * 0.42));
+            FxObject link = FxObjects.glow(Meshes.CHAIN_LINK, at).tint(color).face(d).scale(0.9f).life(life).fade(0, 5).delay(i / 3);
+            link.rot.rotateY((float) Math.PI / 2);
+            if (i % 2 == 0) {
+                link.rot.rotateZ((float) Math.PI / 2);
+            }
+            link.rot.rotateX((float) Math.PI / 2);
+            link.prevRot.set(link.rot);
+        }
+        FxObjects.glow(Meshes.CHAIN_TIP, start.add(d.scale(links * 0.42))).tint(color).face(d).scale(1.1f).life(life).fade(0, 5).delay(links / 3);
+    }
+}

@@ -72,6 +72,15 @@ public final class Fx {
         VfxSender.of(VfxType.SPIRAL).entity(entity).color(ctx.color()).duration(ticks).send(ctx.level());
     }
 
+    /** Plays an object script on the clients (see ObjectScripts). */
+    public static void object(TechniqueContext ctx, String script, Entity entity, Vec3 pos, Vec3 dir, int ticks, float scale) {
+        VfxSender sender = VfxSender.of(VfxType.OBJECT);
+        if (entity != null) {
+            sender.entity(entity);
+        }
+        sender.pos(pos).dir(dir).color(ctx.color()).duration(ticks).scale(scale).text(script).send(ctx.level());
+    }
+
     public static void sound(TechniqueContext ctx, Vec3 pos, SoundEvent sound, float volume, float pitch) {
         ctx.level().playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, volume, pitch);
     }

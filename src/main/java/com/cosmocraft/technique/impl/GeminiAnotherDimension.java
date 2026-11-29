@@ -29,6 +29,7 @@ public class GeminiAnotherDimension extends Technique {
         Fx.vortex(ctx, pos.add(0, 1, 0), 2.5f, 25, "dimension");
         Fx.sound(ctx, pos, com.cosmocraft.core.ModSounds.TELEPORT.get(), 1.0f, 0.6f);
         Combat.lock(target, 20);
+        Fx.object(ctx, "dimension_portal", target, pos, ctx.look(), 26, 1.0f);
         ServerScheduler.later(20, () -> {
             if (!target.isAlive()) {
                 return;

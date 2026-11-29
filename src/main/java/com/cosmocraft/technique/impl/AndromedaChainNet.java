@@ -7,6 +7,7 @@ import com.cosmocraft.technique.TechniqueContext;
 
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 /** Andromeda T4 — Rede de Corrente: chains spread on the ground and hold every enemy around in place. */
 public class AndromedaChainNet extends Technique {
@@ -24,6 +25,9 @@ public class AndromedaChainNet extends Technique {
         for (LivingEntity target : Combat.inRadius(ctx, ctx.player().position(), RADIUS)) {
             Fx.chain(ctx, ctx.player().position().add(0, 1, 0), target.position().add(0, 1, 0));
             Fx.root(ctx, target, DURATION, "chains");
+            Fx.object(ctx, "chain_bind", target, target.position(), ctx.look(), DURATION, 1.0f);
+            Vec3 from = ctx.player().position().add(0, 1, 0);
+            Fx.object(ctx, "chain_line", null, from, target.position().add(0, 1, 0).subtract(from), 14, (float) from.distanceTo(target.position().add(0, 1, 0)));
             Combat.hit(ctx, target, ctx.damage(), ctx.player().position(), 0, 0, 0.8f);
             Combat.lock(target, DURATION);
         }

@@ -40,6 +40,7 @@ public final class ClientEvents {
         VfxManager.tick();
         com.cosmocraft.client.vfx.BeamRenderer.tick();
         com.cosmocraft.client.vfx.WorldFx.tick();
+        com.cosmocraft.client.fx3d.FxObjects.tick();
         com.cosmocraft.client.vfx.ScreenFx.tick();
         CameraShake.tick();
         ClientAutoTest.tick();
@@ -172,5 +173,6 @@ public final class ClientEvents {
         VfxManager.clear();
         com.cosmocraft.client.vfx.BeamRenderer.clear();
         com.cosmocraft.client.vfx.WorldFx.clear();
+        com.cosmocraft.client.fx3d.FxObjects.clear();
     }
 }
