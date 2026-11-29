@@ -326,6 +326,19 @@ As dungeons formam uma escada de tiers. O boss de cada uma dropa duas coisas: a 
 
 **Tesouro:** a chave do tesouro abre uma sala no meio da dungeon com 1 ou 2 baús.
 
+**Progressão de dificuldade (pedido do usuário, 29/11/2026):** a Ilha da Rainha da Morte é a régua do nível mais fácil: arenas, ondas e um chefe. A partir do tier 2, cada dungeon fica mais difícil em tudo, e nenhuma pode ser só "arena + chefe":
+
+| Tier | Inimigos | Puzzles | Parkour e terreno | Chefe |
+| --- | --- | --- | --- | --- |
+| 1 Ilha | Ondas simples | Nenhum (só a sala do tesouro) | Caminho plano | 3 fases, ataques simples |
+| 2 Ruínas de Prata | Elites com escudo e combos, atiradores atrás de cobertura, emboscadas | Constelação: ativar pilares na ordem certa; alavancas e placas de pressão (funcionam no modo Aventura) | Plataformas que desmoronam, saltos sobre o vazio, armadilhas de dardos | Ataques anunciados no chão, invoca ajudantes, fase com escudo que exige puzzle |
+| 3 12 Casas | Guardas fortes por Casa, minichefes | Um puzzle temático por Casa (ex.: labirinto de ilusões de Gêmeos, espelhos de luz, estrelas de Áries) | Escadarias longas, plataformas móveis, lava subindo | Um Cavaleiro de Ouro por Casa, cada um com mecânica própria |
+| 4+ (sagas futuras) | Mais elites e combinações | Puzzles em várias etapas e em grupo | Parkour difícil com tempo | Bosses de raide |
+
+- Os números (vida, dano, quantidade de inimigos, tempo) ficam na config por tier e por modo (Normal, Difícil, Pesadelo).
+- Tudo continua funcionando no modo Aventura: puzzles usam botões, alavancas, placas de pressão e entidades, nunca quebrar ou colocar blocos.
+- Quem fica fraco sempre pode desistir (volta para casa e perde a chave) e voltar mais forte.
+
 No lançamento 1, só os tiers 1 e 2, as 3 primeiras Casas (Áries, Touro e Gêmeos) e um world boss.
 
 ## Controles e interface

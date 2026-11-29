@@ -46,6 +46,8 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - Só o prólogo é curto (fast travel em menos de 1 minuto). Depois dele, os pontos de missão ficam distantes entre si (centenas de blocos), para o jogador atravessar o mapa e matar mobs no caminho.
 - A Pena Celeste (item de voo, 4.9) chega no meio do Ato 1 e facilita ir a lugares que ainda não têm estátua de Atena liberada.
 - Arcos seguintes (Asgard, Poseidon, Hades) podem acontecer em outro mapa ou dimensão própria (Fase 5).
+- O MVP do jogo é a história do início até a Batalha das 12 Casas. Sagas posteriores entram depois, em atualizações, sem precisar mudar o mapa principal.
+- Dificuldade crescente nas dungeons a partir do tier 2: inimigos mais fortes, puzzles, parkour e chefes com mecânicas (DESIGN: "Progressão de dificuldade"). A Ilha da Rainha da Morte é a régua do nível inicial.
 
 ## Fase 4: Mundo e Lançamento 1 (DESIGN: "Mundo", "Servidor sem blocos e crafting", "Elementos de RPG", "Modos especiais", "Ordens, postos e PvP")
 - [x] 4.1 Mobs: Soldado renegado e Aprendiz caçador (dia e noite, grupos pequenos nas rotas) com drops
