@@ -160,8 +160,8 @@ public final class VfxManager {
             float scale = v.scale();
             for (int i = 0; i < n(5 * scale); i++) {
                 Vec3 off = P.onSphere(1.6 * scale);
-                P.add(ParticleTypes.END_ROD, center.add(off), off.scale(-0.09));
-                P.add(P.dust(v.color(), 0.9f), center.add(off.scale(0.7)));
+                P.add(P.spark(0xFFFFFF, 0.6f), center.add(off), off.scale(-0.09));
+                P.add(P.glow(v.color(), 0.9f), center.add(off.scale(0.7)));
             }
             if (armor != null && t % 2 == 0) {
                 Vec3 look = e.getLookAngle();
@@ -187,7 +187,7 @@ public final class VfxManager {
         for (float[] s : c.stars()) {
             Vec3 p = center.add(right.scale((s[0] - 0.5) * size)).add(up.scale((0.5 - s[1]) * size));
             points.add(p);
-            P.add(P.dust(P.lighten(color, 0.6f), starScale), p);
+            P.add(P.star(P.lighten(color, 0.6f), starScale), p);
         }
         if (lines) {
             for (int[] line : c.lines()) {
@@ -196,7 +196,7 @@ public final class VfxManager {
                 int steps = Math.max(2, (int) (a.distanceTo(b) / 0.25));
                 steps = P.n(steps, own);
                 for (int i = 1; i < steps; i++) {
-                    P.add(P.dust(color, 0.35f), a.lerp(b, i / (double) steps));
+                    P.add(P.glow(color, 0.35f), a.lerp(b, i / (double) steps));
                 }
             }
         }
@@ -238,8 +238,8 @@ public final class VfxManager {
             for (float[] s : c.stars()) {
                 Vec3 p = center.add(right.scale((s[0] - 0.5) * size)).add(0, (0.5 - s[1]) * size, 0);
                 points.add(p);
-                P.add(P.dust(0xFFFFFF, 2.2f), p);
-                P.add(P.dust(v.color(), 3.0f), p);
+                P.add(P.star(0xFFFFFF, 2.2f), p);
+                P.add(P.glow(v.color(), 3.0f), p);
             }
             int linesShown = Math.min(c.lines().size(), 1 + t * c.lines().size() / Math.max(1, v.duration() / 2));
             for (int li = 0; li < linesShown; li++) {
@@ -248,7 +248,7 @@ public final class VfxManager {
                 Vec3 b = points.get(line[1]);
                 int steps = n((float) (a.distanceTo(b) / 0.4));
                 for (int i = 1; i < steps; i++) {
-                    P.add(P.dust(v.color(), 1.0f), a.lerp(b, i / (double) steps));
+                    P.add(P.glow(v.color(), 1.0f), a.lerp(b, i / (double) steps));
                 }
             }
             return true;
@@ -271,14 +271,14 @@ public final class VfxManager {
             if (t == 0) {
                 for (int i = 0; i < n(40); i++) {
                     double a = i / 40.0 * Math.PI * 2;
-                    P.add(ParticleTypes.END_ROD, base.add(Math.cos(a) * 0.8, 0.1, Math.sin(a) * 0.8), new Vec3(Math.cos(a) * 0.15, 0.05, Math.sin(a) * 0.15));
+                    P.add(P.spark(0xFFFFFF, 0.6f), base.add(Math.cos(a) * 0.8, 0.1, Math.sin(a) * 0.8), new Vec3(Math.cos(a) * 0.15, 0.05, Math.sin(a) * 0.15));
                 }
             }
             for (int i = 0; i < n(6); i++) {
                 double a = P.R.nextDouble() * Math.PI * 2;
                 double r = 0.6 * P.R.nextDouble();
-                P.add(ParticleTypes.END_ROD, base.add(Math.cos(a) * r, P.R.nextDouble() * 1.5, Math.sin(a) * r), new Vec3(0, 0.35, 0));
-                P.add(P.dust(v.color(), 1.6f), base.add(Math.cos(a) * r, P.R.nextDouble() * 6, Math.sin(a) * r));
+                P.add(P.spark(0xFFFFFF, 0.6f), base.add(Math.cos(a) * r, P.R.nextDouble() * 1.5, Math.sin(a) * r), new Vec3(0, 0.35, 0));
+                P.add(P.glow(v.color(), 1.6f), base.add(Math.cos(a) * r, P.R.nextDouble() * 6, Math.sin(a) * r));
             }
             return true;
         }
@@ -308,16 +308,16 @@ public final class VfxManager {
                 double y = (piece % 3 - 1) * 0.7;
                 Vec3 p = center.add(Math.cos(a) * radius, y * (equip ? 1 - progress : progress) + y * 0.3, Math.sin(a) * radius);
                 for (int i = 0; i < n(3); i++) {
-                    P.add(P.dust(v.color(), 1.4f), P.jitter(p, 0.12));
+                    P.add(P.glow(v.color(), 1.4f), P.jitter(p, 0.12));
                 }
-                P.add(ParticleTypes.END_ROD, p);
+                P.add(P.spark(0xFFFFFF, 0.6f), p);
             }
             if (equip && t == half) {
                 P.flash(center);
                 for (int i = 0; i < n(50); i++) {
                     Vec3 off = P.onSphere(1);
                     P.add(ParticleTypes.FIREWORK, center.add(off.scale(0.4)), off.scale(0.35));
-                    P.add(P.dust(v.color(), 1.2f), center.add(off.scale(1.2)));
+                    P.add(P.glow(v.color(), 1.2f), center.add(off.scale(1.2)));
                 }
                 if (own) {
                     CameraShake.add(0.25f);
@@ -337,9 +337,10 @@ public final class VfxManager {
         float s = v.scale();
         for (int i = 0; i < P.n(6 * s, own); i++) {
             Vec3 off = P.onSphere(1);
-            P.add(ParticleTypes.CRIT, pos, off.scale(0.6 * s));
-            P.add(P.dust(v.color(), 1.0f + s * 0.4f), pos.add(off.scale(0.4 * s)));
+            P.add(P.spark(P.lighten(v.color(), 0.4f), 1.0f + s * 0.2f), pos, off.scale(0.35 * s));
+            P.add(P.glow(v.color(), 1.0f + s * 0.4f), pos.add(off.scale(0.4 * s)));
         }
+        P.add(P.ring(v.color(), 0.8f + s * 0.5f), pos);
         for (int i = 0; i < P.n(3 * s, own); i++) {
             P.add(ParticleTypes.ELECTRIC_SPARK, P.jitter(pos, 0.3), P.onSphere(0.4));
         }
@@ -360,8 +361,8 @@ public final class VfxManager {
         P.flash(pos);
         for (int i = 0; i < P.n(25 * r, true); i++) {
             Vec3 off = P.onSphere(1);
-            P.add(ParticleTypes.END_ROD, pos, off.scale(0.12 * r));
-            P.add(P.dust(v.color(), 2.0f), pos.add(off.scale(r * P.R.nextDouble())));
+            P.add(P.spark(0xFFFFFF, 0.6f), pos, off.scale(0.12 * r));
+            P.add(P.glow(v.color(), 2.0f), pos.add(off.scale(r * P.R.nextDouble())));
         }
         for (int i = 0; i < P.n(8 * r, true); i++) {
             P.add(ParticleTypes.FIREWORK, pos, P.onSphere(0.08 * r));
@@ -374,8 +375,8 @@ public final class VfxManager {
         for (int i = 0; i < P.n(24, true); i++) {
             double a = i / 24.0 * Math.PI * 2;
             Vec3 dir = new Vec3(Math.cos(a), 0, Math.sin(a));
-            P.add(P.dust(v.color(), 1.2f), pos.add(dir.scale(0.5)));
-            P.add(ParticleTypes.END_ROD, pos, dir.scale(0.12).add(0, -0.05, 0));
+            P.add(P.glow(v.color(), 1.2f), pos.add(dir.scale(0.5)));
+            P.add(P.spark(0xFFFFFF, 0.6f), pos, dir.scale(0.12).add(0, -0.05, 0));
         }
         P.add(ParticleTypes.FIREWORK, pos, new Vec3(0, -0.1, 0));
     }
@@ -386,8 +387,8 @@ public final class VfxManager {
         for (int i = 0; i < P.n(40, true); i++) {
             Vec3 off = P.onSphere(1);
             P.add(ParticleTypes.REVERSE_PORTAL, pos.add(off.scale(0.8)), off.scale(0.2));
-            P.add(P.dust(v.color(), 1.0f), pos.add(off.scale(1.2)));
-            P.add(ParticleTypes.END_ROD, pos, off.scale(0.15));
+            P.add(P.glow(v.color(), 1.0f), pos.add(off.scale(1.2)));
+            P.add(P.spark(0xFFFFFF, 0.6f), pos, off.scale(0.15));
         }
     }
 
@@ -408,7 +409,7 @@ public final class VfxManager {
             for (int i = 0; i < count; i++) {
                 double a = i / (double) count * Math.PI * 2;
                 Vec3 p = pos().add(Math.cos(a) * r, 0.15, Math.sin(a) * r);
-                P.add(P.dust(v.color(), 1.5f), p);
+                P.add(P.glow(v.color(), 1.5f), p);
                 if (i % 4 == 0) {
                     P.add(ParticleTypes.CLOUD, p, new Vec3(Math.cos(a) * 0.1, 0.02, Math.sin(a) * 0.1));
                 }
@@ -448,13 +449,13 @@ public final class VfxManager {
                 switch (v.text()) {
                     case "feather" -> {
                         if (P.R.nextFloat() < 0.6f * P.n(1, own)) {
-                            P.add(ParticleTypes.END_ROD, P.jitter(p, 0.4), new Vec3(P.r(0.03), -0.02, P.r(0.03)));
+                            P.add(P.feather(0xFFFFFF, 1.0f), P.jitter(p, 0.4), new Vec3(P.r(0.03), 0.01, P.r(0.03)));
                         }
-                        P.add(P.dust(0xFFFFFF, 1.4f), P.jitter(p, 0.35));
-                        P.add(P.dust(v.color(), 1.0f), P.jitter(p, 0.5));
+                        P.add(P.glow(0xFFFFFF, 1.4f), P.jitter(p, 0.35));
+                        P.add(P.glow(v.color(), 1.0f), P.jitter(p, 0.5));
                     }
                     case "dragon" -> {
-                        P.add(P.dust(v.color(), 2.0f), P.jitter(p, 0.4));
+                        P.add(P.glow(v.color(), 2.0f), P.jitter(p, 0.4));
                         if (i % 2 == 0) {
                             P.add(ParticleTypes.SPLASH, P.jitter(p, 0.4));
                         }
@@ -466,13 +467,13 @@ public final class VfxManager {
                         }
                     }
                     case "bull" -> {
-                        P.add(P.dust(v.color(), 1.8f), P.jitter(p, 0.6));
+                        P.add(P.glow(v.color(), 1.8f), P.jitter(p, 0.6));
                         P.add(ParticleTypes.CLOUD, P.jitter(p.add(0, -0.8, 0), 0.5), new Vec3(0, 0.02, 0));
                     }
                     default -> {
-                        P.add(P.dust(v.color(), 1.2f), P.jitter(p, 0.3));
+                        P.add(P.glow(v.color(), 1.2f), P.jitter(p, 0.3));
                         if (i % 2 == 0) {
-                            P.add(ParticleTypes.END_ROD, P.jitter(p, 0.2));
+                            P.add(P.spark(0xFFFFFF, 0.6f), P.jitter(p, 0.2));
                         }
                     }
                 }
@@ -481,7 +482,7 @@ public final class VfxManager {
                 // dragon head in front
                 Vec3 head = now.add(e.getDeltaMovement().normalize().scale(1.2));
                 for (int i = 0; i < n(10); i++) {
-                    P.add(P.dust(P.lighten(v.color(), 0.3f), 2.4f), P.jitter(head, 0.45));
+                    P.add(P.glow(P.lighten(v.color(), 0.3f), 2.4f), P.jitter(head, 0.45));
                 }
             }
             last = now;
@@ -508,8 +509,8 @@ public final class VfxManager {
                     for (int i = 0; i < n(6); i++) {
                         double a = P.R.nextDouble() * Math.PI * 2;
                         Vec3 p = base.add(Math.cos(a) * 0.55, P.R.nextDouble() * h * 1.3, Math.sin(a) * 0.55);
-                        P.add(P.dust(v.color(), 1.6f), p);
-                        P.add(ParticleTypes.END_ROD, p, new Vec3(0, 0.12, 0));
+                        P.add(P.glow(v.color(), 1.6f), p);
+                        P.add(P.spark(0xFFFFFF, 0.6f), p, new Vec3(0, 0.12, 0));
                     }
                 }
                 case "shield" -> {
@@ -521,26 +522,26 @@ public final class VfxManager {
                     for (int i = 0; i < count; i++) {
                         double a = i / (double) count * Math.PI * 2 + t * 0.1;
                         Vec3 p = center.add(right.scale(Math.cos(a) * 0.8)).add(0, Math.sin(a) * 0.8, 0);
-                        P.add(P.dust(v.color(), 1.0f), p);
+                        P.add(P.glow(v.color(), 1.0f), p);
                     }
-                    P.add(P.dust(P.lighten(v.color(), 0.5f), 1.6f), center);
+                    P.add(P.glow(P.lighten(v.color(), 0.5f), 1.6f), center);
                 }
                 case "pulse" -> {
                     if (t % 20 < 6) {
                         float r = 0.5f + (t % 20) * 0.25f;
                         for (int i = 0; i < n(16); i++) {
                             double a = i / 16.0 * Math.PI * 2;
-                            P.add(P.dust(v.color(), 1.2f), base.add(Math.cos(a) * r, 1.0, Math.sin(a) * r));
+                            P.add(P.glow(v.color(), 1.2f), base.add(Math.cos(a) * r, 1.0, Math.sin(a) * r));
                         }
                     }
-                    P.add(P.dust(v.color(), 0.8f), base.add(P.r(0.35), P.R.nextDouble() * h, P.r(0.35)));
+                    P.add(P.glow(v.color(), 0.8f), base.add(P.r(0.35), P.R.nextDouble() * h, P.r(0.35)));
                 }
                 case "chains" -> {
                     for (int k = 0; k < 2; k++) {
                         double a = t * 0.45 + k * Math.PI;
                         for (int i = 0; i < n(4); i++) {
                             double aa = a + i * 0.12;
-                            P.add(P.dust(v.color(), 0.9f), base.add(Math.cos(aa) * 1.3, 0.3 + (i + k * 4) * 0.2, Math.sin(aa) * 1.3));
+                            P.add(P.glow(v.color(), 0.9f), base.add(Math.cos(aa) * 1.3, 0.3 + (i + k * 4) * 0.2, Math.sin(aa) * 1.3));
                         }
                     }
                 }
@@ -548,7 +549,7 @@ public final class VfxManager {
                     for (int i = 0; i < n(5); i++) {
                         double a = P.R.nextDouble() * Math.PI * 2;
                         double r = 0.4 + P.R.nextDouble() * 2.6;
-                        P.add(ParticleTypes.FLAME, base.add(Math.cos(a) * r, 0.1, Math.sin(a) * r), new Vec3(0, 0.06, 0));
+                        P.add(P.flame(v.color(), 1.2f), base.add(Math.cos(a) * r, 0.1, Math.sin(a) * r), new Vec3(0, 0.04, 0));
                     }
                     P.add(ParticleTypes.SMALL_FLAME, base.add(P.r(0.4), P.R.nextDouble() * h, P.r(0.4)), new Vec3(0, 0.04, 0));
                 }
@@ -559,9 +560,9 @@ public final class VfxManager {
                     Vec3 center = base.add(flat.scale(1.3));
                     for (int i = 0; i < n(6); i++) {
                         Vec3 p = center.add(right.scale(P.r(1.3))).add(0, P.R.nextDouble() * 2.4, 0);
-                        P.add(P.dust(P.lighten(0xD9B8FF, 0.4f), 0.8f), p);
+                        P.add(P.glow(P.lighten(0xD9B8FF, 0.4f), 0.8f), p);
                         if (P.R.nextInt(4) == 0) {
-                            P.add(ParticleTypes.END_ROD, p);
+                            P.add(P.spark(0xFFFFFF, 0.6f), p);
                         }
                     }
                 }
@@ -569,7 +570,7 @@ public final class VfxManager {
                     double a = t * 0.3;
                     for (int i = 0; i < n(4); i++) {
                         double aa = a + i * Math.PI / 2;
-                        P.add(P.dust(v.color(), 1.3f), base.add(Math.cos(aa) * 0.8, (t % 20) / 20.0 * h, Math.sin(aa) * 0.8));
+                        P.add(P.glow(v.color(), 1.3f), base.add(Math.cos(aa) * 0.8, (t % 20) / 20.0 * h, Math.sin(aa) * 0.8));
                     }
                     if (t % 3 == 0) {
                         P.add(ParticleTypes.WAX_ON, base.add(P.r(0.5), P.R.nextDouble() * h, P.r(0.5)));
@@ -584,6 +585,21 @@ public final class VfxManager {
     private static final class Beam extends Effect {
         Beam(Payloads.Vfx v) {
             super(v);
+            Vec3 origin = new Vec3(v.x(), v.y(), v.z());
+            Vec3 end = origin.add(v.dx(), v.dy(), v.dz());
+            // start a bit ahead so the beam does not cover the screen of its user
+            Vec3 start = origin.add(end.subtract(origin).normalize().scale(Math.min(1.6, origin.distanceTo(end) * 0.3)));
+            int color = switch (v.text()) {
+                case "execution" -> 0x9FE8FF;
+                case "aurora" -> 0x7FFFD4;
+                case "phantom" -> 0xB37BFF;
+                default -> v.color();
+            };
+            float width = "phantom".equals(v.text()) ? 0.3f : v.scale();
+            BeamRenderer.add(start, end, width, color, v.duration() + 2, true);
+            if ("aurora".equals(v.text())) {
+                BeamRenderer.add(start, end, width * 0.7f, 0xC77DFF, v.duration() + 2, true);
+            }
         }
 
         @Override
@@ -597,7 +613,10 @@ public final class VfxManager {
             Vec3 dir = vec.normalize();
             double shown = length * Math.min(1, (t + 1) / 3.0);
             float width = v.scale();
-            int steps = n((float) (shown / 0.4));
+            if (t % 2 == 1) {
+                return true;
+            }
+            int steps = n((float) (shown / 1.1));
             for (int i = 0; i < steps; i++) {
                 double d = shown * i / Math.max(1, steps);
                 Vec3 p = start.add(dir.scale(d));
@@ -605,34 +624,34 @@ public final class VfxManager {
                     case "aurora" -> {
                         int[] colors = {0x7FFFD4, 0x7FD8FF, 0xC77DFF, 0x9BFFB0};
                         int c = colors[(i + t) % colors.length];
-                        P.add(P.transition(c, 0xFFFFFF, 1.2f), P.jitter(p, width * 0.4));
+                        P.add(P.glow(c, 1.2f), P.jitter(p, width * 0.4));
                         if (i % 3 == 0) {
                             P.add(ParticleTypes.SNOWFLAKE, P.jitter(p, width * 0.5), dir.scale(0.05));
                         }
                     }
                     case "execution" -> {
-                        P.add(P.dust(0xFFFFFF, 3.0f), P.jitter(p, width * 0.25));
-                        P.add(P.dust(0x9FE8FF, 2.5f), P.jitter(p, width * 0.6));
+                        P.add(P.glow(0xFFFFFF, 3.0f), P.jitter(p, width * 0.25));
+                        P.add(P.glow(0x9FE8FF, 2.5f), P.jitter(p, width * 0.6));
                         if (i % 2 == 0) {
                             P.add(ParticleTypes.SNOWFLAKE, P.jitter(p, width), P.onSphere(0.08));
                         }
                     }
                     case "phantom" -> {
-                        P.add(P.dust(0xB37BFF, 0.6f), p);
+                        P.add(P.glow(0xB37BFF, 0.6f), p);
                         if (i % 3 == 0) {
                             P.add(ParticleTypes.WITCH, p);
                         }
                     }
                     case "horn" -> {
-                        P.add(P.dust(v.color(), 2.0f), P.jitter(p, width * 0.5 * (0.4 + d / length)));
+                        P.add(P.glow(v.color(), 2.0f), P.jitter(p, width * 0.5 * (0.4 + d / length)));
                         if (i % 2 == 0) {
                             P.add(ParticleTypes.CLOUD, P.jitter(p, width * 0.5), dir.scale(0.2));
                         }
                     }
                     default -> { // gold
-                        P.add(P.dust(v.color(), 1.8f), P.jitter(p, width * 0.3));
+                        P.add(P.glow(v.color(), 1.8f), P.jitter(p, width * 0.3));
                         if (i % 2 == 0) {
-                            P.add(ParticleTypes.END_ROD, P.jitter(p, width * 0.3), dir.scale(0.1));
+                            P.add(P.spark(0xFFFFFF, 0.6f), P.jitter(p, width * 0.3), dir.scale(0.1));
                         }
                     }
                 }
@@ -660,7 +679,7 @@ public final class VfxManager {
             for (int i = 0; i <= steps; i++) {
                 Vec3 p = start.add(vec.scale(i / (double) steps));
                 double wobble = Math.sin(i * 0.9 + t) * 0.06;
-                P.add(P.dust(i % 2 == 0 ? v.color() : 0xFFFFFF, i % 2 == 0 ? 0.9f : 0.5f), p.add(0, wobble, 0));
+                P.add(i % 2 == 0 ? P.link(v.color(), 0.9f) : P.glow(0xFFFFFF, 0.4f), p.add(0, wobble, 0));
             }
             Vec3 end = start.add(vec);
             for (int i = 0; i < n(4); i++) {
@@ -699,10 +718,10 @@ public final class VfxManager {
                     double a = side / 6.0 * Math.PI * 2;
                     for (int k = 0; k < n(4); k++) {
                         double y = P.R.nextDouble() * h * grow;
-                        P.add(P.dust(0xCFF4FF, 1.4f), base.add(Math.cos(a) * r, y, Math.sin(a) * r));
+                        P.add(P.crystal(0xCFF4FF, 1.2f), base.add(Math.cos(a) * r, y, Math.sin(a) * r));
                     }
                 }
-                P.add(P.dust(0xFFFFFF, 1.6f), base.add(0, h * grow, 0));
+                P.add(P.glow(0xFFFFFF, 1.6f), base.add(0, h * grow, 0));
             }
             if (t == v.duration() - 1) {
                 for (int i = 0; i < n(40); i++) {
@@ -732,7 +751,7 @@ public final class VfxManager {
                     if (t % 2 == 0) {
                         double a = t * 0.4;
                         P.add(ParticleTypes.WITCH, base.add(Math.cos(a) * 0.4, e.getBbHeight() + 0.3, Math.sin(a) * 0.4));
-                        P.add(P.dust(0xB37BFF, 0.7f), base.add(Math.cos(a + Math.PI) * 0.4, e.getBbHeight() + 0.3, Math.sin(a + Math.PI) * 0.4));
+                        P.add(P.glow(0xB37BFF, 0.7f), base.add(Math.cos(a + Math.PI) * 0.4, e.getBbHeight() + 0.3, Math.sin(a + Math.PI) * 0.4));
                     }
                 }
                 default -> {
@@ -742,7 +761,7 @@ public final class VfxManager {
                         double a = t * (ring == 0 ? 0.3 : -0.3);
                         for (int i = 0; i < n(6); i++) {
                             double aa = a + i / 6.0 * Math.PI * 2;
-                            P.add(P.dust(color, 0.8f), base.add(Math.cos(aa) * r, y, Math.sin(aa) * r));
+                            P.add(P.glow(color, 0.8f), base.add(Math.cos(aa) * r, y, Math.sin(aa) * r));
                         }
                     }
                 }
@@ -767,7 +786,7 @@ public final class VfxManager {
                         double r = 0.5 + radius * 0.5 * (y / 6.0);
                         double a = t * 0.5 + y * 1.3 + i * 2.1;
                         Vec3 p = c.add(Math.cos(a) * r, y, Math.sin(a) * r);
-                        P.add(P.dust(0xFFFFFF, 1.5f), p);
+                        P.add(P.crystal(0xFFFFFF, 1.1f), p);
                         if (i % 3 == 0) {
                             P.add(ParticleTypes.SNOWFLAKE, p, new Vec3(-Math.sin(a) * 0.3, 0.05, Math.cos(a) * 0.3));
                         }
@@ -778,7 +797,7 @@ public final class VfxManager {
                         double rr = P.R.nextDouble() * radius;
                         double a = t * 0.25 + rr * 0.6 + (i % 3) * 2.09;
                         Vec3 p = c.add(Math.cos(a) * rr, 0.3 + P.R.nextDouble() * 2.5, Math.sin(a) * rr);
-                        P.add(P.dust(i % 4 == 0 ? 0xFFFFFF : v.color(), 1.6f), p);
+                        P.add(P.glow(i % 4 == 0 ? 0xFFFFFF : v.color(), 1.6f), p);
                         if (i % 5 == 0) {
                             P.add(ParticleTypes.CHERRY_LEAVES, p, new Vec3(-Math.sin(a) * 0.4, 0.05, Math.cos(a) * 0.4));
                         }
@@ -786,7 +805,7 @@ public final class VfxManager {
                     if (t % 4 == 0) {
                         for (int i = 0; i < n(20); i++) {
                             double a = i / 20.0 * Math.PI * 2 + t * 0.1;
-                            P.add(P.dust(v.color(), 2.5f), c.add(Math.cos(a) * radius * 0.6, 10, Math.sin(a) * radius * 0.6));
+                            P.add(P.glow(v.color(), 2.5f), c.add(Math.cos(a) * radius * 0.6, 10, Math.sin(a) * radius * 0.6));
                         }
                     }
                 }
@@ -801,12 +820,12 @@ public final class VfxManager {
                         Vec3 a = corners[k], b = corners[(k + 1) % 3];
                         int steps = n((float) (a.distanceTo(b) / 0.4));
                         for (int i = 0; i < steps; i++) {
-                            P.add(P.dust(v.color(), 1.4f), a.lerp(b, i / (double) steps));
+                            P.add(P.glow(v.color(), 1.4f), a.lerp(b, i / (double) steps));
                         }
                     }
                     for (int i = 0; i < n(6); i++) {
                         Vec3 off = new Vec3(P.r(radius), P.R.nextDouble() * 2, P.r(radius));
-                        P.add(ParticleTypes.END_ROD, c.add(off), off.scale(-0.08));
+                        P.add(P.spark(0xFFFFFF, 0.6f), c.add(off), off.scale(-0.08));
                     }
                 }
                 case "labyrinth" -> {
@@ -815,7 +834,7 @@ public final class VfxManager {
                         int count = n(8 * ring);
                         for (int i = 0; i < count; i++) {
                             double a = i / (double) count * Math.PI * 2 + t * 0.05 * (ring % 2 == 0 ? 1 : -1);
-                            P.add(P.dust(ring % 2 == 0 ? 0xB58CFF : v.color(), 1.0f), c.add(Math.cos(a) * r, 0.2 + P.R.nextDouble() * 2.2, Math.sin(a) * r));
+                            P.add(P.glow(ring % 2 == 0 ? 0xB58CFF : v.color(), 1.0f), c.add(Math.cos(a) * r, 0.2 + P.R.nextDouble() * 2.2, Math.sin(a) * r));
                         }
                     }
                     P.add(ParticleTypes.REVERSE_PORTAL, c.add(P.r(radius), 1, P.r(radius)));
@@ -824,7 +843,7 @@ public final class VfxManager {
                     for (int i = 0; i < n(20); i++) {
                         Vec3 off = P.onSphere(radius);
                         P.add(ParticleTypes.PORTAL, c.add(off), off.scale(-0.4));
-                        P.add(P.dust(0x2A0F4A, 2.0f), c.add(off.scale(0.5)));
+                        P.add(P.glow(0x2A0F4A, 2.0f), c.add(off.scale(0.5)));
                     }
                     P.add(ParticleTypes.REVERSE_PORTAL, c, P.onSphere(0.3));
                 }
@@ -833,14 +852,14 @@ public final class VfxManager {
                         double rr = P.R.nextDouble() * radius;
                         double a = rr * 0.9 - t * 0.2 + (i % 2) * Math.PI;
                         int color = i % 3 == 0 ? 0xFFFFFF : i % 3 == 1 ? 0xB58CFF : 0xFFD54A;
-                        P.add(P.dust(color, 1.8f), c.add(Math.cos(a) * rr, P.r(0.4), Math.sin(a) * rr));
+                        P.add(P.glow(color, 1.8f), c.add(Math.cos(a) * rr, P.r(0.4), Math.sin(a) * rr));
                     }
                 }
                 default -> { // stars falling in
                     for (int i = 0; i < n(12); i++) {
                         Vec3 off = new Vec3(P.r(radius), 4 + P.R.nextDouble() * 4, P.r(radius));
-                        P.add(ParticleTypes.END_ROD, c.add(off), off.scale(-0.12));
-                        P.add(P.dust(v.color(), 1.6f), c.add(off.scale(P.R.nextDouble())));
+                        P.add(P.spark(0xFFFFFF, 0.6f), c.add(off), off.scale(-0.12));
+                        P.add(P.glow(v.color(), 1.6f), c.add(off.scale(P.R.nextDouble())));
                     }
                 }
             }
@@ -860,13 +879,13 @@ public final class VfxManager {
                 double y = seg * 0.35;
                 double a = seg * 0.6;
                 Vec3 p = base.add(Math.cos(a) * 0.9, y, Math.sin(a) * 0.9);
-                P.add(P.dust(v.color(), seg == t ? 2.6f : 1.4f), P.jitter(p, 0.15));
+                P.add(P.glow(v.color(), seg == t ? 2.6f : 1.4f), P.jitter(p, 0.15));
             }
             double y = t * 0.35;
             double a = t * 0.6;
             Vec3 head = base.add(Math.cos(a) * 0.9, y, Math.sin(a) * 0.9);
             for (int i = 0; i < n(8); i++) {
-                P.add(P.dust(P.lighten(v.color(), 0.4f), 2.2f), P.jitter(head, 0.5));
+                P.add(P.glow(P.lighten(v.color(), 0.4f), 2.2f), P.jitter(head, 0.5));
             }
             P.add(ParticleTypes.SPLASH, P.jitter(head, 0.4));
             P.add(ParticleTypes.FALLING_WATER, P.jitter(head, 0.6));
@@ -904,13 +923,13 @@ public final class VfxManager {
                         }
                     }
                     case "ice" -> {
-                        P.add(P.dust(0xE8FBFF, 1.2f), p);
+                        P.add(P.glow(0xE8FBFF, 1.2f), p);
                         if (i % 2 == 0) {
                             P.add(ParticleTypes.SNOWFLAKE, p.add(0, 2 + P.R.nextDouble() * 2, 0), new Vec3(0, -0.05, 0));
                         }
                     }
                     default -> {
-                        P.add(P.dust(v.color(), 1.0f), p);
+                        P.add(P.glow(v.color(), 1.0f), p);
                         if (i % 3 == 0) {
                             P.add(ParticleTypes.WAX_ON, p.add(0, 0.5, 0));
                         }
@@ -942,7 +961,7 @@ public final class VfxManager {
                 for (int i = 0; i < n(80); i++) {
                     Vec3 off = P.onSphere(1);
                     P.add(ParticleTypes.FLAME, base.add(0, 1, 0), off.scale(0.4));
-                    P.add(P.dust(v.color(), 2.0f), base.add(0, 1, 0).add(off.scale(2)));
+                    P.add(P.glow(v.color(), 2.0f), base.add(0, 1, 0).add(off.scale(2)));
                 }
                 shakeAt(base, 0.7f, 20);
             } else {
@@ -954,7 +973,7 @@ public final class VfxManager {
                         P.add(ParticleTypes.FLAME, base.add(side * wing, 1.5 + y - wing * 0.4, 0), new Vec3(0, 0.05, 0));
                     }
                 }
-                P.add(P.dust(v.color(), 2.4f), base.add(0, 1.8 + y, 0));
+                P.add(P.glow(v.color(), 2.4f), base.add(0, 1.8 + y, 0));
             }
             return true;
         }
@@ -972,8 +991,8 @@ public final class VfxManager {
             }
             for (int i = 0; i < n(20); i++) {
                 double y = P.R.nextDouble() * 40;
-                P.add(ParticleTypes.END_ROD, pos().add(P.r(0.3), y, P.r(0.3)), new Vec3(0, 0.2, 0));
-                P.add(P.dust(v.color(), 3.0f), pos().add(P.r(0.5), y, P.r(0.5)));
+                P.add(P.spark(0xFFFFFF, 0.6f), pos().add(P.r(0.3), y, P.r(0.3)), new Vec3(0, 0.2, 0));
+                P.add(P.glow(v.color(), 3.0f), pos().add(P.r(0.5), y, P.r(0.5)));
             }
             return true;
         }
@@ -996,9 +1015,9 @@ public final class VfxManager {
                     double a = t * 0.8 + k * Math.PI + i * 0.5;
                     double y = i * 0.35;
                     Vec3 p = base.add(Math.cos(a) * 1.4, y, Math.sin(a) * 1.4);
-                    P.add(P.dust(v.color(), 1.3f), p);
+                    P.add(P.glow(v.color(), 1.3f), p);
                     if (i % 2 == 0) {
-                        P.add(ParticleTypes.END_ROD, p);
+                        P.add(P.spark(0xFFFFFF, 0.6f), p);
                     }
                 }
             }

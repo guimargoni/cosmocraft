@@ -33,6 +33,7 @@ public class CosmocraftClient {
         modBus.addListener(CosmocraftClient::onRenderers);
         modBus.addListener(CosmocraftClient::onGuiLayers);
         modBus.addListener(CosmocraftClient::onItemColors);
+        modBus.addListener(CosmocraftClient::onParticles);
     }
 
     private static void onSetup(FMLClientSetupEvent event) {
@@ -46,6 +47,17 @@ public class CosmocraftClient {
 
     private static void onGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, Cosmocraft.id("hud"), Hud::render);
+    }
+
+    private static void onParticles(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.GLOW.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::glow);
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.SPARK.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::spark);
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.FEATHER.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::feather);
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.CRYSTAL.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::crystal);
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.LINK.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::link);
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.FLAME.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::flame);
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.STAR.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::star);
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.RING.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::ring);
     }
 
     private static void onItemColors(RegisterColorHandlersEvent.Item event) {

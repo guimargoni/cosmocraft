@@ -59,6 +59,13 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [ ] 4.15 Hub do Santuário (estrutura) com NPCs e áreas
 - [ ] 4.16 Revisão geral, balanceamento e preparação do Lançamento 1 🎮
 
+## Fase V: Polimento visual (intercalada com as fases 3 e 4; DESIGN: "Efeitos visuais das técnicas")
+- [x] V.1 Partículas próprias com brilho aditivo (orbe, faísca, pena de luz, cristal de gelo, elo de corrente, chama, estrela, anel)
+- [x] V.2 Feixes e raios renderizados como geometria brilhante (não partículas enfileiradas)
+- [ ] V.3 Animações do corpo do jogador nos golpes (soco, braços cruzados, mãos sobre a cabeça)
+- [ ] V.4 Modelo próprio por armadura (asas do Pégaso, escudo do Dragão, chifres de Áries e Touro, elmo de Gêmeos...) e animação de montagem saindo da urna
+- [ ] V.5 Shaders de tela: tingimento dourado do Sétimo Sentido e flash das supremas
+
 ## Fase 5: Expansões
 Planejar com o usuário quando a fase 4 estiver concluída (Pratas, Ouros restantes, Asgard, Poseidon, Inferno, Divinas).
 
@@ -74,3 +81,4 @@ Planejar com o usuário quando a fase 4 estiver concluída (Pratas, Ouros restan
 - 29/11/2026 — Fase 2 (2.1–2.9): registro próprio de técnicas (`cosmocraft:techniques`, uma classe por técnica), teclas Z X C V B, maestria (5 níveis); efeitos com as 4 camadas (preparação com constelação atrás do jogador, execução, impacto com tremor + hit-stop no alvo + zoom curto, rastro no chão), constelação no céu e câmera lenta real nas supremas (só singleplayer), qualidade de partículas e tremor desligável; modelo GeckoLib placeholder compartilhado (textura por armadura) e urna que veste/guarda (R) com efeito de montagem; Menu do Cavaleiro (K/J) com Status e Técnicas; Grande Mestre (aparece na 1ª entrada) com diálogo e roleta animada; Pedra do Destino com escolha nova/atual, devolução de pontos e pity de 10.
 - 29/11/2026 — 3.5 adiantada: Dragão, Cisne, Andrômeda e Fênix com as 5 técnicas cada. Extra do Lançamento 1: armaduras de Ouro de Áries, Touro e Gêmeos com 5 técnicas cada (as Casas/dungeons em si continuam na 4.11). Prata ainda sem armaduras: a roleta ignora o peso de Prata até existir uma.
 - 29/11/2026 — Testes: 12 GameTests (`gradlew runGameTestServer`: todas as 40 técnicas contra um alvo, chances da roleta, reroll, Renascer da Fênix, XP) e autoteste visual do cliente (`gradlew runClientAutotest`, screenshots em run/screenshots). Artes (retratos e 40 ícones) geradas com a API de imagens via `tools/gen-images.mjs` + `tools/ResizeArt.java`; modelo/texturas placeholder por `tools/GenAssets.java`.
+- 29/11/2026 — V.1 e V.2: 8 partículas próprias (orbe, faísca, pena, cristal, elo, chama, estrela, anel) com mistura aditiva e brilho máximo, sprites gerados em `tools/GenAssets.java`; feixes (Trovão Aurora, Execução Aurora, Grande Chifre, Golpe Fantasma, Extinção Estelar...) renderizados como fitas de luz com núcleo branco. Partículas a menos de 3 blocos da câmera são ignoradas e há no máximo 1 clarão por tick.

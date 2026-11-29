@@ -36,6 +36,7 @@ public final class ClientEvents {
         ticks++;
         com.cosmocraft.client.vfx.P.tick();
         VfxManager.tick();
+        com.cosmocraft.client.vfx.BeamRenderer.tick();
         CameraShake.tick();
         ClientAutoTest.tick();
         LocalPlayer player = mc.player;
@@ -124,5 +125,6 @@ public final class ClientEvents {
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientData.reset();
         VfxManager.clear();
+        com.cosmocraft.client.vfx.BeamRenderer.clear();
     }
 }

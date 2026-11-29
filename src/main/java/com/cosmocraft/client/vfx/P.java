@@ -48,6 +48,45 @@ public final class P {
         return new DustColorTransitionOptions(rgb(from), rgb(to), Math.max(0.05f, Math.min(MAX_DUST, scale * 0.8f)));
     }
 
+    // ---- Cosmocraft particles (additive glow) ----
+
+    private static com.cosmocraft.core.ModParticles.Options of(java.util.function.Supplier<com.cosmocraft.core.ModParticles.Type> type, int color, float scale) {
+        return new com.cosmocraft.core.ModParticles.Options(type.get(), color, scale, 0, 0);
+    }
+
+    /** Soft glowing orb: the base of every Cosmo effect. */
+    public static com.cosmocraft.core.ModParticles.Options glow(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.GLOW, color, scale * 1.6f);
+    }
+
+    public static com.cosmocraft.core.ModParticles.Options spark(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.SPARK, color, scale * 1.5f);
+    }
+
+    public static com.cosmocraft.core.ModParticles.Options feather(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.FEATHER, color, scale * 1.8f);
+    }
+
+    public static com.cosmocraft.core.ModParticles.Options crystal(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.CRYSTAL, color, scale * 1.5f);
+    }
+
+    public static com.cosmocraft.core.ModParticles.Options link(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.LINK, color, scale * 1.4f);
+    }
+
+    public static com.cosmocraft.core.ModParticles.Options flame(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.FLAME, color, scale * 1.8f);
+    }
+
+    public static com.cosmocraft.core.ModParticles.Options star(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.STAR, color, scale * 1.5f);
+    }
+
+    public static com.cosmocraft.core.ModParticles.Options ring(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.RING, color, scale * 2.0f);
+    }
+
     /** At most one flash per tick: many flashes at once become white blobs. */
     public static void flash(Vec3 pos) {
         if (flashesThisTick++ == 0) {

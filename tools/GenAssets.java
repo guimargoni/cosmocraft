@@ -378,6 +378,92 @@ public class GenAssets {
         Files.writeString(path, text, StandardCharsets.UTF_8);
     }
 
+    // ------------------------------------------------------------------ particles (32x32 white sprites, tinted in game)
+
+    interface Shape {
+        /** @return intensity 0..1 at normalized coordinates (-1..1, y down). */
+        double at(double x, double y);
+    }
+
+    static void particle(String name, Shape shape) throws IOException {
+        int size = 32;
+        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        for (int px = 0; px < size; px++) {
+            for (int py = 0; py < size; py++) {
+                // 2x2 supersampling for smooth edges
+                double sum = 0;
+                for (int sx = 0; sx < 2; sx++) {
+                    for (int sy = 0; sy < 2; sy++) {
+                        double x = ((px + 0.25 + sx * 0.5) / size) * 2 - 1;
+                        double y = ((py + 0.25 + sy * 0.5) / size) * 2 - 1;
+                        sum += Math.max(0, Math.min(1, shape.at(x, y)));
+                    }
+                }
+                int a = (int) Math.round(sum / 4 * 255);
+                img.setRGB(px, py, (a << 24) | 0xFFFFFF);
+            }
+        }
+        ImageIO.write(img, "png", file(ASSETS.resolve("textures/particle/" + name + ".png")));
+        write(ASSETS.resolve("particles/" + name + ".json"), "{\"textures\": [\"cosmocraft:" + name + "\"]}\n");
+    }
+
+    static double smooth(double edge0, double edge1, double v) {
+        double t = Math.max(0, Math.min(1, (v - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+    }
+
+    static void writeParticles() throws IOException {
+        particle("glow", (x, y) -> {
+            double r = Math.sqrt(x * x + y * y);
+            return Math.exp(-r * r * 4.5) * (1 - smooth(0.85, 1.0, r));
+        });
+        particle("spark", (x, y) -> {
+            double ax = Math.abs(x), ay = Math.abs(y);
+            double cross = Math.max(Math.exp(-ay * 22) * (1 - ax), Math.exp(-ax * 22) * (1 - ay));
+            double r = Math.sqrt(x * x + y * y);
+            return cross + Math.exp(-r * r * 18) * 0.9;
+        });
+        particle("feather", (x, y) -> {
+            // a leaf-like feather along the diagonal with a bright quill
+            double u = (x + y) / Math.sqrt(2), v = (x - y) / Math.sqrt(2);
+            double half = 0.32 * Math.sqrt(Math.max(0, 1 - u * u));
+            double body = 1 - smooth(half * 0.7, half, Math.abs(v));
+            double quill = Math.exp(-v * v * 600) * (Math.abs(u) < 0.95 ? 1 : 0);
+            return body * 0.7 + quill;
+        });
+        particle("crystal", (x, y) -> {
+            // elongated hexagonal shard
+            double ax = Math.abs(x) / 0.45, ay = Math.abs(y);
+            double d = Math.max(ax, ay * 0.6 + ax * 0.5);
+            double fill = 1 - smooth(0.8, 0.92, d);
+            double facet = Math.abs(x) < 0.04 ? 0.3 : 0;
+            return fill * (0.55 + 0.45 * (1 - ay)) + facet;
+        });
+        particle("link", (x, y) -> {
+            // chain link: oval ring
+            double r = Math.sqrt((x / 0.55) * (x / 0.55) + (y / 0.9) * (y / 0.9));
+            return Math.exp(-Math.pow((r - 0.75) * 7, 2));
+        });
+        particle("flame", (x, y) -> {
+            // teardrop pointing up
+            double yy = (y + 1) / 2; // 0 top, 1 bottom
+            double width = 0.75 * Math.pow(yy, 0.8) * (1 - smooth(0.75, 1.0, yy) * 0.6);
+            double body = 1 - smooth(width * 0.5, width, Math.abs(x));
+            return body * (0.4 + 0.6 * yy) * (1 - smooth(0.9, 1.0, yy));
+        });
+        particle("star", (x, y) -> {
+            double angle = Math.atan2(y, x) + Math.PI / 2;
+            double r = Math.sqrt(x * x + y * y);
+            double k = Math.cos(5 * angle);
+            double edge = 0.42 + 0.42 * Math.pow((k + 1) / 2, 2.5);
+            return (1 - smooth(edge * 0.85, edge, r)) * (0.6 + 0.4 * (1 - r)) + Math.exp(-r * r * 20) * 0.5;
+        });
+        particle("ring", (x, y) -> {
+            double r = Math.sqrt(x * x + y * y);
+            return Math.exp(-Math.pow((r - 0.78) * 9, 2));
+        });
+    }
+
     // ------------------------------------------------------------------ empty structure for game tests
 
     /** Writes data/cosmocraft/structure/empty.nbt: an 8x20x8 structure with a single air block. */
@@ -433,6 +519,7 @@ public class GenAssets {
 
     public static void main(String[] args) throws IOException {
         writeEmptyStructure();
+        writeParticles();
         int[][] uv = packUvs();
         writeModel(uv);
         writeArmorTextures(uv);
