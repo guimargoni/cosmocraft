@@ -76,6 +76,7 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [x] V.2 Feixes e raios renderizados como geometria brilhante (não partículas enfileiradas)
 - [ ] V.3 Animações do corpo do jogador nos golpes (soco, braços cruzados, mãos sobre a cabeça)
 - [ ] V.4 Modelo próprio por armadura (asas do Pégaso, escudo do Dragão, chifres de Áries e Touro, elmo de Gêmeos...) e animação de montagem saindo da urna
+- [ ] V.6 Arte própria dos mobs e NPCs (skins dos soldados, caçadores, lutadores, anfitrião; modelos com capa/elmo) — pedido do usuário: "estão muito feios"
 - [ ] V.5 Shaders de tela: tingimento dourado do Sétimo Sentido e flash das supremas
 
 ## Fase 5: Região do Mar (Poseidon, com Asgard extra)
