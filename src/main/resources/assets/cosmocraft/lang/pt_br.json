@@ -155,7 +155,7 @@
   "message.cosmocraft.not_enough_cosmo": "Cosmo insuficiente",
   "message.cosmocraft.not_your_urn": "Esta urna não responde ao seu Cosmo (%s)",
   "message.cosmocraft.awakened": "✦ Seu Cosmo despertou! Você é o Cavaleiro de %s. ✦",
-  "message.cosmocraft.awakened_hint": "Técnicas: Z X C V B · Armadura: R · Status: K · Técnicas: J · Dash: Alt ou Shift duplo · Pulo no ar: Salto de Cosmo",
+  "message.cosmocraft.awakened_hint": "Sua armadura vive no seu Cosmo: aperte R para vesti-la ou guardá-la. Técnicas: Z X C V B · Status: K · Dash: Alt · Aura: G",
   "message.cosmocraft.reroll_no_armor": "Desperte seu Cosmo com o Grande Mestre antes de usar a pedra",
   "message.cosmocraft.reroll_new": "O destino mudou: agora você é o Cavaleiro de %s. Seus %s pontos estão livres para redistribuir.",
   "message.cosmocraft.reroll_kept": "Você manteve a armadura de %s",
@@ -260,9 +260,9 @@
   "quest.cosmocraft.prologue_technique.desc": "Sinta o Cosmo queimar.",
   "quest.cosmocraft.prologue_technique.0": "Use sua primeira técnica (Z)",
   "quest.cosmocraft.training_hunt": "Treino de campo",
-  "quest.cosmocraft.training_hunt.desc": "Fortaleça seu Cosmo enfrentando os inimigos pelo caminho.",
-  "quest.cosmocraft.training_hunt.0": "Derrote monstros",
-  "quest.cosmocraft.training_hunt.1": "Chegue ao nível 3",
+  "quest.cosmocraft.training_hunt.desc": "Bandidos montaram um acampamento perto da estrada entre Rodório e o Santuário. Vá até lá e mostre o seu Cosmo.",
+  "quest.cosmocraft.training_hunt.0": "Vá até o acampamento dos bandidos",
+  "quest.cosmocraft.training_hunt.1": "Derrote os soldados renegados",
   "cosmocraft.configuration.markerEdgeArrow": "Seta do destino na borda da tela",
   "subtitles.cosmocraft.armor_assemble": "Armadura se monta",
   "subtitles.cosmocraft.armor_remove": "Armadura volta à urna",
@@ -508,5 +508,7 @@
   "message.cosmocraft.aura_on": "Aura de Cosmo ativada: mais defesa e regeneração, gasta Cosmo",
   "message.cosmocraft.aura_off": "Aura de Cosmo desativada",
   "message.cosmocraft.mode_locked": "Liberado no nível %s",
-  "message.cosmocraft.burst_cooldown": "Explosão de Cosmo em recarga: %s s"
+  "message.cosmocraft.burst_cooldown": "Explosão de Cosmo em recarga: %s s",
+  "quest.cosmocraft.training_hunt.2": "Chegue ao nível 3 (beba as Poções de Experiência com o botão direito)",
+  "message.cosmocraft.food_pack": "Os moradores de Rodório te deram comida para a viagem."
 }

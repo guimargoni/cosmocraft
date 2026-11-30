@@ -65,6 +65,7 @@ public final class CommonEvents {
             com.cosmocraft.cosmo.CosmoModes.tick(player);
             if (player.tickCount % 20 == 0) {
                 com.cosmocraft.world.act1.Act1.tick(player);
+                com.cosmocraft.world.PrologueBuilder.tick(player);
             }
             if (player.tickCount % 10 == 0) {
                 ArmorManager.validate(player);
@@ -92,10 +93,19 @@ public final class CommonEvents {
             ServerScheduler.later(40, () -> com.cosmocraft.quest.QuestManager.start(player, com.cosmocraft.quest.Quests.ACT1_JOURNEY));
         }
         com.cosmocraft.world.PrologueSetup.ensureAltar(player.server);
+        com.cosmocraft.world.PrologueBuilder.ensure(player.server);
         if (!data.greeted()) {
             data.setGreeted(true);
             data.setCosmo(PlayerProgress.maxCosmo(data));
             player.sendSystemMessage(Component.translatable("message.cosmocraft.welcome").withStyle(ChatFormatting.GOLD));
+            // a food pack for the journey
+            for (net.minecraft.world.item.ItemStack food : new net.minecraft.world.item.ItemStack[] {new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 16), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COOKED_BEEF, 8),
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.APPLE, 6)}) {
+                if (!player.getInventory().add(food)) {
+                    player.drop(food, false);
+                }
+            }
+            player.sendSystemMessage(Component.translatable("message.cosmocraft.food_pack").withStyle(ChatFormatting.YELLOW));
             if (!data.hasArmor()) {
                 if (CosmoConfig.SPAWN_MASTER_ON_FIRST_JOIN.get()) {
                     // prologue: guide, Rodorio statue, Sanctuary statue and the Grand Master
@@ -315,6 +325,11 @@ public final class CommonEvents {
     static void onFall(net.neoforged.neoforge.event.entity.living.LivingFallEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && PlayerProgress.data(player).landing) {
             event.setCanceled(true);
+            return;
+        }
+        // a Saint jumps high: falls hurt only from a bigger height
+        if (event.getEntity() instanceof ServerPlayer player && PlayerProgress.data(player).hasArmor()) {
+            event.setDistance(Math.max(0, event.getDistance() - CosmoConfig.SAFE_FALL_EXTRA.get().floatValue()));
         }
     }
 

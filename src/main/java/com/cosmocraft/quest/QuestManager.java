@@ -75,7 +75,7 @@ public final class QuestManager {
 
     /** Called every second with the distance to a place: completes a REACH objective when close enough. */
     public static void onReach(ServerPlayer player, String place, double distance) {
-        if (distance <= 16) {
+        if (distance <= 20) {
             progress(player, Type.REACH, place, 1);
         }
     }
@@ -195,7 +195,8 @@ public final class QuestManager {
             case TALK -> world.anchor(objective.target());
             case REACH -> world.anchor(objective.target());
             case ARENA -> world.anchor("host");
-            case KILL -> objective.target().equals("cosmocraft:black_leader") && quest.id().startsWith("act1") ? world.anchor("black_camp")
+            case KILL -> quest.id().equals("training_hunt") ? world.anchor("bandit_camp")
+                    : objective.target().equals("cosmocraft:black_leader") && quest.id().startsWith("act1") ? world.anchor("black_camp")
                     : objective.target().equals("cosmocraft:black_knight") && quest.id().startsWith("act1") ? world.anchor("colosseum") : null;
             case AWAKEN -> world.anchor("master");
             case ACTIVATE, TRAVEL -> {

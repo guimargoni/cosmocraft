@@ -155,7 +155,7 @@
   "message.cosmocraft.not_enough_cosmo": "Not enough Cosmo",
   "message.cosmocraft.not_your_urn": "This box does not answer your Cosmo (%s)",
   "message.cosmocraft.awakened": "✦ Your Cosmo has awakened! You are the %s Saint. ✦",
-  "message.cosmocraft.awakened_hint": "Techniques: Z X C V B · Cloth: R · Status: K · Techniques: J · Dash: Alt or double Shift · Jump in the air: Cosmo Jump",
+  "message.cosmocraft.awakened_hint": "Your armor lives in your Cosmo: press R to put it on or store it. Techniques: Z X C V B · Status: K · Dash: Alt · Aura: G",
   "message.cosmocraft.reroll_no_armor": "Awaken your Cosmo with the Grand Master before using the stone",
   "message.cosmocraft.reroll_new": "Destiny changed: you are now the %s Saint. Your %s points are free to spend again.",
   "message.cosmocraft.reroll_kept": "You kept the %s cloth",
@@ -260,9 +260,9 @@
   "quest.cosmocraft.prologue_technique.desc": "Feel your Cosmo burn.",
   "quest.cosmocraft.prologue_technique.0": "Use your first technique (Z)",
   "quest.cosmocraft.training_hunt": "Field training",
-  "quest.cosmocraft.training_hunt.desc": "Strengthen your Cosmo by facing the enemies along the way.",
-  "quest.cosmocraft.training_hunt.0": "Defeat monsters",
-  "quest.cosmocraft.training_hunt.1": "Reach level 3",
+  "quest.cosmocraft.training_hunt.desc": "Bandits set up a camp near the road between Rodorio and the Sanctuary. Go there and show your Cosmo.",
+  "quest.cosmocraft.training_hunt.0": "Go to the bandit camp",
+  "quest.cosmocraft.training_hunt.1": "Defeat the renegade soldiers",
   "cosmocraft.configuration.markerEdgeArrow": "Destination arrow at the screen edge",
   "subtitles.cosmocraft.armor_assemble": "Cloth assembles",
   "subtitles.cosmocraft.armor_remove": "Cloth returns to the box",
@@ -508,5 +508,7 @@
   "message.cosmocraft.aura_on": "Cosmo Aura on: more defense and regeneration, drains Cosmo",
   "message.cosmocraft.aura_off": "Cosmo Aura off",
   "message.cosmocraft.mode_locked": "Unlocked at level %s",
-  "message.cosmocraft.burst_cooldown": "Cosmo Burst recharging: %s s"
+  "message.cosmocraft.burst_cooldown": "Cosmo Burst recharging: %s s",
+  "quest.cosmocraft.training_hunt.2": "Reach level 3 (drink the Experience Potions with right-click)",
+  "message.cosmocraft.food_pack": "The people of Rodorio gave you food for the journey."
 }

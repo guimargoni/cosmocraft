@@ -113,6 +113,7 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue[] DUNGEON_DESTINY_CHANCE = new ModConfigSpec.DoubleValue[3];
     public static final ModConfigSpec.IntValue[] DUNGEON_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.IntValue BLESSING_DEATHS;
+    public static final ModConfigSpec.DoubleValue SAFE_FALL_EXTRA;
     public static final ModConfigSpec.IntValue AURA_LEVEL, BURST_LEVEL, BURST_COOLDOWN;
     public static final ModConfigSpec.DoubleValue AURA_DRAIN, AURA_ARMOR, AURA_HEAL, BURST_COST, BURST_RADIUS, BURST_DAMAGE, BURST_ALLY_COSMO;
     public static final ModConfigSpec.IntValue ACT1_COLOSSEUM_X, ACT1_COLOSSEUM_Z, ACT1_CAMP_X, ACT1_CAMP_Z;
@@ -306,6 +307,7 @@ public final class CosmoConfig {
         FEATHER_COOLDOWN_SECONDS = B.comment("Recharge time after the flight ends").defineInRange("featherCooldownSeconds", 180, 0, 100000);
         B.pop();
 
+        SAFE_FALL_EXTRA = B.comment("Extra blocks a player with an armor can fall without damage (the Saints jump high)").defineInRange("safeFallExtra", 6.0, 0, 1000);
         B.comment("Special modes: Cosmo Aura (tap G) and Cosmo Burst (hold G)").push("modes");
         AURA_LEVEL = B.comment("Level to unlock the Cosmo Aura").defineInRange("auraLevel", 3, 1, 1000);
         AURA_DRAIN = B.comment("Cosmo per second while the aura is on").defineInRange("auraDrain", 3.0, 0, 1000);

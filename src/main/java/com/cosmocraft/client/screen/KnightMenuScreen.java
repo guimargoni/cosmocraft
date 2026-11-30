@@ -28,7 +28,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class KnightMenuScreen extends Screen {
     public enum Page { STATUS, TECHNIQUES, ITEMS, QUESTS, SETTINGS }
 
-    private static final long URN_MS = 450;
+    private static final long URN_MS = UrnAnimation.DURATION;
+    private boolean lidSound = false;
     private static long lastOpen = 0;
 
     private static final int W = 340;
@@ -251,31 +252,29 @@ public class KnightMenuScreen extends Screen {
 
     /** The urn opens: the lid rises, light in the Cosmo color comes out (max 0.45 s). */
     private void renderUrn(GuiGraphics g, float t) {
-        g.fill(0, 0, width, height, (int) (0xA0 * t) << 24);
         CosmoArmor armor = ClientData.get().armor();
         int color = armor != null ? armor.color() : 0xFFE08A;
-        int cx = width / 2, cy = height / 2;
-        int w = 70, h = 54;
-        float lift = Math.min(1, t * 1.6f);
-        // light rays
-        for (int r = 0; r < 14; r++) {
-            double angle = -Math.PI / 2 + (r - 6.5) * 0.18;
-            float len = 30 + 120 * t;
-            GuiDraw.line(g, cx, cy - h / 2f, cx + (float) Math.cos(angle) * len, cy - h / 2f + (float) Math.sin(angle) * len,
-                    ((int) (200 * lift) << 24) | (color & 0xFFFFFF));
+        if (t > 0.55f && !lidSound) {
+            lidSound = true;
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(com.cosmocraft.core.ModSounds.ARMOR_ASSEMBLE.get(), 1.0f, 1.2f));
         }
-        // box
-        g.fillGradient(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, 0xFFE8C766, 0xFF8C6A1E);
-        GuiDraw.outline(g, cx - w / 2, cy - h / 2, w, h, 0xFF5A4410);
-        g.fill(cx - 3, cy - h / 2 + 6, cx + 3, cy + h / 2 - 6, 0xFFFFF2B0);
-        g.fill(cx - 18, cy - 3, cx + 18, cy + 3, 0xFFFFF2B0);
-        // lid
-        int lidY = cy - h / 2 - 8 - (int) (40 * lift);
-        g.fillGradient(cx - w / 2 - 4, lidY, cx + w / 2 + 4, lidY + 10, 0xFFFFE08A, 0xFFB88A1E);
-        GuiDraw.outline(g, cx - w / 2 - 4, lidY, w + 8, 10, 0xFF5A4410);
-        // glow from inside
-        g.fill(cx - w / 2 + 4, cy - h / 2 - 2, cx + w / 2 - 4, cy - h / 2 + 2, ((int) (255 * lift) << 24) | (color & 0xFFFFFF));
+        UrnAnimation.render(g, width, height, t, color, minecraft.level != null ? minecraft.level.getGameTime() : 0);
     }
+
+    /** A click or a key during the opening skips it. */
+    private boolean skipUrn() {
+        if (System.currentTimeMillis() - openTime < URN_MS) {
+            openTime = System.currentTimeMillis() - URN_MS;
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return skipUrn() || super.mouseClicked(mouseX, mouseY, button);
+    }
+
 
     // ---------------- Cosmo items ----------------
 
@@ -397,6 +396,9 @@ public class KnightMenuScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode != 256 && skipUrn()) {
+            return true;
+        }
         if (com.cosmocraft.client.KeyBindings.STATUS.matches(keyCode, scanCode) || com.cosmocraft.client.KeyBindings.TECHNIQUE_MENU.matches(keyCode, scanCode)) {
             onClose();
             return true;

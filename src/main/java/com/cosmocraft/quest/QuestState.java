@@ -54,6 +54,13 @@ public class QuestState {
         onChange.run();
     }
 
+    /** Development: forget a quest so it can be played again. */
+    public void restartForTest(String id) {
+        done.remove(id);
+        stage.remove(id);
+        progress.remove(id);
+    }
+
     public void start(String id) {
         stage.put(id, 0);
         progress.put(id, 0);

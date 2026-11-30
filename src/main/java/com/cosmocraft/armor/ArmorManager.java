@@ -98,11 +98,8 @@ public final class ArmorManager {
         if (!data.isUnlocked(armor.id(), 0)) {
             data.unlock(armor.id(), 0);
         }
+        // no urn item: the armor lives in the Cosmo of the player and is called with R (decision of 30/11/2026)
         removeUrns(player);
-        ItemStack urn = UrnItem.forArmor(armor);
-        if (!player.getInventory().add(urn)) {
-            player.drop(urn, false);
-        }
         if (equipAfter || wasEquipped) {
             equip(player);
         } else {

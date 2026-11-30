@@ -25,8 +25,38 @@ public final class Act1Builder {
         return level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z);
     }
 
+    /**
+     * Looks around a wished spot for flat dry ground (small height difference, no water) and returns it at ground level.
+     */
+    public static BlockPos findFlat(ServerLevel level, BlockPos wish, int search, int size) {
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int dx = -search; dx <= search; dx += 8) {
+            for (int dz = -search; dz <= search; dz += 8) {
+                int cx = wish.getX() + dx, cz = wish.getZ() + dz;
+                int min = Integer.MAX_VALUE, max = Integer.MIN_VALUE;
+                boolean water = false;
+                for (int sx = -size; sx <= size; sx += size / 2) {
+                    for (int sz = -size; sz <= size; sz += size / 2) {
+                        int h = ground(level, cx + sx, cz + sz);
+                        min = Math.min(min, h);
+                        max = Math.max(max, h);
+                        BlockPos top = new BlockPos(cx + sx, level.getHeight(Heightmap.Types.WORLD_SURFACE, cx + sx, cz + sz) - 1, cz + sz);
+                        water |= !level.getFluidState(top).isEmpty();
+                    }
+                }
+                double score = (max - min) + (water ? 40 : 0) + Math.sqrt(dx * dx + dz * dz) * 0.05;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = new BlockPos(cx, ground(level, cx, cz), cz);
+                }
+            }
+        }
+        return best;
+    }
+
     /** Flattens a disc around center to center's height: fills below, clears above. */
-    private static void flatten(ServerLevel level, BlockPos center, int radius, int clear) {
+    public static void flatten(ServerLevel level, BlockPos center, int radius, int clear) {
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {
                 if (x * x + z * z > radius * radius) {
@@ -137,7 +167,7 @@ public final class Act1Builder {
         }
     }
 
-    private static void tent(ServerLevel level, BlockPos p) {
+    public static void tent(ServerLevel level, BlockPos p) {
         for (int y = 0; y <= 2; y++) {
             int r = 2 - y;
             for (int x = -r; x <= r; x++) {

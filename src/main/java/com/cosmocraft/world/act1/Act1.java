@@ -67,7 +67,7 @@ public final class Act1 {
         ServerLevel level = server.overworld();
         BlockPos spawn = level.getSharedSpawnPos();
         BlockPos col = spawn.offset(CosmoConfig.ACT1_COLOSSEUM_X.get(), 0, CosmoConfig.ACT1_COLOSSEUM_Z.get());
-        col = new BlockPos(col.getX(), Act1Builder.ground(level, col.getX(), col.getZ()), col.getZ());
+        col = Act1Builder.findFlat(level, col, 64, Act1Builder.OUTER);
         Act1Builder.colosseum(level, col, level.random);
         BlockPos statue = col.offset(Act1Builder.OUTER + 5, 0, 0);
         statue = new BlockPos(statue.getX(), Act1Builder.ground(level, statue.getX(), statue.getZ()), statue.getZ());
@@ -82,7 +82,7 @@ public final class Act1 {
         data.putAnchor(COLOSSEUM, GlobalPos.of(level.dimension(), col));
 
         BlockPos camp = spawn.offset(CosmoConfig.ACT1_CAMP_X.get(), 0, CosmoConfig.ACT1_CAMP_Z.get());
-        camp = new BlockPos(camp.getX(), Act1Builder.ground(level, camp.getX(), camp.getZ()), camp.getZ());
+        camp = Act1Builder.findFlat(level, camp, 48, 12);
         Act1Builder.camp(level, camp, level.random);
         data.putAnchor(CAMP, GlobalPos.of(level.dimension(), camp));
         Cosmocraft.LOGGER.info("Act 1 built: Colosseum {}, camp {}", col, camp);
@@ -175,7 +175,9 @@ public final class Act1 {
                 if (quest != null && stage < quest.objectives().size() && quest.objectives().get(stage).type() == Quest.Type.REACH) {
                     BlockPos place = anchor(server, quest.objectives().get(stage).target());
                     if (place != null) {
-                        QuestManager.onReach(player, quest.objectives().get(stage).target(), player.position().distanceTo(Vec3.atCenterOf(place)));
+                        // horizontal distance: places on hills must count from below or above too
+                        Vec3 diff = player.position().subtract(Vec3.atCenterOf(place));
+                        QuestManager.onReach(player, quest.objectives().get(stage).target(), Math.sqrt(diff.x * diff.x + diff.z * diff.z));
                     }
                 }
             }

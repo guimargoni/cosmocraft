@@ -41,6 +41,8 @@ Não encontrei em nenhuma fonte o que o reroll faz com o nível e os pontos do j
 
 ## Início do jogo
 
+**Ambientação do início (feedback do usuário, 30/11/2026):** o jogador não pode sentir que está "no meio do nada". Rodório é uma vila grega pequena em volta da estátua (praça, fonte, casas brancas de telhado laranja, barracas de mercado). Uma estrada iluminada liga Rodório ao Santuário, que tem uma entrada de mármore com colunas e a fachada do templo onde começam as 12 Casas. O treino acontece num acampamento de bandidos marcado na tela, ao lado da estrada, com 5 soldados renegados nível 1. O jogador começa com comida (16 pães, 8 carnes, 6 maçãs). Quem tem armadura aguenta 6 blocos a mais de queda sem dano, por causa do pulo alto.
+
 O jogador começa com uma quest curta que ensina o fast travel e depois recebe a armadura por roleta, como no Black Clover Republic.
 
 1. **Chegada ao Santuário.** O jogador nasce numa área inicial com um NPC guia (um soldado do Santuário).
@@ -135,7 +137,7 @@ As armaduras ocupam o lugar dos grimórios: cada uma tem um conjunto próprio de
 
 **Mecânicas da armadura**
 
-- A **urna** é um item. Usar a urna veste a armadura com uma animação de montagem; usar de novo guarda a armadura.
+- **Sem item de urna (decisão do usuário, 30/11/2026):** a armadura vive no Cosmo do jogador; a tecla R veste e guarda. A urna aparece só como animação 3D ao abrir o menu (caixa dourada que gira, treme, abre a tampa e solta feixes de luz na cor do Cosmo).
 - Com a armadura vestida, as técnicas ficam disponíveis e o bônus de atributos é aplicado. Sem ela, o jogador luta só com socos e Cosmo básico.
 - **Durabilidade:** a armadura quebra em combate e pode ser restaurada num NPC ferreiro (em Jamiel, no lore) com materiais.
 - **Trocar de armadura:** ao conquistar uma nova, o jogador escolhe qual usar. As técnicas desbloqueadas ficam salvas por armadura.

@@ -48,6 +48,7 @@ public final class PrologueSetup {
 
         data.setPrologueBuilt(true);
         ensureAltar(server);
+        PrologueBuilder.ensure(server);
         Cosmocraft.LOGGER.info("Prologue placed: guide {}, Rodorio {}, Sanctuary {}", guidePos, rodorio, sanctuary);
     }
 

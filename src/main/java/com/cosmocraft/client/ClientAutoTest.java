@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("start".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            startSteps();
+            return;
+        }
         if ("act1".equals(System.getProperty("cosmocraft.autotest.only"))) {
             act1Steps();
             return;
@@ -387,6 +391,72 @@ public final class ClientAutoTest {
 
     private static void act1KillAll(ServerPlayer p, Class<? extends net.minecraft.world.entity.LivingEntity> type) {
         p.serverLevel().getEntitiesOfClass(type, p.getBoundingBox().inflate(80)).forEach(e -> e.hurt(p.damageSources().playerAttack(p), 100000));
+    }
+
+private static void look(ServerPlayer p, String anchor, double dx, double dy, double dz, float yaw, float pitch) {
+        var a = com.cosmocraft.world.WorldData.get(p.server).anchor(anchor);
+        if (a != null) {
+            int x = (int) Math.floor(a.pos().getX() + 0.5 + dx), z = (int) Math.floor(a.pos().getZ() + 0.5 + dz);
+            int ground = com.cosmocraft.world.act1.Act1Builder.ground(p.serverLevel(), x, z);
+            double y = Math.max(a.pos().getY() + dy, ground + dy);
+            p.teleportTo(p.serverLevel(), x + 0.5, y, z + 0.5, yaw, pitch);
+        }
+    }
+
+    /** The start of the game (user feedback 30/11): Rodorio, road, Sanctuary, bandit camp and the training quest. */
+    private static void startSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> {
+            if (mc.player != null && mc.player.isDeadOrDying()) {
+                mc.player.respawn();
+                mc.setScreen(null);
+            }
+        });
+        add(40, () -> mc.setScreen(null));
+        add(5, () -> server(p -> {
+            p.server.overworld().setDayTime(3000);
+            p.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        }));
+        add(5, () -> server(p -> look(p, "guide", -16, 10, -16, -45, 25)));
+        add(80, () -> shot("start_rodorio"));
+        // 3D urn opening the menu: frames at 0.3 s, 0.7 s and 0.95 s
+        add(20, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.STATUS)));
+        add(6, () -> shot("urn_1"));
+        add(8, () -> shot("urn_2"));
+        add(5, () -> shot("urn_3"));
+        add(20, () -> shot("urn_4_menu"));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> look(p, "guide", 30, 14, 0, -90, 35)));
+        add(60, () -> shot("start_road_east"));
+        add(5, () -> server(p -> look(p, "guide", 40, 25, -30, 90, 30)));
+        add(80, () -> shot("start_road"));
+        add(5, () -> server(p -> look(p, "master", -30, 6, 0, -90, 10)));
+        add(80, () -> shot("start_sanctuary"));
+        add(5, () -> server(p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            PlayerData d = PlayerProgress.data(p);
+            var q = d.quests;
+            if (q.isDone("training_hunt") || q.isActive("training_hunt")) {
+                q.finish("training_hunt");
+            }
+            Cosmocraft.LOGGER.info("[AutoTest] start: restarting the training quest");
+        }));
+        add(5, () -> server(p -> {
+            PlayerData d = PlayerProgress.data(p);
+            d.quests.restartForTest("training_hunt");
+            com.cosmocraft.quest.QuestManager.start(p, com.cosmocraft.quest.Quests.HUNT);
+            look(p, "bandit_camp", 0, 6, 16, 180, 25);
+        }));
+        add(80, () -> shot("start_bandit_camp"));
+        add(5, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] start: quest {} stage {} pos {} camp {} tick {}", PlayerProgress.data(p).quests.active(), PlayerProgress.data(p).quests.stage("training_hunt"), p.blockPosition(), com.cosmocraft.world.WorldData.get(p.server).anchor("bandit_camp"), p.tickCount)));
+        add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.RenegadeSoldier.class)));
+        add(40, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] start: after the bandits stage {}", PlayerProgress.data(p).quests.stage("training_hunt"))));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
     }
 
     /** Act 1 (4.9): journey, tournament, theft, camp and leader, reward, flight. */

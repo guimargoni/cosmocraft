@@ -29,7 +29,8 @@ public final class Quests {
 
     /** First free quest: hunt some monsters to learn leveling. */
     public static final Quest HUNT = add(new Quest("training_hunt", 1,
-            List.of(new Objective(Type.KILL, "*", 5), new Objective(Type.LEVEL, "", 3)), 150, 2, "act1_journey"));
+            List.of(new Objective(Type.REACH, "bandit_camp", 1), new Objective(Type.KILL, "cosmocraft:renegade_soldier", 5),
+                    new Objective(Type.LEVEL, "", 3)), 150, 2, "act1_journey"));
 
     // ---------------- Act 1: Galactic War ----------------
 

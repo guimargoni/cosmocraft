@@ -71,7 +71,7 @@ neoForge {
             client()
             systemProperty 'cosmocraft.autotest', 'true'
             systemProperty 'cosmocraft.autotest.only', System.getenv('AUTOTEST_ONLY') ?: 'all'
-            programArguments.addAll '--quickPlaySingleplayer', 'CosmoTest'
+            programArguments.addAll '--quickPlaySingleplayer', System.getenv('AUTOTEST_WORLD') ?: 'CosmoTest'
         }
 
         server {
