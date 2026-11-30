@@ -44,7 +44,7 @@ public final class TechniqueManager {
             return;
         }
         if (!data.isUnlocked(armor.id(), slot)) {
-            fail(player, "message.cosmocraft.technique_locked");
+            player.displayClientMessage(Component.translatable("message.cosmocraft.technique_locked", com.cosmocraft.core.CosmoConfig.unlockLevel(slot)).withStyle(ChatFormatting.RED), true);
             return;
         }
         if (technique.isPassive()) {

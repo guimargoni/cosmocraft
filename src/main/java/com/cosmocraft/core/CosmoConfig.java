@@ -69,7 +69,7 @@ public final class CosmoConfig {
                             ModConfigSpec.DoubleValue speed, ModConfigSpec.DoubleValue cosmoDamage) {}
 
     // ---- Techniques ----
-    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> UNLOCK_COSTS;
+    public static final ModConfigSpec.ConfigValue<List<? extends Integer>> UNLOCK_LEVELS;
     public static final ModConfigSpec.ConfigValue<List<? extends Integer>> MASTERY_USES;
     public static final ModConfigSpec.DoubleValue MASTERY_DAMAGE_BONUS;
     public static final ModConfigSpec.DoubleValue MASTERY_COOLDOWN_REDUCTION;
@@ -196,7 +196,7 @@ public final class CosmoConfig {
         B.pop();
 
         B.comment("Techniques").push("techniques");
-        UNLOCK_COSTS = B.comment("Points to unlock T1..T5").defineList("unlockCosts", List.of(0, 2, 3, 4, 6), () -> 0, o -> o instanceof Integer i && i >= 0);
+        UNLOCK_LEVELS = B.comment("Level at which T1..T5 of every armor unlock for free").defineList("unlockLevels", List.of(1, 5, 10, 15, 25), () -> 1, o -> o instanceof Integer i && i >= 1);
         MASTERY_USES = B.comment("Total uses needed for mastery levels 2..5").defineList("masteryUses", List.of(15, 50, 120, 250), () -> 0, o -> o instanceof Integer i && i >= 0);
         MASTERY_DAMAGE_BONUS = B.comment("Damage bonus per mastery level above 1").defineInRange("masteryDamageBonus", 0.06, 0, 10);
         MASTERY_COOLDOWN_REDUCTION = B.comment("Cooldown reduction per mastery level above 1").defineInRange("masteryCooldownReduction", 0.04, 0, 0.2);
@@ -306,8 +306,9 @@ public final class CosmoConfig {
         return TECHNIQUES.get(id);
     }
 
-    public static int unlockCost(int slot) {
-        List<? extends Integer> costs = UNLOCK_COSTS.get();
-        return slot < costs.size() ? costs.get(slot) : 99;
+    /** Level at which a technique slot unlocks. */
+    public static int unlockLevel(int slot) {
+        List<? extends Integer> levels = UNLOCK_LEVELS.get();
+        return slot < levels.size() ? levels.get(slot) : 999;
     }
 }

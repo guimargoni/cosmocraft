@@ -88,13 +88,7 @@ public class KnightMenuScreen extends Screen {
         } else if (page == Page.SETTINGS) {
             initSettings();
         } else {
-            for (int slot = 0; slot < 5; slot++) {
-                int index = slot;
-                Button b = Button.builder(Component.translatable("screen.cosmocraft.unlock", CosmoConfig.unlockCost(slot)),
-                        btn -> PacketDistributor.sendToServer(new Payloads.UnlockTechnique(index)))
-                        .bounds(left + W - 78, top + 40 + slot * 33, 64, 16).build();
-                unlockButtons.add(addRenderableWidget(b));
-            }
+            // techniques unlock by level: the locked ones show the level instead of a button
         }
         updateButtons();
     }
@@ -116,13 +110,7 @@ public class KnightMenuScreen extends Screen {
             plusButtons.get(i).active = data.points() > 0
                     && data.attribute(CosmoAttribute.VALUES[i]) < CosmoConfig.MAX_POINTS_PER_ATTRIBUTE.get();
         }
-        CosmoArmor armor = data.armor();
-        for (int slot = 0; slot < unlockButtons.size(); slot++) {
-            Button b = unlockButtons.get(slot);
-            boolean unlocked = armor != null && data.isUnlocked(armor.id(), slot);
-            b.visible = armor != null && !unlocked;
-            b.active = armor != null && data.points() >= CosmoConfig.unlockCost(slot);
-        }
+
     }
 
     @Override
@@ -233,6 +221,14 @@ public class KnightMenuScreen extends Screen {
                         String.format("%.1f", TechniqueManager.cooldownTicks(technique, data) / 20f));
             }
             g.drawString(font, info, x + 32, y + 16, 0xFF9AA6BD, false);
+            if (!unlocked) {
+                Component need = Component.translatable("screen.cosmocraft.unlock_level", CosmoConfig.unlockLevel(slot));
+                int nw = font.width(need) + 10;
+                int nx = left + W - 16 - nw, ny = y + 7;
+                g.fill(nx, ny, nx + nw, ny + 16, 0xA0101018);
+                GuiDraw.outline(g, nx, ny, nw, 16, 0xFFFFD54A);
+                g.drawString(font, need, nx + 5, ny + 4, 0xFFFFD54A, false);
+            }
             if (unlocked) {
                 int uses = data.masteryUses(technique.id());
                 int mastery = TechniqueManager.masteryLevel(uses);

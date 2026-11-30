@@ -221,6 +221,11 @@ public final class ClientAutoTest {
                 p.teleportTo(p.server.getLevel(anchor.dimension()), a.getX() + 0.5, a.getY(), a.getZ() + 4.5, 180, 15);
             }
         }));
+        add(5, () -> server(p -> { PlayerProgress.data(p).resetUnlocks("pegasus"); PlayerProgress.setLevel(p, 7, false); PlayerProgress.sync(p); }));
+        add(10, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.TECHNIQUES)));
+        add(20, () -> shot("techniques_by_level"));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> { PlayerProgress.setLevel(p, 25, false); PlayerProgress.sync(p); }));
         add(40, () -> shot("dungeon_altar"));
         add(5, () -> server(p -> {
             for (int i = 0; i < 2; i++) {

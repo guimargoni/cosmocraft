@@ -48,6 +48,8 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
 
     // Flags
     private boolean greeted = false;
+    /** One-time refund of the points spent on techniques before they unlocked by level. */
+    private boolean techniqueRefundDone = false;
 
     // Economy
     private long dracmas = 0;
@@ -234,8 +236,18 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         return collection;
     }
 
+    /** Techniques unlock for free at a level (config), or by command for tests. */
     public boolean isUnlocked(String armor, int slot) {
-        return (unlocked.getOrDefault(armor, 0) & (1 << slot)) != 0;
+        return level >= com.cosmocraft.core.CosmoConfig.unlockLevel(slot) || (unlocked.getOrDefault(armor, 0) & (1 << slot)) != 0;
+    }
+
+    public boolean techniqueRefundDone() {
+        return techniqueRefundDone;
+    }
+
+    public void setTechniqueRefundDone(boolean done) {
+        techniqueRefundDone = done;
+        markChanged();
     }
 
     public void unlock(String armor, int slot) {
@@ -343,6 +355,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         tag.putInt("rerollsWithoutGold", rerollsWithoutGold);
         tag.putString("pendingReroll", pendingReroll);
         tag.putBoolean("greeted", greeted);
+        tag.putBoolean("techniqueRefundDone", techniqueRefundDone);
         tag.putLong("dracmas", dracmas);
         CompoundTag gearTag = new CompoundTag();
         for (int i = 0; i < gear.length; i++) {
@@ -396,6 +409,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         rerollsWithoutGold = tag.getInt("rerollsWithoutGold");
         pendingReroll = tag.getString("pendingReroll");
         greeted = tag.getBoolean("greeted");
+        techniqueRefundDone = tag.getBoolean("techniqueRefundDone");
         dracmas = tag.getLong("dracmas");
         CompoundTag gearTag = tag.getCompound("gear");
         for (int i = 0; i < gear.length; i++) {

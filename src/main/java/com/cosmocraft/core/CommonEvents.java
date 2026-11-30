@@ -78,6 +78,7 @@ public final class CommonEvents {
         PlayerProgress.applyModifiers(player);
         PlayerProgress.sync(player);
         com.cosmocraft.world.dungeon.DungeonManager.onLogin(player);
+        PlayerProgress.refundOldTechniquePoints(player);
         com.cosmocraft.world.PrologueSetup.ensureAltar(player.server);
         if (!data.greeted()) {
             data.setGreeted(true);

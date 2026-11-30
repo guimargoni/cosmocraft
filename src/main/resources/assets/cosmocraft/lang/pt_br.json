@@ -147,10 +147,10 @@
   "message.cosmocraft.welcome_master": "O Grande Mestre quer ver você. Clique com o botão direito nele.",
   "message.cosmocraft.level_up": "✦ Nível %s! Você ganhou %s pontos (tecla K).",
   "message.cosmocraft.not_enough_points": "São necessários %s pontos",
-  "message.cosmocraft.technique_unlocked": "Técnica desbloqueada: %s",
+  "message.cosmocraft.technique_unlocked": "Nova técnica desbloqueada: %s!",
   "message.cosmocraft.no_armor": "Você ainda não despertou seu Cosmo. Fale com o Grande Mestre.",
   "message.cosmocraft.wear_armor": "Vista a armadura primeiro (tecla R)",
-  "message.cosmocraft.technique_locked": "Técnica bloqueada: desbloqueie no menu (tecla J)",
+  "message.cosmocraft.technique_locked": "Técnica liberada no nível %s",
   "message.cosmocraft.passive": "%s é passiva: ativa sozinha",
   "message.cosmocraft.not_enough_cosmo": "Cosmo insuficiente",
   "message.cosmocraft.not_your_urn": "Esta urna não responde ao seu Cosmo (%s)",
@@ -442,5 +442,7 @@
   "screen.cosmocraft.dungeon_death.leave": "Desistir e voltar para casa",
   "message.cosmocraft.dungeon_gave_up": "Você desistiu da Ilha da Rainha da Morte. Volte quando estiver mais forte!",
   "hud.cosmocraft.mob_level": "Nv. %s",
-  "message.cosmocraft.can_unlock": "Nova técnica disponível: %s (%s pontos). Abra o menu com K → Técnicas para desbloquear!"
+  "message.cosmocraft.can_unlock": "Nova técnica disponível: %s (%s pontos). Abra o menu com K → Técnicas para desbloquear!",
+  "message.cosmocraft.technique_refund": "As técnicas agora são liberadas pelo nível. Você recebeu de volta %s pontos gastos nelas.",
+  "screen.cosmocraft.unlock_level": "Nível %s"
 }

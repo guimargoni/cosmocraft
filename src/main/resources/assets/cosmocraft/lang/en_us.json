@@ -147,10 +147,10 @@
   "message.cosmocraft.welcome_master": "The Grand Master wants to see you. Right-click him.",
   "message.cosmocraft.level_up": "✦ Level %s! You got %s points (K key).",
   "message.cosmocraft.not_enough_points": "%s points needed",
-  "message.cosmocraft.technique_unlocked": "Technique unlocked: %s",
+  "message.cosmocraft.technique_unlocked": "New technique unlocked: %s!",
   "message.cosmocraft.no_armor": "Your Cosmo is not awakened yet. Talk to the Grand Master.",
   "message.cosmocraft.wear_armor": "Put on the cloth first (R key)",
-  "message.cosmocraft.technique_locked": "Technique locked: unlock it in the menu (J key)",
+  "message.cosmocraft.technique_locked": "Technique unlocks at level %s",
   "message.cosmocraft.passive": "%s is passive: it triggers by itself",
   "message.cosmocraft.not_enough_cosmo": "Not enough Cosmo",
   "message.cosmocraft.not_your_urn": "This box does not answer your Cosmo (%s)",
@@ -442,5 +442,7 @@
   "screen.cosmocraft.dungeon_death.leave": "Give up and go home",
   "message.cosmocraft.dungeon_gave_up": "You gave up the Death Queen Island. Come back when you are stronger!",
   "hud.cosmocraft.mob_level": "Lv. %s",
-  "message.cosmocraft.can_unlock": "New technique available: %s (%s points). Open the menu with K → Techniques to unlock it!"
+  "message.cosmocraft.can_unlock": "New technique available: %s (%s points). Open the menu with K → Techniques to unlock it!",
+  "message.cosmocraft.technique_refund": "Techniques now unlock by level. You got back %s points spent on them.",
+  "screen.cosmocraft.unlock_level": "Level %s"
 }

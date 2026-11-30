@@ -113,6 +113,7 @@ public final class PlayerProgress {
     public static void setLevel(ServerPlayer player, int newLevel, boolean celebrate) {
         PlayerData data = data(player);
         newLevel = Math.max(1, Math.min(CosmoConfig.MAX_LEVEL.get(), newLevel));
+        int oldLevel = data.level();
         int diff = newLevel - data.level();
         data.setLevel(newLevel);
         data.setPoints(data.points() + diff * CosmoConfig.POINTS_PER_LEVEL.get());
@@ -126,28 +127,52 @@ public final class PlayerProgress {
                     diff * CosmoConfig.POINTS_PER_LEVEL.get()).withStyle(ChatFormatting.GOLD), false);
             player.setHealth(player.getMaxHealth());
             data.setCosmo(maxCosmo(data));
-            hintUnlock(player);
+            announceUnlocks(player, oldLevel, newLevel);
         }
         com.cosmocraft.quest.QuestManager.onLevel(player);
         applyModifiers(player);
     }
 
-    /** After a level up: if the next locked technique can be paid with the points, say so. */
-    public static void hintUnlock(ServerPlayer player) {
-        PlayerData data = data(player);
-        CosmoArmor armor = data.armor();
+    /** After a level up: announce the techniques that unlocked on the way (DESIGN: techniques unlock by level). */
+    public static void announceUnlocks(ServerPlayer player, int oldLevel, int newLevel) {
+        CosmoArmor armor = data(player).armor();
         if (armor == null) {
             return;
         }
         for (int slot = 0; slot < 5; slot++) {
-            if (!data.isUnlocked(armor.id(), slot)) {
-                if (data.points() >= CosmoConfig.unlockCost(slot)) {
-                    player.displayClientMessage(Component.translatable("message.cosmocraft.can_unlock",
-                            Component.translatable("technique.cosmocraft." + armor.techniques().get(slot)), CosmoConfig.unlockCost(slot))
-                            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
-                }
-                return;
+            int at = CosmoConfig.unlockLevel(slot);
+            if (oldLevel < at && newLevel >= at) {
+                player.displayClientMessage(Component.translatable("message.cosmocraft.technique_unlocked",
+                        Component.translatable("technique.cosmocraft." + armor.techniques().get(slot))).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
+                player.playNotifySound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 1.2f);
             }
+        }
+    }
+
+    /**
+     * Players from before the change got their techniques with points: give those points back once
+     * (old costs 0, 2, 3, 4, 6) and clear the paid unlocks, now that the level unlocks them.
+     */
+    public static void refundOldTechniquePoints(ServerPlayer player) {
+        PlayerData data = data(player);
+        if (data.techniqueRefundDone()) {
+            return;
+        }
+        int[] oldCosts = {0, 2, 3, 4, 6};
+        int refund = 0;
+        for (String armorId : data.collection()) {
+            int mask = data.unlockedMask(armorId);
+            for (int slot = 0; slot < 5; slot++) {
+                if ((mask & (1 << slot)) != 0) {
+                    refund += oldCosts[slot];
+                }
+            }
+            data.resetUnlocks(armorId);
+        }
+        data.setTechniqueRefundDone(true);
+        if (refund > 0) {
+            data.setPoints(data.points() + refund);
+            player.displayClientMessage(Component.translatable("message.cosmocraft.technique_refund", refund).withStyle(ChatFormatting.GOLD), false);
         }
     }
 
@@ -168,34 +193,11 @@ public final class PlayerProgress {
         player.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.6f, 1.4f);
     }
 
+    /** Techniques now unlock by level: an old unlock request only says at which level. */
     public static void unlockTechnique(ServerPlayer player, int slot) {
-        PlayerData data = data(player);
-        CosmoArmor armor = data.armor();
-        if (armor == null || slot < 0 || slot > 4 || data.isUnlocked(armor.id(), slot)) {
-            return;
+        if (slot >= 0 && slot < 5) {
+            player.displayClientMessage(Component.translatable("message.cosmocraft.technique_locked", CosmoConfig.unlockLevel(slot)).withStyle(ChatFormatting.RED), true);
         }
-        int cost = CosmoConfig.unlockCost(slot);
-        if (data.points() < cost) {
-            player.displayClientMessage(Component.translatable("message.cosmocraft.not_enough_points", cost).withStyle(ChatFormatting.RED), true);
-            return;
-        }
-        data.setPoints(data.points() - cost);
-        data.unlock(armor.id(), slot);
-        player.playNotifySound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 1.2f);
-        player.displayClientMessage(Component.translatable("message.cosmocraft.technique_unlocked",
-                Component.translatable("technique.cosmocraft." + armor.techniques().get(slot))).withStyle(ChatFormatting.AQUA), false);
-    }
-
-    /** Points spent on technique unlocks of an armor (used when giving points back on reroll). */
-    public static int pointsInTechniques(PlayerData data, String armorId) {
-        int sum = 0;
-        int mask = data.unlockedMask(armorId);
-        for (int slot = 0; slot < 5; slot++) {
-            if ((mask & (1 << slot)) != 0) {
-                sum += CosmoConfig.unlockCost(slot);
-            }
-        }
-        return sum;
     }
 
     /** Gives back every point spent in attributes and in techniques of every armor. */
@@ -204,10 +206,6 @@ public final class PlayerProgress {
         int refund = data.spentAttributePoints();
         for (CosmoAttribute attribute : CosmoAttribute.VALUES) {
             data.setAttribute(attribute, 0);
-        }
-        for (String armorId : data.collection()) {
-            refund += pointsInTechniques(data, armorId);
-            data.resetUnlocks(armorId);
         }
         data.setPoints(data.points() + refund);
         applyModifiers(player);

@@ -185,7 +185,7 @@ public final class SelfTests {
         if (rolled != CosmoArmors.PEGASUS) {
             helper.assertTrue(data.armor() == rolled, "armor not switched");
             helper.assertTrue(data.points() == points, "points not refunded: " + data.points() + " vs " + points);
-            helper.assertTrue(data.isUnlocked(rolled.id(), 0) && !data.isUnlocked(rolled.id(), 1), "unlocks wrong");
+            helper.assertTrue(data.isUnlocked(rolled.id(), 0) && data.isUnlocked(rolled.id(), 2) && !data.isUnlocked(rolled.id(), 3), "unlocks by level wrong");
         }
         helper.assertTrue(data.level() == 10, "level changed");
         helper.assertTrue(data.pendingReroll().isEmpty(), "pending not cleared");
@@ -439,6 +439,29 @@ public final class SelfTests {
         ServerLevel level = helper.getLevel();
         net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true, level.registryAccess());
         helper.assertTrue(!ModRegistries.TAB.get().getDisplayItems().isEmpty(), "Cosmocraft tab is empty");
+        helper.succeed();
+    }
+
+    /** Techniques unlock by level, and points paid for them before the change come back once. */
+    @GameTest(template = TEMPLATE)
+    public static void unlockByLevel(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_unlock_level");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        data.resetUnlocks(CosmoArmors.PEGASUS.id());
+        ArmorManager.switchArmor(fp, CosmoArmors.PEGASUS, true);
+        helper.assertTrue(data.isUnlocked("pegasus", 0) && !data.isUnlocked("pegasus", 1), "level 1 must have only T1");
+        PlayerProgress.setLevel(fp, CosmoConfig.unlockLevel(3), false);
+        helper.assertTrue(data.isUnlocked("pegasus", 3) && !data.isUnlocked("pegasus", 4), "T4 must unlock at its level");
+        // old save: T2 and T3 paid with points (2 + 3)
+        data.setTechniqueRefundDone(false);
+        data.unlock("pegasus", 1);
+        data.unlock("pegasus", 2);
+        int before = data.points();
+        PlayerProgress.refundOldTechniquePoints(fp);
+        helper.assertTrue(data.points() == before + 5, "refund wrong: " + (data.points() - before));
+        PlayerProgress.refundOldTechniquePoints(fp);
+        helper.assertTrue(data.points() == before + 5, "refunded twice");
         helper.succeed();
     }
 }

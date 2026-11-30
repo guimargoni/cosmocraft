@@ -47,7 +47,7 @@ O jogador começa com uma quest curta que ensina o fast travel e depois recebe a
 2. **Quest de fast travel.** O guia pede para ativar uma estátua de Atena logo ao lado e viajar até o Santuário com ela. A quest inteira leva menos de 1 minuto: o que prende o jogador é ganhar a primeira armadura.
 3. **O Mestre.** Ao terminar, o jogador fala com o Mestre do Santuário, que pergunta se ele quer despertar seu Cosmo.
 4. **Roleta das constelações.** Uma tela mostra as constelações girando no céu e para numa delas. Essa é a armadura do jogador, entregue dentro da urna.
-5. **Primeira técnica.** Com a armadura vem a técnica 1 desbloqueada e a barra de Cosmo aparece na tela.
+5. **Primeira técnica.** Com a armadura vem a técnica 1 desbloqueada (as outras chegam com o nível) e a barra de Cosmo aparece na tela.
 
 **Regras da roleta**
 
@@ -97,7 +97,8 @@ O jogador é um novo Cavaleiro que vive os grandes arcos do anime ao lado dos pr
 O jogador sobe de nível em combate e gasta pontos em técnicas novas ou em 8 atributos, espelhando o sistema do Black Clover Republic.
 
 - **XP:** como no Black Clover Republic, matar mobs não dá XP direto: eles soltam **Poções de Experiência** (Menor 10, Comum 50, Maior 200, Suprema 1000 XP, valores na config), somando o XP que o mob vale. Um clique bebe uma na hora (sem tempo de beber), Shift + clique bebe a pilha toda. Dá para guardar, vender na Loja (1/5 do valor) e comprar na Loja, mais caro (1 Dracma por XP), e no futuro negociar no Mercado. Chaves de dungeon e Pedras do Destino nunca são vendidas na Loja. Mobs do mod e bosses valem bem mais que os vanilla. Quests e dungeons continuam dando XP direto. (Mudança pedida pelo usuário em 29/11/2026.)
-- **Pontos:** cada nível dá pontos para desbloquear técnicas ou subir atributos.
+- **Pontos:** cada nível dá pontos para subir atributos.
+- **Técnicas por nível (pedido do usuário, 29/11/2026):** as 5 técnicas de cada armadura são liberadas de graça ao chegar no nível: T1 no 1, T2 no 5, T3 no 10, T4 no 15, T5 no 25 (config). No menu, cada técnica bloqueada mostra o nível que falta. Quem tinha gastado pontos em técnicas recebe esses pontos de volta uma vez.
 - **Cosmo:** é o recurso gasto pelas técnicas. Regenera com o tempo, mais rápido parado ou com a Aura ativa.
 
 | Atributo | Efeito |
