@@ -75,8 +75,10 @@ public static final String DUNGEON_ID = "death_queen_island";
         boolean ruins = RuinsManager.DUNGEON_ID.equals(dungeonId);
         boolean houses = HousesManager.DUNGEON_ID.equals(dungeonId);
         // first line: which dungeon, then the names of the group
-        StringBuilder party = new StringBuilder(houses ? HousesManager.DUNGEON_ID : ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID).append('\n');
-        for (ServerPlayer p : partyAround(player, altar)) {
+        List<ServerPlayer> group = partyAround(player, altar);
+        // the Houses also say where the climb continues: "twelve_houses@1"
+        StringBuilder party = new StringBuilder(houses ? HousesManager.DUNGEON_ID + "@" + HousesManager.resumeHouse(group) : ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID).append('\n');
+        for (ServerPlayer p : group) {
             party.append(p.getGameProfile().getName()).append('\n');
         }
         int need = com.cosmocraft.core.CosmoConfig.DUNGEON_KEY_FRAGMENTS.get();
@@ -108,6 +110,9 @@ public static final String DUNGEON_ID = "death_queen_island";
 
     /** "Enter" in the altar screen: the altar must still be near, and the mode open for this player. */
     public static void enterFromAltar(ServerPlayer player, int mode) {
+        // modes 10+ = the same mode, but the 12 Houses climbed whole from Aries
+        boolean fullClimb = mode >= 10;
+        mode = mode % 10;
         var altars = player.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.DungeonAltarEntity.class, player.getBoundingBox().inflate(8), a -> !a.isExit());
         if (altars.isEmpty() || runOf(player) != null || RuinsManager.inRun(player) || HousesManager.inRun(player)) {
             return;
@@ -118,7 +123,7 @@ public static final String DUNGEON_ID = "death_queen_island";
             return;
         }
         if (HousesManager.DUNGEON_ID.equals(altar.dungeon())) {
-            HousesManager.tryEnter(player, partyAround(player, altar), DungeonDifficulty.of(mode));
+            HousesManager.tryEnter(player, partyAround(player, altar), DungeonDifficulty.of(mode), fullClimb);
         } else if (ruins) {
             RuinsManager.tryEnter(player, partyAround(player, altar), DungeonDifficulty.of(mode));
         } else {

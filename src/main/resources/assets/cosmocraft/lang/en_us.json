@@ -602,5 +602,11 @@
   "quest.cosmocraft.act3_houses.desc": "Evil took the Sanctuary. Climb the Houses of the Zodiac before the Fire Clock burns out. Craft the key in the N menu (Silver Core from the Ruins + 9 Star Fragments).",
   "quest.cosmocraft.act3_houses.0": "Clear the Houses of Aries, Taurus and Gemini",
   "message.cosmocraft.mu_repair": "Mu smiles: \"Your cloth was broken. Let me repair it.\" Your health and Cosmo were restored.",
-  "message.cosmocraft.house_exit_hint": "Too strong? The golden altar in the corner by the House entrance takes you back to train."
+  "message.cosmocraft.house_exit_hint": "Too strong? The golden altar in the corner by the House entrance takes you back to train.",
+  "message.cosmocraft.houses_resume": "You continue the climb from the %s. The Houses you already won are open.",
+  "message.cosmocraft.houses_full_climb": "Full climb from Aries: grade S possible and better chance to win Gold cloths!",
+  "message.cosmocraft.houses_full_climb_tip": "Want grade S? At the altar, choose \"Full climb\" and clear every House in one go.",
+  "screen.cosmocraft.altar.full_climb.off": "Continue: %s",
+  "screen.cosmocraft.altar.full_climb.on": "Full climb (Aries)",
+  "screen.cosmocraft.altar.full_climb.tip": "Click to switch. Continue starts at the first House you have not won yet. The full climb starts at Aries and is the only one that gives grade S and a better Gold cloth chance. Nightmare mode is always the full climb."
 }

@@ -58,6 +58,8 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     private boolean auraOn = false;
     /** Seventh Sense awakened (after defeating the first Gold Saint). */
     private boolean seventhSense = false;
+    /** 12 Houses: how many Houses in a row this player has cleared (the climb continues from the next one). */
+    private int housesProgress = 0;
     /** Last Athena statue activated or used: where the player comes back after dying (without a bed). */
     private String lastStatue = "";
 
@@ -269,6 +271,15 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         markChanged();
     }
 
+    public int housesProgress() {
+        return housesProgress;
+    }
+
+    public void setHousesProgress(int houses) {
+        housesProgress = houses;
+        markChanged();
+    }
+
     public boolean auraOn() {
         return auraOn;
     }
@@ -418,6 +429,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         tag.putLong("flightUntil", flightUntil);
         tag.putBoolean("auraOn", auraOn);
         tag.putBoolean("seventhSense", seventhSense);
+        tag.putInt("housesProgress", housesProgress);
         tag.putString("lastStatue", lastStatue);
         tag.putLong("dracmas", dracmas);
         CompoundTag gearTag = new CompoundTag();
@@ -481,6 +493,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         flightUntil = tag.getLong("flightUntil");
         auraOn = tag.getBoolean("auraOn");
         seventhSense = tag.getBoolean("seventhSense");
+        housesProgress = tag.getInt("housesProgress");
         lastStatue = tag.getString("lastStatue");
         dracmas = tag.getLong("dracmas");
         CompoundTag gearTag = tag.getCompound("gear");

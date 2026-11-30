@@ -61,6 +61,8 @@ public final class HousesManager {
         DungeonDifficulty difficulty = DungeonDifficulty.NORMAL;
         /** House being climbed (0..2), 3 = all done. */
         int house = 0;
+        /** House where this run began (0 = full climb from Aries). */
+        int startHouse = 0;
         boolean fighting = false;
         int flamesOut = 0;
         long startTick, endTick = -1;
@@ -125,6 +127,19 @@ public final class HousesManager {
     // ---------------- entering ----------------
 
     public static void tryEnter(ServerPlayer player, List<ServerPlayer> party, DungeonDifficulty difficulty) {
+        tryEnter(player, party, difficulty, false);
+    }
+
+    /** The House where a group continues the climb: the first one not yet cleared by everyone (Aries after all are cleared). */
+    public static int resumeHouse(List<ServerPlayer> party) {
+        int house = 3;
+        for (ServerPlayer p : party) {
+            house = Math.min(house, PlayerProgress.data(p).housesProgress());
+        }
+        return house >= 3 ? 0 : Math.max(0, house);
+    }
+
+    public static void tryEnter(ServerPlayer player, List<ServerPlayer> party, DungeonDifficulty difficulty, boolean fullClimb) {
         if (!hasKey(player)) {
             player.displayClientMessage(Component.translatable("message.cosmocraft.houses_need_key").withStyle(ChatFormatting.RED), true);
             return;
@@ -136,16 +151,32 @@ public final class HousesManager {
         if (!player.isCreative()) {
             Economy.remove(player.getInventory(), ModRegistries.HOUSES_KEY.get(), 1);
         }
-        start(party, level, difficulty);
+        // Nightmare is always the whole climb
+        start(party, level, difficulty, fullClimb || difficulty == DungeonDifficulty.NIGHTMARE ? 0 : resumeHouse(party));
     }
 
     public static void start(List<ServerPlayer> party, ServerLevel level, DungeonDifficulty difficulty) {
+        start(party, level, difficulty, 0);
+    }
+
+    public static void start(List<ServerPlayer> party, ServerLevel level, DungeonDifficulty difficulty, int startHouse) {
         int id = WorldData.get(level.getServer()).nextDungeonInstance();
         BlockPos origin = new BlockPos(id * 2000, 60, 0);
         HousesBuilder.build(level, origin, level.random);
         Run run = new Run(id, origin);
         run.difficulty = difficulty;
         run.startTick = level.getGameTime();
+        if (startHouse > 0) {
+            // continue the climb: the Houses already won stay open, the clock is lit from the flame of this House
+            run.house = run.startHouse = startHouse;
+            run.flamesOut = startHouse;
+            run.startTick -= startHouse * CosmoConfig.HOUSES_FLAME_SECONDS.get() * 20L;
+            for (int i = 0; i < startHouse; i++) {
+                HousesBuilder.gate(level, origin, i, false);
+                HousesBuilder.setFlame(level, origin, i, false);
+            }
+            run.checkpoint = origin.offset(0, HousesBuilder.HOUSES[startHouse - 1].getY(), HousesBuilder.HOUSE_EXIT_Z[startHouse - 1] - 2);
+        }
         DungeonAltarEntity exit = ModRegistries.DUNGEON_ALTAR.get().create(level);
         if (exit != null) {
             BlockPos at = run.at(HousesBuilder.ENTRANCE).offset(3, -1, 2);
@@ -174,11 +205,16 @@ public final class HousesManager {
             DungeonManager.sendTo(p, run.checkpoint, level);
             p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_enter").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_hint", CosmoConfig.HOUSES_FLAME_SECONDS.get() / 60).withStyle(ChatFormatting.YELLOW));
+            if (startHouse > 0) {
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_resume", Component.translatable("house.cosmocraft." + CLOTHS[startHouse])).withStyle(ChatFormatting.AQUA));
+            } else {
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_full_climb").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
             VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(80).text("dungeon.cosmocraft.twelve_houses").sendTo(p);
             sendClock(p, run);
         }
         level.playSound(null, run.checkpoint, ModSounds.GOLD_FANFARE.get(), SoundSource.PLAYERS, 1.5f, 0.8f);
-        Cosmocraft.LOGGER.info("12 Houses run {} at {} with {} player(s), mode {}", id, origin, party.size(), difficulty);
+        Cosmocraft.LOGGER.info("12 Houses run {} at {} with {} player(s), mode {}, from House {}", id, origin, party.size(), difficulty, startHouse);
     }
 
     private static void sendClock(ServerPlayer p, Run run) {
@@ -323,7 +359,7 @@ public final class HousesManager {
         boss.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0, 0);
         boss.scale(health, (float) run.difficulty.bossDamage());
         boss.runId = run.id;
-        boss.clothChance = CosmoConfig.HOUSES_CLOTH_CHANCE.get().floatValue();
+        boss.clothChance = (float) (CosmoConfig.HOUSES_CLOTH_CHANCE.get() * (run.startHouse == 0 ? CosmoConfig.HOUSES_FULL_CLIMB_CLOTH.get() : 1));
         boss.setPersistenceRequired();
         level.addFreshEntity(boss);
         run.bosses.add(boss.getUUID());
@@ -408,6 +444,10 @@ public final class HousesManager {
         for (ServerPlayer p : players) {
             p.sendSystemMessage(Component.translatable(bonus ? "message.cosmocraft.house_cleared_bonus" : "message.cosmocraft.house_cleared",
                     Component.translatable("house.cosmocraft." + CLOTHS[house])).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            var progress = PlayerProgress.data(p);
+            if (progress.housesProgress() < house + 1) {
+                progress.setHousesProgress(house + 1);
+            }
             if (house == 0) {
                 SeventhSense.unlock(p);
                 // like in the anime, Mu repairs the cloths: full health and Cosmo
@@ -437,6 +477,10 @@ public final class HousesManager {
         long flameSeconds = CosmoConfig.HOUSES_FLAME_SECONDS.get();
         int g = seconds < flameSeconds * 2 && run.deaths == 0 ? 0 : seconds < flameSeconds * 3 && run.deaths <= 2 ? 1
                 : seconds < flameSeconds * 4 && run.deaths <= 4 ? 2 : run.deaths <= 8 ? 3 : 4;
+        if (run.startHouse > 0) {
+            // grade S is only for the whole climb from Aries
+            g = Math.max(g, 1);
+        }
         String grade = new String[] {"S", "A", "B", "C", "D"}[g];
         int dracmas = (int) Math.round(CosmoConfig.DUNGEON_GRADE_DRACMAS[g].get() * run.difficulty.reward() * CosmoConfig.HOUSES_REWARD.get());
         run.endTick = level.getGameTime();
@@ -449,6 +493,9 @@ public final class HousesManager {
             PlayerProgress.sync(p);
             p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_grade", grade, String.format("%d:%02d", seconds / 60, seconds % 60), run.deaths, dracmas)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            if (run.startHouse > 0) {
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_full_climb_tip").withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
             p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_more").withStyle(ChatFormatting.YELLOW));
             VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(80).text("dungeon.cosmocraft.grade." + grade.toLowerCase()).sendTo(p);
         }

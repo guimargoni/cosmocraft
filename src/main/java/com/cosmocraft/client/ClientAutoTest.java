@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("resume".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            resumeSteps();
+            return;
+        }
         if ("houses".equals(System.getProperty("cosmocraft.autotest.only"))) {
             housesSteps();
             return;
@@ -514,6 +518,43 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
 
     private static void housesLog(ServerPlayer p, String when) {
         Cosmocraft.LOGGER.info("[AutoTest] houses {}: {} seventh={}", when, com.cosmocraft.world.dungeon.HousesManager.debug(p), PlayerProgress.data(p).seventhSense());
+    }
+
+
+    /** 12 Houses, continuing the climb: a player who already won Aries starts at Taurus. */
+    private static void resumeSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerProgress.setLevel(p, 32, false);
+            PlayerProgress.data(p).setHousesProgress(1);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(600);
+            p.setHealth(600);
+        }));
+        add(5, () -> mc.setScreen(new com.cosmocraft.client.screen.AltarScreen(new Payloads.OpenAltar(0, true, "twelve_houses@1\nDev", 30, 38, 46))));
+        add(15, () -> shot("altar_resume"));
+        add(5, () -> mc.setScreen(null));
+        add(10, () -> server(p -> {
+            var party = java.util.List.of(p);
+            com.cosmocraft.world.dungeon.HousesManager.start(party, p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION),
+                    com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL, com.cosmocraft.world.dungeon.HousesManager.resumeHouse(party));
+        }));
+        add(60, () -> {
+            server(p -> housesLog(p, "resume start"));
+            server(p -> p.setYRot(180));
+            shot("resume_start");
+        });
+        add(5, () -> server(p -> housesGo(p, new net.minecraft.core.BlockPos(0, 21, -66), 180, 5)));
+        add(60, () -> {
+            server(p -> housesLog(p, "resume taurus"));
+            shot("resume_taurus");
+        });
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(30, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] resume after taurus: {} progress={}", com.cosmocraft.world.dungeon.HousesManager.debug(p), PlayerProgress.data(p).housesProgress())));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
     }
 
     /** The 12 Houses (4.11): stairway, Fire Clock, Mu, Aldebaran, labyrinth, the two Sagas, Seventh Sense. */

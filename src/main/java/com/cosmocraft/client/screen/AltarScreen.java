@@ -20,17 +20,29 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class AltarScreen extends Screen {
     private static final int W = 340, H = 196;
     private static final String[] MODES = {"normal", "hard", "nightmare"};
+    private static final String[] HOUSES = {"aries", "taurus", "gemini"};
     private static final int[] COLORS = {0xFF7CFF9A, 0xFFFFC83D, 0xFFFF4A5A};
     private final Payloads.OpenAltar info;
     private final List<String> party = new ArrayList<>();
     private int left, top;
     private final String dungeon;
+    /** 12 Houses: House where the climb continues (0 = Aries), and whether this time it is the whole climb. */
+    private int resume = 0;
+    private boolean fullClimb = false;
 
     public AltarScreen(Payloads.OpenAltar info) {
-        super(Component.translatable("dungeon.cosmocraft." + info.party().split("\n")[0]));
+        super(Component.translatable("dungeon.cosmocraft." + info.party().split("\n")[0].split("@")[0]));
         this.info = info;
         String[] lines = info.party().split("\n");
-        this.dungeon = lines[0];
+        String[] head = lines[0].split("@");
+        this.dungeon = head[0];
+        if (head.length > 1) {
+            try {
+                resume = Integer.parseInt(head[1]);
+            } catch (NumberFormatException ignored) {
+                resume = 0;
+            }
+        }
         for (int i = 1; i < lines.length; i++) {
             if (!lines[i].isBlank()) {
                 party.add(lines[i]);
@@ -46,7 +58,7 @@ public class AltarScreen extends Screen {
             int mode = i;
             boolean open = i <= info.unlocked();
             Button b = Button.builder(Component.translatable("screen.cosmocraft.altar.enter"), btn -> {
-                PacketDistributor.sendToServer(new Payloads.EnterDungeon(mode));
+                PacketDistributor.sendToServer(new Payloads.EnterDungeon(mode + (fullClimb ? 10 : 0)));
                 onClose();
             }).bounds(left + W - 84, top + 46 + i * 34, 70, 20).build();
             b.active = open && info.hasKey();
@@ -57,6 +69,20 @@ public class AltarScreen extends Screen {
             }
             addRenderableWidget(b);
         }
+        if (resume > 0) {
+            // continue from the House where the climb stopped, or climb it whole for grade S and more Gold cloths
+            Button climb = Button.builder(climbLabel(), btn -> {
+                fullClimb = !fullClimb;
+                btn.setMessage(climbLabel());
+            }).bounds(left + W - 164, top + 144, 150, 18).build();
+            climb.setTooltip(Tooltip.create(Component.translatable("screen.cosmocraft.altar.full_climb.tip")));
+            addRenderableWidget(climb);
+        }
+    }
+
+    private Component climbLabel() {
+        return fullClimb ? Component.translatable("screen.cosmocraft.altar.full_climb.on")
+                : Component.translatable("screen.cosmocraft.altar.full_climb.off", Component.translatable("house.cosmocraft." + HOUSES[Math.min(resume, 2)]));
     }
 
     @Override

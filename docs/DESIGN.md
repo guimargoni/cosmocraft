@@ -89,6 +89,7 @@ O jogador é um novo Cavaleiro que vive os grandes arcos do anime ao lado dos pr
 
 - **Ritmo:** o primeiro ato inteiro cabe em cerca de 30 minutos. Os atos seguintes duram de 1 a 3 horas cada, com o grind de nível acontecendo no caminho.
 - **Relógio de Fogo (ato 3):** 12 chamas no céu marcam o tempo. Terminar antes da última apagar dá um baú bônus; atrasar não reprova o jogador. É o momento mais memorável da campanha.
+- **Continuar a subida (pedido do usuário, 30/11/2026):** o jogo lembra a última Casa vencida por cada jogador. Ao entrar de novo, a subida continua na primeira Casa ainda não vencida (num grupo, na do jogador mais atrasado), com as Casas anteriores abertas e o Relógio aceso a partir da chama daquela Casa. No altar dá para escolher a **subida completa** desde Áries: só ela dá nota S e 1,5× a chance de armadura de Ouro. O modo Pesadelo é sempre subida completa. Depois de vencer todas as Casas liberadas, a próxima entrada recomeça em Áries.
 - **Multiplayer:** a campanha é individual, mas o grupo pode fazer os bosses de ato juntos. Cada um recebe o progresso.
 - **Diálogos:** caixas de texto com retrato do NPC e escolhas simples de resposta. Sem cutscenes longas: no máximo uma câmera de apresentação do boss.
 - **Quests secundárias** espalhadas pelas vilas, com recompensa em XP, itens de Cosmo e Fragmentos.
