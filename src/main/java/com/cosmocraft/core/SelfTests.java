@@ -467,12 +467,15 @@ public final class SelfTests {
 
     /** A typical player at the recommended level of the Island (Normal): Pegasus, T1-T3, points spread like a real player. */
     private static FakePlayer balancePlayer(GameTestHelper helper, String name) {
+        return balancePlayer(helper, name, com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL.recommendedLevel());
+    }
+
+    private static FakePlayer balancePlayer(GameTestHelper helper, String name, int level) {
         FakePlayer fp = player(helper, name);
         PlayerData data = PlayerProgress.data(fp);
         data.reset();
         data.resetUnlocks(CosmoArmors.PEGASUS.id());
         ArmorManager.switchArmor(fp, CosmoArmors.PEGASUS, true);
-        int level = com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL.recommendedLevel();
         PlayerProgress.setLevel(fp, level, false);
         int points = data.points();
         data.setAttribute(com.cosmocraft.player.CosmoAttribute.COSMO_DAMAGE, points * 4 / 10);
@@ -577,5 +580,51 @@ public final class SelfTests {
         helper.assertTrue(data.cosmo() == after, "burst ignored its cooldown");
         zombie.discard();
         helper.succeed();
+    }
+
+    /** Balance: time for a typical player at the recommended level of the Silver Ruins to kill Misty (Normal, solo). */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1400)
+    public static void balanceRuinsBossKill(GameTestHelper helper) {
+        FakePlayer fp = balancePlayer(helper, "cosmo_balance_ruins", CosmoConfig.RUINS_RECOMMENDED_LEVEL[0].get());
+        PlayerData data = PlayerProgress.data(fp);
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+        var boss = ModRegistries.SILVER_SAINT_LIZARD.get().create(helper.getLevel());
+        com.cosmocraft.entity.MobLevels.mark(boss, 1);
+        boss.moveTo(at.x, at.y, at.z + 4, 180, 0);
+        boss.scale(1, com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL.bossHealth(), 1f);
+        boss.setNoAi(true);
+        helper.getLevel().addFreshEntity(boss);
+        float max = boss.getMaxHealth();
+        long[] killedAt = {-1};
+        float regen = PlayerProgress.cosmoRegenPerSecond(data);
+        for (int t = 1; t <= 1200; t++) {
+            int tick = t;
+            helper.runAfterDelay(t, () -> {
+                if (killedAt[0] >= 0) {
+                    return;
+                }
+                if (!boss.isAlive()) {
+                    killedAt[0] = tick;
+                    return;
+                }
+                fp.moveTo(at.x, at.y, at.z, 0, 0);
+                boss.moveTo(at.x, at.y, at.z + 4, 180, 0);
+                if (tick % 20 == 0) {
+                    data.setCosmo(Math.min(PlayerProgress.maxCosmo(data), data.cosmo() + regen));
+                }
+                for (int slot = 0; slot < 5; slot++) {
+                    TechniqueManager.tryUse(fp, slot);
+                }
+            });
+        }
+        helper.runAfterDelay(1210, () -> {
+            float dealt = boss.isAlive() ? max - boss.getHealth() : max;
+            double seconds = killedAt[0] >= 0 ? killedAt[0] / 20.0 : 60.0 * max / Math.max(1, dealt);
+            Cosmocraft.LOGGER.info("[Balance] Ruins boss Normal solo: player lv {} dealt {} of {} -> time to kill {}s",
+                    data.level(), String.format("%.0f", dealt), String.format("%.0f", max), String.format("%.0f", seconds));
+            boss.discard();
+            helper.assertTrue(seconds >= 30 && seconds <= 180, "time to kill out of range: " + seconds + "s");
+            helper.succeed();
+        });
     }
 }

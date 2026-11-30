@@ -536,6 +536,28 @@ public class GenAssets {
         set(feather, 13, 1, 0xCFF4FF);
         save(feather, "item/celestial_feather");
 
+        // Silver Ruins key: polished silver with a pale blue gem
+        BufferedImage skey = img16();
+        for (int x = 2; x <= 7; x++) {
+            for (int y = 2; y <= 7; y++) {
+                if (x == 2 || x == 7 || y == 2 || y == 7) {
+                    set(skey, x, y, (x + y) % 3 == 0 ? 0xFFFFFF : 0xC8D0DC);
+                }
+            }
+        }
+        set(skey, 4, 4, 0x9FD8FF);
+        set(skey, 5, 5, 0xCFF4FF);
+        set(skey, 4, 5, 0x5FA8E0);
+        set(skey, 5, 4, 0x5FA8E0);
+        for (int i = 0; i < 7; i++) {
+            set(skey, 8 + i, 8 + i, 0xE6EAF0);
+            set(skey, 7 + i, 8 + i, 0x8A94A4);
+        }
+        set(skey, 12, 14, 0xE6EAF0);
+        set(skey, 13, 11, 0xE6EAF0);
+        set(skey, 10, 13, 0xE6EAF0);
+        save(skey, "item/silver_ruins_key");
+
         // Cosmo essence: golden flask with glowing content
         BufferedImage essence = img16();
         for (int x = 4; x <= 11; x++) {

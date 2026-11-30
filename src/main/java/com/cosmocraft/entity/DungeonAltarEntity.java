@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
  */
 public class DungeonAltarEntity extends NpcBase {
     private static final EntityDataAccessor<Boolean> EXIT = SynchedEntityData.defineId(DungeonAltarEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> DUNGEON = SynchedEntityData.defineId(DungeonAltarEntity.class, EntityDataSerializers.STRING);
 
     public DungeonAltarEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -30,6 +31,15 @@ public class DungeonAltarEntity extends NpcBase {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(EXIT, false);
+        builder.define(DUNGEON, DungeonManager.DUNGEON_ID);
+    }
+
+    public String dungeon() {
+        return entityData.get(DUNGEON);
+    }
+
+    public void setDungeon(String id) {
+        entityData.set(DUNGEON, id);
     }
 
     public boolean isExit() {
@@ -52,6 +62,8 @@ public class DungeonAltarEntity extends NpcBase {
             if (isExit()) {
                 if (DungeonManager.runOf(serverPlayer) != null) {
                     DungeonManager.leave(serverPlayer);
+                } else if (com.cosmocraft.world.dungeon.RuinsManager.inRun(serverPlayer)) {
+                    com.cosmocraft.world.dungeon.RuinsManager.leave(serverPlayer);
                 }
             } else {
                 DungeonManager.openAltar(serverPlayer, this);
@@ -64,12 +76,16 @@ public class DungeonAltarEntity extends NpcBase {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putBoolean("Exit", isExit());
+        tag.putString("Dungeon", dungeon());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setExit(tag.getBoolean("Exit"));
+        if (tag.contains("Dungeon")) {
+            setDungeon(tag.getString("Dungeon"));
+        }
     }
 
     @Override

@@ -90,7 +90,7 @@ public final class EconomyItems {
         @Override
         public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
             ItemStack stack = player.getItemInHand(hand);
-            if (player instanceof ServerPlayer sp && com.cosmocraft.world.dungeon.DungeonManager.useTreasureKey(sp)) {
+            if (player instanceof ServerPlayer sp && (com.cosmocraft.world.dungeon.DungeonManager.useTreasureKey(sp) || com.cosmocraft.world.dungeon.RuinsManager.useTreasureKey(sp))) {
                 stack.shrink(1);
                 return InteractionResultHolder.consume(stack);
             }

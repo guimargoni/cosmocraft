@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("ruins".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            ruinsSteps();
+            return;
+        }
         if ("start".equals(System.getProperty("cosmocraft.autotest.only"))) {
             startSteps();
             return;
@@ -474,6 +478,110 @@ private static void look(ServerPlayer p, String anchor, double dx, double dy, do
         add(5, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] start: quest {} stage {} pos {} camp {} tick {}", PlayerProgress.data(p).quests.active(), PlayerProgress.data(p).quests.stage("training_hunt"), p.blockPosition(), com.cosmocraft.world.WorldData.get(p.server).anchor("bandit_camp"), p.tickCount)));
         add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.RenegadeSoldier.class)));
         add(40, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] start: after the bandits stage {}", PlayerProgress.data(p).quests.stage("training_hunt"))));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+private static void ruinsGo(ServerPlayer p, net.minecraft.core.BlockPos rel, float yaw, float pitch) {
+        var o = com.cosmocraft.world.dungeon.RuinsManager.debugOrigin(p);
+        if (o != null) {
+            var at = o.offset(rel);
+            p.teleportTo(p.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, pitch);
+        }
+    }
+
+    private static void ruinsLog(ServerPlayer p, String when) {
+        Cosmocraft.LOGGER.info("[AutoTest] ruins {}: {}", when, com.cosmocraft.world.dungeon.RuinsManager.debugStage(p));
+    }
+
+    /** Silver Ruins (4.8): puzzle, bridge, ambush, boss with barrier and crystals, treasure. */
+    private static void ruinsSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerProgress.setLevel(p, 30, false);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
+            p.setHealth(400);
+            com.cosmocraft.world.dungeon.RuinsManager.start(java.util.List.of(p), p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION),
+                    com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL);
+        }));
+        add(80, () -> shot("ruins_entrance"));
+        add(5, () -> server(p -> ruinsGo(p, new net.minecraft.core.BlockPos(0, 1, 16), 180, 25)));
+        add(60, () -> shot("ruins_hall"));
+        add(5, () -> server(p -> {
+            var pillars = com.cosmocraft.world.dungeon.RuinsManager.debugPillars(p);
+            // a wrong one first, then the right order
+            if (p.serverLevel().getEntity(pillars.get(2)) instanceof com.cosmocraft.entity.RuinsPiece wrong) {
+                com.cosmocraft.world.dungeon.RuinsManager.onPillar(p, wrong);
+            }
+            ruinsLog(p, "after wrong pillar");
+            for (int i = 0; i < 3; i++) {
+                if (p.serverLevel().getEntity(pillars.get(i)) instanceof com.cosmocraft.entity.RuinsPiece piece) {
+                    com.cosmocraft.world.dungeon.RuinsManager.onPillar(p, piece);
+                }
+            }
+        }));
+        add(30, () -> shot("ruins_pillars_lit"));
+        add(5, () -> server(p -> {
+            var pillars = com.cosmocraft.world.dungeon.RuinsManager.debugPillars(p);
+            for (int i = 3; i < pillars.size(); i++) {
+                if (p.serverLevel().getEntity(pillars.get(i)) instanceof com.cosmocraft.entity.RuinsPiece piece) {
+                    com.cosmocraft.world.dungeon.RuinsManager.onPillar(p, piece);
+                }
+            }
+            ruinsLog(p, "after puzzle");
+            ruinsGo(p, new net.minecraft.core.BlockPos(0, 1, -5), 180, 30);
+        }));
+        add(40, () -> shot("ruins_bridge"));
+        add(5, () -> server(p -> ruinsGo(p, new net.minecraft.core.BlockPos(-3, 1, -6), 180, 40)));
+        add(30, () -> shot("ruins_crumble"));
+        add(5, () -> server(p -> ruinsGo(p, new net.minecraft.core.BlockPos(0, 1, -44), 180, 10)));
+        add(20, () -> server(p -> ruinsLog(p, "after bridge")));
+        add(5, () -> server(p -> ruinsGo(p, new net.minecraft.core.BlockPos(0, 1, -46), 180, 10)));
+        add(40, () -> shot("ruins_ambush"));
+        add(5, () -> server(p -> {
+            ruinsLog(p, "ambush");
+            act1KillAll(p, net.minecraft.world.entity.monster.Monster.class);
+        }));
+        add(30, () -> server(p -> {
+            ruinsLog(p, "after ambush");
+            ruinsGo(p, new net.minecraft.core.BlockPos(0, 1, -70), 180, 10);
+        }));
+        add(60, () -> shot("ruins_boss"));
+        add(5, () -> server(p -> {
+            var id = com.cosmocraft.world.dungeon.RuinsManager.debugBoss(p);
+            if (id != null && p.serverLevel().getEntity(id) instanceof net.minecraft.world.entity.LivingEntity boss) {
+                boss.setHealth(boss.getMaxHealth() * 0.6f);
+            }
+        }));
+        add(40, () -> {
+            server(p -> ruinsLog(p, "barrier"));
+            shot("ruins_barrier");
+        });
+        add(5, () -> server(p -> {
+            for (var id : java.util.List.copyOf(com.cosmocraft.world.dungeon.RuinsManager.debugCrystals(p))) {
+                var e = p.serverLevel().getEntity(id);
+                for (int i = 0; i < 3 && e != null; i++) {
+                    e.invulnerableTime = 0;
+                    e.hurt(p.damageSources().playerAttack(p), 5);
+                }
+            }
+            ruinsLog(p, "crystals broken");
+        }));
+        add(30, () -> shot("ruins_stunned"));
+        add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.SilverSaintBoss.class)));
+        add(30, () -> server(p -> {
+            ruinsLog(p, "after boss");
+            ruinsGo(p, new net.minecraft.core.BlockPos(0, 1, -91), 180, 5);
+        }));
+        add(40, () -> shot("ruins_door"));
+        add(5, () -> server(p -> com.cosmocraft.world.dungeon.RuinsManager.useTreasureKey(p)));
+        add(40, () -> {
+            server(p -> ruinsLog(p, "end"));
+            shot("ruins_treasure");
+        });
         add(20, () -> {
             Cosmocraft.LOGGER.info("[AutoTest] done");
             mc.stop();

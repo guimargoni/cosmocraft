@@ -68,19 +68,26 @@ public static final String DUNGEON_ID = "death_queen_island";
 
     /** Right-click on the altar: shows the modes, the recommended levels, the group and the key. */
     public static void openAltar(ServerPlayer player, Entity altar) {
-        if (runOf(player) != null) {
+        if (runOf(player) != null || RuinsManager.inRun(player)) {
             return;
         }
-        StringBuilder party = new StringBuilder();
+        boolean ruins = altar instanceof com.cosmocraft.entity.DungeonAltarEntity a && RuinsManager.DUNGEON_ID.equals(a.dungeon());
+        // first line: which dungeon, then the names of the group
+        StringBuilder party = new StringBuilder(ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID).append('\n');
         for (ServerPlayer p : partyAround(player, altar)) {
             party.append(p.getGameProfile().getName()).append('\n');
         }
         int need = com.cosmocraft.core.CosmoConfig.DUNGEON_KEY_FRAGMENTS.get();
         boolean hasKey = player.isCreative() || Economy.count(player.getInventory(), ModRegistries.DEATH_QUEEN_KEY.get()) > 0
                 || Economy.count(player.getInventory(), ModRegistries.STAR_FRAGMENT.get()) >= need;
-        int unlocked = PlayerProgress.data(player).dungeonModeUnlocked(DUNGEON_ID);
+        if (ruins) {
+            hasKey = RuinsManager.hasKey(player);
+        }
+        int unlocked = PlayerProgress.data(player).dungeonModeUnlocked(ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID);
+        var rec = com.cosmocraft.core.CosmoConfig.RUINS_RECOMMENDED_LEVEL;
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new com.cosmocraft.network.Payloads.OpenAltar(unlocked, hasKey, party.toString(),
-                DungeonDifficulty.NORMAL.recommendedLevel(), DungeonDifficulty.HARD.recommendedLevel(), DungeonDifficulty.NIGHTMARE.recommendedLevel()));
+                ruins ? rec[0].get() : DungeonDifficulty.NORMAL.recommendedLevel(), ruins ? rec[1].get() : DungeonDifficulty.HARD.recommendedLevel(),
+                ruins ? rec[2].get() : DungeonDifficulty.NIGHTMARE.recommendedLevel()));
     }
 
     private static List<ServerPlayer> partyAround(ServerPlayer player, Entity altar) {
@@ -97,13 +104,19 @@ public static final String DUNGEON_ID = "death_queen_island";
     /** "Enter" in the altar screen: the altar must still be near, and the mode open for this player. */
     public static void enterFromAltar(ServerPlayer player, int mode) {
         var altars = player.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.DungeonAltarEntity.class, player.getBoundingBox().inflate(8), a -> !a.isExit());
-        if (altars.isEmpty() || runOf(player) != null) {
+        if (altars.isEmpty() || runOf(player) != null || RuinsManager.inRun(player)) {
             return;
         }
-        if (mode > PlayerProgress.data(player).dungeonModeUnlocked(DUNGEON_ID) && !player.isCreative()) {
+        var altar = altars.get(0);
+        boolean ruins = RuinsManager.DUNGEON_ID.equals(altar.dungeon());
+        if (mode > PlayerProgress.data(player).dungeonModeUnlocked(ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID) && !player.isCreative()) {
             return;
         }
-        tryEnter(player, altars.get(0), DungeonDifficulty.of(mode));
+        if (ruins) {
+            RuinsManager.tryEnter(player, partyAround(player, altar), DungeonDifficulty.of(mode));
+        } else {
+            tryEnter(player, altar, DungeonDifficulty.of(mode));
+        }
     }
 
     /** The key (or 9 Star Fragments) opens the island for everyone around (up to 4). */
@@ -178,7 +191,7 @@ public static final String DUNGEON_ID = "death_queen_island";
     }
 
 /** A floating text (vanilla text display) that always faces the player. */
-    private static UUID label(ServerLevel level, BlockPos pos, Component text) {
+    public static UUID label(ServerLevel level, BlockPos pos, Component text) {
         var display = EntityType.TEXT_DISPLAY.create(level);
         if (display == null) {
             return null;
@@ -195,7 +208,7 @@ public static final String DUNGEON_ID = "death_queen_island";
         return display.getUUID();
     }
 
-    private static void sendTo(ServerPlayer player, BlockPos pos, ServerLevel level) {
+    public static void sendTo(ServerPlayer player, BlockPos pos, ServerLevel level) {
         player.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
         player.fallDistance = 0;
         VfxSender.of(VfxType.TELEPORT).pos(Vec3.atCenterOf(pos)).color(0xFFE8A0).send(level);
@@ -514,7 +527,7 @@ public static final String DUNGEON_ID = "death_queen_island";
         return true;
     }
 
-    private static void placeChest(ServerLevel level, BlockPos pos, int luck) {
+    public static void placeChest(ServerLevel level, BlockPos pos, int luck) {
         level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), 3);
         if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
             var r = level.random;
@@ -581,7 +594,7 @@ public static final String DUNGEON_ID = "death_queen_island";
         sendHome(player, back);
     }
 
-    private static void sendHome(ServerPlayer player, GlobalPos back) {
+    public static void sendHome(ServerPlayer player, GlobalPos back) {
         MinecraftServer server = player.server;
         ServerLevel target = back != null ? server.getLevel(back.dimension()) : server.overworld();
         BlockPos pos = back != null ? back.pos() : server.overworld().getSharedSpawnPos();

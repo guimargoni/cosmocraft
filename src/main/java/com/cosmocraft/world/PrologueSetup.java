@@ -75,6 +75,29 @@ public final class PrologueSetup {
         Cosmocraft.LOGGER.info("Dungeon altar placed at {}", pos);
     }
 
+    /** The altar of the Silver Ruins, on the other side of the Sanctuary statue (task 4.8). */
+    public static void ensureRuinsAltar(MinecraftServer server) {
+        WorldData data = WorldData.get(server);
+        WorldData.Statue sanctuary = data.statue(SANCTUARY);
+        if (data.flag("ruins_altar") || sanctuary == null) {
+            return;
+        }
+        ServerLevel level = server.getLevel(sanctuary.pos().dimension());
+        if (level == null) {
+            return;
+        }
+        BlockPos pos = ground(level, sanctuary.pos().pos().offset(-6, 0, -4));
+        com.cosmocraft.entity.DungeonAltarEntity altar = ModRegistries.DUNGEON_ALTAR.get().create(level);
+        if (altar == null) {
+            return;
+        }
+        altar.setDungeon(com.cosmocraft.world.dungeon.RuinsManager.DUNGEON_ID);
+        altar.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(altar);
+        data.putAnchor("ruins_altar", GlobalPos.of(level.dimension(), pos));
+        data.setFlag("ruins_altar");
+    }
+
     /** Top of the ground at a column (generates the chunk if needed). */
     private static BlockPos ground(ServerLevel level, BlockPos pos) {
         level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);

@@ -69,7 +69,10 @@ public final class ModNetwork {
             }
         }));
         r.playToServer(Payloads.DungeonGiveUp.TYPE, Payloads.DungeonGiveUp.CODEC,
-                (p, c) -> server(c, com.cosmocraft.world.dungeon.DungeonManager::giveUp));
+                (p, c) -> server(c, player -> {
+                    com.cosmocraft.world.dungeon.DungeonManager.giveUp(player);
+                    com.cosmocraft.world.dungeon.RuinsManager.giveUp(player);
+                }));
         r.playToServer(Payloads.TrackQuest.TYPE, Payloads.TrackQuest.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.quest.QuestManager.track(player, p.questId())));
     }

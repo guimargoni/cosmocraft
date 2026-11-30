@@ -50,6 +50,7 @@ public final class CommonEvents {
     static void onServerTick(ServerTickEvent.Post event) {
         ServerScheduler.tick();
         com.cosmocraft.world.dungeon.DungeonManager.tick(event.getServer());
+        com.cosmocraft.world.dungeon.RuinsManager.tick(event.getServer());
     }
 
     @SubscribeEvent
@@ -93,6 +94,7 @@ public final class CommonEvents {
             ServerScheduler.later(40, () -> com.cosmocraft.quest.QuestManager.start(player, com.cosmocraft.quest.Quests.ACT1_JOURNEY));
         }
         com.cosmocraft.world.PrologueSetup.ensureAltar(player.server);
+        com.cosmocraft.world.PrologueSetup.ensureRuinsAltar(player.server);
         com.cosmocraft.world.PrologueBuilder.ensure(player.server);
         com.cosmocraft.world.PrologueBuilder.fixGuide(player.server);
         com.cosmocraft.world.act1.Act1.repair(player.server, com.cosmocraft.world.WorldData.get(player.server));
@@ -160,7 +162,8 @@ public final class CommonEvents {
             player.setHealth(player.getMaxHealth());
             PlayerProgress.sync(player);
             com.cosmocraft.world.dungeon.DungeonManager.onRespawn(player);
-            if (com.cosmocraft.world.dungeon.DungeonManager.runOf(player) == null && !event.isEndConquered()) {
+            com.cosmocraft.world.dungeon.RuinsManager.onRespawn(player);
+            if (com.cosmocraft.world.dungeon.DungeonManager.runOf(player) == null && !com.cosmocraft.world.dungeon.RuinsManager.inRun(player) && !event.isEndConquered()) {
                 com.cosmocraft.world.FastTravel.respawnAtStatue(player);
             }
         }
@@ -179,6 +182,7 @@ public final class CommonEvents {
         TechniqueManager.clear(event.getEntity().getUUID());
         if (event.getEntity() instanceof ServerPlayer player) {
             com.cosmocraft.world.dungeon.DungeonManager.onLogout(player);
+            com.cosmocraft.world.dungeon.RuinsManager.onLogout(player);
             com.cosmocraft.world.act1.Act1.onLogout(player);
         }
     }
@@ -213,6 +217,7 @@ public final class CommonEvents {
         }
         if (dead instanceof ServerPlayer player) {
             com.cosmocraft.world.dungeon.DungeonManager.onPlayerDeath(player);
+            com.cosmocraft.world.dungeon.RuinsManager.onPlayerDeath(player);
         }
         if (event.getSource().getEntity() instanceof ServerPlayer killer && !(dead instanceof Player) && killer != dead) {
             com.cosmocraft.quest.QuestManager.onKill(killer, dead);

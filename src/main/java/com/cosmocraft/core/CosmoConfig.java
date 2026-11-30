@@ -113,6 +113,9 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue[] DUNGEON_DESTINY_CHANCE = new ModConfigSpec.DoubleValue[3];
     public static final ModConfigSpec.IntValue[] DUNGEON_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.IntValue BLESSING_DEATHS;
+    public static final ModConfigSpec.IntValue RUINS_LEVEL;
+    public static final ModConfigSpec.IntValue[] RUINS_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
+    public static final ModConfigSpec.DoubleValue RUINS_REWARD;
     public static final ModConfigSpec.DoubleValue SAFE_FALL_EXTRA;
     public static final ModConfigSpec.IntValue AURA_LEVEL, BURST_LEVEL, BURST_COOLDOWN;
     public static final ModConfigSpec.DoubleValue AURA_DRAIN, AURA_ARMOR, AURA_HEAL, BURST_COST, BURST_RADIUS, BURST_DAMAGE, BURST_ALLY_COSMO;
@@ -282,6 +285,13 @@ public final class CosmoConfig {
             DUNGEON_RECOMMENDED_LEVEL[i] = B.comment("Recommended level shown at the altar").defineInRange("recommendedLevel", recommended[i], 1, 1000);
             B.pop();
         }
+        RUINS_LEVEL = B.comment("Level of the monsters of the Silver Ruins (Normal)").defineInRange("ruinsLevel", 18, 1, 1000);
+        int[] ruinsRec = {22, 32, 42};
+        String[] ruinsModes = {"Normal", "Hard", "Nightmare"};
+        for (int i = 0; i < 3; i++) {
+            RUINS_RECOMMENDED_LEVEL[i] = B.comment("Recommended level of the Silver Ruins, " + ruinsModes[i]).defineInRange("ruinsRecommended" + ruinsModes[i], ruinsRec[i], 1, 1000);
+        }
+        RUINS_REWARD = B.comment("Reward multiplier of the Silver Ruins over the Island").defineInRange("ruinsReward", 1.8, 0, 100);
         BLESSING_DEATHS = B.comment("Deaths against a boss in one run before the Blessing of Athena (0 = never)").defineInRange("blessingDeaths", 3, 0, 100);
         BLESSING_BONUS = B.comment("Blessing of Athena: more damage dealt and less damage taken against the dungeon (0.10 = 10%)").defineInRange("blessingBonus", 0.10, 0, 1);
         String[] gradeNames = {"S", "A", "B"};

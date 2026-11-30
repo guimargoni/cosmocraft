@@ -65,6 +65,10 @@ public class CelestialFeatherItem extends Item {
             return;
         }
         long now = player.serverLevel().getGameTime();
+        if (now < until && player.level().dimension().equals(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION)) {
+            until = now; // the feather does not work inside dungeons
+            player.displayClientMessage(Component.translatable("message.cosmocraft.feather_dungeon").withStyle(ChatFormatting.RED), true);
+        }
         if (now < until) {
             if (!player.getAbilities().mayfly) {
                 // after a respawn or a dimension change the ability is reset: give it back

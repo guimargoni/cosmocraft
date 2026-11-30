@@ -80,6 +80,10 @@ public final class QuestManager {
         }
     }
 
+    public static void onDungeonClear(ServerPlayer player, String dungeon) {
+        progress(player, Type.DUNGEON, dungeon, 1);
+    }
+
     public static void onArenaWin(ServerPlayer player) {
         progress(player, Type.ARENA, "", 1);
     }
