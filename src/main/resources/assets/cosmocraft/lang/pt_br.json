@@ -563,8 +563,8 @@
   "house.cosmocraft.gemini": "Casa de Gêmeos",
   "entity.cosmocraft.gold_aries": "Mu de Áries, Cavaleiro de Ouro",
   "entity.cosmocraft.gold_taurus": "Aldebaran de Touro, Cavaleiro de Ouro",
-  "entity.cosmocraft.gold_gemini": "Saga de Gêmeos, Cavaleiro de Ouro",
-  "entity.cosmocraft.gold_gemini_dark": "Saga Sombrio de Gêmeos",
+  "entity.cosmocraft.gold_gemini": "Ilusão de Saga de Gêmeos",
+  "entity.cosmocraft.gold_gemini_dark": "Ilusão Sombria de Saga",
   "item.cosmocraft.silver_core": "Núcleo de Prata",
   "item.cosmocraft.silver_core.tooltip": "Coração das Ruínas de Prata. Abre o caminho para as 12 Casas.",
   "item.cosmocraft.twelve_houses_key": "Chave das 12 Casas",
@@ -577,7 +577,7 @@
   "message.cosmocraft.house_cleared_bonus": "%s vencida antes da chama apagar! Um baú extra apareceu no templo.",
   "message.cosmocraft.house_tip.aries": "Mu ergue a Parede de Cristal: golpes de frente voltam contra você. Ataque pelos lados ou por trás.",
   "message.cosmocraft.house_tip.taurus": "Aldebaran bloqueia de frente com os braços cruzados. Depois de cada Grande Chifre ele fica aberto: ataque nessa hora!",
-  "message.cosmocraft.house_tip.gemini": "Dois Sagas! Ao derrotar um, você tem poucos segundos para derrotar o outro, ou o primeiro volta.",
+  "message.cosmocraft.house_tip.gemini": "A Casa de Gêmeos é uma ilusão! Duas imagens de Saga: ao derrotar uma, derrote a outra em poucos segundos, ou a primeira volta.",
   "message.cosmocraft.houses_more": "As outras 9 Casas chegam numa próxima atualização.",
   "message.cosmocraft.mu_wall": "Parede de Cristal! Não ataque de frente!",
   "message.cosmocraft.aldebaran_horn": "Grande Chifre! Saia da frente dele!",
@@ -600,5 +600,6 @@
   "screen.cosmocraft.altar.key_missing.twelve_houses": "✘ Falta a Chave das 12 Casas (Núcleo de Prata + 9 Fragmentos de Estrela)",
   "quest.cosmocraft.act3_houses": "As 12 Casas",
   "quest.cosmocraft.act3_houses.desc": "O Santuário foi tomado pelo mal. Suba as Casas do Zodíaco antes que o Relógio de Fogo se apague. Crie a chave no menu N (Núcleo de Prata das Ruínas + 9 Fragmentos de Estrela).",
-  "quest.cosmocraft.act3_houses.0": "Vença as Casas de Áries, Touro e Gêmeos"
+  "quest.cosmocraft.act3_houses.0": "Vença as Casas de Áries, Touro e Gêmeos",
+  "message.cosmocraft.mu_repair": "Mu sorri: \"Sua armadura estava quebrada. Deixe-me consertá-la.\" Sua vida e seu Cosmo foram restaurados."
 }

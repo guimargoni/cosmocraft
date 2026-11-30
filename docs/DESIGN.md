@@ -311,6 +311,26 @@ Esta seção manda sobre as anteriores quando houver conflito (ela substitui a t
 | Sorento | Notas da flauta invertem os controles; dá para cortá-las no ar |
 | Minos | A Marionete Cósmica controla o movimento do jogador |
 
+**As 12 Casas na ordem do anime (pedido do usuário, 30/11/2026).** A subida segue exatamente a ordem da série, e a chama i do Relógio de Fogo é a da Casa i. Quando a Casa no anime não tem luta de verdade, o jogo segue o espírito do episódio:
+
+| # | Casa | Guardião | O que acontece (fiel ao anime) | Mecânica no jogo |
+| --- | --- | --- | --- | --- |
+| 1 | Áries | Mu | Mu deixa passar e conserta as armaduras | Teste de força de Mu (feito): Parede de Cristal, teleporte. Ao vencer, todos recuperam vida e Cosmo ("ele conserta a armadura") |
+| 2 | Touro | Aldebaran | Seiya quebra o chifre do elmo | Feito: guarda de frente, Grande Chifre anunciado, chifre quebra na 3ª abertura |
+| 3 | Gêmeos | (ilusão) | A Casa é um labirinto de ilusões criado por alguém de longe | Feito: labirinto de vidro e os dois Sagas de ilusão. O Saga verdadeiro é o Grande Mestre no topo |
+| 4 | Câncer | Máscara da Morte | Ondas do Inferno mandam o oponente à colina do Yomotsu | Ser puxado para uma arena de almas (outra plataforma) e voltar subindo; rostos nas paredes |
+| 5 | Leão | Aiolia | Aiolia controlado pelo Punho Diabólico do Mestre | Relâmpagos de Plasma em leque; quebrar o controle mental (marca na testa) para terminar |
+| 6 | Virgem | Shaka | Tira os sentidos um a um; Tesouro do Céu | Cada fase tira um sentido: tela escura, som desligado, HUD escondido |
+| 7 | Libra | (vazia) | Hyoga preso no esquife de gelo; a armadura de Libra dá as armas | Puzzle: derreter o esquife de gelo com Cosmo; recompensa temporária de armas de Libra |
+| 8 | Escorpião | Milo | Agulha Escarlate, 14 picadas + Antares | Marcas acumulam; na 15ª vem a Antares, a menos que o jogador limpe as marcas |
+| 9 | Sagitário | (vazia) | Armadilhas e a mensagem de Aiolos na parede | Corredor de armadilhas e flechas; a mensagem de Aiolos aparece no fim |
+| 10 | Capricórnio | Shura | Excalibur corta tudo | Cortes de Excalibur atravessam a arena em linhas anunciadas |
+| 11 | Aquário | Camus | Execução Aurora, zero absoluto | Chão congela; quem fica parado vira gelo |
+| 12 | Peixes | Afrodite | Rosas Demoníacas, Piranhas e Sangrentas | Campo de rosas venenosas para destruir; caminho de rosas até a saída |
+| Topo | Salão do Grande Mestre | Saga | O Mestre era Saga de Gêmeos | Chefe final do MVP: Saga com Outra Dimensão e Explosão Galáctica; a estátua de Atena e o escudo no fim |
+
+Ajuste registrado para Áries e Gêmeos: Mu continua como teste de força (não é inimigo) e os dois Sagas de Gêmeos são ilusões; o Saga verdadeiro é o chefe final no Salão do Grande Mestre.
+
 **Arte:** retratos e ícones mostram a **constelação desenhada** (um Pégaso, um Cisne, um Dragão em estrelas), não o rosto dos personagens. Os nomes continuam.
 
 **Monetização (decisão):** mod gratuito; renda pelo programa de recompensas do CurseForge, pela monetização do Modrinth e por doações (Patreon/Ko-fi). Nada que dê vantagem de jogo é vendido por dinheiro real (regras de uso comercial do Minecraft). O usuário está ciente do risco de marca registrada.

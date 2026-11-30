@@ -563,8 +563,8 @@
   "house.cosmocraft.gemini": "House of Gemini",
   "entity.cosmocraft.gold_aries": "Mu of Aries, Gold Saint",
   "entity.cosmocraft.gold_taurus": "Aldebaran of Taurus, Gold Saint",
-  "entity.cosmocraft.gold_gemini": "Saga of Gemini, Gold Saint",
-  "entity.cosmocraft.gold_gemini_dark": "Dark Saga of Gemini",
+  "entity.cosmocraft.gold_gemini": "Illusion of Saga of Gemini",
+  "entity.cosmocraft.gold_gemini_dark": "Dark Illusion of Saga",
   "item.cosmocraft.silver_core": "Silver Core",
   "item.cosmocraft.silver_core.tooltip": "Heart of the Silver Ruins. Opens the road to the 12 Houses.",
   "item.cosmocraft.twelve_houses_key": "Key of the 12 Houses",
@@ -577,7 +577,7 @@
   "message.cosmocraft.house_cleared_bonus": "%s cleared before its flame went out! An extra chest appeared in the temple.",
   "message.cosmocraft.house_tip.aries": "Mu raises the Crystal Wall: hits from the front come back at you. Attack from the sides or behind.",
   "message.cosmocraft.house_tip.taurus": "Aldebaran blocks the front with crossed arms. After each Great Horn he is open: strike then!",
-  "message.cosmocraft.house_tip.gemini": "Two Sagas! When you defeat one, you have a few seconds to defeat the other, or the first comes back.",
+  "message.cosmocraft.house_tip.gemini": "The House of Gemini is an illusion! Two images of Saga: when you defeat one, defeat the other within seconds, or the first comes back.",
   "message.cosmocraft.houses_more": "The other 9 Houses come in a future update.",
   "message.cosmocraft.mu_wall": "Crystal Wall! Do not attack from the front!",
   "message.cosmocraft.aldebaran_horn": "Great Horn! Get out of his way!",
@@ -600,5 +600,6 @@
   "screen.cosmocraft.altar.key_missing.twelve_houses": "✘ Missing the Key of the 12 Houses (Silver Core + 9 Star Fragments)",
   "quest.cosmocraft.act3_houses": "The 12 Houses",
   "quest.cosmocraft.act3_houses.desc": "Evil took the Sanctuary. Climb the Houses of the Zodiac before the Fire Clock burns out. Craft the key in the N menu (Silver Core from the Ruins + 9 Star Fragments).",
-  "quest.cosmocraft.act3_houses.0": "Clear the Houses of Aries, Taurus and Gemini"
+  "quest.cosmocraft.act3_houses.0": "Clear the Houses of Aries, Taurus and Gemini",
+  "message.cosmocraft.mu_repair": "Mu smiles: \"Your cloth was broken. Let me repair it.\" Your health and Cosmo were restored."
 }

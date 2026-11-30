@@ -396,6 +396,13 @@ public final class HousesManager {
                     Component.translatable("house.cosmocraft." + CLOTHS[house])).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             if (house == 0) {
                 SeventhSense.unlock(p);
+                // like in the anime, Mu repairs the cloths: full health and Cosmo
+                p.setHealth(p.getMaxHealth());
+                var pd = PlayerProgress.data(p);
+                pd.setCosmo(PlayerProgress.maxCosmo(pd));
+                PlayerProgress.sync(p);
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.mu_repair").withStyle(ChatFormatting.LIGHT_PURPLE));
+                VfxSender.of(VfxType.REVIVE).entity(p).pos(p.position()).color(0xE6D2FF).duration(30).send(level);
             }
         }
         level.playSound(null, center, ModSounds.GOLD_FANFARE.get(), SoundSource.PLAYERS, 1.5f, 1.1f);
