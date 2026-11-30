@@ -345,16 +345,43 @@ public class GenCloths {
         m.chain(HEAD, false, 4.6, 29, -2, 30, new double[][] {{0, 3, 1}, {25, 3, 1}}, "horn");
         m.chain(HEAD, false, -4.6, 29, -2, 150, new double[][] {{0, 3, 1}, {-25, 3, 1}}, "horn");
         shoulders(m, 6, 3, 7, 25);
-        // no cape: the golden wings folded on the back, three rows of feathers each
-        for (int side = -1; side <= 1; side += 2) {
-            for (int k = 0; k < 3; k++) {
-                // each feather row opens up and out from the shoulder blade, then falls
-                double start = side > 0 ? 62 - k * 22 : 118 + k * 22;
-                double turn = side > 0 ? -1 : 1;
-                m.chain(BODY, false, side * 1.5, 21.5 - k, 3.0 + k * 0.5, start, new double[][] {{0, 5, 2}, {turn * 12, 5, 2}, {turn * 15, 5 - k, 2}, {turn * 18, 3, 1}}, "wing");
+        // no cape: the golden wings of Sagittarius, a bird wing on each side of the back
+        wing(m, 1);
+        wing(m, -1);
+        return m;
+    }
+
+    /**
+     * A golden bird wing on the back: a leading edge rising up and out from the shoulder blade, then bending down,
+     * with wide flat feathers hanging from it (longer toward the tip), and a row of short coverts over them.
+     */
+    static void wing(Model m, int side) {
+        double x = side * 1.5, y = 21.5, z = 3.2;
+        double angle = side > 0 ? 72 : 108;
+        double[] turns = {0, -22, -30, -36};
+        int[] lens = {4, 4, 4, 3};
+        List<double[]> points = new ArrayList<>();
+        for (int i = 0; i < turns.length; i++) {
+            angle += side > 0 ? turns[i] : -turns[i];
+            double a = Math.toRadians(angle);
+            int len = lens[i];
+            double mx = x + Math.cos(a) * len / 2.0, my = y + Math.sin(a) * len / 2.0;
+            m.cubes.add(new Cube(BODY, mx - len / 2.0, my - 1, z - 0.5, len, 2, 2, 0.05, "horn", mx, my, z + 0.5, 0, 0, ROT_Z_SIGN * angle));
+            points.add(new double[] {mx, my});
+            x += Math.cos(a) * len * 0.85;
+            y += Math.sin(a) * len * 0.85;
+            points.add(new double[] {x, y});
+        }
+        for (int i = 0; i < points.size(); i++) {
+            double[] p = points.get(i);
+            int len = 4 + i;                      // primaries get longer toward the tip
+            double spread = side * (4 + i * 5.5);  // and fan outward
+            m.cubes.add(new Cube(BODY, p[0] - 1, p[1] - len, z + 0.6, 2, len, 1, 0.0, "wing", p[0], p[1], z + 1.1, 0, 0, ROT_Z_SIGN * spread));
+            if (i < points.size() - 1) {
+                // short coverts over the base of the feathers
+                m.cubes.add(new Cube(BODY, p[0] - 1, p[1] - 2.5, z + 1.4, 2, 3, 1, 0.05, "horn", p[0], p[1], z + 1.9, 0, 0, ROT_Z_SIGN * spread * 0.6));
             }
         }
-        return m;
     }
 
     // ------------------------------------------------------------------ writing
