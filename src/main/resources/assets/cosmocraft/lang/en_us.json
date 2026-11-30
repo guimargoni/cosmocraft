@@ -539,5 +539,22 @@
   "message.cosmocraft.shield_block": "Blocked by the shield! Hit from the sides.",
   "message.cosmocraft.feather_dungeon": "The Celestial Feather does not work inside dungeons",
   "screen.cosmocraft.altar.key_ok.silver_ruins": "✔ You have the Silver Ruins Key",
-  "screen.cosmocraft.altar.key_missing.silver_ruins": "✘ Missing the Ruins Key (Island Core + 6 Shadow Fragments)"
+  "screen.cosmocraft.altar.key_missing.silver_ruins": "✘ Missing the Ruins Key (Island Core + 6 Shadow Fragments)",
+  "quest.cosmocraft.act2_island": "The Black Knights' lair",
+  "quest.cosmocraft.act2_island.desc": "The last Black Knights hide on the Death Queen Island. Use the key at the Sanctuary altar and finish them. The Island Core the boss leaves opens the next road.",
+  "quest.cosmocraft.act2_island.0": "Clear the Death Queen Island",
+  "quest.cosmocraft.act2_hunters": "The Silver hunters",
+  "quest.cosmocraft.act2_hunters.desc": "The Grand Master warns: the Sanctuary sent Silver Saints to hunt the rebels. Their soldiers set up an outpost in the Silver Lands.",
+  "quest.cosmocraft.act2_hunters.0": "Find the silver outpost",
+  "quest.cosmocraft.act2_hunters.1": "Defeat the Silver Soldiers (hit from the sides)",
+  "quest.cosmocraft.act2_duel": "Duel at the cliff",
+  "quest.cosmocraft.act2_duel.desc": "Misty of the Lizard, Silver Saint, challenges you at the cliff of broken columns.",
+  "quest.cosmocraft.act2_duel.0": "Go to the cliff of columns",
+  "quest.cosmocraft.act2_duel.1": "Defeat Misty of the Lizard",
+  "quest.cosmocraft.act2_ruins": "The Silver Ruins",
+  "quest.cosmocraft.act2_ruins.desc": "Wounded, Misty fled to the Silver Ruins. Craft the key in the N menu (Island Core + 6 Shadow Fragments) and use the silver altar of the Sanctuary.",
+  "quest.cosmocraft.act2_ruins.0": "Clear the Silver Ruins",
+  "message.cosmocraft.act2_duel_start": "Misty: \"A Bronze rebel? Let me show you the beauty of a Silver Saint!\"",
+  "message.cosmocraft.act2_lizard_fled": "Wounded, Misty flees in a whirl of wind to the Silver Ruins!",
+  "boss.cosmocraft.lizard_title": "Misty of the Lizard"
 }

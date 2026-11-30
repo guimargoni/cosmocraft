@@ -387,7 +387,7 @@ public final class RuinsManager {
                     players.forEach(run.bossBar::addPlayer);
                     run.checkpoint = run.at(RuinsBuilder.BOSS).offset(0, 0, 11);
                     for (ServerPlayer p : players) {
-                        VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(0xDDE8FF).duration(70).text("entity.cosmocraft.silver_saint_lizard").sendTo(p);
+                        VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(0xDDE8FF).duration(70).text("boss.cosmocraft.lizard_title").sendTo(p);
                     }
                     VfxSender.of(VfxType.LIGHT_PILLAR).pos(boss.position()).color(0xFFFFFF).duration(40).send(level);
                     level.playSound(null, at, ModSounds.ULTIMATE_STING.get(), SoundSource.HOSTILE, 2f, 0.9f);

@@ -79,7 +79,7 @@ O jogador é um novo Cavaleiro que vive os grandes arcos do anime ao lado dos pr
 | --- | --- | --- | --- | --- |
 | Prólogo | Chegada ao Santuário | Fast travel (menos de 1 minuto), Mestre e roleta da armadura | Primeira técnica | Mundo aberto, quadro de missões rank D |
 | 1 | Guerra Galáctica | Lutas de arena contra NPCs. Os Cavaleiros Negros roubam uma armadura de Ouro durante o torneio | Perseguição e luta contra o líder dos Cavaleiros Negros | Pena Celeste (por volta dos 20 minutos de jogo) e dungeon tier 1 |
-| 2 | Cavaleiros de Prata | O Santuário envia Cavaleiros de Prata para caçar os rebeldes | Duelo contra um Cavaleiro de Prata | Dungeon tier 2, Explosão de Cosmo |
+| 2 | Cavaleiros de Prata | O Santuário envia Cavaleiros de Prata para caçar os rebeldes: vencer a Ilha da Rainha da Morte, o posto dos Soldados de Prata e o duelo com Misty de Lagarto no penhasco (ele foge ferido) | Misty nas Ruínas de Prata | Dungeon tier 2, Explosão de Cosmo (nível 15) |
 | 3 | As 12 Casas | Subida das Casas com o Relógio de Fogo: cada chama apaga depois de alguns minutos | Boss de cada Casa, final no topo | Sétimo Sentido, armaduras de Ouro |
 | 4 | Asgard | Os Guerreiros Deuses ameaçam o norte gelado | Boss em Valhalla | Dungeon de Asgard |
 | 5 | Poseidon | Invasão pelo mar e os 7 Pilares submarinos | Boss no Templo de Poseidon | Dungeon do Santuário Submarino |

@@ -570,6 +570,7 @@ public static final String DUNGEON_ID = "death_queen_island";
             var pdata = PlayerProgress.data(p);
             int before = pdata.dungeonModeUnlocked(DUNGEON_ID);
             pdata.recordDungeonClear(DUNGEON_ID, run.difficulty.ordinal());
+            com.cosmocraft.quest.QuestManager.onDungeonClear(p, DUNGEON_ID);
             if (pdata.dungeonModeUnlocked(DUNGEON_ID) > before) {
                 p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_mode_unlocked",
                         Component.translatable("dungeon.cosmocraft.mode." + DungeonDifficulty.of(pdata.dungeonModeUnlocked(DUNGEON_ID)).key())).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));

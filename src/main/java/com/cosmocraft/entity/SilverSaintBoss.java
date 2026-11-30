@@ -53,6 +53,8 @@ public class SilverSaintBoss extends Monster {
     private boolean barrier = false;
     private int stunned = 0;
     private boolean summoned = false;
+    /** The duel of Act 2 (outside the Ruins): wounded, Misty flees instead of dying. */
+    public boolean campaign = false;
 
     public SilverSaintBoss(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -129,6 +131,14 @@ public class SilverSaintBoss extends Monster {
         ServerLevel level = (ServerLevel) level();
         bossBar.setProgress(getHealth() / getMaxHealth());
         float ratio = getHealth() / getMaxHealth();
+        if (campaign && ratio < 0.15f) {
+            VfxSender.of(VfxType.TELEPORT).pos(position().add(0, 1, 0)).color(COLOR).send(level);
+            VfxSender.of(VfxType.SHOCKWAVE).pos(position()).color(COLOR).scale(6).send(level);
+            level.playSound(null, getX(), getY(), getZ(), ModSounds.WIND.get(), SoundSource.HOSTILE, 2f, 1.4f);
+            com.cosmocraft.world.act2.Act2.onLizardFled(this);
+            discard();
+            return;
+        }
         // wind barrier at 2/3 and 1/3
         if (!barrier && (barriersDone == 0 && ratio < 0.66f || barriersDone == 1 && ratio < 0.33f)) {
             barrier = true;

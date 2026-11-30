@@ -122,6 +122,8 @@ public final class CosmoConfig {
     public static final ModConfigSpec.IntValue ACT1_COLOSSEUM_X, ACT1_COLOSSEUM_Z, ACT1_CAMP_X, ACT1_CAMP_Z;
     public static final ModConfigSpec.DoubleValue ACT1_LEADER_HEALTH, ACT1_LEADER_DAMAGE;
     public static final ModConfigSpec.IntValue FEATHER_SECONDS, FEATHER_COOLDOWN_SECONDS;
+    public static final ModConfigSpec.IntValue ACT2_OUTPOST_X, ACT2_OUTPOST_Z, ACT2_CLIFF_X, ACT2_CLIFF_Z, ACT2_SOLDIER_LEVEL;
+    public static final ModConfigSpec.DoubleValue ACT2_DUEL_HEALTH, ACT2_DUEL_DAMAGE;
     public static final ModConfigSpec.DoubleValue BLESSING_BONUS;
     public static final ModConfigSpec.IntValue[] DUNGEON_GRADE_SECONDS = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.IntValue[] DUNGEON_GRADE_DRACMAS = new ModConfigSpec.IntValue[5];
@@ -315,6 +317,16 @@ public final class CosmoConfig {
         ACT1_LEADER_DAMAGE = B.comment("Damage multiplier of the leader at the camp").defineInRange("leaderDamage", 0.9, 0.1, 100);
         FEATHER_SECONDS = B.comment("Flight time of the Celestial Feather").defineInRange("featherSeconds", 120, 5, 100000);
         FEATHER_COOLDOWN_SECONDS = B.comment("Recharge time after the flight ends").defineInRange("featherCooldownSeconds", 180, 0, 100000);
+        B.pop();
+
+        B.comment("Act 2 of the campaign: places (blocks from the world spawn) and the duel with Misty").push("act2");
+        ACT2_OUTPOST_X = B.defineInRange("outpostX", 700, -30000, 30000);
+        ACT2_OUTPOST_Z = B.defineInRange("outpostZ", 650, -30000, 30000);
+        ACT2_CLIFF_X = B.defineInRange("cliffX", 950, -30000, 30000);
+        ACT2_CLIFF_Z = B.defineInRange("cliffZ", 760, -30000, 30000);
+        ACT2_SOLDIER_LEVEL = B.comment("Level of the Silver Soldiers at the outpost").defineInRange("soldierLevel", 16, 1, 1000);
+        ACT2_DUEL_HEALTH = B.comment("Health multiplier of Misty in the duel (he flees at 15%)").defineInRange("duelHealth", 0.6, 0.1, 100);
+        ACT2_DUEL_DAMAGE = B.comment("Damage multiplier of Misty in the duel").defineInRange("duelDamage", 0.8, 0.1, 100);
         B.pop();
 
         SAFE_FALL_EXTRA = B.comment("Extra blocks a player with an armor can fall without damage (the Saints jump high)").defineInRange("safeFallExtra", 6.0, 0, 1000);

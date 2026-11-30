@@ -66,6 +66,7 @@ public final class CommonEvents {
             com.cosmocraft.cosmo.CosmoModes.tick(player);
             if (player.tickCount % 20 == 0) {
                 com.cosmocraft.world.act1.Act1.tick(player);
+                com.cosmocraft.world.act2.Act2.tick(player);
                 com.cosmocraft.world.PrologueBuilder.tick(player);
             }
             if (player.tickCount % 10 == 0) {
@@ -92,6 +93,11 @@ public final class CommonEvents {
         if (data.quests.isDone(com.cosmocraft.quest.Quests.HUNT.id()) && !data.quests.isActive(com.cosmocraft.quest.Quests.ACT1_JOURNEY.id())
                 && !data.quests.isDone(com.cosmocraft.quest.Quests.ACT1_JOURNEY.id())) {
             ServerScheduler.later(40, () -> com.cosmocraft.quest.QuestManager.start(player, com.cosmocraft.quest.Quests.ACT1_JOURNEY));
+        }
+        // players who finished Act 1 before Act 2 existed get it now
+        if (data.quests.isDone(com.cosmocraft.quest.Quests.ACT1_RETURN.id()) && !data.quests.isActive(com.cosmocraft.quest.Quests.ACT2_ISLAND.id())
+                && !data.quests.isDone(com.cosmocraft.quest.Quests.ACT2_ISLAND.id())) {
+            ServerScheduler.later(60, () -> com.cosmocraft.quest.QuestManager.start(player, com.cosmocraft.quest.Quests.ACT2_ISLAND));
         }
         com.cosmocraft.world.PrologueSetup.ensureAltar(player.server);
         com.cosmocraft.world.PrologueSetup.ensureRuinsAltar(player.server);
@@ -184,6 +190,7 @@ public final class CommonEvents {
             com.cosmocraft.world.dungeon.DungeonManager.onLogout(player);
             com.cosmocraft.world.dungeon.RuinsManager.onLogout(player);
             com.cosmocraft.world.act1.Act1.onLogout(player);
+            com.cosmocraft.world.act2.Act2.onLogout(player);
         }
     }
 

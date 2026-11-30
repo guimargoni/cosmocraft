@@ -31,6 +31,7 @@ public final class QuestManager {
             com.cosmocraft.world.FastTravel.activate(player, com.cosmocraft.world.PrologueSetup.SANCTUARY);
         }
         com.cosmocraft.world.act1.Act1.onQuestStart(player, quest);
+        com.cosmocraft.world.act2.Act2.onQuestStart(player, quest);
         player.displayClientMessage(Component.translatable("message.cosmocraft.quest_started", quest.title()).withStyle(ChatFormatting.GOLD), false);
         player.playNotifySound(SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0f, 0.9f);
         // some objectives may already be complete (level, awakened...)
@@ -199,7 +200,14 @@ public final class QuestManager {
             case TALK -> world.anchor(objective.target());
             case REACH -> world.anchor(objective.target());
             case ARENA -> world.anchor("host");
+            case DUNGEON -> switch (objective.target()) {
+                case "death_queen_island" -> world.anchor("dungeon_altar");
+                case "silver_ruins" -> world.anchor("ruins_altar");
+                case "lizard_duel" -> world.anchor("duel_cliff");
+                default -> null;
+            };
             case KILL -> quest.id().equals("training_hunt") ? world.anchor("bandit_camp")
+                    : quest.id().equals("act2_hunters") ? world.anchor("silver_outpost")
                     : objective.target().equals("cosmocraft:black_leader") && quest.id().startsWith("act1") ? world.anchor("black_camp")
                     : objective.target().equals("cosmocraft:black_knight") && quest.id().startsWith("act1") ? world.anchor("colosseum") : null;
             case AWAKEN -> world.anchor("master");

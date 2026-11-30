@@ -52,7 +52,25 @@ public final class Quests {
 
     /** Act 1: bring the cloth back to the Grand Master. Reward: Celestial Feather and the Island key. */
     public static final Quest ACT1_RETURN = add(new Quest("act1_return", 1,
-            List.of(new Objective(Type.TALK, "master", 1)), 300, 0, ""));
+            List.of(new Objective(Type.TALK, "master", 1)), 300, 0, "act2_island"));
+
+    // ---------------- Act 2: the Silver Saints ----------------
+
+    /** Act 2: the Black Knights hide on the Death Queen Island; clearing it gives the Island Core. */
+    public static final Quest ACT2_ISLAND = add(new Quest("act2_island", 2,
+            List.of(new Objective(Type.DUNGEON, "death_queen_island", 1)), 600, 0, "act2_hunters"));
+
+    /** Act 2: the Sanctuary sent Silver Saints after the rebels; their soldiers hold an outpost. */
+    public static final Quest ACT2_HUNTERS = add(new Quest("act2_hunters", 2,
+            List.of(new Objective(Type.REACH, "silver_outpost", 1), new Objective(Type.KILL, "cosmocraft:silver_soldier", 6)), 900, 0, "act2_duel"));
+
+    /** Act 2: Misty of the Lizard waits on the cliff; wounded, he flees to the Silver Ruins. */
+    public static final Quest ACT2_DUEL = add(new Quest("act2_duel", 2,
+            List.of(new Objective(Type.REACH, "duel_cliff", 1), new Objective(Type.DUNGEON, "lizard_duel", 1)), 1200, 0, "act2_ruins"));
+
+    /** Act 2: finish Misty in the Silver Ruins. */
+    public static final Quest ACT2_RUINS = add(new Quest("act2_ruins", 2,
+            List.of(new Objective(Type.DUNGEON, "silver_ruins", 1)), 2000, 3, ""));
 
     private Quests() {}
 

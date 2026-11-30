@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("act2".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            act2Steps();
+            return;
+        }
         if ("ruins".equals(System.getProperty("cosmocraft.autotest.only"))) {
             ruinsSteps();
             return;
@@ -494,6 +498,57 @@ private static void ruinsGo(ServerPlayer p, net.minecraft.core.BlockPos rel, flo
 
     private static void ruinsLog(ServerPlayer p, String when) {
         Cosmocraft.LOGGER.info("[AutoTest] ruins {}: {}", when, com.cosmocraft.world.dungeon.RuinsManager.debugStage(p));
+    }
+
+/** Act 2 (4.8b): Island, outpost, duel with Misty, then the Ruins. */
+    private static void act2Steps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerProgress.setLevel(p, 22, false);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
+            p.setHealth(400);
+            var q = PlayerProgress.data(p).quests;
+            for (var quest : com.cosmocraft.quest.Quests.all()) {
+                if (quest.act() <= 1 && !q.isDone(quest.id())) {
+                    q.start(quest.id());
+                    q.finish(quest.id());
+                }
+            }
+            for (String id : java.util.List.of("act2_island", "act2_hunters", "act2_duel", "act2_ruins")) {
+                q.restartForTest(id);
+                q.finish(id);
+                q.restartForTest(id);
+            }
+            com.cosmocraft.quest.QuestManager.start(p, com.cosmocraft.quest.Quests.ACT2_ISLAND);
+            Cosmocraft.LOGGER.info("[AutoTest] act2 start: {}", act1State(p));
+        }));
+        add(40, () -> server(p -> {
+            com.cosmocraft.quest.QuestManager.onDungeonClear(p, "death_queen_island");
+            Cosmocraft.LOGGER.info("[AutoTest] act2 after island: {}", act1State(p));
+            look(p, "silver_outpost", 0, 1, 14, 180, 15);
+        }));
+        add(80, () -> shot("act2_outpost"));
+        for (int wave = 0; wave < 3; wave++) {
+            add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.SilverSoldier.class)));
+            add(230, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] act2 hunters progress: {} stage {}", PlayerProgress.data(p).quests.progress("act2_hunters"), PlayerProgress.data(p).quests.stage("act2_hunters"))));
+        }
+        add(5, () -> server(p -> {
+            Cosmocraft.LOGGER.info("[AutoTest] act2 after hunters: {}", act1State(p));
+            look(p, "duel_cliff", 0, 1, 12, 180, 10);
+        }));
+        add(80, () -> shot("act2_duel"));
+        add(5, () -> server(p -> p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.SilverSaintBoss.class, p.getBoundingBox().inflate(60))
+                .forEach(m -> m.setHealth(m.getMaxHealth() * 0.1f))));
+        add(30, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] act2 after duel: {}", act1State(p))));
+        add(5, () -> server(p -> {
+            com.cosmocraft.quest.QuestManager.onDungeonClear(p, "silver_ruins");
+            Cosmocraft.LOGGER.info("[AutoTest] act2 end: {}", act1State(p));
+        }));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
     }
 
     /** Silver Ruins (4.8): puzzle, bridge, ambush, boss with barrier and crystals, treasure. */

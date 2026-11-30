@@ -539,5 +539,22 @@
   "message.cosmocraft.shield_block": "Bloqueado pelo escudo! Ataque pelos lados.",
   "message.cosmocraft.feather_dungeon": "A Pena Celeste não funciona dentro das dungeons",
   "screen.cosmocraft.altar.key_ok.silver_ruins": "✔ Você tem a Chave das Ruínas de Prata",
-  "screen.cosmocraft.altar.key_missing.silver_ruins": "✘ Falta a Chave das Ruínas (Núcleo da Ilha + 6 Fragmentos Sombrios)"
+  "screen.cosmocraft.altar.key_missing.silver_ruins": "✘ Falta a Chave das Ruínas (Núcleo da Ilha + 6 Fragmentos Sombrios)",
+  "quest.cosmocraft.act2_island": "O covil dos Cavaleiros Negros",
+  "quest.cosmocraft.act2_island.desc": "Os Cavaleiros Negros que sobraram se escondem na Ilha da Rainha da Morte. Use a chave no altar do Santuário e acabe com eles. O Núcleo da Ilha que o chefe deixa abre o próximo caminho.",
+  "quest.cosmocraft.act2_island.0": "Vença a Ilha da Rainha da Morte",
+  "quest.cosmocraft.act2_hunters": "Os caçadores de Prata",
+  "quest.cosmocraft.act2_hunters.desc": "O Grande Mestre avisa: o Santuário mandou Cavaleiros de Prata caçar os rebeldes. Os soldados deles montaram um posto nas Terras de Prata.",
+  "quest.cosmocraft.act2_hunters.0": "Encontre o posto de prata",
+  "quest.cosmocraft.act2_hunters.1": "Derrote os Soldados de Prata (ataque pelos lados)",
+  "quest.cosmocraft.act2_duel": "Duelo no penhasco",
+  "quest.cosmocraft.act2_duel.desc": "Misty de Lagarto, Cavaleiro de Prata, te desafia no penhasco das colunas quebradas.",
+  "quest.cosmocraft.act2_duel.0": "Vá ao penhasco das colunas",
+  "quest.cosmocraft.act2_duel.1": "Derrote Misty de Lagarto",
+  "quest.cosmocraft.act2_ruins": "As Ruínas de Prata",
+  "quest.cosmocraft.act2_ruins.desc": "Ferido, Misty fugiu para as Ruínas de Prata. Crie a chave no menu N (Núcleo da Ilha + 6 Fragmentos Sombrios) e use o altar de prata do Santuário.",
+  "quest.cosmocraft.act2_ruins.0": "Vença as Ruínas de Prata",
+  "message.cosmocraft.act2_duel_start": "Misty: \"Um rebelde de Bronze? Vou mostrar a beleza de um Cavaleiro de Prata!\"",
+  "message.cosmocraft.act2_lizard_fled": "Misty, ferido, foge num redemoinho de vento para as Ruínas de Prata!",
+  "boss.cosmocraft.lizard_title": "Misty de Lagarto"
 }
