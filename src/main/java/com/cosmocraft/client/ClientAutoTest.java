@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("cloths".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            clothsSteps();
+            return;
+        }
         if ("models".equals(System.getProperty("cosmocraft.autotest.only"))) {
             modelsSteps();
             return;
@@ -575,6 +579,73 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     }
 
 
+
+
+    private static net.minecraft.core.BlockPos clothsStage;
+
+    /** Photos of every Gold cloth on stands, helmet included: front, side and back. */
+    private static void clothsSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        String[] ids = {"aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius"};
+        add(5, () -> server(p -> {
+            p.server.overworld().setDayTime(6000);
+            var o = p.blockPosition().offset(0, 60, 0);
+            for (int x = -12; x <= 12; x++) {
+                for (int z = -8; z <= 10; z++) {
+                    p.serverLevel().setBlock(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
+                }
+            }
+            clothsStage = o;
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY() + 1.2, o.getZ() + 8.5, 180, 12);
+        }));
+        String[] views = {"front", "side", "back"};
+        float[] yaws = {0, 90, 180};
+        for (int g = 0; g < 2; g++) {
+        final int from = g == 0 ? 0 : 5, to = g == 0 ? 5 : 9, group = g + 1;
+        for (int v = 0; v < 3; v++) {
+            final float yaw = yaws[v];
+            final String view = views[v];
+            add(20, () -> {
+                mc.options.hideGui = true;
+                mc.options.gamma().set(1.0);
+                server(p -> {
+                    var o = clothsStage;
+                    p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY() + 1.2, o.getZ() + 8.5, 180, 12);
+                    clearLineup(p);
+                    for (int i = from; i < to; i++) {
+                        var stand = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(p.serverLevel());
+                        var items = new net.minecraft.world.item.Item[] {com.cosmocraft.core.ModRegistries.CLOTH_HELMET.get(), com.cosmocraft.core.ModRegistries.CLOTH_CHESTPLATE.get(),
+                                com.cosmocraft.core.ModRegistries.CLOTH_LEGGINGS.get(), com.cosmocraft.core.ModRegistries.CLOTH_BOOTS.get()};
+                        var slots = new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+                        for (int k = 0; k < 4; k++) {
+                            var stack = new net.minecraft.world.item.ItemStack(items[k]);
+                            stack.set(com.cosmocraft.core.ModRegistries.ARMOR_ID.get(), ids[i]);
+                            stand.setItemSlot(slots[k], stack);
+                        }
+                        var tag = new net.minecraft.nbt.CompoundTag();
+                        stand.addAdditionalSaveData(tag);
+                        tag.putBoolean("ShowArms", true);
+                        tag.putBoolean("NoBasePlate", true);
+                        stand.readAdditionalSaveData(tag);
+                        stand.moveTo(o.getX() + 0.5 + (i - from - (to - from - 1) / 2.0) * 1.8, o.getY(), o.getZ() + 4.5, yaw, 0);
+                        stand.setYBodyRot(yaw);
+                        stand.addTag("lineup");
+                        p.serverLevel().addFreshEntity(stand);
+                    }
+                });
+            });
+            add(40, () -> shot("cloths" + group + "_" + view));
+        }
+        }
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
 
     /** Photos of the Saint models: five Gold Saints from the front, the side and the back, on a flat stage in the sky. */
     private static void modelsSteps() {

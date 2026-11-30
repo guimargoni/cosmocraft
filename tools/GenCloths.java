@@ -219,6 +219,144 @@ public class GenCloths {
         return m;
     }
 
+
+    static final String[] GEMINI_SIGN = {"#########", "..#...#..", "..#...#..", "..#...#..", "..#...#..", "..#...#..", "..#...#..", "#########", "........."};
+    static final String[] CANCER_SIGN = {"..####...", ".#....#..", ".##...##.", ".##......", ".........", "......##.", ".##...##.", "..#....#.", "...####.."};
+    static final String[] LEO_SIGN = {"..###....", ".#...#...", ".#...#...", "..#.#....", "...#.....", "...#..#..", "...#..#..", "....##...", "........."};
+    static final String[] VIRGO_SIGN = {"##.#.#...", ".#.#.#...", ".#.#.#.#.", ".#.#.##.#", ".#.#.#..#", ".#.#.#.#.", ".#.#.##..", ".......#.", "......#.."};
+    static final String[] LIBRA_SIGN = {".........", "...###...", "..#...#..", "..#...#..", "###...###", ".........", "#########", ".........", "........."};
+    static final String[] SCORPIO_SIGN = {"##.#.#...", ".#.#.#...", ".#.#.#...", ".#.#.#...", ".#.#.#...", ".#.#.#...", ".#.#..#.#", ".......##", "......###"};
+    static final String[] SAGITTARIUS_SIGN = {"....#####", ".......##", "......#.#", ".....#..#", "#...#....", ".#.#.....", "..#......", ".#.#.....", "#...#...."};
+
+    /** The open helmet shared by the Gold cloths: crown, back, side plates, brow band and the gem. */
+    static void helm(Model m) {
+        m.box(HEAD, -4, 30, -4, 8, 2, 8, 0.6, "metal");
+        m.box(HEAD, -4, 26, 2.5, 8, 5, 2, 0.6, "metal");
+        m.pair(HEAD, HEAD, -4.8, 25.5, -3.5, 1, 6, 7, 0.3, "metal");
+        m.box(HEAD, -4, 29.4, -4.8, 8, 1, 1, 0.3, "trim");
+        m.box(HEAD, -1, 29.6, -5.3, 2, 2, 1, 0.0, "gem");
+    }
+
+    /** Rounded shoulder pads with a lower trim. */
+    static void shoulders(Model m, int w, int h, int d, double tilt) {
+        m.box(RARM, -4 - w + 0.6, 21.5, -d / 2.0, w, h, d, 0.3, "metal");
+        m.rot(RARM, -4 - w, 19.8, -d / 2.0 + 0.4, 2, 3, d - 1, 0.2, "trim", 0, 0, tilt);
+        m.box(LARM, 3.4, 21.5, -d / 2.0, w, h, d, 0.3, "metal");
+        m.rot(LARM, 2 + w, 19.8, -d / 2.0 + 0.4, 2, 3, d - 1, 0.2, "trim", 0, 0, -tilt);
+    }
+
+    static Model gemini() {
+        Model m = new Model("gemini", new Palette(0xF4CF55, 0xB0861E, 0x8F6BFF, 0xF6E7B0), GEMINI_SIGN);
+        goldBase(m, 0);
+        helm(m);
+        // the two-faced helmet: twin wings rising back from the temples, a second face behind
+        double[][] wing = {{0, 3, 2}, {15, 3, 2}, {20, 3, 1}, {15, 2, 1}};
+        m.chain(HEAD, true, -5.2, 30, -2, 60, wing, "horn");
+        m.chain(HEAD, true, 5.2, 30, -2, 60, wing, "horn");
+        m.box(HEAD, -2, 27, 4.3, 4, 3, 1, 0.1, "trim");
+        shoulders(m, 6, 3, 7, 25);
+        m.pair(RARM, LARM, -9.6, 24.2, -2.5, 4, 1, 5, 0.2, "trim");
+        return m;
+    }
+
+    static Model cancer() {
+        Model m = new Model("cancer", new Palette(0xEFC650, 0xA87A1A, 0x4A6ACF, 0xF6E7B0), CANCER_SIGN);
+        goldBase(m, 0);
+        helm(m);
+        // the pincers of the crab over the helmet, closing forward
+        double[][] claw = {{0, 3, 2}, {45, 3, 2}, {50, 2, 1}, {40, 2, 1}};
+        m.chain(HEAD, true, -3, 32, 1, 95, claw, "horn");
+        m.chain(HEAD, true, 3, 32, 1, 95, claw, "horn");
+        // shoulder pads with claws curving forward
+        shoulders(m, 6, 3, 7, 25);
+        double[][] spike = {{0, 3, 2}, {35, 2, 1}, {35, 2, 1}};
+        m.chain(RARM, true, -8, 25, 2, 120, spike, "spike");
+        m.chain(LARM, true, 8, 25, 2, 120, spike, "spike");
+        return m;
+    }
+
+    static Model leo() {
+        Model m = new Model("leo", new Palette(0xF5CC4E, 0xB8841A, 0xE06A2A, 0xF6E7B0), LEO_SIGN);
+        goldBase(m, 0.1);
+        helm(m);
+        // the mane of the lion: ridges sweeping back from the crown, and two ears
+        double[][] mane = {{0, 3, 1}, {-25, 3, 1}, {-25, 2, 1}};
+        for (double x : new double[] {-3.5, -1.5, 0.5, 2.5}) {
+            m.chain(HEAD, true, x, 32.3, -2, 30, mane, "horn");
+        }
+        m.pairRot(HEAD, HEAD, -4.2, 32, -2, 2, 2, 1, 0.1, "trim", 0, 0, 20);
+        // big stepped shoulder pads, like the paws of a lion
+        shoulders(m, 7, 4, 8, 22);
+        m.pair(RARM, LARM, -10.6, 18.5, -3.5, 3, 2, 7, 0.2, "metal");
+        return m;
+    }
+
+    static Model virgo() {
+        Model m = new Model("virgo", new Palette(0xF7D664, 0xB89228, 0xE8E0FF, 0xF6E7B0), VIRGO_SIGN);
+        goldBase(m, 0);
+        helm(m);
+        // a tall fin on the crown and long pieces down the cheeks
+        m.box(HEAD, -0.5, 32, -3, 1, 4, 7, 0.1, "trim");
+        m.pair(HEAD, HEAD, -5.0, 22, -3.6, 1, 4, 3, 0.2, "metal");
+        // shoulder pads opening like the petals of a lotus
+        shoulders(m, 6, 3, 7, 25);
+        for (int k = -1; k <= 1; k++) {
+            m.rot(RARM, -10.2, 22, -1 + k * 2.4, 3, 1, 2, 0.1, "trim", k * 25, 0, 30);
+            m.rot(LARM, 7.2, 22, -1 + k * 2.4, 3, 1, 2, 0.1, "trim", k * 25, 0, -30);
+        }
+        return m;
+    }
+
+    static Model libra() {
+        Model m = new Model("libra", new Palette(0xF2CB52, 0xA8801E, 0x5BD08A, 0xF6E7B0), LIBRA_SIGN);
+        goldBase(m, 0);
+        helm(m);
+        // side blades rising from the helmet
+        m.chain(HEAD, false, 4.6, 30, -1, 50, new double[][] {{0, 3, 1}, {20, 3, 1}}, "horn");
+        m.chain(HEAD, false, -4.6, 30, -1, 130, new double[][] {{0, 3, 1}, {-20, 3, 1}}, "horn");
+        shoulders(m, 6, 3, 7, 25);
+        // no cape: the round shield and two crossed swords on the back
+        m.box(BODY, -4, 13, 3.0, 8, 8, 1, 0.2, "metal");
+        m.box(BODY, -1, 16, 3.6, 2, 2, 1, 0.0, "gem");
+        m.rot(BODY, -0.5, 7, 4.2, 1, 17, 1, 0.1, "spike", 0, 0, 35);
+        m.rot(BODY, -0.5, 7, 4.2, 1, 17, 1, 0.1, "spike", 0, 0, -35);
+        return m;
+    }
+
+    static Model scorpio() {
+        Model m = new Model("scorpio", new Palette(0xF3C84E, 0xB0801C, 0xE0283A, 0xF6E7B0), SCORPIO_SIGN);
+        goldBase(m, 0);
+        helm(m);
+        // the tail of the scorpion: from the back of the helmet up and over, with the red sting
+        m.chain(HEAD, true, 0, 30.5, 4, 20, new double[][] {{0, 2, 2}, {35, 2, 2}, {40, 2, 2}, {40, 2, 1}, {35, 2, 1}}, "horn");
+        m.box(HEAD, -0.5, 36.5, 1.0, 1, 1, 1, 0.15, "gem");
+        // layered shoulder plates, like the segments of the tail
+        shoulders(m, 6, 3, 7, 25);
+        m.pair(RARM, LARM, -9.8, 24.2, -3, 5, 1, 6, 0.2, "trim");
+        m.pair(RARM, LARM, -9.4, 25.0, -2.5, 4, 1, 5, 0.1, "metal");
+        return m;
+    }
+
+    static Model sagittarius() {
+        Model m = new Model("sagittarius", new Palette(0xF6D25A, 0xB98A22, 0xFFFFFF, 0xFFFFFF), SAGITTARIUS_SIGN);
+        goldBase(m, 0);
+        helm(m);
+        // small wings on the sides of the helmet
+        m.chain(HEAD, false, 4.6, 29, -2, 30, new double[][] {{0, 3, 1}, {25, 3, 1}}, "horn");
+        m.chain(HEAD, false, -4.6, 29, -2, 150, new double[][] {{0, 3, 1}, {-25, 3, 1}}, "horn");
+        shoulders(m, 6, 3, 7, 25);
+        // no cape: the golden wings folded on the back, three rows of feathers each
+        for (int side = -1; side <= 1; side += 2) {
+            for (int k = 0; k < 3; k++) {
+                // each feather row opens up and out from the shoulder blade, then falls
+                double start = side > 0 ? 62 - k * 22 : 118 + k * 22;
+                double turn = side > 0 ? -1 : 1;
+                m.chain(BODY, false, side * 1.5, 21.5 - k, 3.0 + k * 0.5, start, new double[][] {{0, 5, 2}, {turn * 12, 5, 2}, {turn * 15, 5 - k, 2}, {turn * 18, 3, 1}}, "wing");
+            }
+        }
+        return m;
+    }
+
     // ------------------------------------------------------------------ writing
 
     static String num(double d) {
@@ -397,9 +535,10 @@ public class GenCloths {
                 case "gem" -> p.gem();
                 case "spike" -> p.spike();
                 case "horn" -> shade(p.metal(), 1.05);
+                case "wing" -> shade(p.metal(), 1.15);
                 default -> p.metal();
             };
-            String part = c.part().equals("emblem") ? "metal" : c.part();
+            String part = c.part().equals("emblem") ? "metal" : c.part().equals("wing") ? "horn" : c.part();
             int u = uv[i][0], v = uv[i][1], w = c.sx(), h = c.sy(), d = c.sz();
             Random r = new Random(random.nextLong());
             face(img, glow, u + d, v, w, d, base, part, 1.15, null, r);                       // top
@@ -433,7 +572,7 @@ public class GenCloths {
     }
 
     public static void main(String[] args) throws IOException {
-        for (Model m : List.of(aries(), taurus())) {
+        for (Model m : List.of(aries(), taurus(), gemini(), cancer(), leo(), virgo(), libra(), scorpio(), sagittarius())) {
             int[][] uv = pack(m.cubes);
             writeModel(m, uv);
             writeTexture(m, uv);
