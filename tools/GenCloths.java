@@ -1,0 +1,448 @@
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import javax.imageio.ImageIO;
+
+/**
+ * Generates the per-armor GeckoLib models of the Gold cloths (geo/armor/<id>.geo.json) with their detailed textures
+ * (textures/armor/<id>_hd.png, 4x the pixels of a normal model, with bevels, engravings and the zodiac sign in
+ * relief) and the long hair textures of the Gold Saints. Run after GenAssets: java tools/GenCloths.java
+ */
+public class GenCloths {
+    static final Path ASSETS = Path.of("src/main/resources/assets/cosmocraft");
+    /** Texture size in model units and pixels per unit. */
+    static final int TEX = 128, S = 4;
+    /** Sign of the X rotations in the geo files as GeckoLib draws them. */
+    static final double ROT_X_SIGN = 1, ROT_Z_SIGN = -1;
+
+    record Cube(String bone, double ox, double oy, double oz, int sx, int sy, int sz, double inflate, String part,
+                double px, double py, double pz, double rx, double ry, double rz) {}
+
+    record Palette(int metal, int trim, int gem, int spike) {}
+
+    static final class Model {
+        final String id;
+        final Palette palette;
+        final String[] symbol;
+        final List<Cube> cubes = new ArrayList<>();
+
+        Model(String id, Palette palette, String[] symbol) {
+            this.id = id;
+            this.palette = palette;
+            this.symbol = symbol;
+        }
+
+        Model box(String bone, double ox, double oy, double oz, int sx, int sy, int sz, double inflate, String part) {
+            cubes.add(new Cube(bone, ox, oy, oz, sx, sy, sz, inflate, part, 0, 0, 0, 0, 0, 0));
+            return this;
+        }
+
+        /** A cube rotated around its own center. */
+        Model rot(String bone, double ox, double oy, double oz, int sx, int sy, int sz, double inflate, String part, double rx, double ry, double rz) {
+            cubes.add(new Cube(bone, ox, oy, oz, sx, sy, sz, inflate, part, ox + sx / 2.0, oy + sy / 2.0, oz + sz / 2.0, rx, ry, rz));
+            return this;
+        }
+
+        /** A box mirrored on the other side (x -> -x), for the left/right pieces. */
+        Model pair(String rightBone, String leftBone, double ox, double oy, double oz, int sx, int sy, int sz, double inflate, String part) {
+            box(rightBone, ox, oy, oz, sx, sy, sz, inflate, part);
+            box(leftBone, -ox - sx, oy, oz, sx, sy, sz, inflate, part);
+            return this;
+        }
+
+        Model pairRot(String rightBone, String leftBone, double ox, double oy, double oz, int sx, int sy, int sz, double inflate, String part,
+                double rx, double ry, double rz) {
+            rot(rightBone, ox, oy, oz, sx, sy, sz, inflate, part, rx, ry, rz);
+            rot(leftBone, -ox - sx, oy, oz, sx, sy, sz, inflate, part, rx, -ry, -rz);
+            return this;
+        }
+
+        /**
+         * A curved horn made of segments joined end to end. plane XY: seen from the front (angle 0 = +X, 90 = up);
+         * plane YZ: seen from the side (angle 0 = +Z, 90 = up). Each step: turn (degrees), length, thickness.
+         */
+        Model chain(String bone, boolean side, double x, double y, double z, double angle, double[][] steps, String part) {
+            for (double[] st : steps) {
+                angle += st[0];
+                int len = (int) st[1], th = (int) st[2];
+                double a = Math.toRadians(angle);
+                double dx = side ? 0 : Math.cos(a), dy = Math.sin(a), dz = side ? Math.cos(a) : 0;
+                double mx = x + dx * len / 2.0, my = y + dy * len / 2.0, mz = z + dz * len / 2.0;
+                if (side) {
+                    cubes.add(new Cube(bone, mx - th / 2.0, my - th / 2.0, mz - len / 2.0, th, th, len, 0.05, part, mx, my, mz, ROT_X_SIGN * angle, 0, 0));
+                } else {
+                    cubes.add(new Cube(bone, mx - len / 2.0, my - th / 2.0, mz - th / 2.0, len, th, th, 0.05, part, mx, my, mz, 0, 0, ROT_Z_SIGN * angle));
+                }
+                x += dx * len * 0.8;
+                y += dy * len * 0.8;
+                z += dz * len * 0.8;
+            }
+            return this;
+        }
+
+        /**
+         * A spiral of small cubes in the YZ plane (seen from the side), like the horn of a ram: starts at angle a0
+         * (degrees, 0 = toward +Z, 90 = up) with radius r0 and turns to a1 while the radius shrinks to r1.
+         */
+        Model spiral(String bone, double x, double cy, double cz, double r0, double r1, double a0, double a1, int segments, int size, int width, String part) {
+            for (int k = 0; k <= segments; k++) {
+                double t = k / (double) segments;
+                double a = Math.toRadians(a0 + (a1 - a0) * t);
+                double r = r0 + (r1 - r0) * t;
+                double y = cy + Math.sin(a) * r, z = cz + Math.cos(a) * r;
+                int s = Math.max(1, (int) Math.round(size * (1 - 0.45 * t)));
+                rot(bone, x, y - s / 2.0, z - s / 2.0, width, s, s, 0.05, part, -Math.toDegrees(a), 0, 0);
+            }
+            return this;
+        }
+    }
+
+    // ------------------------------------------------------------------ the zodiac signs (9x9)
+
+    static final String[] ARIES_SIGN = {
+            ".##...##.",
+            "#..#.#..#",
+            "#...#...#",
+            "....#....",
+            "....#....",
+            "....#....",
+            "....#....",
+            "....#....",
+            "........."};
+    static final String[] TAURUS_SIGN = {
+            "#.......#",
+            ".##...##.",
+            "...###...",
+            "..#...#..",
+            ".#.....#.",
+            ".#.....#.",
+            "..#...#..",
+            "...###...",
+            "........."};
+
+    // ------------------------------------------------------------------ the cloths
+
+    static final String HEAD = "armorHead", BODY = "armorBody", RARM = "armorRightArm", LARM = "armorLeftArm",
+            RLEG = "armorRightLeg", LLEG = "armorLeftLeg", RBOOT = "armorRightBoot", LBOOT = "armorLeftBoot";
+
+    /** Parts shared by every Gold cloth: breastplate, belt with the sign, faulds, gauntlets, greaves, boots, cape. */
+    /** Every Gold cloth has the white cape, except Libra (the weapons) and Sagittarius (the wings). */
+    static boolean hasCape(String id) {
+        return !id.equals("libra") && !id.equals("sagittarius");
+    }
+
+    static void goldBase(Model m, double bulk) {
+        double b = bulk;
+        // breastplate in layers
+        m.box(BODY, -4, 14, -2, 8, 10, 4, 0.55 + b, "metal");
+        m.pairRot(BODY, BODY, -4.2, 19, -3.0, 4, 4, 1, 0.1 + b * 0.5, "metal", 0, 12, 0);
+        m.box(BODY, -2.5, 15, -2.9, 5, 3, 1, 0.05, "trim");
+        m.box(BODY, -3.5, 23.4, -2.6, 7, 1, 5, 0.25, "trim"); // collar
+        // belt and the sign of the House
+        m.box(BODY, -4, 12, -2, 8, 2, 4, 0.75 + b, "trim");
+        m.box(BODY, -2, 11, -3.4, 4, 4, 1, 0.1, "emblem");
+        // faulds: front, sides, back
+        m.pairRot(BODY, BODY, -4.3, 7, -2.9, 4, 5, 1, 0.1, "metal", 8, 0, 4);
+        m.pairRot(BODY, BODY, -5.2, 7.5, -2, 1, 5, 4, 0.1, "metal", 0, 0, 8);
+        m.box(BODY, -4, 7, 2.3, 8, 5, 1, 0.1, "metal");
+        // cape from the shoulders
+        if (hasCape(m.id)) {
+            m.rot(BODY, -7, 1, 3.3, 14, 23, 1, 0.0, "cape", 7, 0, 0);
+            m.pair(BODY, BODY, -6.2, 22.5, 2.6, 2, 2, 2, 0.1, "gem");
+        }
+        // gauntlets
+        m.pair(RARM, LARM, -8.2, 12, -2.2, 4, 6, 4, 0.45 + b * 0.5, "metal");
+        m.pair(RARM, LARM, -8.4, 17.3, -2.4, 4, 1, 4, 0.5 + b * 0.5, "trim");
+        m.pair(RARM, LARM, -8.2, 19, -2.2, 4, 2, 4, 0.35, "trim"); // upper arm band
+        // greaves, knee guards, boots
+        m.pair(RLEG, LLEG, -3.9, 5, -2, 4, 6, 4, 0.4 + b * 0.5, "metal");
+        m.pairRot(RLEG, LLEG, -3.4, 4.6, -3.1, 3, 3, 1, 0.15, "trim", -10, 0, 0);
+        m.pair(RBOOT, LBOOT, -3.9, 0, -2, 4, 5, 4, 0.5 + b * 0.5, "metal");
+        m.pair(RBOOT, LBOOT, -3.9, 0, -3.6, 4, 2, 2, 0.4, "trim");
+        m.pair(RBOOT, LBOOT, -3.9, 4.6, -2, 4, 1, 4, 0.6 + b * 0.5, "trim");
+    }
+
+    static Model aries() {
+        Model m = new Model("aries", new Palette(0xF2C94C, 0xB88A1E, 0xC9A3FF, 0xF6E7B0), ARIES_SIGN);
+        goldBase(m, 0);
+        // helmet: open face, tiara with a gem, side plates and the curled horns of the ram
+        m.box(HEAD, -4, 30, -4, 8, 2, 8, 0.6, "metal");
+        m.box(HEAD, -4, 26, 2.5, 8, 5, 2, 0.6, "metal");
+        m.pair(HEAD, HEAD, -4.8, 25.5, -3.5, 1, 6, 7, 0.3, "metal");
+        m.box(HEAD, -4, 29.4, -4.8, 8, 1, 1, 0.3, "trim");
+        m.box(HEAD, -1, 29, -5.4, 2, 2, 1, 0.1, "gem");
+        double[][] ram = {{-10, 3, 2}, {-50, 3, 2}, {-50, 3, 2}, {-45, 2, 2}, {-45, 2, 1}, {-45, 2, 1}, {-40, 1, 1}};
+        m.chain(HEAD, true, -5.6, 31, -1.5, 0, ram, "horn");
+        m.chain(HEAD, true, 5.6, 31, -1.5, 0, ram, "horn");
+        // shoulder pads: big rounded plates with the spiral of the ram on the outside
+        m.box(RARM, -9.4, 21.5, -3.4, 6, 3, 7, 0.3, "metal");
+        m.rot(RARM, -9.9, 20.0, -3.0, 2, 3, 6, 0.2, "trim", 0, 0, 25);
+        m.box(LARM, 3.4, 21.5, -3.4, 6, 3, 7, 0.3, "metal");
+        m.rot(LARM, 7.9, 20.0, -3.0, 2, 3, 6, 0.2, "trim", 0, 0, -25);
+        double[][] curl = {{0, 3, 2}, {-60, 2, 2}, {-60, 2, 2}, {-60, 2, 1}, {-60, 2, 1}, {-50, 1, 1}};
+        m.chain(RARM, true, -10.2, 24.2, -2.0, 0, curl, "horn");
+        m.chain(LARM, true, 10.2, 24.2, -2.0, 0, curl, "horn");
+        return m;
+    }
+
+    static Model taurus() {
+        Model m = new Model("taurus", new Palette(0xF0C445, 0xA8781A, 0xD04A2A, 0xEDEDF2), TAURUS_SIGN);
+        goldBase(m, 0.25);
+        // helmet: heavy, open face, two great horns rising to the sides
+        m.box(HEAD, -4, 30, -4, 8, 2, 8, 0.7, "metal");
+        m.box(HEAD, -4, 25, 2.4, 8, 6, 2, 0.7, "metal");
+        m.pair(HEAD, HEAD, -4.9, 25, -3.8, 1, 7, 7, 0.4, "metal");
+        m.box(HEAD, -4, 29.2, -4.9, 8, 2, 1, 0.35, "trim");
+        m.box(HEAD, -1, 30.0, -5.4, 2, 2, 1, 0.0, "gem");
+        m.box(HEAD, -0.5, 32.4, -3, 1, 2, 6, 0.2, "trim"); // crest
+        // the great horns: out to the sides, then curving up, thinner at the tip
+        m.chain(HEAD, false, 4.4, 29.5, -1, 0, new double[][] {{5, 3, 3}, {30, 3, 2}, {35, 3, 2}, {25, 2, 1}}, "horn");
+        m.chain(HEAD, false, -4.4, 29.5, -1, 180, new double[][] {{-5, 3, 3}, {-30, 3, 2}, {-35, 3, 2}, {-25, 2, 1}}, "horn");
+        // massive shoulder pads with spikes
+        m.box(RARM, -10.2, 20.5, -3.8, 7, 4, 8, 0.4, "metal");
+        m.rot(RARM, -10.8, 18.6, -3.4, 2, 3, 7, 0.2, "trim", 0, 0, 22);
+        m.box(LARM, 3.2, 20.5, -3.8, 7, 4, 8, 0.4, "metal");
+        m.rot(LARM, 8.8, 18.6, -3.4, 2, 3, 7, 0.2, "trim", 0, 0, -22);
+        for (int k = 0; k < 3; k++) {
+            double z = -2.6 + k * 2.4;
+            m.rot(RARM, -9.6, 24.6, z, 1, 3, 1, 0.1, "spike", 0, 0, 35);
+            m.rot(LARM, 8.6, 24.6, z, 1, 3, 1, 0.1, "spike", 0, 0, -35);
+        }
+        // spiked knuckles of the gauntlets
+        m.pair(RARM, LARM, -8.6, 13, -2.8, 1, 1, 1, 0.1, "spike");
+        return m;
+    }
+
+    // ------------------------------------------------------------------ writing
+
+    static String num(double d) {
+        return d == Math.rint(d) ? String.valueOf((long) d) : String.format(java.util.Locale.ROOT, "%.3f", d);
+    }
+
+    static final String[][] BONES = {
+            {HEAD, "0", "24", "0"}, {BODY, "0", "24", "0"}, {RARM, "-5", "22", "0"}, {LARM, "5", "22", "0"},
+            {RLEG, "-1.9", "12", "0"}, {LLEG, "1.9", "12", "0"}, {RBOOT, "-1.9", "12", "0"}, {LBOOT, "1.9", "12", "0"}};
+
+    static int[][] pack(List<Cube> cubes) {
+        int[][] uv = new int[cubes.size()][2];
+        int x = 0, y = 0, rowH = 0;
+        for (int i = 0; i < cubes.size(); i++) {
+            Cube c = cubes.get(i);
+            int w = 2 * (c.sx() + c.sz()), h = c.sy() + c.sz();
+            if (x + w > TEX) {
+                x = 0;
+                y += rowH + 1;
+                rowH = 0;
+            }
+            uv[i][0] = x;
+            uv[i][1] = y;
+            x += w + 1;
+            rowH = Math.max(rowH, h);
+        }
+        if (y + rowH > TEX) {
+            throw new IllegalStateException("UVs do not fit");
+        }
+        return uv;
+    }
+
+    static void writeModel(Model m, int[][] uv) throws IOException {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\n  \"format_version\": \"1.12.0\",\n  \"minecraft:geometry\": [{\n");
+        sb.append("    \"description\": {\"identifier\": \"geometry.cosmocraft.").append(m.id).append("\", \"texture_width\": ").append(TEX)
+                .append(", \"texture_height\": ").append(TEX).append(", \"visible_bounds_width\": 4, \"visible_bounds_height\": 4, \"visible_bounds_offset\": [0, 1.5, 0]},\n");
+        sb.append("    \"bones\": [\n");
+        for (int b = 0; b < BONES.length; b++) {
+            String[] bone = BONES[b];
+            sb.append("      {\"name\": \"").append(bone[0]).append("\", \"pivot\": [").append(bone[1]).append(", ").append(bone[2]).append(", ").append(bone[3])
+                    .append("], \"cubes\": [");
+            boolean first = true;
+            for (int i = 0; i < m.cubes.size(); i++) {
+                Cube c = m.cubes.get(i);
+                if (!c.bone().equals(bone[0])) {
+                    continue;
+                }
+                sb.append(first ? "" : ",");
+                first = false;
+                sb.append("\n        {\"origin\": [").append(num(c.ox())).append(", ").append(num(c.oy())).append(", ").append(num(c.oz()))
+                        .append("], \"size\": [").append(c.sx()).append(", ").append(c.sy()).append(", ").append(c.sz())
+                        .append("], \"inflate\": ").append(num(c.inflate()));
+                if (c.rx() != 0 || c.ry() != 0 || c.rz() != 0) {
+                    sb.append(", \"pivot\": [").append(num(c.px())).append(", ").append(num(c.py())).append(", ").append(num(c.pz()))
+                            .append("], \"rotation\": [").append(num(c.rx())).append(", ").append(num(c.ry())).append(", ").append(num(c.rz())).append("]");
+                }
+                sb.append(", \"uv\": [").append(uv[i][0]).append(", ").append(uv[i][1]).append("]}");
+            }
+            sb.append("\n      ]}").append(b + 1 < BONES.length ? ",\n" : "\n");
+        }
+        sb.append("    ]\n  }]\n}\n");
+        Path out = ASSETS.resolve("geo/armor/" + m.id + ".geo.json");
+        Files.createDirectories(out.getParent());
+        Files.writeString(out, sb.toString());
+    }
+
+    static int shade(int color, double f) {
+        int r = (int) Math.max(0, Math.min(255, ((color >> 16) & 0xFF) * f));
+        int g = (int) Math.max(0, Math.min(255, ((color >> 8) & 0xFF) * f));
+        int b = (int) Math.max(0, Math.min(255, (color & 0xFF) * f));
+        return (r << 16) | (g << 8) | b;
+    }
+
+    static void set(BufferedImage img, int x, int y, int rgb) {
+        if (x >= 0 && y >= 0 && x < img.getWidth() && y < img.getHeight()) {
+            img.setRGB(x, y, 0xFF000000 | rgb);
+        }
+    }
+
+    /** One face (in model units) painted at S pixels per unit. */
+    static void face(BufferedImage img, BufferedImage glow, int fx, int fy, int w, int h, int color, String part, double light, String[] symbol, Random random) {
+        int W = w * S, H = h * S, X = fx * S, Y = fy * S;
+        for (int i = 0; i < W; i++) {
+            for (int j = 0; j < H; j++) {
+                double t = H <= 1 ? 0 : j / (double) (H - 1);
+                int c;
+                switch (part) {
+                    case "cape" -> {
+                        double fold = 0.9 + 0.1 * Math.sin(i * Math.PI * 2 / (S * 3.0));
+                        c = shade(0xFFFFFF, Math.max(0.93, light) * fold * (1.03 - 0.06 * t));
+                        if (i < S / 2 || i >= W - S / 2 || j >= H - S) {
+                            c = shade(0xE0B840, light);
+                        }
+                    }
+                    case "gem" -> {
+                        double dx = (i - W / 2.0) / (W / 2.0), dy = (j - H / 2.0) / (H / 2.0);
+                        double d = Math.sqrt(dx * dx + dy * dy);
+                        c = shade(color, light * (1.35 - 0.6 * d));
+                        if (d < 0.3 && i < W / 2 && j < H / 2) {
+                            c = 0xFFFFFF;
+                        }
+                        if (glow != null) {
+                            glow.setRGB(X + i, Y + j, 0xFF000000 | c);
+                        }
+                    }
+                    case "horn" -> {
+                        double band = (j / (double) S) % 1.0 < 0.25 ? 0.75 : 1.0;
+                        c = shade(color, light * band * (1.15 - 0.3 * t));
+                    }
+                    case "spike" -> c = shade(color, light * (1.1 - 0.35 * t));
+                    default -> {
+                        // gold plate: gradient, fine noise, engraved bands every 3 units on tall faces
+                        double noise = 0.97 + random.nextDouble() * 0.06;
+                        c = shade(color, light * (1.12 - 0.28 * t) * noise);
+                        if (h >= 4 && (j % (S * 3)) == S * 3 - 2) {
+                            c = shade(color, light * 0.62);
+                        } else if (h >= 4 && (j % (S * 3)) == S * 3 - 1) {
+                            c = shade(color, light * 1.3);
+                        }
+                    }
+                }
+                // bevel: bright top/left edge, dark bottom/right edge
+                if (!part.equals("cape") && !part.equals("gem")) {
+                    if (i == 0 || j == 0) {
+                        c = shade(color, light * 1.45);
+                    } else if (i == W - 1 || j == H - 1) {
+                        c = shade(color, light * 0.5);
+                    } else if (i == 1 || j == 1) {
+                        c = shade(color, light * 1.2);
+                    }
+                }
+                img.setRGB(X + i, Y + j, 0xFF000000 | c);
+            }
+        }
+        if (symbol != null) {
+            // the sign of the House in relief, centered on the face
+            int n = symbol.length, scale = Math.max(1, Math.min(W, H) / (n + 2));
+            int ox = X + (W - n * scale) / 2, oy = Y + (H - n * scale) / 2;
+            for (int r = 0; r < n; r++) {
+                for (int q = 0; q < n; q++) {
+                    if (symbol[r].charAt(q) != '#') {
+                        continue;
+                    }
+                    for (int a = 0; a < scale; a++) {
+                        for (int bb = 0; bb < scale; bb++) {
+                            set(img, ox + q * scale + a, oy + r * scale + bb, shade(color, 0.5));
+                            set(img, ox + q * scale + a - 1, oy + r * scale + bb - 1, shade(color, 1.45));
+                        }
+                    }
+                }
+            }
+            for (int r = 0; r < n; r++) {
+                for (int q = 0; q < n; q++) {
+                    if (symbol[r].charAt(q) == '#') {
+                        for (int a = 0; a < scale; a++) {
+                            for (int bb = 0; bb < scale; bb++) {
+                                set(img, ox + q * scale + a, oy + r * scale + bb, shade(color, 0.55));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    static void writeTexture(Model m, int[][] uv) throws IOException {
+        BufferedImage img = new BufferedImage(TEX * S, TEX * S, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage glow = new BufferedImage(TEX * S, TEX * S, BufferedImage.TYPE_INT_ARGB);
+        Random random = new Random(m.id.hashCode());
+        Palette p = m.palette;
+        for (int i = 0; i < m.cubes.size(); i++) {
+            Cube c = m.cubes.get(i);
+            int base = switch (c.part()) {
+                case "trim" -> p.trim();
+                case "gem" -> p.gem();
+                case "spike" -> p.spike();
+                case "horn" -> shade(p.metal(), 1.05);
+                default -> p.metal();
+            };
+            String part = c.part().equals("emblem") ? "metal" : c.part();
+            int u = uv[i][0], v = uv[i][1], w = c.sx(), h = c.sy(), d = c.sz();
+            Random r = new Random(random.nextLong());
+            face(img, glow, u + d, v, w, d, base, part, 1.15, null, r);                       // top
+            face(img, glow, u + d + w, v, w, d, base, part, 0.7, null, r);                    // bottom
+            face(img, glow, u, v + d, d, h, base, part, 0.88, null, r);                       // east
+            face(img, glow, u + d, v + d, w, h, base, part, 1.0, c.part().equals("emblem") ? m.symbol : null, r); // front
+            face(img, glow, u + d + w, v + d, d, h, base, part, 0.88, null, r);               // west
+            face(img, glow, u + 2 * d + w, v + d, w, h, base, part, 0.8, null, r);            // back
+        }
+        File out = ASSETS.resolve("textures/armor/" + m.id + "_hd.png").toFile();
+        ImageIO.write(img, "png", out);
+        ImageIO.write(glow, "png", ASSETS.resolve("textures/armor/" + m.id + "_hd_glowmask.png").toFile());
+    }
+
+    // ------------------------------------------------------------------ hair of the Gold Saints (64x32)
+
+    static void hair(String skin, int color) throws IOException {
+        BufferedImage img = new BufferedImage(64, 32, BufferedImage.TYPE_INT_ARGB);
+        Random random = new Random(skin.hashCode());
+        for (int x = 0; x < 64; x++) {
+            double strand = 0.85 + 0.3 * random.nextDouble();
+            for (int y = 0; y < 32; y++) {
+                double f = strand * (1.1 - 0.25 * (y % 16) / 15.0);
+                if ((x + y / 6) % 4 == 0) {
+                    f *= 0.78;
+                }
+                img.setRGB(x, y, 0xFF000000 | shade(color, f));
+            }
+        }
+        ImageIO.write(img, "png", ASSETS.resolve("textures/entity/saint_hair_" + skin + ".png").toFile());
+    }
+
+    public static void main(String[] args) throws IOException {
+        for (Model m : List.of(aries(), taurus())) {
+            int[][] uv = pack(m.cubes);
+            writeModel(m, uv);
+            writeTexture(m, uv);
+            System.out.println(m.id + ": " + m.cubes.size() + " cubes");
+        }
+        hair("aries", 0xB9A2DC);
+        hair("gemini", 0x3D5BAE);
+        hair("gemini_dark", 0xCFCFD8);
+        hair("virgo", 0xF2D46C);
+        hair("scorpio", 0x34307E);
+    }
+}

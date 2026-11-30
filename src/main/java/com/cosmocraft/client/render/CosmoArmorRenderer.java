@@ -30,6 +30,23 @@ public class CosmoArmorRenderer extends GeoArmorRenderer<ClothArmorItem> {
             return GEO;
         }
 
+        /** Id of the worn cloth when it has its own model (geo/armor/<id>.geo.json), else null. */
+        private static String ownModel(GeoRenderer<ClothArmorItem> renderer) {
+            if (renderer instanceof GeoArmorRenderer<?> armorRenderer && armorRenderer.getCurrentStack() != null) {
+                String id = armorRenderer.getCurrentStack().get(com.cosmocraft.core.ModRegistries.ARMOR_ID.get());
+                if (id != null && !id.isEmpty() && software.bernie.geckolib.cache.GeckoLibCache.getBakedModels().containsKey(Cosmocraft.id("geo/armor/" + id + ".geo.json"))) {
+                    return id;
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public ResourceLocation getModelResource(ClothArmorItem animatable, GeoRenderer<ClothArmorItem> renderer) {
+            String own = ownModel(renderer);
+            return own != null ? Cosmocraft.id("geo/armor/" + own + ".geo.json") : GEO;
+        }
+
         @Override
         public ResourceLocation getTextureResource(ClothArmorItem animatable) {
             return FALLBACK;
@@ -37,6 +54,10 @@ public class CosmoArmorRenderer extends GeoArmorRenderer<ClothArmorItem> {
 
         @Override
         public ResourceLocation getTextureResource(ClothArmorItem animatable, GeoRenderer<ClothArmorItem> renderer) {
+            String own = ownModel(renderer);
+            if (own != null) {
+                return Cosmocraft.id("textures/armor/" + own + "_hd.png");
+            }
             if (renderer instanceof GeoArmorRenderer<?> armorRenderer && armorRenderer.getCurrentStack() != null) {
                 CosmoArmor armor = ClothArmorItem.armorOf(armorRenderer.getCurrentStack());
                 if (armor != null) {

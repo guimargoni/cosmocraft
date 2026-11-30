@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("models".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            modelsSteps();
+            return;
+        }
         if ("houses3".equals(System.getProperty("cosmocraft.autotest.only"))) {
             houses3Steps();
             return;
@@ -565,11 +569,80 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     }
 
     private static void clearLineup(ServerPlayer p) {
-        for (var e : p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.GoldSaintBoss.class, p.getBoundingBox().inflate(30), x -> x.getTags().contains("lineup"))) {
+        for (var e : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(30), x -> x.getTags().contains("lineup"))) {
             e.discard();
         }
     }
 
+
+
+    /** Photos of the Saint models: five Gold Saints from the front, the side and the back, on a flat stage in the sky. */
+    private static void modelsSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        net.minecraft.world.entity.EntityType<?>[] types = {com.cosmocraft.core.ModRegistries.GOLD_ARIES.get(), com.cosmocraft.core.ModRegistries.GOLD_TAURUS.get(),
+                com.cosmocraft.core.ModRegistries.GOLD_TAURUS.get()};
+        add(5, () -> server(p -> {
+            p.server.overworld().setDayTime(6000);
+            var o = p.blockPosition().offset(0, 60, 0);
+            for (int x = -10; x <= 10; x++) {
+                for (int z = -8; z <= 8; z++) {
+                    p.serverLevel().setBlock(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
+                }
+            }
+            p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY(), o.getZ() + 6.5, 180, 10);
+        }));
+        String[] views = {"front", "side", "back"};
+        float[] yaws = {0, 90, 180};
+        for (int v = 0; v < 3; v++) {
+            final float yaw = yaws[v];
+            final String view = views[v];
+            add(20, () -> {
+                mc.options.hideGui = true;
+                mc.options.gamma().set(1.0);
+                server(p -> {
+                    clearLineup(p);
+                    for (int i = 0; i < types.length; i++) {
+                        double x = p.getX() + (i - 1) * 1.9;
+                        if (i == 1) {
+                            // the whole Aries cloth (helmet included) on a stand, as a player would wear it
+                            var stand = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(p.serverLevel());
+                            var items = new net.minecraft.world.item.Item[] {com.cosmocraft.core.ModRegistries.CLOTH_HELMET.get(), com.cosmocraft.core.ModRegistries.CLOTH_CHESTPLATE.get(),
+                                    com.cosmocraft.core.ModRegistries.CLOTH_LEGGINGS.get(), com.cosmocraft.core.ModRegistries.CLOTH_BOOTS.get()};
+                            var slots = new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+                            for (int k = 0; k < 4; k++) {
+                                var stack = new net.minecraft.world.item.ItemStack(items[k]);
+                                stack.set(com.cosmocraft.core.ModRegistries.ARMOR_ID.get(), "aries");
+                                stand.setItemSlot(slots[k], stack);
+                            }
+                            var tag = new net.minecraft.nbt.CompoundTag();
+                            stand.addAdditionalSaveData(tag);
+                            tag.putBoolean("ShowArms", true);
+                            tag.putBoolean("NoBasePlate", true);
+                            stand.readAdditionalSaveData(tag);
+                            stand.moveTo(x, p.getY(), p.getZ() - 3.4, yaw, 0);
+                            stand.setYBodyRot(yaw);
+                            stand.addTag("lineup");
+                            p.serverLevel().addFreshEntity(stand);
+                            continue;
+                        }
+                        var e = (com.cosmocraft.entity.GoldSaintBoss) types[i].create(p.serverLevel());
+                        e.moveTo(x, p.getY(), p.getZ() - 3.4, yaw, 0);
+                        e.setYHeadRot(yaw);
+                        e.setYBodyRot(yaw);
+                        e.setNoAi(true);
+                        e.addTag("lineup");
+                        p.serverLevel().addFreshEntity(e);
+                    }
+                });
+            });
+            add(40, () -> shot("models_" + view));
+        }
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
 
     /** Houses 7 to 9 (4.11d): Libra and the Ice Coffin, Milo and the Scarlet Needle, the traps of Sagittarius and Aiolos. */
     private static void houses3Steps() {

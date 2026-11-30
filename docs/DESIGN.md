@@ -334,6 +334,8 @@ Ajuste registrado para Áries e Gêmeos: Mu continua como teste de força (não 
 
 **Aparência dos personagens (pedido do usuário, 30/11/2026):** todo personagem do anime no jogo (Cavaleiros, chefes, NPCs) se parece com o do anime: cor de pele, cor e corte de cabelo, olhos e marcas (pontos na testa do Mu, Shaka de olhos fechados com a marca vermelha), além da armadura certa. Os Cavaleiros de Ouro lutam sem elmo para mostrar o rosto, exceto Aldebaran (o elmo de chifres é a marca dele).
 
+**Modelos das armaduras de Ouro (pedido do usuário, 30/11/2026):** cada armadura de Ouro tem modelo próprio (elmo, ombreiras, chifres, símbolo do signo em relevo, saiotes) com textura detalhada, e capa branca. **Libra e Sagitário não têm capa** (as armas de Libra e as asas de Sagitário ocupam as costas). Os Cavaleiros de cabelo longo têm mechas em 3D caindo sobre a capa; Aldebaran é mais largo que os outros. Referência de estilo: arte enviada pelo usuário (Aldebaran e Mu em estilo Minecraft).
+
 **Relógio de Fogo no céu:** durante a subida, as 12 chamas ficam num círculo dourado no céu à frente, visível de qualquer Casa.
 
 **Arte:** retratos e ícones mostram a **constelação desenhada** (um Pégaso, um Cisne, um Dragão em estrelas), não o rosto dos personagens. Os nomes continuam.
