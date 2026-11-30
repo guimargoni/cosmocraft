@@ -174,7 +174,7 @@ public final class ModRegistries {
                 output.accept(new ItemStack(COSMO_ESSENCE.get()));
                 output.accept(new ItemStack(DEATH_QUEEN_KEY.get()));
                 output.accept(new ItemStack(TREASURE_KEY.get()));
-                XP_POTIONS.forEach(p -> output.accept(new ItemStack(p.get(), 64)));
+                XP_POTIONS.forEach(p -> output.accept(new ItemStack(p.get())));
                 output.accept(new ItemStack(DUNGEON_CORE.get()));
                 for (var rarity : com.cosmocraft.economy.Gear.Rarity.values()) {
                     for (var slot : com.cosmocraft.economy.Gear.Slot.values()) {

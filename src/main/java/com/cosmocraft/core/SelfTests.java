@@ -432,4 +432,13 @@ public final class SelfTests {
         helper.assertTrue(Math.abs(com.cosmocraft.entity.MobLevels.damageMultiplier(zombie) - 1.5f) < 0.01f, "damage not scaled");
         helper.succeed();
     }
+
+    /** The creative tabs build without errors (every item in a tab must have a count of 1). */
+    @GameTest(template = TEMPLATE)
+    public static void creativeTab(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(level.enabledFeatures(), true, level.registryAccess());
+        helper.assertTrue(!ModRegistries.TAB.get().getDisplayItems().isEmpty(), "Cosmocraft tab is empty");
+        helper.succeed();
+    }
 }
