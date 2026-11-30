@@ -584,4 +584,162 @@ public final class GoldSaints {
             return super.hurt(source, amount);
         }
     }
+
+    // ============================== SCORPIO ==============================
+
+    /**
+     * Milo of Scorpio: the Scarlet Needle (the finger glows red, then a thin red line) leaves a mark on whoever it
+     * hits; marks fade slowly. At 15 marks comes Antares, announced two seconds before: a Cosmo Burst (hold G) clears
+     * every mark in time. Dashing through the needle avoids it. The Restriction slows the target for a moment.
+     */
+    public static class Milo extends GoldSaintBoss {
+        public static final int RED = 0xFF2030;
+        private static final java.util.Map<java.util.UUID, int[]> MARKS = new java.util.HashMap<>();
+        private final java.util.Map<java.util.UUID, Integer> antares = new java.util.HashMap<>();
+        private int needle = 30, aiming = 0, restriction = 220;
+
+        public Milo(EntityType<? extends Monster> type, Level level) {
+            super(type, level, "scorpio", "entity.cosmocraft.gold_scorpio");
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        public static int marks(Player player) {
+            int[] m = MARKS.get(player.getUUID());
+            return m == null ? 0 : m[0];
+        }
+
+        /** A Cosmo Burst clears the marks of the Scarlet Needle. */
+        public static void clearMarks(ServerPlayer player) {
+            int[] m = MARKS.remove(player.getUUID());
+            if (m != null && m[0] > 0) {
+                player.displayClientMessage(Component.translatable("message.cosmocraft.milo_marks_cleared").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), true);
+            }
+        }
+
+        @Override
+        protected void fight(ServerLevel level, LivingEntity target) {
+            // the marks fade slowly when no needle hits
+            for (ServerPlayer p : bossBar().getPlayers()) {
+                int[] m = MARKS.get(p.getUUID());
+                if (m != null && m[0] > 0 && tickCount - m[1] > 160 && !antares.containsKey(p.getUUID())) {
+                    m[0]--;
+                    m[1] = tickCount;
+                    showMarks(p, m[0]);
+                }
+            }
+            // Antares on whoever reached 15 marks
+            var it = antares.entrySet().iterator();
+            while (it.hasNext()) {
+                var e = it.next();
+                ServerPlayer p = level.getServer().getPlayerList().getPlayer(e.getKey());
+                if (p == null || !p.isAlive() || marks(p) < 15) {
+                    it.remove();
+                    continue;
+                }
+                int left = e.getValue() - 1;
+                e.setValue(left);
+                if (left % 8 == 0) {
+                    VfxSender.of(VfxType.SHOCKWAVE).pos(p.position()).color(RED).scale(1.5f).send(level);
+                }
+                if (left <= 0) {
+                    it.remove();
+                    MARKS.remove(p.getUUID());
+                    swing(InteractionHand.MAIN_HAND);
+                    VfxSender.of(VfxType.OBJECT).entity(p).pos(p.position()).color(RED).duration(30).scale(2f).text("antares_hit").send(level);
+                    VfxSender.of(VfxType.SHAKE).pos(p.position()).scale(1f).duration(12).send(level);
+                    level.playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.EXPLOSION_COSMIC.get(), SoundSource.HOSTILE, 1.8f, 1.3f);
+                    p.invulnerableTime = 0;
+                    p.hurt(damageSources().mobAttack(this), p.getMaxHealth() * 0.45f);
+                }
+            }
+            if (target == null) {
+                return;
+            }
+            if (aiming > 0) {
+                aiming--;
+                getNavigation().stop();
+                getLookControl().setLookAt(target, 60, 60);
+                if (aiming == 0) {
+                    scarletNeedle(level, target);
+                }
+                return;
+            }
+            if (--restriction <= 0 && distanceTo(target) < 10 && hasLineOfSight(target)) {
+                restriction = 260 + random.nextInt(60);
+                VfxSender.of(VfxType.OBJECT).entity(target).pos(target.position()).color(RED).duration(30).text("restriction").send(level);
+                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 4));
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.CHARGE.get(), SoundSource.HOSTILE, 1.2f, 1.6f);
+                tell(this, "message.cosmocraft.milo_restriction", ChatFormatting.RED);
+            } else if (--needle <= 0 && distanceTo(target) < 18 && hasLineOfSight(target)) {
+                needle = 24 + random.nextInt(14);
+                aiming = 9;
+                VfxSender.of(VfxType.CHARGE).entity(this).color(RED).duration(9).scale(0.6f).text("scorpio").send(level);
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 1.2f, 1.8f);
+            }
+        }
+
+        private void scarletNeedle(ServerLevel level, LivingEntity target) {
+            swing(InteractionHand.MAIN_HAND);
+            Vec3 from = getEyePosition().add(0, -0.3, 0);
+            Vec3 to = target.position().add(0, target.getBbHeight() * 0.6, 0);
+            VfxSender.of(VfxType.BEAM).pos(from).dir(to.subtract(from)).color(RED).scale(0.25f).duration(5).text("horn").send(level);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.ARROW_SHOOT, SoundSource.HOSTILE, 1f, 2f);
+            if (MobCombat.hit(this, target, 3.5f, position(), 0.2, 1.0f, RED) && target instanceof ServerPlayer p) {
+                int[] m = MARKS.computeIfAbsent(p.getUUID(), k -> new int[2]);
+                m[0] = Math.min(15, m[0] + 1);
+                m[1] = tickCount;
+                VfxSender.of(VfxType.OBJECT).entity(p).pos(p.position()).color(RED).duration(40).text("scarlet_mark").send(level);
+                showMarks(p, m[0]);
+                if (m[0] >= 15 && !antares.containsKey(p.getUUID())) {
+                    antares.put(p.getUUID(), 44);
+                    p.sendSystemMessage(Component.translatable("message.cosmocraft.milo_antares").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+                    VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(RED).duration(44).text("technique.cosmocraft.scorpio_antares").sendTo(p);
+                    level.playSound(null, getX(), getY(), getZ(), ModSounds.CHARGE_ULTIMATE.get(), SoundSource.HOSTILE, 1.6f, 1.4f);
+                }
+            }
+        }
+
+        private static void showMarks(ServerPlayer p, int marks) {
+            p.displayClientMessage(Component.translatable("message.cosmocraft.milo_marks", marks).withStyle(marks >= 10 ? ChatFormatting.RED : ChatFormatting.GOLD), true);
+        }
+    }
+
+    // ============================== SAGITTARIUS ==============================
+
+    /** The spirit of Aiolos at the end of the House of Sagittarius: it does not fight, it only appears and leaves its message. */
+    public static class AiolosSpirit extends GoldSaintBoss {
+        public AiolosSpirit(EntityType<? extends Monster> type, Level level) {
+            super(type, level, "sagittarius", "entity.cosmocraft.gold_sagittarius");
+            setNoAi(true);
+            setInvulnerable(true);
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        @Override
+        protected void fight(ServerLevel level, LivingEntity target) {}
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (!level().isClientSide && tickCount > 240) {
+                discard();
+            }
+        }
+
+        @Override
+        public boolean hurt(DamageSource source, float amount) {
+            return false;
+        }
+
+        @Override
+        protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {}
+    }
 }

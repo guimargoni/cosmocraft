@@ -60,6 +60,8 @@ public class CosmocraftClient {
         event.registerEntityRenderer(ModRegistries.GOLD_CANCER.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.1f));
         event.registerEntityRenderer(ModRegistries.GOLD_LEO.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.12f));
         event.registerEntityRenderer(ModRegistries.GOLD_VIRGO.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.1f));
+        event.registerEntityRenderer(ModRegistries.GOLD_SCORPIO.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.1f));
+        event.registerEntityRenderer(ModRegistries.GOLD_SAGITTARIUS.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.15f));
         event.registerEntityRenderer(ModRegistries.DUNGEON_ALTAR.get(), com.cosmocraft.client.render.DungeonAltarRenderer::new);
     }
 

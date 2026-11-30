@@ -75,6 +75,24 @@ public final class TechniqueRegistry {
         reg("virgo_spirit_assault", VirgoSpiritAssault::new);
         reg("virgo_treasure_of_heaven", VirgoTreasureOfHeaven::new);
 
+        reg("libra_twin_swords", LibraTwinSwords::new);
+        reg("libra_shield", LibraShield::new);
+        reg("libra_trident", LibraTrident::new);
+        reg("libra_tri_staff", LibraTriStaff::new);
+        reg("libra_rozan_hundred_dragons", LibraRozanHundredDragons::new);
+
+        reg("scorpio_scarlet_needle", ScorpioScarletNeedle::new);
+        reg("scorpio_restriction", ScorpioRestriction::new);
+        reg("scorpio_stinger_dash", ScorpioStingerDash::new);
+        reg("scorpio_fourteen_needles", ScorpioFourteenNeedles::new);
+        reg("scorpio_antares", ScorpioAntares::new);
+
+        reg("sagittarius_golden_arrow", SagittariusGoldenArrow::new);
+        reg("sagittarius_wings", SagittariusWings::new);
+        reg("sagittarius_atomic_thunderbolt", SagittariusAtomicThunderbolt::new);
+        reg("sagittarius_arrow_rain", SagittariusArrowRain::new);
+        reg("sagittarius_arrow_of_justice", SagittariusArrowOfJustice::new);
+
         reg("taurus_great_horn", TaurusGreatHorn::new);
         reg("taurus_bull_stance", TaurusBullStance::new);
         reg("taurus_bull_charge", TaurusBullCharge::new);

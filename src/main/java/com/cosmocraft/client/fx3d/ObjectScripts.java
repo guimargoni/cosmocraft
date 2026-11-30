@@ -707,6 +707,167 @@ public final class ObjectScripts {
             }
         });
 
+        // ============================== LIBRA ==============================
+
+        // Espadas Gêmeas: two golden swords cross in front of the Saint as he runs
+        SCRIPTS.put("libra_twin_swords", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            Vec3 d = flat(dir(v));
+            for (int i = -1; i <= 1; i += 2) {
+                final int side = i;
+                FxObject sword = FxObjects.glow(Meshes.SWORD, e.position()).tint(v.color()).follow(e.getId(), d.scale(0.8).add(side(d).scale(side * 0.5)).add(0, 1.1, 0))
+                        .face(d).scale(1.2f).life(12).fade(1, 5);
+                sword.spin(0, 0, side * 30);
+            }
+        });
+        // Escudo de Libra: the round shield turns in front of the Saint
+        SCRIPTS.put("libra_shield", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObjects.glow(Meshes.PORTAL_RING, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(1.0).add(0, 1.2, 0)).face(flat(dir(v)))
+                    .spin(0, 0, 6).scale(0.3f).growTo(1.1f, 0.3f).life(100).fade(4, 10);
+            FxObject disc = FxObjects.solid(Meshes.SPHERE_LOW, e.position()).tint(0xFFE08A).follow(e.getId(), flat(dir(v)).scale(1.05).add(0, 1.2, 0))
+                    .scale(0.3f).growTo(1.6f, 0.3f).life(100).fade(4, 10);
+            disc.alpha = 0.25f;
+        });
+        // Tridente de Libra: the trident flies straight ahead
+        SCRIPTS.put("libra_trident", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.TRIDENT, hand(v)).tint(v.color()).face(d).vel(d.scale(2.2)).scale(1.3f).life(8).fade(0, 3);
+        });
+        // Bastão Triplo: three staff sections spin around the Saint
+        SCRIPTS.put("libra_tri_staff", v -> {
+            Entity e = entity(v);
+            Vec3 c = e != null ? e.position().add(0, 1, 0) : pos(v);
+            for (int i = 0; i < 3; i++) {
+                final double phase = i * Math.PI * 2 / 3;
+                FxObject staff = FxObjects.glow(Meshes.STAFF, c).tint(v.color()).scale(1.6f).life(22).fade(2, 6);
+                staff.onTick(o -> {
+                    double a = phase + o.age * 0.5;
+                    Vec3 base = e != null ? e.position().add(0, 1, 0) : c;
+                    o.pos = base.add(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6);
+                    o.face(new Vec3(-Math.sin(a), 0, Math.cos(a)));
+                    o.rotate(90, 0, 0);
+                });
+            }
+        });
+        // Cem Dragões de Rozan: the same hundred dragons of the Dragon, golden and green
+        SCRIPTS.put("libra_rozan_hundred_dragons", v -> {
+            var dragons = SCRIPTS.get("dragon_hundred_dragons");
+            if (dragons != null) {
+                dragons.accept(v);
+            }
+        });
+
+        // ============================== SCORPIO ==============================
+
+        // Agulha Escarlate: the red nail of the index finger grows and the needle flies
+        SCRIPTS.put("scorpio_scarlet_needle", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.NEEDLE, hand(v)).tint(0xFF2030).face(d).vel(d.scale(2.6)).scale(1.0f).life(8).fade(0, 3);
+        });
+        // a mark of the Scarlet Needle on the target: a red star on the body
+        SCRIPTS.put("scarlet_mark", v -> {
+            Entity target = entity(v);
+            if (target == null) {
+                return;
+            }
+            FxObjects.glow(Meshes.STAR, target.position()).tint(0xFF2030).follow(target.getId(), new Vec3(r(0.3), target.getBbHeight() * 0.6 + r(0.3), r(0.3)))
+                    .face(dir(v).scale(-1)).scale(0.1f).growTo(0.35f, 0.4f).life(Math.max(10, v.duration())).fade(2, 8);
+        });
+        SCRIPTS.put("scorpio_restriction", v -> {});
+        // Restrição (named on each target): red rings tighten around the body
+        SCRIPTS.put("restriction", v -> {
+            Entity target = entity(v);
+            if (target == null) {
+                return;
+            }
+            for (int i = 0; i < 3; i++) {
+                FxObjects.glow(Meshes.PORTAL_RING, target.position()).tint(0xFF3A4A).follow(target.getId(), new Vec3(0, 0.4 + i * 0.6, 0)).rotate(90, 0, 0)
+                        .spin(0, 0, 8 - i * 5).scale(1.2f).growTo(0.55f, 0.2f).life(Math.max(10, v.duration())).fade(2, 8).delay(i * 2);
+            }
+        });
+        // Ferrão Veloz: a scarlet scorpion tail of needles trails behind
+        SCRIPTS.put("scorpio_stinger_dash", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            for (int i = 0; i < 5; i++) {
+                FxObjects.glow(Meshes.NEEDLE, e.position().add(0, 1, 0)).tint(0xFF2030).face(flat(dir(v))).scale(0.8f).life(10).fade(0, 6).delay(i);
+            }
+        });
+        // Catorze Agulhas: the fourteen stars of the Scorpion light up in front of the finger
+        SCRIPTS.put("scorpio_fourteen_needles", v -> {
+            Vec3 d = dir(v), c = hand(v).add(d.scale(1.2));
+            for (int i = 0; i < 14; i++) {
+                double t = i / 13.0;
+                Vec3 at = c.add(side(d).scale(Math.sin(t * Math.PI * 1.4) * 1.2)).add(0, 1.0 - t * 1.6, 0);
+                FxObjects.glow(Meshes.STAR, at).tint(0xFF2030).face(d).scale(0.1f).growTo(0.3f, 0.4f).life(26).fade(2, 8).delay(i * 2);
+            }
+        });
+        SCRIPTS.put("scorpio_antares", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.NEEDLE, hand(v)).tint(0xFF2030).face(d).vel(d.scale(3.0)).scale(2.5f).life(8).fade(0, 3);
+        });
+        // Antares (named on the target): the heart of the Scorpion bursts in a red star
+        SCRIPTS.put("antares_hit", v -> {
+            Entity target = entity(v);
+            Vec3 at = target != null ? target.position().add(0, target.getBbHeight() * 0.6, 0) : pos(v);
+            FxObjects.glow(Meshes.STAR, at).tint(0xFF2030).spin(0, 0, 20).scale(0.3f).growTo(2.4f * v.scale(), 0.3f).life(24).fade(2, 10);
+            FxObjects.glow(Meshes.SPHERE, at).tint(0xFFB0B0).scale(0.3f).growTo(2.0f * v.scale(), 0.3f).life(14).fade(1, 8).alpha = 0.5f;
+        });
+
+        // ============================== SAGITTARIUS ==============================
+
+        // Flecha Dourada: the golden bow draws and an arrow of light flies
+        SCRIPTS.put("sagittarius_golden_arrow", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.ARROW, hand(v)).tint(v.color()).face(d).vel(d.scale(2.8)).scale(1.4f).life(10).fade(0, 3);
+        });
+        // Asas de Sagitário: the golden wings open on the back
+        SCRIPTS.put("sagittarius_wings", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            Vec3 back = flat(dir(v)).scale(-0.4);
+            for (int i = -1; i <= 1; i += 2) {
+                FxObject wing = FxObjects.glow(Meshes.WING, e.position()).tint(v.color()).follow(e.getId(), back.add(side(dir(v)).scale(i * 0.5)).add(0, 1.3, 0))
+                        .face(side(dir(v)).scale(i)).scale(0.4f).growTo(1.6f, 0.2f).life(200).fade(6, 20);
+                wing.alpha = 0.6f;
+            }
+        });
+        // Trovão Atômico: golden flashes in front of the fists
+        SCRIPTS.put("sagittarius_atomic_thunderbolt", v -> {
+            Vec3 d = dir(v), c = hand(v).add(d.scale(1.2));
+            for (int i = 0; i < 10; i++) {
+                FxObjects.glow(Meshes.STAR, c.add(side(d).scale(r(1.6))).add(0, r(1.0), 0)).tint(i % 2 == 0 ? 0xFFFFFF : v.color()).face(d)
+                        .scale(0.2f).growTo(0.5f, 0.4f).life(6).fade(0, 3).delay(i);
+            }
+        });
+        SCRIPTS.put("sagittarius_arrow_rain", v -> {});
+        // Chuva de Flechas (named at the point): arrows of light fall from the sky
+        SCRIPTS.put("arrow_rain", v -> {
+            Vec3 c = pos(v);
+            for (int i = 0; i < 24; i++) {
+                Vec3 at = c.add(r(v.scale()), 12 + R.nextDouble() * 4, r(v.scale()));
+                FxObjects.glow(Meshes.ARROW, at).tint(i % 3 == 0 ? 0xFFFFFF : v.color()).face(new Vec3(0, -1, 0.001)).vel(new Vec3(0, -1.4, 0))
+                        .scale(1.0f).life(10).fade(0, 2).delay(i);
+            }
+        });
+        // Flecha da Justiça: a giant golden arrow crosses the field
+        SCRIPTS.put("sagittarius_arrow_of_justice", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.ARROW, hand(v)).tint(v.color()).face(d).vel(d.scale(3.0)).scale(5f).life(12).fade(0, 4);
+            FxObjects.glow(Meshes.WING, hand(v).add(0, 1.4, 0)).tint(v.color()).face(d).scale(0.6f).growTo(2.4f, 0.2f).life(16).fade(2, 8).alpha = 0.5f;
+        });
+
         // ============================== GEMINI ==============================
 
         // Satã Imperial (named on the target): a ghost fist enters the head, an evil mark appears

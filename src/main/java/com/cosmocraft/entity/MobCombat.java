@@ -21,9 +21,9 @@ public final class MobCombat {
         return target != mob && target.isAlive() && (target instanceof Player p && !p.isCreative() && !p.isSpectator() || target == mob.getTarget());
     }
 
-    public static void hit(Mob mob, LivingEntity target, float damage, Vec3 from, double knock, float strength, int color) {
+    public static boolean hit(Mob mob, LivingEntity target, float damage, Vec3 from, double knock, float strength, int color) {
         if (!canHit(mob, target)) {
-            return;
+            return false;
         }
         if (!(target instanceof Player) && !target.getTags().contains(PLAYER_LIKE_TAG)) {
             target.invulnerableTime = 0;
@@ -38,7 +38,9 @@ public final class MobCombat {
             }
             VfxSender.of(VfxType.IMPACT).pos(target.position().add(0, target.getBbHeight() * 0.5, 0)).color(color).scale(strength)
                     .send((ServerLevel) mob.level());
+            return true;
         }
+        return false;
     }
 
     /** Fires a Cosmo projectile from the mob at its target. */

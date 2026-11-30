@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("houses3".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            houses3Steps();
+            return;
+        }
         if ("houses2".equals(System.getProperty("cosmocraft.autotest.only"))) {
             houses2Steps();
             return;
@@ -564,6 +568,122 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         for (var e : p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.GoldSaintBoss.class, p.getBoundingBox().inflate(30), x -> x.getTags().contains("lineup"))) {
             e.discard();
         }
+    }
+
+
+    /** Houses 7 to 9 (4.11d): Libra and the Ice Coffin, Milo and the Scarlet Needle, the traps of Sagittarius and Aiolos. */
+    private static void houses3Steps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerProgress.setLevel(p, 46, false);
+            PlayerProgress.data(p).setHousesProgress(6);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(900);
+            p.setHealth(900);
+            var party = java.util.List.of(p);
+            com.cosmocraft.world.dungeon.HousesManager.start(party, p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION),
+                    com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL, com.cosmocraft.world.dungeon.HousesManager.resumeHouse(party));
+        }));
+        add(40, () -> server(p -> housesLog(p, "start")));
+        // the looks of Milo and Aiolos on a photo stage
+        add(5, () -> server(p -> {
+            var o = com.cosmocraft.world.dungeon.HousesManager.debugOrigin(p).offset(0, 120, 300);
+            for (int x = -6; x <= 6; x++) {
+                for (int z = -6; z <= 6; z++) {
+                    p.serverLevel().setBlock(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
+                }
+            }
+            p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY(), o.getZ() + 4.5, 180, 8);
+        }));
+        add(10, () -> {
+            mc.options.hideGui = true;
+            mc.options.gamma().set(1.0);
+            server(p -> {
+                int i = 0;
+                for (var type : new net.minecraft.world.entity.EntityType<?>[] {com.cosmocraft.core.ModRegistries.GOLD_SCORPIO.get(), com.cosmocraft.core.ModRegistries.GOLD_SAGITTARIUS.get()}) {
+                    var e = (com.cosmocraft.entity.GoldSaintBoss) type.create(p.serverLevel());
+                    e.moveTo(p.getX() + (i++ == 0 ? -0.9 : 0.9), p.getY(), p.getZ() - 2.6, 0, 0);
+                    e.setYHeadRot(0);
+                    e.setYBodyRot(0);
+                    e.setNoAi(true);
+                    e.addTag("lineup");
+                    p.serverLevel().addFreshEntity(e);
+                }
+            });
+        });
+        add(30, () -> shot("saints_close_3"));
+        add(5, () -> {
+            server(ClientAutoTest::clearLineup);
+            mc.options.hideGui = false;
+        });
+        // ---- Libra: melt the Ice Coffin with the Cosmo Aura
+        add(5, () -> server(p -> housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[6].offset(0, 0, 4), 180, 15)));
+        add(30, () -> server(p -> {
+            housesLog(p, "libra");
+            com.cosmocraft.cosmo.CosmoModes.setAura(p, true);
+        }));
+        for (int k = 0; k < 8; k++) {
+            add(55, () -> server(p -> {
+                var data = PlayerProgress.data(p);
+                data.setCosmo(PlayerProgress.maxCosmo(data));
+                com.cosmocraft.cosmo.CosmoModes.setAura(p, true);
+                housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[6].offset(0, 0, 4), 180, 15);
+            }));
+            if (k == 2) {
+                add(5, () -> shot("houses_libra_melting"));
+            }
+        }
+        add(20, () -> {
+            server(p -> housesLog(p, "after libra"));
+            shot("houses_libra_melted");
+        });
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        // ---- Scorpio: the needles and the Cosmo Burst
+        add(5, () -> server(p -> {
+            com.cosmocraft.cosmo.CosmoModes.setAura(p, false);
+            housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[7].offset(0, 0, 8), 180, 5);
+        }));
+        add(60, () -> {
+            server(p -> housesLog(p, "scorpio"));
+            shot("houses_scorpio");
+        });
+        add(400, () -> {
+            server(p -> Cosmocraft.LOGGER.info("[AutoTest] scorpio marks={} health={}", com.cosmocraft.entity.GoldSaints.Milo.marks(p), p.getHealth()));
+            shot("houses_scorpio_marks");
+        });
+        add(5, () -> server(p -> {
+            var data = PlayerProgress.data(p);
+            data.setCosmo(PlayerProgress.maxCosmo(data));
+            com.cosmocraft.cosmo.CosmoModes.burst(p);
+            Cosmocraft.LOGGER.info("[AutoTest] after burst marks={}", com.cosmocraft.entity.GoldSaints.Milo.marks(p));
+        }));
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(40, () -> server(p -> housesLog(p, "after scorpio")));
+        // ---- Sagittarius: the corridor of arrows and Aiolos
+        add(5, () -> server(p -> housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[8].offset(0, 0, 10), 180, 10)));
+        add(40, () -> {
+            server(p -> housesLog(p, "sagittarius"));
+            shot("houses_sagittarius");
+        });
+        add(5, () -> server(p -> {
+            p.setHealth(p.getMaxHealth());
+            housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[8].offset(0, 0, 0), 180, 10);
+        }));
+        add(80, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] arrows: health {} / {}", p.getHealth(), p.getMaxHealth())));
+        add(5, () -> server(p -> housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[8].offset(0, 0, -9), 180, 0)));
+        add(20, () -> server(p -> {
+            housesLog(p, "after sagittarius");
+            housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[8].offset(0, 0, -4), 180, 5);
+        }));
+        add(30, () -> shot("houses_aiolos"));
+        add(80, () -> {
+            server(p -> Cosmocraft.LOGGER.info("[AutoTest] end: {} progress={}", com.cosmocraft.world.dungeon.HousesManager.debug(p), PlayerProgress.data(p).housesProgress()));
+            shot("houses3_end");
+        });
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
     }
 
     /** Houses 4 to 6 (4.11c): the looks of the Gold Saints, Cancer and the hill of Yomotsu, Leo and the Demon Fist, Virgo and the senses. */

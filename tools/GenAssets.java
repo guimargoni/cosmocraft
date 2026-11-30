@@ -141,6 +141,9 @@ public class GenAssets {
             new Palette("cancer", 0xEFC650, 0xA87A1A, 0x4A6ACF),
             new Palette("leo", 0xF5CC4E, 0xB8841A, 0xE06A2A),
             new Palette("virgo", 0xF7D664, 0xB89228, 0xE8E0FF),
+            new Palette("libra", 0xF2CB52, 0xA8801E, 0x5BD08A),
+            new Palette("scorpio", 0xF3C84E, 0xB0801C, 0xE0283A),
+            new Palette("sagittarius", 0xF6D25A, 0xB98A22, 0xFFFFFF),
             new Palette("black_knight", 0x2A2236, 0x4B2E7A, 0x9B5CFF));
 
     static void writeArmorTextures(int[][] uv) throws IOException {
@@ -450,6 +453,9 @@ public class GenAssets {
             set(s, 11, 10, 0xD02030);
             set(s, 12, 10, 0xD02030);
         }
+        if (mark == 5) {                             // red headband (Aiolos)
+            fill(s, 0, 9, 32, 10, 0xC02828);
+        }
         // eyes
         if (closedEyes) {
             fill(s, 9, 12, 11, 13, shade(skin, 0.55));
@@ -567,6 +573,12 @@ public class GenAssets {
         saintSkin("leo", 0xE6B892, 0x8A5A2C, 0x2F8A52, Hair.CURLY, false, 0, suit);
         // Shaka of Virgo: very long blond hair, eyes always closed, red bindi
         saintSkin("virgo", 0xF4D6B8, 0xF2D46C, 0x3A6AD0, Hair.VERY_LONG, true, 2, 0x3A2E40);
+        // Dohko of Libra (young): spiky brown hair, green eyes
+        saintSkin("libra", 0xE4B48C, 0x5A3418, 0x3A7A44, Hair.SPIKY, false, 0, suit);
+        // Milo of Scorpio: long voluminous wavy indigo hair, blue eyes
+        saintSkin("scorpio", 0xEEC6A2, 0x34307E, 0x3A6AB8, Hair.WILD_LONG, false, 0, 0x2A1E30);
+        // Aiolos of Sagittarius: short brown hair with the red headband, blue-green eyes
+        saintSkin("sagittarius", 0xE6B892, 0x7A4A24, 0x3A8A8A, Hair.SHORT, false, 5, suit);
     }
 
     static void writeEnemies() throws IOException {

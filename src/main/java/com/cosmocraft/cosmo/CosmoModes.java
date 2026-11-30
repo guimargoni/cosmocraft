@@ -100,6 +100,8 @@ public final class CosmoModes {
         }
         data.setCosmo(data.cosmo() - cost);
         data.setCooldownEnd(BURST_ID, now + CosmoConfig.BURST_COOLDOWN.get() * 20L);
+        // the burst clears the marks of the Scarlet Needle (Milo of Scorpio)
+        com.cosmocraft.entity.GoldSaints.Milo.clearMarks(player);
         int color = color(data);
         double radius = CosmoConfig.BURST_RADIUS.get();
         Vec3 center = player.position();

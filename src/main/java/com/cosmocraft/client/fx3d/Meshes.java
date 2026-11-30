@@ -254,4 +254,38 @@ public final class Meshes {
         }
         return b.build();
     }
+
+    // ------------------------------------------------------------------ Libra, Scorpio, Sagittarius
+
+    /** Straight sword of Libra along +Z (guard at 0). */
+    public static final Mesh SWORD = Mesh.builder()
+            .box(-0.05f, -0.02f, 0.05f, 0.05f, 0.02f, 1.5f, W)
+            .push().translate(0, 0, 1.5f).rotateX(90).cone(4, 0.05f, 0.2f, W).pop()
+            .box(-0.22f, -0.04f, -0.02f, 0.22f, 0.04f, 0.06f, LIGHT)
+            .box(-0.04f, -0.04f, -0.4f, 0.04f, 0.04f, -0.02f, 0x806020)
+            .build();
+
+    /** Trident of Libra along +Z. */
+    public static final Mesh TRIDENT = Mesh.builder()
+            .box(-0.03f, -0.03f, -1.0f, 0.03f, 0.03f, 1.0f, LIGHT)
+            .box(-0.25f, -0.03f, 0.95f, 0.25f, 0.03f, 1.02f, W)
+            .push().translate(0, 0, 1.0f).rotateX(90).cone(4, 0.05f, 0.45f, W).pop()
+            .push().translate(-0.24f, 0, 1.0f).rotateX(90).cone(4, 0.04f, 0.3f, W).pop()
+            .push().translate(0.24f, 0, 1.0f).rotateX(90).cone(4, 0.04f, 0.3f, W).pop()
+            .build();
+
+    /** One section of the three-section staff (+Y). */
+    public static final Mesh STAFF = Mesh.builder().box(-0.04f, -0.7f, -0.04f, 0.04f, 0.7f, 0.04f, W)
+            .box(-0.06f, 0.6f, -0.06f, 0.06f, 0.7f, 0.06f, LIGHT).box(-0.06f, -0.7f, -0.06f, 0.06f, -0.6f, 0.06f, LIGHT).build();
+
+    /** Golden arrow of Sagittarius along +Z. */
+    public static final Mesh ARROW = Mesh.builder()
+            .box(-0.03f, -0.03f, -0.9f, 0.03f, 0.03f, 0.8f, W)
+            .push().translate(0, 0, 0.8f).rotateX(90).cone(4, 0.09f, 0.35f, LIGHT).pop()
+            .box(-0.12f, -0.01f, -0.95f, 0.12f, 0.01f, -0.6f, LIGHT)
+            .box(-0.01f, -0.12f, -0.95f, 0.01f, 0.12f, -0.6f, LIGHT)
+            .build();
+
+    /** Scarlet needle of Scorpio: a thin red sting along +Z. */
+    public static final Mesh NEEDLE = Mesh.builder().push().rotateX(90).cone(5, 0.05f, 0.7f, W).pop().build();
 }

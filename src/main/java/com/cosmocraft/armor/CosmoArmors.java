@@ -114,6 +114,35 @@ public final class CosmoArmors {
             List.of("virgo_demon_subjugation", "virgo_khan", "virgo_six_paths", "virgo_spirit_assault", "virgo_treasure_of_heaven"),
             "shaka"));
 
+    // Libra: the scales (Zubenelgenubi, Zubeneschamali, Brachium, Zubenelhakrabi)
+    public static final CosmoArmor LIBRA = register(new CosmoArmor("libra", ArmorTier.GOLD, 0xFFE08A, 0x5BD08A,
+            Constellation.builder()
+                    .star(0.52f, 0.10f).star(0.28f, 0.36f).star(0.74f, 0.40f).star(0.40f, 0.68f).star(0.20f, 0.86f).star(0.80f, 0.72f)
+                    .path(1, 0, 2, 1).path(1, 3, 4).path(2, 5)
+                    .build(),
+            List.of("libra_twin_swords", "libra_shield", "libra_trident", "libra_tri_staff", "libra_rozan_hundred_dragons"),
+            "dohko"));
+
+    // Scorpio: the head, Antares in the heart, the long curved tail to Shaula
+    public static final CosmoArmor SCORPIO = register(new CosmoArmor("scorpio", ArmorTier.GOLD, 0xFF3A4A, 0xFFD54A,
+            Constellation.builder()
+                    .star(0.18f, 0.10f).star(0.12f, 0.22f).star(0.22f, 0.30f).star(0.32f, 0.34f).star(0.40f, 0.44f).star(0.46f, 0.58f)
+                    .star(0.48f, 0.74f).star(0.58f, 0.86f).star(0.74f, 0.90f).star(0.86f, 0.82f).star(0.88f, 0.68f)
+                    .path(0, 3).path(1, 3).path(2, 3).path(3, 4, 5, 6, 7, 8, 9, 10)
+                    .build(),
+            List.of("scorpio_scarlet_needle", "scorpio_restriction", "scorpio_stinger_dash", "scorpio_fourteen_needles", "scorpio_antares"),
+            "milo"));
+
+    // Sagittarius: the teapot with the bow and the arrow
+    public static final CosmoArmor SAGITTARIUS = register(new CosmoArmor("sagittarius", ArmorTier.GOLD, 0xFFC84A, 0xFFFFFF,
+            Constellation.builder()
+                    .star(0.30f, 0.60f).star(0.42f, 0.70f).star(0.58f, 0.66f).star(0.66f, 0.50f).star(0.52f, 0.38f).star(0.40f, 0.46f)
+                    .star(0.48f, 0.20f).star(0.20f, 0.40f).star(0.80f, 0.30f)
+                    .path(0, 1, 2, 3, 4, 5, 0).path(4, 6).path(5, 7).path(3, 8)
+                    .build(),
+            List.of("sagittarius_golden_arrow", "sagittarius_wings", "sagittarius_atomic_thunderbolt", "sagittarius_arrow_rain", "sagittarius_arrow_of_justice"),
+            "aiolos"));
+
     private CosmoArmors() {}
 
     private static CosmoArmor register(CosmoArmor armor) {

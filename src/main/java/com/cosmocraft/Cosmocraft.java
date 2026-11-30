@@ -59,6 +59,8 @@ public class Cosmocraft {
         event.put(ModRegistries.GOLD_CANCER.get(), com.cosmocraft.entity.GoldSaintBoss.createAttributes().build());
         event.put(ModRegistries.GOLD_LEO.get(), com.cosmocraft.entity.GoldSaintBoss.createAttributes().build());
         event.put(ModRegistries.GOLD_VIRGO.get(), com.cosmocraft.entity.GoldSaintBoss.createAttributes().build());
+        event.put(ModRegistries.GOLD_SCORPIO.get(), com.cosmocraft.entity.GoldSaintBoss.createAttributes().build());
+        event.put(ModRegistries.GOLD_SAGITTARIUS.get(), com.cosmocraft.entity.GoldSaintBoss.createAttributes().build());
         event.put(ModRegistries.ARENA_FIGHTER.get(), com.cosmocraft.entity.ArenaFighter.createAttributes().build());
     }
 }

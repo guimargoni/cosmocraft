@@ -138,6 +138,9 @@ public final class TechniqueManager {
     public static double buffDamageMultiplier(ServerPlayer player, PlayerData data) {
         long now = player.level().getGameTime();
         double mult = 1;
+        if (data.hasBuff(Buff.LIBRA_WEAPONS, now)) {
+            mult *= 1.35;
+        }
         if (data.hasBuff(Buff.LIONS_HEART, now)) {
             mult *= 1.3;
         }

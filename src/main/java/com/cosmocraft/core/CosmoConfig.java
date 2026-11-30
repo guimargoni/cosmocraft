@@ -116,7 +116,8 @@ public final class CosmoConfig {
     public static final ModConfigSpec.IntValue HOUSES_LEVEL, HOUSES_FLAME_SECONDS, HOUSES_TWIN_SECONDS, SEVENTH_SECONDS, SEVENTH_COOLDOWN;
     public static final ModConfigSpec.IntValue[] HOUSES_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.DoubleValue[] HOUSES_BOSS_HEALTH = new ModConfigSpec.DoubleValue[13];
-    public static final ModConfigSpec.DoubleValue HOUSES_CLOTH_CHANCE, HOUSES_REWARD, HOUSES_FULL_CLIMB_CLOTH;
+    public static final ModConfigSpec.DoubleValue HOUSES_CLOTH_CHANCE, HOUSES_REWARD, HOUSES_FULL_CLIMB_CLOTH, HOUSES_ARROW_DAMAGE;
+    public static final ModConfigSpec.IntValue HOUSES_LIBRA_SECONDS;
     public static final ModConfigSpec.IntValue RUINS_LEVEL;
     public static final ModConfigSpec.IntValue[] RUINS_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.DoubleValue RUINS_REWARD;
@@ -312,6 +313,8 @@ public final class CosmoConfig {
         }
         HOUSES_CLOTH_CHANCE = B.comment("Chance that a Gold Saint gives his Gold cloth to each player").defineInRange("housesClothChance", 0.12, 0, 1);
         HOUSES_FULL_CLIMB_CLOTH = B.comment("Gold cloth chance multiplier in a full climb (from Aries in one go)").defineInRange("housesFullClimbCloth", 1.5, 1, 10);
+        HOUSES_ARROW_DAMAGE = B.comment("Sagittarius: part of the max health taken by each golden arrow of the traps").defineInRange("housesArrowDamage", 0.12, 0, 1);
+        HOUSES_LIBRA_SECONDS = B.comment("Libra: seconds one player with the Cosmo Aura needs to melt the Ice Coffin (two players: half)").defineInRange("housesLibraSeconds", 20, 1, 600);
         HOUSES_REWARD = B.comment("Reward multiplier of the 12 Houses over the Island").defineInRange("housesReward", 3.0, 0, 100);
         SEVENTH_SECONDS = B.comment("Seconds of the Seventh Sense").defineInRange("seventhSeconds", 10, 1, 600);
         SEVENTH_COOLDOWN = B.comment("Seconds before the Seventh Sense can be used again").defineInRange("seventhCooldown", 240, 0, 100000);

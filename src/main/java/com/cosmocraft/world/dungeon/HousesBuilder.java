@@ -251,7 +251,75 @@ public final class HousesBuilder {
                     }
                 }
             }
+            case 6 -> {
+                // Libra: the Ice Coffin in the middle, on a floor of snow
+                for (int x = -4; x <= 4; x++) {
+                    for (int z = -5; z <= 5; z++) {
+                        if (x * x + z * z <= 20) {
+                            set(level, o, x, c.getY() - 1, c.getZ() + z, Blocks.SNOW_BLOCK.defaultBlockState());
+                        }
+                    }
+                }
+                for (int x = -1; x <= 1; x++) {
+                    for (int y = 0; y <= 1; y++) {
+                        for (int z = -2; z <= 2; z++) {
+                            boolean core = x == 0 && y == 1 && Math.abs(z) <= 1;
+                            set(level, o, x, c.getY() + y, c.getZ() + z, core ? Blocks.LIGHT_BLUE_STAINED_GLASS.defaultBlockState()
+                                    : (x + y + z) % 2 == 0 ? Blocks.BLUE_ICE.defaultBlockState() : Blocks.PACKED_ICE.defaultBlockState());
+                        }
+                    }
+                }
+            }
+            case 8 -> {
+                // Sagittarius: a corridor of traps; holes in the floor and launchers of golden arrows in the walls
+                int y0 = c.getY();
+                for (int z = c.getZ() - 9; z <= c.getZ() + 9; z++) {
+                    for (int y = 0; y < 8; y++) {
+                        set(level, o, -3, y0 + y, z, Blocks.QUARTZ_BRICKS.defaultBlockState());
+                        set(level, o, 3, y0 + y, z, Blocks.QUARTZ_BRICKS.defaultBlockState());
+                    }
+                    for (int x = -2; x <= 2; x++) {
+                        set(level, o, x, y0 + 6, z, Blocks.BARRIER.defaultBlockState());
+                    }
+                }
+                for (int hole : SAGITTARIUS_HOLES) {
+                    for (int z = hole; z > hole - 2; z--) {
+                        for (int x = -2; x <= 2; x++) {
+                            for (int y = y0 - 6; y < y0; y++) {
+                                set(level, o, x, y, c.getZ() + z, Blocks.AIR.defaultBlockState());
+                            }
+                        }
+                    }
+                }
+                for (int row : SAGITTARIUS_ROWS) {
+                    set(level, o, -3, y0 + 1, c.getZ() + row, Blocks.DISPENSER.defaultBlockState().setValue(net.minecraft.world.level.block.DispenserBlock.FACING, Direction.EAST));
+                    set(level, o, 3, y0 + 1, c.getZ() + row, Blocks.DISPENSER.defaultBlockState().setValue(net.minecraft.world.level.block.DispenserBlock.FACING, Direction.WEST));
+                    set(level, o, -3, y0 + 3, c.getZ() + row, Blocks.GOLD_BLOCK.defaultBlockState());
+                    set(level, o, 3, y0 + 3, c.getZ() + row, Blocks.GOLD_BLOCK.defaultBlockState());
+                }
+                // the wall of the message of Aiolos at the end
+                for (int x = -2; x <= 2; x++) {
+                    set(level, o, x, y0 + 4, c.getZ() - 10, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
+                }
+                set(level, o, 0, y0 + 5, c.getZ() - 10, Blocks.GOLD_BLOCK.defaultBlockState());
+            }
             default -> {
+            }
+        }
+    }
+
+    /** Sagittarius: z (relative to the center) of the holes in the floor (2 long each) and of the rows of arrows. */
+    public static final int[] SAGITTARIUS_HOLES = {4, -3};
+    public static final int[] SAGITTARIUS_ROWS = {7, 0, -6};
+
+    /** Libra: the Ice Coffin melts. */
+    public static void meltCoffin(ServerLevel level, BlockPos o) {
+        BlockPos c = HOUSES[6];
+        for (int x = -1; x <= 1; x++) {
+            for (int y = 0; y <= 1; y++) {
+                for (int z = -2; z <= 2; z++) {
+                    level.setBlock(o.offset(x, c.getY() + y, c.getZ() + z), y == 0 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
+                }
             }
         }
     }

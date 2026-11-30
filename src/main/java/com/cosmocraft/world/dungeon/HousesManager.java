@@ -53,7 +53,7 @@ public final class HousesManager {
     private static final String[] HOUSE_KEYS = {"aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius",
             "capricorn", "aquarius", "pisces", "grand_master"};
     /** Houses playable in this version (the climb ends after the last one). */
-    public static final int AVAILABLE = 6;
+    public static final int AVAILABLE = 9;
 
     static final class Run {
         final int id;
@@ -73,6 +73,9 @@ public final class HousesManager {
         int built = -1;
         /** Game time the run really started (the clock is moved back when continuing the climb). */
         long realStart;
+        /** Libra: how much of the Ice Coffin melted (0..1) and its bar. */
+        float libraProgress;
+        net.minecraft.server.level.ServerBossEvent libraBar;
         /** Leo: the crystals of the Demon Emperor Fist. */
         final List<UUID> marks = new ArrayList<>();
         boolean fighting = false;
@@ -232,6 +235,34 @@ public final class HousesManager {
                 level.addFreshEntity(houseExit);
                 run.houseExits.add(houseExit.getUUID());
             }
+            if (i == 6) {
+                // the Libra cloth on its stand at the back of the empty House
+                var stand = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level);
+                if (stand != null) {
+                    BlockPos at = run.at(HousesBuilder.HOUSES[6]).offset(0, 0, -8);
+                    stand.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                    for (var slot : new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                            net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET}) {
+                        var item = switch (slot) {
+                            case HEAD -> ModRegistries.CLOTH_HELMET.get();
+                            case CHEST -> ModRegistries.CLOTH_CHESTPLATE.get();
+                            case LEGS -> ModRegistries.CLOTH_LEGGINGS.get();
+                            default -> ModRegistries.CLOTH_BOOTS.get();
+                        };
+                        var stack = new net.minecraft.world.item.ItemStack(item);
+                        stack.set(ModRegistries.ARMOR_ID.get(), "libra");
+                        stand.setItemSlot(slot, stack);
+                    }
+                    var tag = new net.minecraft.nbt.CompoundTag();
+                    stand.addAdditionalSaveData(tag);
+                    tag.putInt("DisabledSlots", 4144959);
+                    tag.putBoolean("Invisible", true);
+                    stand.readAdditionalSaveData(tag);
+                    stand.setInvulnerable(true);
+                    level.addFreshEntity(stand);
+                    run.houseExits.add(stand.getUUID());
+                }
+            }
             if (i == AVAILABLE - 1) {
                 HousesBuilder.endPlatform(level, run.origin, i, level.random);
             }
@@ -318,6 +349,14 @@ public final class HousesManager {
             }
             return;
         }
+        if (run.house == 6) {
+            libraStep(level, run, players, now);
+            return;
+        }
+        if (run.house == 8) {
+            sagittariusStep(level, run, players, now);
+            return;
+        }
         // Gemini: the dead twin rises again if the other is still standing
         if (run.deadTwin != null && run.reviveAt >= 0 && now >= run.reviveAt) {
             run.reviveAt = -1;
@@ -368,12 +407,21 @@ public final class HousesManager {
         if (run.house == 2) {
             spawnSaga(level, run, n, 0);
             spawnSaga(level, run, n, 1);
+        } else if (run.house == 6) {
+            run.libraProgress = 0;
+            run.libraBar = new net.minecraft.server.level.ServerBossEvent(Component.translatable("message.cosmocraft.libra_bar"),
+                    net.minecraft.world.BossEvent.BossBarColor.BLUE, net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
+            run.libraBar.setProgress(0);
+            players.forEach(run.libraBar::addPlayer);
+        } else if (run.house == 8) {
+            // no Saint: the traps of Aiolos
         } else {
             GoldSaintBoss boss = switch (run.house) {
                 case 0 -> ModRegistries.GOLD_ARIES.get().create(level);
                 case 1 -> ModRegistries.GOLD_TAURUS.get().create(level);
                 case 3 -> ModRegistries.GOLD_CANCER.get().create(level);
                 case 4 -> ModRegistries.GOLD_LEO.get().create(level);
+                case 7 -> ModRegistries.GOLD_SCORPIO.get().create(level);
                 default -> ModRegistries.GOLD_VIRGO.get().create(level);
             };
             if (boss instanceof GoldSaints.DeathMask deathMask) {
@@ -383,7 +431,7 @@ public final class HousesManager {
         }
         // guards of the House
         int mobLevel = CosmoConfig.HOUSES_LEVEL.get() + Math.round(run.house * 20f / 12) + run.difficulty.levelBonus();
-        for (int i = 0; i < 1 + n / 2; i++) {
+        for (int i = 0; i < (run.house == 8 ? 0 : 1 + n / 2); i++) {
             Mob guard = ModRegistries.SILVER_SOLDIER.get().create(level);
             BlockPos at = DungeonManager.safeSpot(level, center, 6);
             guard.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
@@ -445,6 +493,132 @@ public final class HousesManager {
         return saga;
     }
 
+    /** The Gold cloth of a House, by chance, joins the collection of the player. */
+    private static void giveCloth(ServerPlayer p, String cloth, float chance) {
+        if (p.getRandom().nextFloat() >= chance) {
+            return;
+        }
+        var armor = CosmoArmors.get(cloth);
+        var data = PlayerProgress.data(p);
+        if (armor != null && data.collection().add(armor.id())) {
+            PlayerProgress.sync(p);
+            p.sendSystemMessage(Component.translatable("message.cosmocraft.gold_cloth_won", armor.displayName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(80).text("message.cosmocraft.gold_cloth_title").sendTo(p);
+        }
+    }
+
+    // ---------------- Libra: the Ice Coffin ----------------
+
+    private static void libraStep(ServerLevel level, Run run, List<ServerPlayer> players, long now) {
+        BlockPos center = run.at(HousesBuilder.HOUSES[6]);
+        Vec3 coffin = Vec3.atBottomCenterOf(center);
+        int melting = 0;
+        for (ServerPlayer p : players) {
+            if (run.libraBar != null && !run.libraBar.getPlayers().contains(p)) {
+                run.libraBar.addPlayer(p);
+            }
+            if (!p.isAlive()) {
+                continue;
+            }
+            boolean near = p.position().distanceTo(coffin) < 5.5;
+            if (near && PlayerProgress.data(p).auraOn()) {
+                melting++;
+            } else if (now % 60 == 0) {
+                p.displayClientMessage(Component.translatable(near ? "message.cosmocraft.libra_hint_aura" : "message.cosmocraft.libra_hint_near")
+                        .withStyle(ChatFormatting.AQUA), true);
+            }
+        }
+        if (melting > 0) {
+            run.libraProgress += Math.min(2, melting) / (20f * CosmoConfig.HOUSES_LIBRA_SECONDS.get());
+            if (now % 10 == 0) {
+                VfxSender.of(VfxType.SHOCKWAVE).pos(coffin.add(0, 0.2, 0)).color(0xFFB040).scale(2.5f).send(level);
+                level.playSound(null, center, net.minecraft.sounds.SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 1f, 1.2f);
+            }
+        }
+        if (run.libraBar != null) {
+            run.libraBar.setProgress(Math.min(1, run.libraProgress));
+        }
+        // the cold of the coffin calls soldiers to stop the Saints
+        if (now % 240 == 0 && run.mobs.size() < 4) {
+            int mobLevel = CosmoConfig.HOUSES_LEVEL.get() + Math.round(run.house * 20f / 12) + run.difficulty.levelBonus();
+            for (int i = 0; i < 2; i++) {
+                Mob guard = ModRegistries.SILVER_SOLDIER.get().create(level);
+                BlockPos at = DungeonManager.safeSpot(level, center.offset(i == 0 ? -6 : 6, 0, -4), 3);
+                guard.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                guard.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
+                MobLevels.apply(guard, mobLevel);
+                guard.setPersistenceRequired();
+                level.addFreshEntity(guard);
+                run.mobs.add(guard.getUUID());
+            }
+        }
+        if (run.libraProgress >= 1) {
+            HousesBuilder.meltCoffin(level, run.origin);
+            VfxSender.of(VfxType.LIGHT_PILLAR).pos(coffin).color(0x9FE8FF).duration(60).send(level);
+            level.playSound(null, center, ModSounds.SHATTER.get(), SoundSource.BLOCKS, 2f, 0.8f);
+            for (ServerPlayer p : players) {
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.libra_melted").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+                PlayerProgress.data(p).buffs.put(com.cosmocraft.player.Buff.LIBRA_WEAPONS, now + 20L * 180);
+                VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(0xFFE08A).duration(70).text("message.cosmocraft.libra_weapons_title").sendTo(p);
+                VfxSender.of(VfxType.AURA).entity(p).color(0x5BD08A).duration(60).send(level);
+            }
+            if (run.libraBar != null) {
+                run.libraBar.removeAllPlayers();
+                run.libraBar = null;
+            }
+            clearHouse(level, run, players);
+        }
+    }
+
+    // ---------------- Sagittarius: the corridor of arrows ----------------
+
+    private static void sagittariusStep(ServerLevel level, Run run, List<ServerPlayer> players, long now) {
+        BlockPos center = run.at(HousesBuilder.HOUSES[8]);
+        int cycle = 48;
+        for (int r = 0; r < HousesBuilder.SAGITTARIUS_ROWS.length; r++) {
+            int phase = (int) ((now + r * 16) % cycle);
+            double rowZ = center.getZ() + HousesBuilder.SAGITTARIUS_ROWS[r] + 0.5;
+            Vec3 left = new Vec3(center.getX() - 2.5, center.getY() + 1.2, rowZ), right = new Vec3(center.getX() + 2.5, center.getY() + 1.2, rowZ);
+            if (phase == cycle - 14) {
+                // warning: the launchers glow and click
+                VfxSender.of(VfxType.SHOCKWAVE).pos(left).color(GoldSaintBoss.GOLD).scale(0.6f).send(level);
+                VfxSender.of(VfxType.SHOCKWAVE).pos(right).color(GoldSaintBoss.GOLD).scale(0.6f).send(level);
+                level.playSound(null, BlockPos.containing(left), net.minecraft.sounds.SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 1f, 1.6f);
+            } else if (phase == 0) {
+                VfxSender.of(VfxType.BEAM).pos(left).dir(right.subtract(left)).color(GoldSaintBoss.GOLD).scale(0.3f).duration(5).text("horn").send(level);
+                level.playSound(null, BlockPos.containing(left), net.minecraft.sounds.SoundEvents.ARROW_SHOOT, SoundSource.BLOCKS, 1.2f, 0.9f);
+                for (ServerPlayer p : players) {
+                    if (p.isAlive() && !p.isCreative() && Math.abs(p.getZ() - rowZ) < 0.9 && Math.abs(p.getX() - center.getX()) < 3
+                            && p.getY() > center.getY() - 0.5 && p.getY() < center.getY() + 2) {
+                        p.hurt(p.damageSources().magic(), p.getMaxHealth() * CosmoConfig.HOUSES_ARROW_DAMAGE.get().floatValue());
+                        p.setDeltaMovement(p.getDeltaMovement().add(0, 0.3, 0.6));
+                        p.hurtMarked = true;
+                    }
+                }
+            }
+        }
+        for (ServerPlayer p : players) {
+            if (p.isAlive() && p.getZ() < center.getZ() - 7.5 && p.getY() > center.getY() - 1) {
+                // the end of the corridor: the spirit of Aiolos and his message
+                var aiolos = ModRegistries.GOLD_SAGITTARIUS.get().create(level);
+                if (aiolos != null) {
+                    BlockPos at = center.offset(0, 0, -8);
+                    aiolos.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                    aiolos.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 240, 0));
+                    level.addFreshEntity(aiolos);
+                    VfxSender.of(VfxType.LIGHT_PILLAR).pos(aiolos.position()).color(GoldSaintBoss.GOLD).duration(80).send(level);
+                    VfxSender.of(VfxType.AURA).entity(aiolos).color(GoldSaintBoss.GOLD).duration(240).scale(1.3f).send(level);
+                }
+                for (ServerPlayer q : players) {
+                    q.sendSystemMessage(Component.translatable("message.cosmocraft.aiolos_message").withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+                    VfxSender.of(VfxType.ULTIMATE_TITLE).entity(q).color(GoldSaintBoss.GOLD).duration(90).text("message.cosmocraft.aiolos_title").sendTo(q);
+                }
+                clearHouse(level, run, players);
+                return;
+            }
+        }
+    }
+
     /** A Gold Saint fell. */
     public static void onGoldDeath(GoldSaintBoss boss) {
         Run run = RUNS.get(boss.runId);
@@ -457,14 +631,8 @@ public final class HousesManager {
         // his Gold cloth, by chance, for each player
         for (UUID id : run.players) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
-            if (p != null && p.getRandom().nextFloat() < boss.clothChance) {
-                var armor = CosmoArmors.get(boss.cloth());
-                var data = PlayerProgress.data(p);
-                if (armor != null && data.collection().add(armor.id())) {
-                    PlayerProgress.sync(p);
-                    p.sendSystemMessage(Component.translatable("message.cosmocraft.gold_cloth_won", armor.displayName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-                    VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(80).text("message.cosmocraft.gold_cloth_title").sendTo(p);
-                }
+            if (p != null) {
+                giveCloth(p, boss.cloth(), boss.clothChance);
             }
         }
         if (boss instanceof GoldSaints.Saga saga) {
@@ -510,6 +678,10 @@ public final class HousesManager {
         for (ServerPlayer p : players) {
             p.sendSystemMessage(Component.translatable(bonus ? "message.cosmocraft.house_cleared_bonus" : "message.cosmocraft.house_cleared",
                     Component.translatable("house.cosmocraft." + HOUSE_KEYS[house])).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            if (house == 6 || house == 8) {
+                giveCloth(p, house == 6 ? "libra" : "sagittarius",
+                        (float) (CosmoConfig.HOUSES_CLOTH_CHANCE.get() * (run.startHouse == 0 ? CosmoConfig.HOUSES_FULL_CLIMB_CLOTH.get() : 1)));
+            }
             var progress = PlayerProgress.data(p);
             if (progress.housesProgress() < house + 1) {
                 progress.setHousesProgress(house + 1);
@@ -582,6 +754,9 @@ public final class HousesManager {
                 }
             }
         }
+        if (run != null && run.libraBar != null) {
+            run.libraBar.removePlayer(player);
+        }
         sendClock(player, null);
         DungeonManager.sendHome(player, back);
     }
@@ -594,6 +769,9 @@ public final class HousesManager {
         }
         all.addAll(run.houseExits);
         all.addAll(run.marks);
+        if (run.libraBar != null) {
+            run.libraBar.removeAllPlayers();
+        }
         for (UUID id : all) {
             Entity e = level.getEntity(id);
             if (e != null) {

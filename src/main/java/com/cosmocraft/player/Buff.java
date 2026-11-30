@@ -20,6 +20,10 @@ public enum Buff {
     LIONS_HEART,
     /** Virgo T2: the Kahn sphere, very little damage gets through. */
     KHAN,
+    /** Sagittarius T2: golden wings (jump, speed, slow falling). */
+    SAGITTARIUS_WINGS,
+    /** Libra: the weapons of the Libra cloth lent after the Ice Coffin melts. */
+    LIBRA_WEAPONS,
     /** Seventh Sense: double damage, half damage taken, no cooldowns. */
     SEVENTH_SENSE
 }

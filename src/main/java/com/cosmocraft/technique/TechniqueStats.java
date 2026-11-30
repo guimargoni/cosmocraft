@@ -69,6 +69,24 @@ public final class TechniqueStats {
         put("virgo_spirit_assault", 45, 14, 8);
         put("virgo_treasure_of_heaven", 100, 60, 44);
 
+        put("libra_twin_swords", 25, 5, 13);
+        put("libra_shield", 30, 16, 0);
+        put("libra_trident", 35, 9, 16);
+        put("libra_tri_staff", 40, 12, 7);
+        put("libra_rozan_hundred_dragons", 100, 60, 7);
+
+        put("scorpio_scarlet_needle", 15, 1, 6);
+        put("scorpio_restriction", 30, 14, 4);
+        put("scorpio_stinger_dash", 25, 6, 11);
+        put("scorpio_fourteen_needles", 40, 12, 3);
+        put("scorpio_antares", 100, 50, 50);
+
+        put("sagittarius_golden_arrow", 25, 4, 14);
+        put("sagittarius_wings", 25, 20, 0);
+        put("sagittarius_atomic_thunderbolt", 40, 10, 4);
+        put("sagittarius_arrow_rain", 45, 14, 6);
+        put("sagittarius_arrow_of_justice", 100, 60, 50);
+
         put("taurus_great_horn", 25, 4, 12);
         put("taurus_bull_stance", 25, 14, 0);
         put("taurus_bull_charge", 25, 7, 12);
