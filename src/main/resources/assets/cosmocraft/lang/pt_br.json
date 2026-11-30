@@ -601,5 +601,6 @@
   "quest.cosmocraft.act3_houses": "As 12 Casas",
   "quest.cosmocraft.act3_houses.desc": "O Santuário foi tomado pelo mal. Suba as Casas do Zodíaco antes que o Relógio de Fogo se apague. Crie a chave no menu N (Núcleo de Prata das Ruínas + 9 Fragmentos de Estrela).",
   "quest.cosmocraft.act3_houses.0": "Vença as Casas de Áries, Touro e Gêmeos",
-  "message.cosmocraft.mu_repair": "Mu sorri: \"Sua armadura estava quebrada. Deixe-me consertá-la.\" Sua vida e seu Cosmo foram restaurados."
+  "message.cosmocraft.mu_repair": "Mu sorri: \"Sua armadura estava quebrada. Deixe-me consertá-la.\" Sua vida e seu Cosmo foram restaurados.",
+  "message.cosmocraft.house_exit_hint": "Forte demais? O altar dourado no canto da entrada da Casa leva você de volta para treinar."
 }

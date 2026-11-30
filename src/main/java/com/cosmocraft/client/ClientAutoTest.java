@@ -536,6 +536,8 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             shot("houses_aries");
         });
         add(60, () -> shot("houses_aries_fight"));
+        add(5, () -> server(p -> housesGo(p, new net.minecraft.core.BlockPos(-4, 11, -18), 135, 15)));
+        add(40, () -> shot("houses_exit_altar"));
         add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
         add(30, () -> server(p -> housesLog(p, "after aries")));
         add(5, () -> server(com.cosmocraft.cosmo.SeventhSense::activate));

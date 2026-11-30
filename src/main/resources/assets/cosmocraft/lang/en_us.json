@@ -601,5 +601,6 @@
   "quest.cosmocraft.act3_houses": "The 12 Houses",
   "quest.cosmocraft.act3_houses.desc": "Evil took the Sanctuary. Climb the Houses of the Zodiac before the Fire Clock burns out. Craft the key in the N menu (Silver Core from the Ruins + 9 Star Fragments).",
   "quest.cosmocraft.act3_houses.0": "Clear the Houses of Aries, Taurus and Gemini",
-  "message.cosmocraft.mu_repair": "Mu smiles: \"Your cloth was broken. Let me repair it.\" Your health and Cosmo were restored."
+  "message.cosmocraft.mu_repair": "Mu smiles: \"Your cloth was broken. Let me repair it.\" Your health and Cosmo were restored.",
+  "message.cosmocraft.house_exit_hint": "Too strong? The golden altar in the corner by the House entrance takes you back to train."
 }

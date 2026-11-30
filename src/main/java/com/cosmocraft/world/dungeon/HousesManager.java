@@ -67,6 +67,8 @@ public final class HousesManager {
         int deaths;
         BlockPos checkpoint;
         UUID exitAltar;
+        /** One golden exit altar inside each House: leave the climb at any moment to grow stronger. */
+        final List<UUID> houseExits = new ArrayList<>();
         /** Gemini: the dead twin and when it rises again. */
         GoldSaints.Saga deadTwin;
         long reviveAt = -1;
@@ -152,6 +154,17 @@ public final class HousesManager {
             exit.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 0);
             level.addFreshEntity(exit);
             run.exitAltar = exit.getUUID();
+        }
+        for (BlockPos house : HousesBuilder.HOUSES) {
+            DungeonAltarEntity houseExit = ModRegistries.DUNGEON_ALTAR.get().create(level);
+            if (houseExit != null) {
+                BlockPos at = run.at(house).offset(-8, 0, 8);
+                houseExit.setExit(true);
+                houseExit.setDungeon(DUNGEON_ID);
+                houseExit.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 90, 0);
+                level.addFreshEntity(houseExit);
+                run.houseExits.add(houseExit.getUUID());
+            }
         }
         RUNS.put(id, run);
         for (ServerPlayer p : party) {
@@ -299,6 +312,7 @@ public final class HousesManager {
         for (ServerPlayer p : players) {
             VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(70).text(key).sendTo(p);
             p.sendSystemMessage(Component.translatable("message.cosmocraft.house_tip." + CLOTHS[run.house]).withStyle(ChatFormatting.YELLOW));
+            p.sendSystemMessage(Component.translatable("message.cosmocraft.house_exit_hint").withStyle(ChatFormatting.GRAY));
         }
         level.playSound(null, center, ModSounds.ULTIMATE_STING.get(), SoundSource.HOSTILE, 2f, 0.8f);
     }
@@ -462,6 +476,7 @@ public final class HousesManager {
         if (run.exitAltar != null) {
             all.add(run.exitAltar);
         }
+        all.addAll(run.houseExits);
         for (UUID id : all) {
             Entity e = level.getEntity(id);
             if (e != null) {
