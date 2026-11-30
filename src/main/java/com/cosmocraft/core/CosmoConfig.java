@@ -113,6 +113,9 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue[] DUNGEON_DESTINY_CHANCE = new ModConfigSpec.DoubleValue[3];
     public static final ModConfigSpec.IntValue[] DUNGEON_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.IntValue BLESSING_DEATHS;
+    public static final ModConfigSpec.IntValue ACT1_COLOSSEUM_X, ACT1_COLOSSEUM_Z, ACT1_CAMP_X, ACT1_CAMP_Z;
+    public static final ModConfigSpec.DoubleValue ACT1_LEADER_HEALTH, ACT1_LEADER_DAMAGE;
+    public static final ModConfigSpec.IntValue FEATHER_SECONDS, FEATHER_COOLDOWN_SECONDS;
     public static final ModConfigSpec.DoubleValue BLESSING_BONUS;
     public static final ModConfigSpec.IntValue[] DUNGEON_GRADE_SECONDS = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.IntValue[] DUNGEON_GRADE_DRACMAS = new ModConfigSpec.IntValue[5];
@@ -288,6 +291,17 @@ public final class CosmoConfig {
         for (int i = 0; i < 5; i++) {
             DUNGEON_GRADE_DRACMAS[i] = B.comment("Dracmas and XP for grade " + rewardNames[i]).defineInRange("reward" + rewardNames[i], rewards[i], 0, 1000000);
         }
+        B.pop();
+
+        B.comment("Act 1 of the campaign: places (blocks from the world spawn) and the leader at the camp").push("act1");
+        ACT1_COLOSSEUM_X = B.defineInRange("colosseumX", -420, -30000, 30000);
+        ACT1_COLOSSEUM_Z = B.defineInRange("colosseumZ", 260, -30000, 30000);
+        ACT1_CAMP_X = B.defineInRange("campX", -620, -30000, 30000);
+        ACT1_CAMP_Z = B.defineInRange("campZ", 600, -30000, 30000);
+        ACT1_LEADER_HEALTH = B.comment("Health multiplier of the leader at the camp (1 = dungeon Normal)").defineInRange("leaderHealth", 0.8, 0.1, 100);
+        ACT1_LEADER_DAMAGE = B.comment("Damage multiplier of the leader at the camp").defineInRange("leaderDamage", 0.9, 0.1, 100);
+        FEATHER_SECONDS = B.comment("Flight time of the Celestial Feather").defineInRange("featherSeconds", 120, 5, 100000);
+        FEATHER_COOLDOWN_SECONDS = B.comment("Recharge time after the flight ends").defineInRange("featherCooldownSeconds", 180, 0, 100000);
         B.pop();
 
         B.comment("Dracmas and the Shop").push("economy");

@@ -101,6 +101,8 @@ public final class ModRegistries {
     public static final List<DeferredItem<com.cosmocraft.player.XpPotionItem>> XP_POTIONS = List.of(
             xpPotion("xp_potion_minor", 0, Rarity.COMMON), xpPotion("xp_potion_common", 1, Rarity.UNCOMMON),
             xpPotion("xp_potion_greater", 2, Rarity.RARE), xpPotion("xp_potion_supreme", 3, Rarity.EPIC));
+    public static final DeferredItem<Item> CELESTIAL_FEATHER = ITEMS.register("celestial_feather",
+            () -> new com.cosmocraft.player.CelestialFeatherItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> COSMO_ESSENCE = ITEMS.register("cosmo_essence",
             () -> new com.cosmocraft.economy.EconomyItems.CosmoEssence(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> SHADOW_FRAGMENT = ITEMS.register("shadow_fragment", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
@@ -143,6 +145,10 @@ public final class ModRegistries {
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.BlackLeader>> BLACK_LEADER = ENTITIES.register("black_leader",
             () -> EntityType.Builder.of(com.cosmocraft.entity.BlackLeader::new, MobCategory.MONSTER).fireImmune().sized(0.75f, 2.4f).clientTrackingRange(12).build("black_leader"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.HostEntity>> HOST = ENTITIES.register("tournament_host",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.HostEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10).build("tournament_host"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.ArenaFighter>> ARENA_FIGHTER = ENTITIES.register("arena_fighter",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.ArenaFighter::new, MobCategory.MONSTER).sized(0.6f, 1.95f).clientTrackingRange(10).build("arena_fighter"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.DungeonAltarEntity>> DUNGEON_ALTAR = ENTITIES.register("dungeon_altar",
             () -> EntityType.Builder.of(com.cosmocraft.entity.DungeonAltarEntity::new, MobCategory.MISC).sized(1.4f, 1.6f).clientTrackingRange(16).build("dungeon_altar"));
 
@@ -174,6 +180,7 @@ public final class ModRegistries {
                 output.accept(new ItemStack(COSMO_ESSENCE.get()));
                 output.accept(new ItemStack(DEATH_QUEEN_KEY.get()));
                 output.accept(new ItemStack(TREASURE_KEY.get()));
+                output.accept(new ItemStack(CELESTIAL_FEATHER.get()));
                 XP_POTIONS.forEach(p -> output.accept(new ItemStack(p.get())));
                 output.accept(new ItemStack(DUNGEON_CORE.get()));
                 for (var rarity : com.cosmocraft.economy.Gear.Rarity.values()) {

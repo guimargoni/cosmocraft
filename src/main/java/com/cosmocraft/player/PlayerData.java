@@ -52,6 +52,8 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     private boolean greeted = false;
     /** One-time refund of the points spent on techniques before they unlocked by level. */
     private boolean techniqueRefundDone = false;
+    /** Game time when the Celestial Feather flight ends (0 = not flying). */
+    private long flightUntil = 0;
 
     // Economy
     private long dracmas = 0;
@@ -243,6 +245,15 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         return level >= com.cosmocraft.core.CosmoConfig.unlockLevel(slot) || (unlocked.getOrDefault(armor, 0) & (1 << slot)) != 0;
     }
 
+    public long flightUntil() {
+        return flightUntil;
+    }
+
+    public void setFlightUntil(long until) {
+        flightUntil = until;
+        markChanged();
+    }
+
     public boolean techniqueRefundDone() {
         return techniqueRefundDone;
     }
@@ -371,6 +382,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         tag.putString("pendingReroll", pendingReroll);
         tag.putBoolean("greeted", greeted);
         tag.putBoolean("techniqueRefundDone", techniqueRefundDone);
+        tag.putLong("flightUntil", flightUntil);
         tag.putLong("dracmas", dracmas);
         CompoundTag gearTag = new CompoundTag();
         for (int i = 0; i < gear.length; i++) {
@@ -430,6 +442,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         pendingReroll = tag.getString("pendingReroll");
         greeted = tag.getBoolean("greeted");
         techniqueRefundDone = tag.getBoolean("techniqueRefundDone");
+        flightUntil = tag.getLong("flightUntil");
         dracmas = tag.getLong("dracmas");
         CompoundTag gearTag = tag.getCompound("gear");
         for (int i = 0; i < gear.length; i++) {

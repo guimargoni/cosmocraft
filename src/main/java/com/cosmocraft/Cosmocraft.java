@@ -49,5 +49,7 @@ public class Cosmocraft {
         event.put(ModRegistries.BLACK_KNIGHT.get(), com.cosmocraft.entity.BlackKnight.createAttributes().build());
         event.put(ModRegistries.BLACK_LEADER.get(), com.cosmocraft.entity.BlackLeader.createAttributes().build());
         event.put(ModRegistries.DUNGEON_ALTAR.get(), com.cosmocraft.entity.NpcBase.createAttributes().build());
+        event.put(ModRegistries.HOST.get(), com.cosmocraft.entity.NpcBase.createAttributes().build());
+        event.put(ModRegistries.ARENA_FIGHTER.get(), com.cosmocraft.entity.ArenaFighter.createAttributes().build());
     }
 }

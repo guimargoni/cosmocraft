@@ -30,6 +30,7 @@ public final class QuestManager {
             // the guide links the Sanctuary statue to the player, so the trip is possible
             com.cosmocraft.world.FastTravel.activate(player, com.cosmocraft.world.PrologueSetup.SANCTUARY);
         }
+        com.cosmocraft.world.act1.Act1.onQuestStart(player, quest);
         player.displayClientMessage(Component.translatable("message.cosmocraft.quest_started", quest.title()).withStyle(ChatFormatting.GOLD), false);
         player.playNotifySound(SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0f, 0.9f);
         // some objectives may already be complete (level, awakened...)
@@ -70,6 +71,17 @@ public final class QuestManager {
     public static void onKill(ServerPlayer player, LivingEntity killed) {
         String id = BuiltInRegistries.ENTITY_TYPE.getKey(killed.getType()).toString();
         progress(player, Type.KILL, killed instanceof Enemy ? "*|" + id : id, 1);
+    }
+
+    /** Called every second with the distance to a place: completes a REACH objective when close enough. */
+    public static void onReach(ServerPlayer player, String place, double distance) {
+        if (distance <= 16) {
+            progress(player, Type.REACH, place, 1);
+        }
+    }
+
+    public static void onArenaWin(ServerPlayer player) {
+        progress(player, Type.ARENA, "", 1);
     }
 
     public static void onLevel(ServerPlayer player) {
@@ -149,6 +161,7 @@ public final class QuestManager {
             data.setPoints(data.points() + quest.rewardPoints());
         }
         PlayerProgress.addXp(player, quest.rewardXp());
+        com.cosmocraft.world.act1.Act1.onQuestDone(player, quest);
         if (!quest.next().isEmpty()) {
             start(player, Quests.get(quest.next()));
         }
@@ -180,6 +193,10 @@ public final class QuestManager {
         WorldData world = WorldData.get(player.server);
         return switch (objective.type()) {
             case TALK -> world.anchor(objective.target());
+            case REACH -> world.anchor(objective.target());
+            case ARENA -> world.anchor("host");
+            case KILL -> objective.target().equals("cosmocraft:black_leader") && quest.id().startsWith("act1") ? world.anchor("black_camp")
+                    : objective.target().equals("cosmocraft:black_knight") && quest.id().startsWith("act1") ? world.anchor("colosseum") : null;
             case AWAKEN -> world.anchor("master");
             case ACTIVATE, TRAVEL -> {
                 WorldData.Statue statue = world.statue(objective.target());

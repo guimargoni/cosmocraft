@@ -29,7 +29,29 @@ public final class Quests {
 
     /** First free quest: hunt some monsters to learn leveling. */
     public static final Quest HUNT = add(new Quest("training_hunt", 1,
-            List.of(new Objective(Type.KILL, "*", 5), new Objective(Type.LEVEL, "", 3)), 150, 2, ""));
+            List.of(new Objective(Type.KILL, "*", 5), new Objective(Type.LEVEL, "", 3)), 150, 2, "act1_journey"));
+
+    // ---------------- Act 1: Galactic War ----------------
+
+    /** Act 1: travel to the Colosseum (far away: monsters on the way) and talk to the host. */
+    public static final Quest ACT1_JOURNEY = add(new Quest("act1_journey", 1,
+            List.of(new Objective(Type.REACH, "colosseum", 1), new Objective(Type.TALK, "host", 1)), 200, 0, "act1_tournament"));
+
+    /** Act 1: win three fights of the Galactic War. */
+    public static final Quest ACT1_TOURNAMENT = add(new Quest("act1_tournament", 1,
+            List.of(new Objective(Type.ARENA, "", 3)), 500, 0, "act1_theft"));
+
+    /** Act 1: the Black Knights attack the Colosseum and steal the Sagittarius Gold Cloth. */
+    public static final Quest ACT1_THEFT = add(new Quest("act1_theft", 1,
+            List.of(new Objective(Type.KILL, "cosmocraft:black_knight", 4)), 400, 0, "act1_chase"));
+
+    /** Act 1: follow the trail to the camp and defeat the leader of the Black Knights. */
+    public static final Quest ACT1_CHASE = add(new Quest("act1_chase", 1,
+            List.of(new Objective(Type.REACH, "black_camp", 1), new Objective(Type.KILL, "cosmocraft:black_leader", 1)), 800, 0, "act1_return"));
+
+    /** Act 1: bring the cloth back to the Grand Master. Reward: Celestial Feather and the Island key. */
+    public static final Quest ACT1_RETURN = add(new Quest("act1_return", 1,
+            List.of(new Objective(Type.TALK, "master", 1)), 300, 0, ""));
 
     private Quests() {}
 

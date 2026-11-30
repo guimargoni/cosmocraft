@@ -54,7 +54,7 @@ public class QuestState {
         onChange.run();
     }
 
-    void start(String id) {
+    public void start(String id) {
         stage.put(id, 0);
         progress.put(id, 0);
         if (tracked.isEmpty() || !stage.containsKey(tracked)) {
@@ -74,7 +74,7 @@ public class QuestState {
         onChange.run();
     }
 
-    void finish(String id) {
+    public void finish(String id) {
         stage.remove(id);
         progress.remove(id);
         done.add(id);

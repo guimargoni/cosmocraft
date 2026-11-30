@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("act1".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            act1Steps();
+            return;
+        }
         if ("dungeon".equals(System.getProperty("cosmocraft.autotest.only"))) {
             add(5, () -> setupArmor(CosmoArmors.PEGASUS));
             add(20, () -> server(p -> com.cosmocraft.world.FastTravel.travel(p, "sanctuary")));
@@ -367,6 +371,93 @@ public final class ClientAutoTest {
                 }
             });
         }
+    }
+
+    private static String act1State(ServerPlayer p) {
+        var q = PlayerProgress.data(p).quests;
+        return "active=" + q.active() + " done=" + q.done().size();
+    }
+
+    private static void act1Host(ServerPlayer p) {
+        var hosts = p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.HostEntity.class, p.getBoundingBox().inflate(60));
+        if (!hosts.isEmpty()) {
+            com.cosmocraft.world.act1.Act1.talkToHost(p, hosts.get(0));
+        }
+    }
+
+    private static void act1KillAll(ServerPlayer p, Class<? extends net.minecraft.world.entity.LivingEntity> type) {
+        p.serverLevel().getEntitiesOfClass(type, p.getBoundingBox().inflate(80)).forEach(e -> e.hurt(p.damageSources().playerAttack(p), 100000));
+    }
+
+    /** Act 1 (4.9): journey, tournament, theft, camp and leader, reward, flight. */
+    private static void act1Steps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerProgress.setLevel(p, 12, false);
+            var q = PlayerProgress.data(p).quests;
+            for (var quest : com.cosmocraft.quest.Quests.all()) {
+                if (quest.act() == 0 || quest.id().equals("training_hunt")) {
+                    if (!q.isDone(quest.id())) {
+                        q.start(quest.id());
+                        q.finish(quest.id());
+                    }
+                }
+            }
+            com.cosmocraft.quest.QuestManager.start(p, com.cosmocraft.quest.Quests.ACT1_JOURNEY);
+            PlayerProgress.sync(p);
+        }));
+        add(40, () -> server(p -> {
+            var col = com.cosmocraft.world.WorldData.get(p.server).anchor("colosseum").pos();
+            p.teleportTo(p.serverLevel(), col.getX() + 0.5, col.getY() + 9, col.getZ() + 20.5, 180, 25);
+        }));
+        add(80, () -> shot("act1_colosseum"));
+        add(5, () -> server(p -> {
+            var host = com.cosmocraft.world.WorldData.get(p.server).anchor("host").pos();
+            p.teleportTo(p.serverLevel(), host.getX() - 2.5, host.getY(), host.getZ() + 0.5, -90, 5);
+            Cosmocraft.LOGGER.info("[AutoTest] act1 before host: {}", act1State(p));
+        }));
+        add(30, () -> server(ClientAutoTest::act1Host));
+        add(30, () -> shot("act1_host_dialog"));
+        add(5, () -> mc.setScreen(null));
+        for (int round = 0; round < 3; round++) {
+            int r = round;
+            add(10, () -> server(ClientAutoTest::act1Host));
+            add(5, () -> mc.setScreen(null));
+            add(60, () -> { if (r == 0) shot("act1_fight"); });
+            add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.ArenaFighter.class)));
+            add(40, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] act1 after round {}: {}", r + 1, act1State(p))));
+        }
+        add(40, () -> shot("act1_theft"));
+        add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.BlackKnight.class)));
+        add(30, () -> server(p -> {
+            Cosmocraft.LOGGER.info("[AutoTest] act1 after theft: {}", act1State(p));
+            var camp = com.cosmocraft.world.WorldData.get(p.server).anchor("black_camp").pos();
+            p.teleportTo(p.serverLevel(), camp.getX() + 0.5, camp.getY(), camp.getZ() + 12.5, 180, 10);
+        }));
+        add(80, () -> shot("act1_camp"));
+        add(5, () -> server(p -> {
+            Cosmocraft.LOGGER.info("[AutoTest] act1 at camp: {}", act1State(p));
+            act1KillAll(p, com.cosmocraft.entity.BlackLeader.class);
+            act1KillAll(p, com.cosmocraft.entity.BlackKnight.class);
+        }));
+        add(30, () -> server(p -> {
+            com.cosmocraft.quest.QuestManager.onTalk(p, "master");
+            Cosmocraft.LOGGER.info("[AutoTest] act1 after master: {} feather={}", act1State(p),
+                    com.cosmocraft.economy.Economy.count(p.getInventory(), com.cosmocraft.core.ModRegistries.CELESTIAL_FEATHER.get()));
+        }));
+        add(20, () -> server(p -> {
+            p.teleportTo(p.serverLevel(), p.getX(), p.getY() + 12, p.getZ(), p.getYRot(), 20);
+            p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(com.cosmocraft.core.ModRegistries.CELESTIAL_FEATHER.get()));
+            com.cosmocraft.core.ModRegistries.CELESTIAL_FEATHER.get().use(p.serverLevel(), p, net.minecraft.world.InteractionHand.MAIN_HAND);
+        }));
+        add(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        add(40, () -> shot("act1_flight"));
+        add(5, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] flight: mayfly={} flying={} y={}", p.getAbilities().mayfly, p.getAbilities().flying, p.getY())));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
     }
 
     /** Called every client tick. */

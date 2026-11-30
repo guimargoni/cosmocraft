@@ -52,6 +52,8 @@ public class BlackLeader extends Monster {
     /** Set by the dungeon from its mode. */
     public float damageScale = 1f;
     public float destinyChance = 0.25f;
+    /** The leader at the camp of Act 1 (outside the dungeon): no dungeon core. */
+    public boolean campaign = false;
 
     public BlackLeader(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -280,7 +282,9 @@ public class BlackLeader extends Monster {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
-        spawnAtLocation(new ItemStack(ModRegistries.DUNGEON_CORE.get()));
+        if (!campaign) {
+            spawnAtLocation(new ItemStack(ModRegistries.DUNGEON_CORE.get()));
+        }
         spawnAtLocation(new ItemStack(ModRegistries.SHADOW_FRAGMENT.get(), 4 + random.nextInt(3)));
         spawnAtLocation(com.cosmocraft.economy.GearManager.random(random, 2));
         if (random.nextFloat() < destinyChance) {
@@ -296,12 +300,29 @@ public class BlackLeader extends Monster {
             VfxSender.of(VfxType.LIGHT_PILLAR).pos(position()).color(0xFFE8A0).duration(50).send(level);
         }
         bossBar.removeAllPlayers();
+        com.cosmocraft.world.act1.Act1.onLeaderDeath(this);
     }
 
     @Override
     public void remove(RemovalReason reason) {
         super.remove(reason);
         bossBar.removeAllPlayers();
+    }
+
+    @Override
+    public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean("Campaign", campaign);
+        tag.putFloat("DamageScale", damageScale);
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        campaign = tag.getBoolean("Campaign");
+        if (tag.contains("DamageScale")) {
+            setDamageScale(tag.getFloat("DamageScale"));
+        }
     }
 
     @Override

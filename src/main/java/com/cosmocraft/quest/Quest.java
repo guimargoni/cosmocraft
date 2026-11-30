@@ -26,7 +26,11 @@ public record Quest(String id, int act, List<Objective> objectives, long rewardX
         /** Kill monsters (target = entity id or "*" = any monster). */
         KILL,
         /** Reach a level (count = level). */
-        LEVEL
+        LEVEL,
+        /** Get near a place (target = anchor name). */
+        REACH,
+        /** Win fights in the arena (count = fights). */
+        ARENA
     }
 
     /** One step. Text key: quest.cosmocraft.&lt;quest&gt;.&lt;index&gt;. */

@@ -519,6 +519,23 @@ public class GenAssets {
             save(potion, "item/xp_potion_" + potionNames[t]);
         }
 
+        // Celestial Feather: a long white feather with a golden shaft and a light-blue glow at the tip
+        BufferedImage feather = img16();
+        for (int i = 0; i < 13; i++) {
+            int x = 2 + i, y = 13 - i;
+            set(feather, x, y, i < 3 ? 0xC9973A : 0xFFE08A);
+            if (i >= 2) {
+                int w = i < 10 ? 2 : 1;
+                for (int k = 1; k <= w; k++) {
+                    set(feather, x - k, y - k + 1, i > 10 ? 0xCFF4FF : 0xFFFFFF);
+                    set(feather, x + k - 1, y + k, i > 10 ? 0xAEE6FF : 0xE8F0FA);
+                }
+            }
+        }
+        set(feather, 14, 1, 0x9FE0FF);
+        set(feather, 13, 1, 0xCFF4FF);
+        save(feather, "item/celestial_feather");
+
         // Cosmo essence: golden flask with glowing content
         BufferedImage essence = img16();
         for (int x = 4; x <= 11; x++) {
