@@ -15,15 +15,16 @@ if (!KEY) {
 
 const STYLE = "1980s Toei anime cel-shaded style, Saint Seiya (Os Cavaleiros do Zodiaco) look, clean bold lines, vivid colors";
 
+// Armor portraits show the constellation drawn in stars (no character faces): decision of 29/11/2026.
 const portraits = [
-  ["pegasus", "Seiya, the Pegasus Bronze Saint", "silver-white Pegasus cloth with winged helmet tiara and red gem, brown messy hair", "light blue and white cosmo aura with streaks of meteors"],
-  ["dragon", "Shiryu, the Dragon Bronze Saint", "emerald green Dragon cloth with round dragon shield, long straight black hair", "emerald green cosmo aura shaped like a chinese dragon"],
-  ["cygnus", "Hyoga, the Cygnus Bronze Saint", "white and light blue Cygnus swan cloth with swan wing shoulder, blond hair", "icy white cosmo aura with snow crystals"],
-  ["andromeda", "Shun, the Andromeda Bronze Saint", "pink Andromeda cloth with chains around the arms, green hair, gentle face", "pink cosmo aura with glowing chains and a nebula"],
-  ["phoenix", "Ikki, the Phoenix Bronze Saint", "dark navy and orange-gold Phoenix cloth with flame-shaped helmet, dark spiky hair, scar between the eyes", "orange and red fire aura shaped like a phoenix bird"],
-  ["aries", "Mu, the Aries Gold Saint", "shining gold Aries cloth with curled ram horns helmet, long lavender hair, two dots on the forehead", "golden cosmo aura full of stardust"],
-  ["taurus", "Aldebaran, the Taurus Gold Saint", "massive gold Taurus cloth with big bull horns helmet, tall muscular, arms crossed", "golden cosmo aura like a charging bull"],
-  ["gemini", "Saga, the Gemini Gold Saint", "gold Gemini cloth with the two-faced helmet, long blue hair, serious expression", "golden and purple cosmo aura with a swirling galaxy"],
+  ["pegasus", "the Pegasus constellation: a winged horse rearing up", "light blue and white"],
+  ["dragon", "the Draco constellation: a long chinese dragon coiling upward", "emerald green"],
+  ["cygnus", "the Cygnus constellation: a swan with wide open wings", "icy white and cyan"],
+  ["andromeda", "the Andromeda constellation: broken chains spiraling around a pink nebula", "pink and violet"],
+  ["phoenix", "the Phoenix constellation: a phoenix bird with flaming wings rising", "orange, red and gold"],
+  ["aries", "the Aries constellation: a ram head with big curled horns", "gold and lavender"],
+  ["taurus", "the Taurus constellation: a charging bull head with huge horns", "gold and amber"],
+  ["gemini", "the Gemini constellation: two mirrored twin silhouettes made only of stars, back to back", "gold and purple"],
 ];
 
 const masterPrompt = {
@@ -78,11 +79,11 @@ const techniques = [
 ];
 
 const jobs = [];
-for (const [id, who, cloth, aura] of portraits) {
+for (const [id, figure, color] of portraits) {
   jobs.push({
     name: `portrait_${id}`,
-    prompt: `Bust portrait of ${who}, ${cloth}, ${aura}, dark starry night sky background, heroic expression, ${STYLE}, square composition, no text`,
-    fallback: `Bust portrait of a young heroic warrior wearing ${cloth}, ${aura}, dark starry night sky background, 1980s anime cel-shaded style, square composition, no text`,
+    prompt: `Mythological star chart illustration of ${figure}: bright stars connected by thin glowing lines, with a faint elegant drawn outline of the figure over them, ${color} glow, deep night sky with a soft nebula, gold ornamental circle frame, centered, square composition, no people, no faces, no text`,
+    fallback: `Star constellation illustration of ${figure}, glowing stars connected by lines with a faint drawn outline, ${color} glow, deep night sky, centered, square, no text`,
     quality: "medium",
   });
 }
