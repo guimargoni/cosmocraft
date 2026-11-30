@@ -470,6 +470,13 @@ public final class ObjectScripts {
             FxObjects.glow(Meshes.SPHERE, at).tint(0xFFF6D0).scale(1f).growTo(v.scale() * 2.2f, 0.25f).life(20).fade(2, 12).alpha = 0.5f;
         });
         SCRIPTS.put("aries_starlight_extinction", v -> {});
+        // Explosão de Cosmo: a sphere of Cosmo bursts out of the body and a star of light spins over it
+        SCRIPTS.put("cosmo_burst", v -> {
+            Vec3 at = pos(v);
+            FxObjects.glow(Meshes.SPHERE, at).tint(v.color()).scale(1f).growTo(v.scale() * 2f, 0.3f).life(16).fade(1, 10).alpha = 0.45f;
+            FxObjects.glow(Meshes.SPHERE_LOW, at).tint(0xFFFFFF).scale(0.6f).growTo(v.scale() * 1.2f, 0.35f).life(10).fade(1, 8).alpha = 0.6f;
+            FxObjects.glow(Meshes.STAR, at.add(0, 2.2, 0)).tint(v.color()).spin(0, 9, 0).scale(0.3f).growTo(1.6f, 0.25f).life(18).fade(2, 10).alpha = 0.7f;
+        });
 
         // ============================== TAURUS ==============================
 

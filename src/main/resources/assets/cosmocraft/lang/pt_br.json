@@ -503,5 +503,10 @@
   "message.cosmocraft.feather_start": "Pena Celeste: você pode voar por %s s (pule duas vezes para voar)",
   "message.cosmocraft.feather_active": "Você já está voando: %s s restantes",
   "message.cosmocraft.feather_ending": "O voo termina em %s s!",
-  "message.cosmocraft.feather_end": "A Pena Celeste precisa recarregar"
+  "message.cosmocraft.feather_end": "A Pena Celeste precisa recarregar",
+  "key.cosmocraft.cosmo_mode": "Aura de Cosmo (tocar) / Explosão de Cosmo (segurar)",
+  "message.cosmocraft.aura_on": "Aura de Cosmo ativada: mais defesa e regeneração, gasta Cosmo",
+  "message.cosmocraft.aura_off": "Aura de Cosmo desativada",
+  "message.cosmocraft.mode_locked": "Liberado no nível %s",
+  "message.cosmocraft.burst_cooldown": "Explosão de Cosmo em recarga: %s s"
 }

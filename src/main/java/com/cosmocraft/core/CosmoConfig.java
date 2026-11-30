@@ -113,6 +113,8 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue[] DUNGEON_DESTINY_CHANCE = new ModConfigSpec.DoubleValue[3];
     public static final ModConfigSpec.IntValue[] DUNGEON_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.IntValue BLESSING_DEATHS;
+    public static final ModConfigSpec.IntValue AURA_LEVEL, BURST_LEVEL, BURST_COOLDOWN;
+    public static final ModConfigSpec.DoubleValue AURA_DRAIN, AURA_ARMOR, AURA_HEAL, BURST_COST, BURST_RADIUS, BURST_DAMAGE, BURST_ALLY_COSMO;
     public static final ModConfigSpec.IntValue ACT1_COLOSSEUM_X, ACT1_COLOSSEUM_Z, ACT1_CAMP_X, ACT1_CAMP_Z;
     public static final ModConfigSpec.DoubleValue ACT1_LEADER_HEALTH, ACT1_LEADER_DAMAGE;
     public static final ModConfigSpec.IntValue FEATHER_SECONDS, FEATHER_COOLDOWN_SECONDS;
@@ -302,6 +304,19 @@ public final class CosmoConfig {
         ACT1_LEADER_DAMAGE = B.comment("Damage multiplier of the leader at the camp").defineInRange("leaderDamage", 0.9, 0.1, 100);
         FEATHER_SECONDS = B.comment("Flight time of the Celestial Feather").defineInRange("featherSeconds", 120, 5, 100000);
         FEATHER_COOLDOWN_SECONDS = B.comment("Recharge time after the flight ends").defineInRange("featherCooldownSeconds", 180, 0, 100000);
+        B.pop();
+
+        B.comment("Special modes: Cosmo Aura (tap G) and Cosmo Burst (hold G)").push("modes");
+        AURA_LEVEL = B.comment("Level to unlock the Cosmo Aura").defineInRange("auraLevel", 3, 1, 1000);
+        AURA_DRAIN = B.comment("Cosmo per second while the aura is on").defineInRange("auraDrain", 3.0, 0, 1000);
+        AURA_ARMOR = B.comment("Armor points while the aura is on").defineInRange("auraArmor", 4.0, 0, 1000);
+        AURA_HEAL = B.comment("Health per second while the aura is on").defineInRange("auraHeal", 0.5, 0, 1000);
+        BURST_LEVEL = B.comment("Level to unlock the Cosmo Burst").defineInRange("burstLevel", 15, 1, 1000);
+        BURST_COST = B.comment("Cosmo cost of the burst").defineInRange("burstCost", 35.0, 0, 10000);
+        BURST_COOLDOWN = B.comment("Seconds between bursts").defineInRange("burstCooldown", 30, 0, 100000);
+        BURST_RADIUS = B.defineInRange("burstRadius", 7.0, 1, 64);
+        BURST_DAMAGE = B.comment("Base damage of the burst (times the Cosmo damage multiplier)").defineInRange("burstDamage", 5.0, 0, 10000);
+        BURST_ALLY_COSMO = B.comment("Cosmo given to allies in the wave").defineInRange("burstAllyCosmo", 20.0, 0, 10000);
         B.pop();
 
         B.comment("Dracmas and the Shop").push("economy");

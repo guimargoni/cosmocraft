@@ -503,5 +503,10 @@
   "message.cosmocraft.feather_start": "Celestial Feather: you can fly for %s s (jump twice to fly)",
   "message.cosmocraft.feather_active": "You are already flying: %s s left",
   "message.cosmocraft.feather_ending": "The flight ends in %s s!",
-  "message.cosmocraft.feather_end": "The Celestial Feather needs to recharge"
+  "message.cosmocraft.feather_end": "The Celestial Feather needs to recharge",
+  "key.cosmocraft.cosmo_mode": "Cosmo Aura (tap) / Cosmo Burst (hold)",
+  "message.cosmocraft.aura_on": "Cosmo Aura on: more defense and regeneration, drains Cosmo",
+  "message.cosmocraft.aura_off": "Cosmo Aura off",
+  "message.cosmocraft.mode_locked": "Unlocked at level %s",
+  "message.cosmocraft.burst_cooldown": "Cosmo Burst recharging: %s s"
 }

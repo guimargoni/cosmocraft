@@ -62,6 +62,7 @@ public final class CommonEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             CosmoTicker.tick(player);
             com.cosmocraft.player.CelestialFeatherItem.tick(player);
+            com.cosmocraft.cosmo.CosmoModes.tick(player);
             if (player.tickCount % 20 == 0) {
                 com.cosmocraft.world.act1.Act1.tick(player);
             }
@@ -83,6 +84,8 @@ public final class CommonEvents {
         PlayerProgress.sync(player);
         com.cosmocraft.world.dungeon.DungeonManager.onLogin(player);
         PlayerProgress.refundOldTechniquePoints(player);
+        data.setAuraOn(false);
+        PlayerProgress.applyModifiers(player);
         // players who finished the training hunt before Act 1 existed get it now
         if (data.quests.isDone(com.cosmocraft.quest.Quests.HUNT.id()) && !data.quests.isActive(com.cosmocraft.quest.Quests.ACT1_JOURNEY.id())
                 && !data.quests.isDone(com.cosmocraft.quest.Quests.ACT1_JOURNEY.id())) {
@@ -134,6 +137,7 @@ public final class CommonEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerData data = PlayerProgress.data(player);
             boolean wore = data.armorEquipped();
+            data.setAuraOn(false);
             data.setArmorEquipped(false);
             data.setCosmo(PlayerProgress.maxCosmo(data) * 0.5f);
             if (wore) {

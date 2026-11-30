@@ -225,6 +225,9 @@ public final class PlayerProgress {
         double speed = data.attribute(CosmoAttribute.SPEED) * CosmoConfig.SPEED_PER_POINT.get() + (tier != null ? tier.speed().get() : 0);
         health += com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.HEALTH);
         defense += com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.DEFENSE);
+        if (data.auraOn()) {
+            defense += CosmoConfig.AURA_ARMOR.get();
+        }
         speed += com.cosmocraft.economy.GearManager.bonus(data, com.cosmocraft.economy.Gear.StatType.SPEED);
 
         set(player, Attributes.MAX_HEALTH, HEALTH_ID, health, AttributeModifier.Operation.ADD_VALUE);

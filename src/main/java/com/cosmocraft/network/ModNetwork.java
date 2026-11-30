@@ -61,6 +61,13 @@ public final class ModNetwork {
                 (p, c) -> server(c, player -> com.cosmocraft.economy.GearManager.unequip(player, p.slot())));
         r.playToServer(Payloads.EnterDungeon.TYPE, Payloads.EnterDungeon.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.world.dungeon.DungeonManager.enterFromAltar(player, p.mode())));
+        r.playToServer(Payloads.CosmoMode.TYPE, Payloads.CosmoMode.CODEC, (p, c) -> server(c, player -> {
+            if (p.action() == 1) {
+                com.cosmocraft.cosmo.CosmoModes.burst(player);
+            } else {
+                com.cosmocraft.cosmo.CosmoModes.toggleAura(player);
+            }
+        }));
         r.playToServer(Payloads.DungeonGiveUp.TYPE, Payloads.DungeonGiveUp.CODEC,
                 (p, c) -> server(c, com.cosmocraft.world.dungeon.DungeonManager::giveUp));
         r.playToServer(Payloads.TrackQuest.TYPE, Payloads.TrackQuest.CODEC,

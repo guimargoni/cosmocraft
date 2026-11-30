@@ -29,6 +29,8 @@ public final class ClientEvents {
     private static int ticks = 0;
     private static boolean guarding = false;
     private static int wallRunTicks = 0;
+    private static int modeHold = 0;
+    private static boolean modeFired = false;
 
     private ClientEvents() {}
 
@@ -92,6 +94,23 @@ public final class ClientEvents {
             dash(player);
         }
 
+        // G: tap = aura, hold = burst
+        while (KeyBindings.COSMO_MODE.consumeClick()) {
+            // handled by the hold timer below
+        }
+        if (KeyBindings.COSMO_MODE.isDown() && mc.screen == null) {
+            modeHold++;
+            if (modeHold == 12 && !modeFired) {
+                modeFired = true;
+                PacketDistributor.sendToServer(new Payloads.CosmoMode(1));
+            }
+        } else {
+            if (modeHold > 0 && !modeFired) {
+                PacketDistributor.sendToServer(new Payloads.CosmoMode(0));
+            }
+            modeHold = 0;
+            modeFired = false;
+        }
         while (KeyBindings.CRAFTING.consumeClick()) {
             mc.setScreen(new com.cosmocraft.client.screen.CraftScreen());
         }

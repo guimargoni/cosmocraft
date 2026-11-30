@@ -453,6 +453,27 @@ public final class ClientAutoTest {
         }));
         add(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
         add(40, () -> shot("act1_flight"));
+        // special modes (4.10): aura and burst
+        add(5, () -> server(p -> {
+            p.getAbilities().flying = false;
+            p.onUpdateAbilities();
+            var col = com.cosmocraft.world.WorldData.get(p.server).anchor("colosseum").pos();
+            p.teleportTo(p.serverLevel(), col.getX() + 0.5, col.getY(), col.getZ() + 0.5, 0, 10);
+            PlayerProgress.setLevel(p, 20, false);
+            PlayerProgress.data(p).setCosmo(PlayerProgress.maxCosmo(PlayerProgress.data(p)));
+            com.cosmocraft.cosmo.CosmoModes.toggleAura(p);
+            for (int i = 0; i < 5; i++) {
+                Zombie z = EntityType.ZOMBIE.create(p.serverLevel());
+                com.cosmocraft.entity.MobLevels.mark(z, 1);
+                z.moveTo(p.getX() + (i - 2) * 1.6, p.getY(), p.getZ() + 4, 180, 0);
+                z.setNoAi(true);
+                p.serverLevel().addFreshEntity(z);
+            }
+        }));
+        add(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        add(30, () -> shot("aura_on"));
+        add(5, () -> server(com.cosmocraft.cosmo.CosmoModes::burst));
+        add(6, () -> shot("cosmo_burst"));
         add(5, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] flight: mayfly={} flying={} y={}", p.getAbilities().mayfly, p.getAbilities().flying, p.getY())));
         add(20, () -> {
             Cosmocraft.LOGGER.info("[AutoTest] done");

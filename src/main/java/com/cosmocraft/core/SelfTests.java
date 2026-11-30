@@ -538,4 +538,44 @@ public final class SelfTests {
             helper.succeed();
         });
     }
+
+    /** Cosmo Aura gives armor and drains Cosmo; Cosmo Burst hurts and pushes enemies around, then recharges. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void cosmoModes(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_modes");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        ArmorManager.switchArmor(fp, CosmoArmors.PEGASUS, true);
+        PlayerProgress.setLevel(fp, 20, false);
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+        fp.moveTo(at.x, at.y, at.z, 0, 0);
+        double armorBefore = fp.getAttributeValue(Attributes.ARMOR);
+        data.setCosmo(PlayerProgress.maxCosmo(data));
+        com.cosmocraft.cosmo.CosmoModes.toggleAura(fp);
+        helper.assertTrue(data.auraOn(), "aura not on");
+        helper.assertTrue(fp.getAttributeValue(Attributes.ARMOR) > armorBefore, "aura gave no armor");
+        float cosmo = data.cosmo();
+        for (int i = 0; i < 20; i++) {
+            com.cosmocraft.cosmo.CosmoModes.tick(fp);
+        }
+        helper.assertTrue(data.cosmo() < cosmo, "aura did not drain Cosmo");
+        com.cosmocraft.cosmo.CosmoModes.toggleAura(fp);
+        helper.assertTrue(!data.auraOn() && Math.abs(fp.getAttributeValue(Attributes.ARMOR) - armorBefore) < 0.01, "aura off did not remove the armor");
+
+        Zombie zombie = EntityType.ZOMBIE.create(helper.getLevel());
+        com.cosmocraft.entity.MobLevels.mark(zombie, 1);
+        zombie.moveTo(at.x, at.y, at.z + 3, 0, 0);
+        zombie.setNoAi(true);
+        helper.getLevel().addFreshEntity(zombie);
+        float health = zombie.getHealth();
+        data.setCosmo(PlayerProgress.maxCosmo(data));
+        com.cosmocraft.cosmo.CosmoModes.burst(fp);
+        helper.assertTrue(zombie.getHealth() < health, "burst did no damage");
+        helper.assertTrue(zombie.getDeltaMovement().z > 0, "burst did not push");
+        float after = data.cosmo();
+        com.cosmocraft.cosmo.CosmoModes.burst(fp);
+        helper.assertTrue(data.cosmo() == after, "burst ignored its cooldown");
+        zombie.discard();
+        helper.succeed();
+    }
 }

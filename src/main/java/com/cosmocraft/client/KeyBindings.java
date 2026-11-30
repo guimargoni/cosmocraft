@@ -26,6 +26,8 @@ public final class KeyBindings {
     public static final KeyMapping MAP = key("map", GLFW.GLFW_KEY_M);
     public static final KeyMapping CRAFTING = key("crafting", GLFW.GLFW_KEY_N);
     public static final KeyMapping SHOP = key("shop", GLFW.GLFW_KEY_L);
+    /** Tap: Cosmo Aura on/off. Hold: Cosmo Burst. */
+    public static final KeyMapping COSMO_MODE = key("cosmo_mode", GLFW.GLFW_KEY_G);
 
     private KeyBindings() {}
 
@@ -44,5 +46,6 @@ public final class KeyBindings {
         event.register(MAP);
         event.register(CRAFTING);
         event.register(SHOP);
+        event.register(COSMO_MODE);
     }
 }

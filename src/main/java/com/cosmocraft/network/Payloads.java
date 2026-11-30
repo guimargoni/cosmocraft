@@ -184,6 +184,17 @@ public final class Payloads {
         }
     }
 
+    /** Client -> server: special modes (0 = toggle the Cosmo Aura, 1 = Cosmo Burst). */
+    public record CosmoMode(int action) implements CustomPacketPayload {
+        public static final Type<CosmoMode> TYPE = typeOf("cosmo_mode");
+        public static final StreamCodec<ByteBuf, CosmoMode> CODEC = ByteBufCodecs.VAR_INT.map(CosmoMode::new, CosmoMode::action);
+
+        @Override
+        public Type<CosmoMode> type() {
+            return TYPE;
+        }
+    }
+
     /** Server -> client: the player died in a dungeon, ask whether to stay or give up. */
     public record DungeonDeath() implements CustomPacketPayload {
         public static final DungeonDeath INSTANCE = new DungeonDeath();
