@@ -5,25 +5,42 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallSkullBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The 12 Houses (raid of the Sanctuary region), first three: a marble stairway climbs the mountain to the Houses
- * of Aries, Taurus and Gemini (an illusion labyrinth before its arena). Far ahead, a tower carries the Fire Clock:
- * twelve braziers that go out one by one while the players climb.
+ * The 12 Houses (raid of the Sanctuary region): a marble stairway climbs the mountain from House to House, in the
+ * order of the anime, up to the Hall of the Grand Master (index 12). The sections are built a little at a time
+ * (the next ones when a House falls), so entering never freezes the server. The Fire Clock is drawn in the sky by
+ * the client.
  */
 public final class HousesBuilder {
+    /** Number of Houses of the zodiac; index 12 is the Hall of the Grand Master. */
+    public static final int ZODIAC = 12;
     public static final BlockPos ENTRANCE = new BlockPos(0, 1, 10);
     /** Center of each House (floor level) and the z of the gate leaving it. */
-    public static final BlockPos[] HOUSES = {new BlockPos(0, 11, -30), new BlockPos(0, 21, -74), new BlockPos(0, 31, -134)};
-    public static final int[] HOUSE_EXIT_Z = {-41, -85, -146};
+    public static final BlockPos[] HOUSES = new BlockPos[ZODIAC + 1];
+    public static final int[] HOUSE_EXIT_Z = new int[ZODIAC + 1];
     public static final BlockPos LABYRINTH = new BlockPos(0, 31, -110);
-    public static final BlockPos END = new BlockPos(0, 31, -152);
-    /** Center of the clock face (12 braziers in a circle, facing the stairway). */
-    public static final BlockPos CLOCK = new BlockPos(0, 70, -175);
-    public static final int CLOCK_RADIUS = 9;
+    /** Cancer: the hill of Yomotsu beside the temple, lower, with a path of floating rocks back up. */
+    public static final BlockPos YOMOTSU;
+
+    static {
+        HOUSES[0] = new BlockPos(0, 11, -30);
+        HOUSE_EXIT_Z[0] = -41;
+        HOUSES[1] = new BlockPos(0, 21, -74);
+        HOUSE_EXIT_Z[1] = -85;
+        HOUSES[2] = new BlockPos(0, 31, -134);
+        HOUSE_EXIT_Z[2] = -146;
+        for (int i = 3; i <= ZODIAC; i++) {
+            int z = HOUSE_EXIT_Z[i - 1] - 32;
+            HOUSES[i] = new BlockPos(0, HOUSES[i - 1].getY() + 10, z);
+            HOUSE_EXIT_Z[i] = z - 11;
+        }
+        YOMOTSU = HOUSES[3].offset(40, -10, 0);
+    }
 
     private static final BlockState MARBLE = Blocks.SMOOTH_QUARTZ.defaultBlockState();
 
@@ -33,25 +50,48 @@ public final class HousesBuilder {
         level.setBlock(o.offset(x, y, z), s, 2);
     }
 
-    public static void build(ServerLevel level, BlockPos o, RandomSource random) {
-        for (int cx = -3; cx <= 3; cx++) {
-            for (int cz = -13; cz <= 2; cz++) {
-                level.getChunk((o.getX() >> 4) + cx, (o.getZ() >> 4) + cz);
+    /** Platform where the climb ends after the last House available. */
+    public static BlockPos end(int last) {
+        return new BlockPos(0, HOUSES[last].getY(), HOUSE_EXIT_Z[last] - 7);
+    }
+
+    private static void loadChunks(ServerLevel level, BlockPos o, int zFrom, int zTo, int xFrom, int xTo) {
+        for (int cx = (o.getX() + xFrom) >> 4; cx <= (o.getX() + xTo) >> 4; cx++) {
+            for (int cz = (o.getZ() + zTo) >> 4; cz <= (o.getZ() + zFrom) >> 4; cz++) {
+                level.getChunk(cx, cz);
             }
         }
-        platform(level, o, ENTRANCE, 6, 0, random);
-        stairs(level, o, 5, -18, 0, 10);
-        house(level, o, 0, random);
-        stairs(level, o, -42, -62, 10, 20);
-        house(level, o, 1, random);
-        stairs(level, o, -86, -101, 20, 30);
-        labyrinth(level, o, random);
-        house(level, o, 2, random);
-        platform(level, o, END, 6, 30, random);
-        clock(level, o);
-        for (int i = 0; i < 3; i++) {
-            gate(level, o, i, true);
+    }
+
+    /** Builds House i with the stairs leading to it (House 0 also builds the entrance). */
+    public static void section(ServerLevel level, BlockPos o, int i, RandomSource random) {
+        int front = i == 0 ? 12 : HOUSE_EXIT_Z[i - 1];
+        loadChunks(level, o, front + 8, HOUSE_EXIT_Z[i] - 10, -20, i == 3 ? 60 : 20);
+        switch (i) {
+            case 0 -> {
+                platform(level, o, ENTRANCE, 6, 0, random);
+                stairs(level, o, 5, -18, 0, 10);
+            }
+            case 1 -> stairs(level, o, -42, -62, 10, 20);
+            case 2 -> {
+                stairs(level, o, -86, -101, 20, 30);
+                labyrinth(level, o, random);
+            }
+            default -> {
+                int y0 = HOUSES[i - 1].getY();
+                stairs(level, o, HOUSE_EXIT_Z[i - 1] - 1, HOUSE_EXIT_Z[i - 1] - 20, y0, y0 + 10);
+            }
         }
+        house(level, o, i, random);
+        decorate(level, o, i, random);
+        gate(level, o, i, true);
+    }
+
+    /** The platform after the last House available, where the chests of the end appear. */
+    public static void endPlatform(ServerLevel level, BlockPos o, int last, RandomSource random) {
+        BlockPos end = end(last);
+        loadChunks(level, o, end.getZ() + 8, end.getZ() - 8, -10, 10);
+        platform(level, o, end, 6, end.getY(), random);
     }
 
     private static void platform(ServerLevel level, BlockPos o, BlockPos c, int r, int y0, RandomSource random) {
@@ -60,10 +100,13 @@ public final class HousesBuilder {
                 if (x * x + z * z > r * r) {
                     continue;
                 }
-                for (int y = y0 - 4; y < y0; y++) {
+                for (int y = y0 - 4; y < y0 - 1; y++) {
                     set(level, o, c.getX() + x, y, c.getZ() + z, Blocks.STONE_BRICKS.defaultBlockState());
                 }
-                set(level, o, c.getX() + x, y0 - 1 + 1 - 1, c.getZ() + z, random.nextInt(5) == 0 ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : MARBLE);
+                set(level, o, c.getX() + x, y0 - 1, c.getZ() + z, random.nextInt(5) == 0 ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : MARBLE);
+                for (int y = y0; y < y0 + 5; y++) {
+                    set(level, o, c.getX() + x, y, c.getZ() + z, Blocks.AIR.defaultBlockState());
+                }
             }
         }
     }
@@ -99,12 +142,15 @@ public final class HousesBuilder {
     private static void house(ServerLevel level, BlockPos o, int index, RandomSource random) {
         BlockPos c = HOUSES[index];
         int halfW = 11, front = c.getZ() + 11, back = HOUSE_EXIT_Z[index];
+        BlockState floorA = index == 3 ? Blocks.POLISHED_BLACKSTONE.defaultBlockState() : MARBLE;
+        BlockState floorB = index == 3 ? Blocks.POLISHED_DEEPSLATE.defaultBlockState()
+                : index == 4 ? Blocks.SMOOTH_SANDSTONE.defaultBlockState() : Blocks.POLISHED_DIORITE.defaultBlockState();
         for (int x = -halfW; x <= halfW; x++) {
             for (int z = back; z <= front; z++) {
                 for (int y = c.getY() - 6; y < c.getY() - 1; y++) {
                     set(level, o, x, y, z, Blocks.STONE_BRICKS.defaultBlockState());
                 }
-                set(level, o, x, c.getY() - 1, z, (x + z) % 2 == 0 ? MARBLE : Blocks.POLISHED_DIORITE.defaultBlockState());
+                set(level, o, x, c.getY() - 1, z, (x + z) % 2 == 0 ? floorA : floorB);
                 for (int y = c.getY(); y <= c.getY() + 9; y++) {
                     set(level, o, x, y, z, Blocks.AIR.defaultBlockState());
                 }
@@ -141,9 +187,124 @@ public final class HousesBuilder {
         set(level, o, 0, c.getY() + 10, front, Blocks.GOLD_BLOCK.defaultBlockState());
         set(level, o, 0, c.getY() + 10, front + 1, Blocks.GOLD_BLOCK.defaultBlockState());
         // braziers inside
+        BlockState fire = index == 3 || index == 2 ? Blocks.SOUL_CAMPFIRE.defaultBlockState() : Blocks.CAMPFIRE.defaultBlockState();
         for (int[] b : new int[][] {{-7, -5}, {7, -5}, {-7, 5}, {7, 5}}) {
             set(level, o, b[0], c.getY(), c.getZ() + b[1], Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
-            set(level, o, b[0], c.getY() + 1, c.getZ() + b[1], Blocks.SOUL_CAMPFIRE.defaultBlockState());
+            set(level, o, b[0], c.getY() + 1, c.getZ() + b[1], fire);
+        }
+    }
+
+    /** What makes each House recognizable. */
+    private static void decorate(ServerLevel level, BlockPos o, int index, RandomSource random) {
+        BlockPos c = HOUSES[index];
+        switch (index) {
+            case 3 -> {
+                // Cancer: the faces of the dead on the floor and on the columns, and the hill of Yomotsu beside
+                for (int n = 0; n < 16; n++) {
+                    int x = random.nextInt(19) - 9, z = c.getZ() + random.nextInt(19) - 9;
+                    if (Math.abs(x) < 3 && Math.abs(z - c.getZ()) < 4) {
+                        continue;
+                    }
+                    set(level, o, x, c.getY(), z, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, random.nextInt(16)));
+                }
+                for (int z = HOUSE_EXIT_Z[3] + 1; z <= c.getZ() + 11; z += 3) {
+                    set(level, o, -10, c.getY() + 3, z, Blocks.SKELETON_WALL_SKULL.defaultBlockState().setValue(WallSkullBlock.FACING, Direction.EAST));
+                    set(level, o, 10, c.getY() + 3, z, Blocks.SKELETON_WALL_SKULL.defaultBlockState().setValue(WallSkullBlock.FACING, Direction.WEST));
+                    set(level, o, -10, c.getY() + 5, z, Blocks.SOUL_LANTERN.defaultBlockState());
+                    set(level, o, 10, c.getY() + 5, z, Blocks.SOUL_LANTERN.defaultBlockState());
+                }
+                yomotsu(level, o, random);
+            }
+            case 4 -> {
+                // Leo: a golden lion emblem on the floor
+                for (int x = -3; x <= 3; x++) {
+                    for (int z = -3; z <= 3; z++) {
+                        if (x * x + z * z <= 9) {
+                            set(level, o, x, c.getY() - 1, c.getZ() + z, (x * x + z * z) >= 6 ? Blocks.GOLD_BLOCK.defaultBlockState() : Blocks.YELLOW_GLAZED_TERRACOTTA.defaultBlockState());
+                        }
+                    }
+                }
+            }
+            case 5 -> {
+                // Virgo: a lotus of petals where Shaka meditates, and the twin sala trees at the back
+                for (int x = -3; x <= 3; x++) {
+                    for (int z = -3; z <= 3; z++) {
+                        if (x * x + z * z <= 10) {
+                            set(level, o, x, c.getY(), c.getZ() - 5 + z, Blocks.PINK_PETALS.defaultBlockState());
+                        }
+                    }
+                }
+                for (int sx : new int[] {-8, 8}) {
+                    int tz = HOUSE_EXIT_Z[5] + 3;
+                    for (int y = 0; y < 5; y++) {
+                        set(level, o, sx, c.getY() + y, tz, Blocks.BIRCH_LOG.defaultBlockState());
+                    }
+                    for (int x = -2; x <= 2; x++) {
+                        for (int z = -2; z <= 2; z++) {
+                            for (int y = 4; y <= 6; y++) {
+                                if (Math.abs(x) + Math.abs(z) + Math.abs(y - 5) <= 3) {
+                                    set(level, o, sx + x, c.getY() + y, tz + z, Blocks.FLOWERING_AZALEA_LEAVES.defaultBlockState()
+                                            .setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    /**
+     * The hill of Yomotsu: a grey plateau far below the side of the House of Cancer, where the souls walk to the
+     * pit; a trail of floating rocks climbs back to the temple.
+     */
+    private static void yomotsu(ServerLevel level, BlockPos o, RandomSource random) {
+        BlockPos y = YOMOTSU;
+        for (int x = -6; x <= 6; x++) {
+            for (int z = -8; z <= 8; z++) {
+                if (x * x / 36.0 + z * z / 64.0 > 1) {
+                    continue;
+                }
+                for (int d = y.getY() - 4; d < y.getY() - 1; d++) {
+                    set(level, o, y.getX() + x, d, y.getZ() + z, Blocks.BLACKSTONE.defaultBlockState());
+                }
+                set(level, o, y.getX() + x, y.getY() - 1, y.getZ() + z, random.nextInt(4) == 0 ? Blocks.SOUL_SOIL.defaultBlockState() : Blocks.BASALT.defaultBlockState());
+            }
+        }
+        // soul lanterns on posts around the plateau, and the faces of the dead walking to the pit
+        for (int[] post : new int[][] {{-5, -4}, {-5, 4}, {0, -7}, {0, 7}, {4, -5}, {4, 5}}) {
+            set(level, o, y.getX() + post[0], y.getY(), y.getZ() + post[1], Blocks.BLACKSTONE_WALL.defaultBlockState());
+            set(level, o, y.getX() + post[0], y.getY() + 1, y.getZ() + post[1], Blocks.SOUL_LANTERN.defaultBlockState());
+        }
+        for (int n = 0; n < 6; n++) {
+            set(level, o, y.getX() - 2 + n, y.getY(), y.getZ() + (n % 2 == 0 ? -2 : 2),
+                    Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 12));
+        }
+        // the pit at the far end, with soul fire around
+        for (int z = -2; z <= 2; z++) {
+            set(level, o, y.getX() + 6, y.getY() - 1, y.getZ() + z, Blocks.AIR.defaultBlockState());
+            set(level, o, y.getX() + 5, y.getY(), y.getZ() + z, Blocks.SOUL_FIRE.defaultBlockState());
+            set(level, o, y.getX() + 5, y.getY() - 1, y.getZ() + z, Blocks.SOUL_SOIL.defaultBlockState());
+        }
+        // floating rocks back to the temple: one block higher each jump
+        int steps = 10;
+        for (int i = 0; i < steps; i++) {
+            int x = y.getX() - 8 - i * 2;
+            int h = y.getY() + i;
+            int z = y.getZ() + (i % 4 == 1 ? 1 : i % 4 == 3 ? -1 : 0);
+            for (int dx = 0; dx <= 0; dx++) {
+                for (int dz = 0; dz <= 1; dz++) {
+                    set(level, o, x - dx, h, z + dz, dz == 0 ? Blocks.VERDANT_FROGLIGHT.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState());
+                }
+            }
+        }
+        // the last rock meets the floor of the temple
+        for (int x = 11; x < y.getX() - 8 - (steps - 1) * 2; x++) {
+            for (int z = y.getZ() - 1; z <= y.getZ() + 2; z++) {
+                set(level, o, x, HOUSES[3].getY() - 1, z, Blocks.BLACKSTONE.defaultBlockState());
+            }
         }
     }
 
@@ -219,36 +380,6 @@ public final class HousesBuilder {
                 }
             }
         }
-    }
-
-    /** The tower of the Fire Clock with its twelve braziers, lit at the start. */
-    private static void clock(ServerLevel level, BlockPos o) {
-        int cz = CLOCK.getZ();
-        for (int x = -12; x <= 12; x++) {
-            for (int y = 30; y <= CLOCK.getY() + 12; y++) {
-                for (int z = cz - 3; z <= cz; z++) {
-                    boolean edge = Math.abs(x) == 12 || y == CLOCK.getY() + 12 || z == cz - 3;
-                    set(level, o, x, y, z, edge || z == cz - 1 ? Blocks.QUARTZ_BRICKS.defaultBlockState() : Blocks.SMOOTH_QUARTZ.defaultBlockState());
-                }
-            }
-        }
-        for (int i = 0; i < 12; i++) {
-            BlockPos p = brazier(i);
-            set(level, o, p.getX(), p.getY() - 1, p.getZ(), Blocks.GOLD_BLOCK.defaultBlockState());
-            set(level, o, p.getX(), p.getY(), p.getZ(), Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        }
-        set(level, o, 0, CLOCK.getY(), CLOCK.getZ() + 1, Blocks.GOLD_BLOCK.defaultBlockState());
-    }
-
-    /** Position of brazier i (0 = Aries, at the top, then clockwise as seen from the stairway). */
-    public static BlockPos brazier(int i) {
-        double a = Math.PI / 2 - i * Math.PI * 2 / 12;
-        return new BlockPos((int) Math.round(-Math.cos(a) * CLOCK_RADIUS), CLOCK.getY() + (int) Math.round(Math.sin(a) * CLOCK_RADIUS), CLOCK.getZ() + 1);
-    }
-
-    public static void setFlame(ServerLevel level, BlockPos o, int i, boolean lit) {
-        BlockPos p = o.offset(brazier(i));
-        level.setBlock(p, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, lit), 3);
     }
 
     /** Gate at the back of House i: closed until its Gold Saint falls. */

@@ -332,6 +332,10 @@ Esta seção manda sobre as anteriores quando houver conflito (ela substitui a t
 
 Ajuste registrado para Áries e Gêmeos: Mu continua como teste de força (não é inimigo) e os dois Sagas de Gêmeos são ilusões; o Saga verdadeiro é o chefe final no Salão do Grande Mestre.
 
+**Aparência dos personagens (pedido do usuário, 30/11/2026):** todo personagem do anime no jogo (Cavaleiros, chefes, NPCs) se parece com o do anime: cor de pele, cor e corte de cabelo, olhos e marcas (pontos na testa do Mu, Shaka de olhos fechados com a marca vermelha), além da armadura certa. Os Cavaleiros de Ouro lutam sem elmo para mostrar o rosto, exceto Aldebaran (o elmo de chifres é a marca dele).
+
+**Relógio de Fogo no céu:** durante a subida, as 12 chamas ficam num círculo dourado no céu à frente, visível de qualquer Casa.
+
 **Arte:** retratos e ícones mostram a **constelação desenhada** (um Pégaso, um Cisne, um Dragão em estrelas), não o rosto dos personagens. Os nomes continuam.
 
 **Monetização (decisão):** mod gratuito; renda pelo programa de recompensas do CurseForge, pela monetização do Modrinth e por doações (Patreon/Ko-fi). Nada que dê vantagem de jogo é vendido por dinheiro real (regras de uso comercial do Minecraft). O usuário está ciente do risco de marca registrada.

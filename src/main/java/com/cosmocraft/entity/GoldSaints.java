@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import com.cosmocraft.entity.CosmoProjectile;
 
 /** The Gold Saints of the first three Houses, each with its own mechanic (DESIGN: "Chefes com mecânicas"). */
 public final class GoldSaints {
@@ -44,6 +45,11 @@ public final class GoldSaints {
 
         public Mu(EntityType<? extends Monster> type, Level level) {
             super(type, level, "aries", "entity.cosmocraft.gold_aries");
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
         }
 
         @Override
@@ -207,6 +213,11 @@ public final class GoldSaints {
         }
 
         @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        @Override
         protected void fight(ServerLevel level, LivingEntity target) {
             fist--;
             if (charging > 0) {
@@ -244,6 +255,333 @@ public final class GoldSaints {
                 target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
                 target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1));
             }
+        }
+    }
+
+    // ============================== CANCER ==============================
+
+    /**
+     * Death Mask of Cancer: throws will-o'-wisps and, every few seconds, points at a spot (a shrinking ring of the
+     * underworld marks it). Whoever is still inside when it closes has the soul torn out and falls on the hill of
+     * Yomotsu, beside the temple, and must climb back. Each soul he sends there heals him a little.
+     */
+    public static class DeathMask extends GoldSaintBoss {
+        public static final int SOUL = 0x5BE0B0;
+        private int waves = 120, wisps = 50, charging = 0;
+        private Vec3 waveAt;
+        /** Where the souls land on the hill of Yomotsu (set by the House; null = no Yomotsu, plain damage). */
+        public net.minecraft.core.BlockPos yomotsu;
+
+        public DeathMask(EntityType<? extends Monster> type, Level level) {
+            super(type, level, "cancer", "entity.cosmocraft.gold_cancer");
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        @Override
+        protected void fight(ServerLevel level, LivingEntity target) {
+            wisps--;
+            if (charging > 0) {
+                charging--;
+                getNavigation().stop();
+                if (charging % 4 == 0) {
+                    float r = 1.2f + 3.0f * charging / 40f;
+                    VfxSender.of(VfxType.SHOCKWAVE).pos(waveAt).color(SOUL).scale(r).send(level);
+                }
+                if (charging == 0) {
+                    underworldWaves(level);
+                }
+                return;
+            }
+            if (target == null) {
+                return;
+            }
+            if (--waves <= 0) {
+                waves = 190 + random.nextInt(60);
+                waveAt = target.position();
+                charging = 40;
+                VfxSender.of(VfxType.CHARGE).entity(this).color(SOUL).duration(40).scale(1.4f).text("cancer").send(level);
+                VfxSender.of(VfxType.LINGER).pos(waveAt).color(SOUL).scale(4.2f).duration(40).text("phantom").send(level);
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 2f, 0.5f);
+                tell(this, "message.cosmocraft.deathmask_waves", ChatFormatting.DARK_AQUA);
+            } else if (wisps <= 0 && hasLineOfSight(target)) {
+                wisps = 70 + random.nextInt(30);
+                MobCombat.object(this, "cancer_soul_fire", SOUL, 20);
+                for (int i = 0; i < 5; i++) {
+                    MobCombat.shoot(this, target, CosmoProjectile.FIRE_BIRD, SOUL, 0.5f, 0.9, 2.4f, 0.35);
+                }
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.4f, 0.8f);
+            }
+        }
+
+        private void underworldWaves(ServerLevel level) {
+            swing(InteractionHand.MAIN_HAND);
+            MobCombat.object(this, "cancer_underworld_waves", SOUL, 20);
+            level.playSound(null, getX(), getY(), getZ(), ModSounds.EXPLOSION_COSMIC.get(), SoundSource.HOSTILE, 1.5f, 0.6f);
+            for (Player p : level.getEntitiesOfClass(Player.class, new AABB(waveAt, waveAt).inflate(3.6, 3, 3.6))) {
+                if (!MobCombat.canHit(this, p) || p.position().subtract(waveAt).horizontalDistance() > 3.6) {
+                    continue;
+                }
+                VfxSender.of(VfxType.OBJECT).entity(p).pos(p.position()).color(SOUL).duration(30).text("soul_torn").send(level);
+                if (yomotsu != null && p instanceof ServerPlayer sp) {
+                    MobCombat.hit(this, p, 4, waveAt, 0, 0.5f, SOUL);
+                    com.cosmocraft.world.dungeon.DungeonManager.sendTo(sp, yomotsu, level);
+                    sp.sendSystemMessage(Component.translatable("message.cosmocraft.deathmask_yomotsu").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD));
+                    VfxSender.of(VfxType.ULTIMATE_TITLE).entity(sp).color(SOUL).duration(50).text("message.cosmocraft.yomotsu_title").sendTo(sp);
+                    heal(getMaxHealth() * 0.04f);
+                } else {
+                    MobCombat.hit(this, p, 12, waveAt, 1.5, 2.4f, SOUL);
+                }
+            }
+        }
+    }
+
+    // ============================== LEO ==============================
+
+    /**
+     * Aiolia of Leo, under the Demon Emperor Fist of the Grand Master: the Lightning Plasma is announced by a fan of
+     * red lines; stand between them. At half health the evil mark awakens: Aiolia feels nothing and three dark
+     * crystals of the Demon Fist appear. Break them all to free him; free, he is stunned and wide open.
+     */
+    public static class Aiolia extends GoldSaintBoss {
+        private static final int CONTROL = 0x9A3CFF;
+        private static final int LINES = 7;
+        private static final double SPREAD = 13, RANGE = 13;
+        private int plasma = 70, bolt = 40, charging = 0, stunned = 0;
+        private Vec3 fanDir;
+        /** 0 = himself, 1 = controlled (crystals up), 2 = freed. */
+        public int control = 0;
+        /** Set when the crystals must appear (the House spawns them). */
+        public boolean wantsCrystals = false;
+
+        public Aiolia(EntityType<? extends Monster> type, Level level) {
+            super(type, level, "leo", "entity.cosmocraft.gold_leo");
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        @Override
+        protected void fight(ServerLevel level, LivingEntity target) {
+            if (control == 1 && tickCount % 30 == 0) {
+                VfxSender.of(VfxType.AURA).entity(this).color(CONTROL).duration(32).scale(1.3f).send(level);
+            }
+            if (stunned > 0) {
+                stunned--;
+                getNavigation().stop();
+                return;
+            }
+            if (charging > 0) {
+                charging--;
+                getNavigation().stop();
+                if (charging % 5 == 0) {
+                    for (int l = 0; l < LINES; l++) {
+                        Vec3 d = lineDir(l);
+                        for (int k = 2; k <= RANGE; k += 3) {
+                            VfxSender.of(VfxType.SHOCKWAVE).pos(position().add(d.scale(k))).color(0xFF5050).scale(0.7f).send(level);
+                        }
+                    }
+                }
+                if (charging == 0) {
+                    lightningPlasma(level);
+                }
+                return;
+            }
+            if (target == null) {
+                return;
+            }
+            Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
+            if (--plasma <= 0 && to.length() < RANGE) {
+                plasma = (control == 1 ? 90 : 150) + random.nextInt(40);
+                fanDir = to.normalize();
+                charging = control == 1 ? 18 : 26;
+                VfxSender.of(VfxType.CHARGE).entity(this).color(GOLD).duration(charging).scale(1.4f).text("leo").send(level);
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.CHARGE.get(), SoundSource.HOSTILE, 1.5f, 1.3f);
+                tell(this, "message.cosmocraft.aiolia_plasma", ChatFormatting.RED);
+            } else if (--bolt <= 0 && hasLineOfSight(target)) {
+                bolt = 60 + random.nextInt(30);
+                MobCombat.object(this, "leo_lightning_bolt", GOLD, 12);
+                MobCombat.shoot(this, target, CosmoProjectile.LIGHTNING, GOLD, 0.8f, 2.2, 3.5f, 0.05);
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.HOSTILE, 1f, 1.6f);
+            }
+        }
+
+        private Vec3 lineDir(int l) {
+            double a = Math.toRadians((l - (LINES - 1) / 2.0) * SPREAD);
+            return new Vec3(fanDir.x * Math.cos(a) - fanDir.z * Math.sin(a), 0, fanDir.x * Math.sin(a) + fanDir.z * Math.cos(a));
+        }
+
+        private void lightningPlasma(ServerLevel level) {
+            swing(InteractionHand.MAIN_HAND);
+            MobCombat.object(this, "leo_lightning_plasma", GOLD, 14);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.HOSTILE, 1.2f, 1.6f);
+            for (int l = 0; l < LINES; l++) {
+                VfxSender.of(VfxType.BEAM).pos(getEyePosition().add(0, -0.4, 0)).dir(lineDir(l).scale(RANGE)).color(GOLD).scale(0.5f).duration(6).text("horn").send(level);
+            }
+            for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(RANGE))) {
+                Vec3 to = p.position().subtract(position()).multiply(1, 0, 1);
+                if (to.length() > RANGE || !MobCombat.canHit(this, p)) {
+                    continue;
+                }
+                for (int l = 0; l < LINES; l++) {
+                    Vec3 d = lineDir(l);
+                    double along = to.dot(d);
+                    double off = to.subtract(d.scale(along)).length();
+                    if (along > 0 && off < 0.9) {
+                        MobCombat.hit(this, p, 10, position(), 1.2, 2.2f, GOLD);
+                        break;
+                    }
+                }
+            }
+        }
+
+        /** The House: all crystals of the Demon Fist are broken. */
+        public void free() {
+            control = 2;
+            stunned = 100;
+            if (level() instanceof ServerLevel level) {
+                VfxSender.of(VfxType.EXPLOSION).pos(getEyePosition()).color(CONTROL).scale(2f).send(level);
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.SHATTER.get(), SoundSource.HOSTILE, 2f, 0.6f);
+                tell(this, "message.cosmocraft.aiolia_freed", ChatFormatting.GOLD);
+            }
+        }
+
+        @Override
+        public boolean hurt(DamageSource source, float amount) {
+            if (level().isClientSide) {
+                return super.hurt(source, amount);
+            }
+            if (control == 1) {
+                if (tickCount % 20 == 0) {
+                    tell(this, "message.cosmocraft.aiolia_controlled_hint", ChatFormatting.LIGHT_PURPLE);
+                }
+                level().playSound(null, getX(), getY(), getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.6f, 0.7f);
+                return false;
+            }
+            if (control == 0 && getHealth() - amount < getMaxHealth() * 0.5f) {
+                // the evil mark awakens
+                boolean hit = super.hurt(source, Math.max(0, getHealth() - getMaxHealth() * 0.5f));
+                setHealth(Math.max(getHealth(), getMaxHealth() * 0.5f));
+                control = 1;
+                wantsCrystals = true;
+                tell(this, "message.cosmocraft.aiolia_controlled", ChatFormatting.DARK_PURPLE);
+                if (level() instanceof ServerLevel level) {
+                    VfxSender.of(VfxType.LIGHT_PILLAR).pos(position()).color(CONTROL).duration(40).send(level);
+                    level.playSound(null, getX(), getY(), getZ(), ModSounds.CHARGE_ULTIMATE.get(), SoundSource.HOSTILE, 1.5f, 0.6f);
+                }
+                return hit;
+            }
+            return super.hurt(source, stunned > 0 ? amount * 1.5f : amount);
+        }
+    }
+
+    // ============================== VIRGO ==============================
+
+    /**
+     * Shaka of Virgo, the man closest to God, eyes always closed. At 75%, 50% and 25% health he takes one sense:
+     * first the hearing (no sound), then the sight (blind, only his glow shows), then the touch (no HUD) together
+     * with the Treasure of Heaven. The Demon Subjugation blasts the front; the Kahn makes him almost untouchable
+     * for a few seconds (a golden sphere: wait for it to fall).
+     */
+    public static class Shaka extends GoldSaintBoss {
+        private static final int LIGHT = 0xFFF4C0;
+        private int phase = 0, blast = 70, khanCooldown = 160, khan = 0, treasure = 0;
+
+        public Shaka(EntityType<? extends Monster> type, Level level) {
+            super(type, level, "virgo", "entity.cosmocraft.gold_virgo");
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        @Override
+        protected void fight(ServerLevel level, LivingEntity target) {
+            float frac = getHealth() / getMaxHealth();
+            int want = frac < 0.25f ? 3 : frac < 0.5f ? 2 : frac < 0.75f ? 1 : 0;
+            if (want > phase) {
+                // one sense after the other, even after a huge hit
+                phase++;
+                takeSense(level, phase);
+            }
+            if (khan > 0) {
+                khan--;
+            }
+            if (treasure > 0) {
+                treasure--;
+                getNavigation().stop();
+                if (treasure == 0) {
+                    level.playSound(null, getX(), getY(), getZ(), ModSounds.EXPLOSION_COSMIC.get(), SoundSource.HOSTILE, 1.8f, 0.9f);
+                    VfxSender.of(VfxType.EXPLOSION).pos(position().add(0, 1, 0)).color(LIGHT).scale(5).send(level);
+                    for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(11))) {
+                        if (MobCombat.canHit(this, p)) {
+                            MobCombat.hit(this, p, 9, position(), 1.6, 3f, LIGHT);
+                        }
+                    }
+                }
+                return;
+            }
+            if (target == null) {
+                return;
+            }
+            if (--khanCooldown <= 0) {
+                khanCooldown = 280 + random.nextInt(60);
+                khan = 70;
+                MobCombat.object(this, "virgo_khan", LIGHT, 70);
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.COSMO_BURST.get(), SoundSource.HOSTILE, 1.4f, 1.2f);
+                tell(this, "message.cosmocraft.shaka_khan", ChatFormatting.YELLOW);
+            } else if (--blast <= 0 && distanceTo(target) < 10 && hasLineOfSight(target)) {
+                blast = 80 + random.nextInt(30);
+                swing(InteractionHand.MAIN_HAND);
+                MobCombat.object(this, "virgo_demon_subjugation", LIGHT, 14);
+                VfxSender.of(VfxType.BEAM).pos(getEyePosition().add(0, -0.4, 0)).dir(getLookAngle().multiply(1, 0, 1).normalize().scale(10)).color(LIGHT)
+                        .scale(1.6f).duration(8).text("horn").send(level);
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.BEAM_BIG.get(), SoundSource.HOSTILE, 1.2f, 1.4f);
+                Vec3 look = getLookAngle().multiply(1, 0, 1).normalize();
+                for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(10))) {
+                    Vec3 to = p.position().subtract(position()).multiply(1, 0, 1);
+                    if (to.length() < 10 && to.normalize().dot(look) > 0.8 && MobCombat.canHit(this, p)) {
+                        MobCombat.hit(this, p, 10, position(), 2.0, 2.4f, LIGHT);
+                    }
+                }
+            }
+        }
+
+        private void takeSense(ServerLevel level, int phase) {
+            String key = phase == 1 ? "message.cosmocraft.shaka_hearing" : phase == 2 ? "message.cosmocraft.shaka_sight" : "message.cosmocraft.shaka_touch";
+            level.playSound(null, getX(), getY(), getZ(), ModSounds.CHARGE_ULTIMATE.get(), SoundSource.HOSTILE, 2f, 1.2f);
+            for (ServerPlayer p : bossBar().getPlayers()) {
+                p.sendSystemMessage(Component.translatable(key).withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD));
+                VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(LIGHT).duration(60).text(key + "_title").sendTo(p);
+                if (phase == 1) {
+                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.cosmocraft.network.Payloads.Senses(1, 20 * 20));
+                } else if (phase == 2) {
+                    p.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20 * 15, 0));
+                    addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 15, 0));
+                } else {
+                    net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.cosmocraft.network.Payloads.Senses(2, 20 * 20));
+                }
+            }
+            if (phase == 3) {
+                treasure = 50;
+                VfxSender.of(VfxType.OBJECT).entity(this).pos(position()).dir(getLookAngle()).color(LIGHT).duration(50).scale(11).text("treasure_of_heaven").send(level);
+                tell(this, "message.cosmocraft.shaka_treasure", ChatFormatting.RED);
+            }
+        }
+
+        @Override
+        public boolean hurt(DamageSource source, float amount) {
+            if (!level().isClientSide && khan > 0) {
+                level().playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.HOSTILE, 1f, 1.5f);
+                return super.hurt(source, amount * 0.15f);
+            }
+            return super.hurt(source, amount);
         }
     }
 }

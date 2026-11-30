@@ -115,7 +115,7 @@ public final class CosmoConfig {
     public static final ModConfigSpec.IntValue BLESSING_DEATHS;
     public static final ModConfigSpec.IntValue HOUSES_LEVEL, HOUSES_FLAME_SECONDS, HOUSES_TWIN_SECONDS, SEVENTH_SECONDS, SEVENTH_COOLDOWN;
     public static final ModConfigSpec.IntValue[] HOUSES_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
-    public static final ModConfigSpec.DoubleValue[] HOUSES_BOSS_HEALTH = new ModConfigSpec.DoubleValue[3];
+    public static final ModConfigSpec.DoubleValue[] HOUSES_BOSS_HEALTH = new ModConfigSpec.DoubleValue[13];
     public static final ModConfigSpec.DoubleValue HOUSES_CLOTH_CHANCE, HOUSES_REWARD, HOUSES_FULL_CLIMB_CLOTH;
     public static final ModConfigSpec.IntValue RUINS_LEVEL;
     public static final ModConfigSpec.IntValue[] RUINS_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
@@ -298,15 +298,17 @@ public final class CosmoConfig {
             RUINS_RECOMMENDED_LEVEL[i] = B.comment("Recommended level of the Silver Ruins, " + ruinsModes[i]).defineInRange("ruinsRecommended" + ruinsModes[i], ruinsRec[i], 1, 1000);
         }
         RUINS_REWARD = B.comment("Reward multiplier of the Silver Ruins over the Island").defineInRange("ruinsReward", 1.8, 0, 100);
-        HOUSES_LEVEL = B.comment("Level of the guards of the first House (Normal); +4 for each next House").defineInRange("housesLevel", 28, 1, 1000);
+        HOUSES_LEVEL = B.comment("Level of the guards of the first House (Normal); the twelfth is 20 levels higher").defineInRange("housesLevel", 28, 1, 1000);
         HOUSES_FLAME_SECONDS = B.comment("Seconds each flame of the Fire Clock burns").defineInRange("housesFlameSeconds", 300, 10, 100000);
         HOUSES_TWIN_SECONDS = B.comment("Seconds to defeat the second Saga before the first rises again").defineInRange("housesTwinSeconds", 15, 1, 600);
         int[] housesRec = {30, 40, 50};
-        double[] housesHealth = {700, 900, 500};
-        String[] names = {"Aries", "Taurus", "Gemini"};
+        double[] housesHealth = {700, 900, 500, 1000, 1150, 1250, 1300, 1450, 1300, 1600, 1700, 1800, 2600};
+        String[] names = {"Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces", "GrandMaster"};
         for (int i = 0; i < 3; i++) {
             HOUSES_RECOMMENDED_LEVEL[i] = B.comment("Recommended level of the 12 Houses, mode " + i).defineInRange("housesRecommended" + i, housesRec[i], 1, 1000);
-            HOUSES_BOSS_HEALTH[i] = B.comment("Health of the Gold Saint of " + names[i] + " (Gemini: each twin)").defineInRange("housesBoss" + names[i], housesHealth[i], 10, 100000);
+        }
+        for (int i = 0; i < housesHealth.length; i++) {
+            HOUSES_BOSS_HEALTH[i] = B.comment("Health of the boss of " + names[i] + " (Gemini: each twin)").defineInRange("housesBoss" + names[i], housesHealth[i], 10, 100000);
         }
         HOUSES_CLOTH_CHANCE = B.comment("Chance that a Gold Saint gives his Gold cloth to each player").defineInRange("housesClothChance", 0.12, 0, 1);
         HOUSES_FULL_CLIMB_CLOTH = B.comment("Gold cloth chance multiplier in a full climb (from Aries in one go)").defineInRange("housesFullClimbCloth", 1.5, 1, 10);

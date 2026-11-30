@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("houses2".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            houses2Steps();
+            return;
+        }
         if ("resume".equals(System.getProperty("cosmocraft.autotest.only"))) {
             resumeSteps();
             return;
@@ -520,6 +524,164 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         Cosmocraft.LOGGER.info("[AutoTest] houses {}: {} seventh={}", when, com.cosmocraft.world.dungeon.HousesManager.debug(p), PlayerProgress.data(p).seventhSense());
     }
 
+
+
+    private static net.minecraft.world.entity.Entity housesBoss(ServerPlayer p) {
+        var list = p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.GoldSaintBoss.class, p.getBoundingBox().inflate(40));
+        return list.isEmpty() ? null : list.get(0);
+    }
+
+    private static void housesBossTo(ServerPlayer p, float fraction) {
+        if (housesBoss(p) instanceof com.cosmocraft.entity.GoldSaintBoss boss) {
+            float target = boss.getMaxHealth() * fraction;
+            boss.invulnerableTime = 0;
+            boss.hurt(p.damageSources().playerAttack(p), Math.max(1, boss.getHealth() - target));
+            Cosmocraft.LOGGER.info("[AutoTest] boss {} health {} / {}", boss.cloth(), boss.getHealth(), boss.getMaxHealth());
+        }
+    }
+
+    /** The 7 Gold Saints side by side, facing the camera, to judge their looks. */
+    private static void saintsLineup(ServerPlayer p, double distance, int first, int count) {
+        net.minecraft.world.entity.EntityType<?>[] types = {com.cosmocraft.core.ModRegistries.GOLD_ARIES.get(), com.cosmocraft.core.ModRegistries.GOLD_TAURUS.get(), com.cosmocraft.core.ModRegistries.GOLD_GEMINI.get(),
+                com.cosmocraft.core.ModRegistries.GOLD_GEMINI.get(), com.cosmocraft.core.ModRegistries.GOLD_CANCER.get(), com.cosmocraft.core.ModRegistries.GOLD_LEO.get(), com.cosmocraft.core.ModRegistries.GOLD_VIRGO.get()};
+        for (int i = 0; i < count; i++) {
+            int t = first + i;
+            var e = (com.cosmocraft.entity.GoldSaintBoss) types[t].create(p.serverLevel());
+            if (t == 3) {
+                e.setSkin("gemini_dark");
+            }
+            double x = p.getX() + (i - (count - 1) / 2.0) * 1.6;
+            e.moveTo(x, p.getY(), p.getZ() - distance, 0, 0);
+            e.setYHeadRot(0);
+            e.setYBodyRot(0);
+            e.setNoAi(true);
+            e.addTag("lineup");
+            p.serverLevel().addFreshEntity(e);
+        }
+    }
+
+    private static void clearLineup(ServerPlayer p) {
+        for (var e : p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.GoldSaintBoss.class, p.getBoundingBox().inflate(30), x -> x.getTags().contains("lineup"))) {
+            e.discard();
+        }
+    }
+
+    /** Houses 4 to 6 (4.11c): the looks of the Gold Saints, Cancer and the hill of Yomotsu, Leo and the Demon Fist, Virgo and the senses. */
+    private static void houses2Steps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerProgress.setLevel(p, 42, false);
+            PlayerProgress.data(p).setHousesProgress(3);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(800);
+            p.setHealth(800);
+            var party = java.util.List.of(p);
+            com.cosmocraft.world.dungeon.HousesManager.start(party, p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION),
+                    com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL, com.cosmocraft.world.dungeon.HousesManager.resumeHouse(party));
+        }));
+        add(40, () -> server(p -> {
+            housesLog(p, "start");
+            p.setYRot(180);
+            p.setXRot(-25);
+        }));
+        add(30, () -> shot("houses2_sky_clock"));
+        // the looks: full lineup, then close ups
+        add(5, () -> server(p -> {
+            // a flat photo stage far from the climb
+            var o = com.cosmocraft.world.dungeon.HousesManager.debugOrigin(p).offset(0, 120, 300);
+            for (int x = -9; x <= 9; x++) {
+                for (int z = -9; z <= 6; z++) {
+                    p.serverLevel().setBlock(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
+                }
+            }
+            p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY(), o.getZ() + 4.5, 180, 8);
+        }));
+        add(10, () -> {
+            mc.options.hideGui = true;
+            mc.options.gamma().set(1.0);
+            mc.gui.getChat().clearMessages(false);
+            server(p -> saintsLineup(p, 6, 0, 7));
+        });
+        add(30, () -> shot("saints_lineup"));
+        add(5, () -> server(p -> {
+            clearLineup(p);
+            saintsLineup(p, 2.6, 0, 4);
+        }));
+        add(30, () -> shot("saints_close_1"));
+        add(5, () -> server(p -> {
+            clearLineup(p);
+            saintsLineup(p, 2.6, 4, 3);
+        }));
+        add(30, () -> shot("saints_close_2"));
+        add(5, () -> {
+            server(ClientAutoTest::clearLineup);
+            mc.options.hideGui = false;
+        });
+        // ---- Cancer
+        add(5, () -> server(p -> housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[3].offset(0, 0, 8), 180, 5)));
+        add(50, () -> {
+            server(p -> housesLog(p, "cancer"));
+            shot("houses_cancer");
+        });
+        // stand still until the Underworld Waves take the soul
+        add(320, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] after waves: x={} y={} (yomotsu x>{})", p.getX() - com.cosmocraft.world.dungeon.HousesManager.debugOrigin(p).getX(), p.getY(), 20)));
+        add(5, () -> server(p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 90, 10)));
+        add(30, () -> shot("houses_yomotsu"));
+        add(5, () -> server(p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 0, 10)));
+        add(30, () -> shot("houses_yomotsu_back"));
+        add(5, () -> server(p -> housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[3].offset(0, 0, 4), 180, 5)));
+        add(10, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(40, () -> server(p -> housesLog(p, "after cancer")));
+        // ---- Leo
+        add(5, () -> server(p -> housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[4].offset(0, 0, 8), 180, 5)));
+        add(50, () -> {
+            server(p -> housesLog(p, "leo"));
+            shot("houses_leo");
+        });
+        add(60, () -> shot("houses_leo_plasma"));
+        add(5, () -> server(p -> housesBossTo(p, 0.4f)));
+        add(30, () -> {
+            server(p -> housesLog(p, "leo controlled"));
+            shot("houses_leo_controlled");
+        });
+        add(5, () -> server(p -> {
+            for (int hit = 0; hit < 3; hit++) {
+                for (var c : p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.RuinsPiece.class, p.getBoundingBox().inflate(30))) {
+                    c.invulnerableTime = 0;
+                    c.hurt(p.damageSources().playerAttack(p), 5);
+                }
+            }
+        }));
+        add(20, () -> server(p -> {
+            housesLog(p, "leo crystals broken");
+            if (housesBoss(p) instanceof com.cosmocraft.entity.GoldSaints.Aiolia a) {
+                Cosmocraft.LOGGER.info("[AutoTest] aiolia control={}", a.control);
+            }
+        }));
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(40, () -> server(p -> housesLog(p, "after leo")));
+        // ---- Virgo
+        add(5, () -> server(p -> housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[5].offset(0, 0, 8), 180, 5)));
+        add(50, () -> {
+            server(p -> housesLog(p, "virgo"));
+            shot("houses_virgo");
+        });
+        add(5, () -> server(p -> housesBossTo(p, 0.7f)));
+        add(40, () -> shot("houses_virgo_hearing"));
+        add(5, () -> server(p -> housesBossTo(p, 0.45f)));
+        add(40, () -> shot("houses_virgo_sight"));
+        add(5, () -> server(p -> housesBossTo(p, 0.05f)));
+        add(30, () -> shot("houses_virgo_touch"));
+        add(60, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(60, () -> {
+            server(p -> Cosmocraft.LOGGER.info("[AutoTest] end: {} progress={}", com.cosmocraft.world.dungeon.HousesManager.debug(p), PlayerProgress.data(p).housesProgress()));
+            shot("houses2_end");
+        });
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
 
     /** 12 Houses, continuing the climb: a player who already won Aries starts at Taurus. */
     private static void resumeSteps() {

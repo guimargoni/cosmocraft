@@ -40,9 +40,13 @@ import net.minecraft.world.phys.Vec3;
 public abstract class GoldSaintBoss extends Monster {
     public static final int GOLD = 0xFFD54A;
     private static final EntityDataAccessor<String> CLOTH = SynchedEntityData.defineId(GoldSaintBoss.class, EntityDataSerializers.STRING);
+    /** Look of the Saint (skin texture saint_<skin>): hair, skin and eyes like in the anime. */
+    private static final EntityDataAccessor<String> SKIN = SynchedEntityData.defineId(GoldSaintBoss.class, EntityDataSerializers.STRING);
 
     protected final ServerBossEvent bossBar;
     public float damageScale = 1f;
+    /** Health above the cap of 1024 becomes toughness: incoming damage is divided by this. */
+    public float toughness = 1f;
     /** Chance to give the Gold cloth of the House to each player (set by the dungeon). */
     public float clothChance = 0.1f;
     public int runId = -1;
@@ -51,7 +55,11 @@ public abstract class GoldSaintBoss extends Monster {
         super(type, level);
         bossBar = new ServerBossEvent(Component.translatable(nameKey), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.NOTCHED_10);
         entityData.set(CLOTH, cloth);
+        entityData.set(SKIN, cloth);
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+            if (slot == EquipmentSlot.HEAD && !helmet()) {
+                continue; // the face and hair show, like in the anime
+            }
             var item = switch (slot) {
                 case HEAD -> ModRegistries.CLOTH_HELMET.get();
                 case CHEST -> ModRegistries.CLOTH_CHESTPLATE.get();
@@ -70,10 +78,24 @@ public abstract class GoldSaintBoss extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(CLOTH, "aries");
+        builder.define(SKIN, "aries");
     }
 
     public String cloth() {
         return entityData.get(CLOTH);
+    }
+
+    public String skin() {
+        return entityData.get(SKIN);
+    }
+
+    public void setSkin(String skin) {
+        entityData.set(SKIN, skin);
+    }
+
+    /** Whether the Saint wears the helmet of the cloth (most show their face and hair, like in the anime). */
+    protected boolean helmet() {
+        return true;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -91,6 +113,8 @@ public abstract class GoldSaintBoss extends Monster {
     }
 
     public void scale(double health, float damage) {
+        toughness = (float) Math.max(1, health / 1024);
+        health = Math.min(health, 1024);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
         setHealth((float) health);
         damageScale = damage;
@@ -144,6 +168,11 @@ public abstract class GoldSaintBoss extends Monster {
     }
 
     @Override
+    public boolean hurt(DamageSource source, float amount) {
+        return super.hurt(source, amount / toughness);
+    }
+
+    @Override
     public void die(DamageSource source) {
         super.die(source);
         if (level() instanceof ServerLevel level) {
@@ -165,12 +194,14 @@ public abstract class GoldSaintBoss extends Monster {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putFloat("DamageScale", damageScale);
+        tag.putFloat("Toughness", toughness);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         damageScale = tag.contains("DamageScale") ? tag.getFloat("DamageScale") : 1f;
+        toughness = tag.contains("Toughness") ? Math.max(1, tag.getFloat("Toughness")) : 1f;
     }
 
     @Override

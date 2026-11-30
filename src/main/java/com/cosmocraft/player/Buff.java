@@ -14,6 +14,12 @@ public enum Buff {
     PHOENIX_FLAMES,
     /** Taurus T2: less damage taken, no knockback. */
     BULL_STANCE,
+    /** Cancer T2: the faces of the dead drain the enemies close by. */
+    DEAD_FACES,
+    /** Leo T2: stronger hits. */
+    LIONS_HEART,
+    /** Virgo T2: the Kahn sphere, very little damage gets through. */
+    KHAN,
     /** Seventh Sense: double damage, half damage taken, no cooldowns. */
     SEVENTH_SENSE
 }

@@ -196,4 +196,62 @@ public final class Meshes {
             .box(-0.36f, -0.20f, -0.05f, -0.24f, 0.02f, 0.24f, LIGHT)
             .box(-0.20f, -0.18f, -0.70f, 0.20f, 0.16f, -0.30f, 0xFFF2C0)
             .build();
+// ------------------------------------------------------------------ Cancer, Leo, Virgo
+
+    /** A face of the dead (Cancer): pale head with empty eyes and an open mouth, a wisp tail below. Faces +Z. */
+    public static final Mesh SOUL_FACE = Mesh.builder()
+            .box(-0.25f, -0.28f, -0.2f, 0.25f, 0.26f, 0.2f, W)
+            .box(-0.18f, -0.02f, 0.2f, -0.05f, 0.11f, 0.23f, 0x0A1412)
+            .box(0.05f, -0.02f, 0.2f, 0.18f, 0.11f, 0.23f, 0x0A1412)
+            .box(-0.08f, -0.22f, 0.2f, 0.08f, -0.08f, 0.23f, 0x0A1412)
+            .push().translate(0, -0.28f, 0).rotateX(180).cone(6, 0.2f, 0.55f, LIGHT).pop()
+            .build();
+
+    /** A thin hand of the dead reaching up (+Y). */
+    public static final Mesh DEAD_HAND = Mesh.builder()
+            .box(-0.05f, 0f, -0.05f, 0.05f, 0.7f, 0.05f, W)
+            .box(-0.13f, 0.7f, -0.05f, 0.13f, 0.95f, 0.05f, W)
+            .box(-0.13f, 0.95f, -0.03f, -0.09f, 1.25f, 0.03f, LIGHT)
+            .box(-0.06f, 0.95f, -0.03f, -0.02f, 1.32f, 0.03f, LIGHT)
+            .box(0.02f, 0.95f, -0.03f, 0.06f, 1.30f, 0.03f, LIGHT)
+            .box(0.09f, 0.95f, -0.03f, 0.13f, 1.22f, 0.03f, LIGHT)
+            .push().translate(0.13f, 0.75f, 0).rotateZ(-40).box(0, 0, -0.03f, 0.04f, 0.25f, 0.03f, LIGHT).pop()
+            .build();
+
+    /** The golden lion of Leo: head with a mane, facing +Z. */
+    public static final Mesh LION_HEAD = Mesh.builder()
+            .ring(0.55f, 0.55f, 0.22f, 14, LIGHT)
+            .box(-0.3f, -0.3f, -0.15f, 0.3f, 0.3f, 0.35f, W)
+            .box(-0.17f, -0.25f, 0.35f, 0.17f, -0.02f, 0.58f, LIGHT)
+            .box(-0.2f, 0.12f, 0.35f, -0.08f, 0.2f, 0.37f, 0x402000)
+            .box(0.08f, 0.12f, 0.35f, 0.2f, 0.2f, 0.37f, 0x402000)
+            .box(-0.32f, 0.3f, -0.05f, -0.18f, 0.45f, 0.1f, W)
+            .box(0.18f, 0.3f, -0.05f, 0.32f, 0.45f, 0.1f, W)
+            .push().translate(0, -0.25f, 0.5f).rotateX(-70).cone(5, 0.03f, 0.12f, 0xFFFFFF).pop()
+            .build();
+
+    /** The lotus of Shaka: eight petals opening around +Y. */
+    public static final Mesh LOTUS = buildLotus();
+
+    /** The wheel of heaven (Tenbu Horin): a ring with eight spokes, lying on XZ... built facing +Z. */
+    public static final Mesh WHEEL = buildWheel();
+
+    private static Mesh buildLotus() {
+        Mesh.Builder b = Mesh.builder();
+        for (int layer = 0; layer < 2; layer++) {
+            for (int i = 0; i < 8; i++) {
+                b.push().rotateY(i * 45 + layer * 22.5f).rotateX(layer == 0 ? 62 : 38)
+                        .crystal(4, 0.16f, 0.15f, 0.6f, false, layer == 0 ? LIGHT : W).pop();
+            }
+        }
+        return b.sphere(0.14f, 2, 0xFFF2C0).build();
+    }
+
+    private static Mesh buildWheel() {
+        Mesh.Builder b = Mesh.builder().ring(1.0f, 1.0f, 0.08f, 24, W).ring(0.2f, 0.2f, 0.08f, 10, LIGHT);
+        for (int i = 0; i < 8; i++) {
+            b.push().rotateZ(i * 45).box(-0.03f, 0.2f, -0.03f, 0.03f, 1.0f, 0.03f, LIGHT).pop();
+        }
+        return b.build();
+    }
 }

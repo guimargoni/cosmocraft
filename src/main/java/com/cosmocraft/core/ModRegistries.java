@@ -167,6 +167,12 @@ public final class ModRegistries {
             () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Aldebaran::new, MobCategory.MONSTER).fireImmune().sized(0.9f, 2.7f).clientTrackingRange(12).build("gold_taurus"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.Saga>> GOLD_GEMINI = ENTITIES.register("gold_gemini",
             () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Saga::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_gemini"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.DeathMask>> GOLD_CANCER = ENTITIES.register("gold_cancer",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.DeathMask::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_cancer"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.Aiolia>> GOLD_LEO = ENTITIES.register("gold_leo",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Aiolia::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_leo"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.Shaka>> GOLD_VIRGO = ENTITIES.register("gold_virgo",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Shaka::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_virgo"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.DungeonAltarEntity>> DUNGEON_ALTAR = ENTITIES.register("dungeon_altar",
             () -> EntityType.Builder.of(com.cosmocraft.entity.DungeonAltarEntity::new, MobCategory.MISC).sized(1.4f, 1.6f).clientTrackingRange(16).build("dungeon_altar"));
 

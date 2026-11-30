@@ -138,6 +138,9 @@ public class GenAssets {
             new Palette("aries", 0xF2C94C, 0xB88A1E, 0xB993FF),
             new Palette("taurus", 0xF0C445, 0xB0801A, 0xD04A2A),
             new Palette("gemini", 0xF4CF55, 0xB0861E, 0x7F5BFF),
+            new Palette("cancer", 0xEFC650, 0xA87A1A, 0x4A6ACF),
+            new Palette("leo", 0xF5CC4E, 0xB8841A, 0xE06A2A),
+            new Palette("virgo", 0xF7D664, 0xB89228, 0xE8E0FF),
             new Palette("black_knight", 0x2A2236, 0x4B2E7A, 0x9B5CFF));
 
     static void writeArmorTextures(int[][] uv) throws IOException {
@@ -372,6 +375,198 @@ public class GenAssets {
         box(s, 16, 48, 4, 12, 4, pants);
         fill(s, 16, 59, 32, 64, boots);
         ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/" + name + ".png")));
+    }
+
+    // ------------------------------------------------------------------ Saint skins (64x64), faithful to the anime
+
+    /** Hair styles of the Saints. */
+    enum Hair { SHORT, SPIKY, CURLY, LONG, VERY_LONG, WILD_LONG }
+
+    /** Marks on the face: 0 none, 1 = the two dots of Mu, 2 = bindi of Shaka, 3 = grin with teeth, 4 = stern brow. */
+    static void saintSkin(String name, int skin, int hair, int eyes, Hair style, boolean closedEyes, int mark, int suit) throws IOException {
+        BufferedImage s = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        int hairDark = shade(hair, 0.72), hairLight = shade(hair, 1.18), skinShade = shade(skin, 0.82);
+        boolean longHair = style == Hair.LONG || style == Hair.VERY_LONG || style == Hair.WILD_LONG;
+        // ---- head base: skin everywhere, hair on top and back
+        box(s, 0, 0, 8, 8, 8, skin);
+        fill(s, 8, 0, 16, 8, hair);                 // top
+        fill(s, 24, 8, 32, 16, hair);               // back
+        for (int x = 24; x < 32; x += 2) {
+            fill(s, x, 9, x + 1, 16, hairDark);     // strands on the back
+        }
+        // sides: long hair covers the whole side, short hair only the top rows with a sideburn
+        int sideRows = longHair ? 8 : style == Hair.CURLY ? 5 : 3;
+        fill(s, 0, 8, 8, 8 + sideRows, hair);
+        fill(s, 16, 8, 24, 8 + sideRows, hair);
+        if (!longHair) {
+            fill(s, 6, 8, 8, 13, hair);             // sideburns near the face
+            fill(s, 16, 8, 18, 13, hair);
+            fill(s, 1, 12, 3, 13, skinShade);       // ear
+            fill(s, 21, 12, 23, 13, skinShade);
+        }
+        // ---- face (front 8..16 x 8..16)
+        switch (style) {
+            case LONG, VERY_LONG -> {                // center-parted fringe framing the face
+                fill(s, 8, 8, 16, 9, hair);
+                fill(s, 8, 9, 10, 12, hair);
+                fill(s, 14, 9, 16, 12, hair);
+                set(s, 11, 8, hairDark);
+                set(s, 12, 8, hairDark);
+            }
+            case WILD_LONG -> {                      // messy bangs over the brow
+                fill(s, 8, 8, 16, 10, hair);
+                set(s, 9, 10, hair);
+                set(s, 12, 10, hair);
+                set(s, 14, 10, hair);
+                fill(s, 8, 10, 9, 14, hair);
+                fill(s, 15, 10, 16, 14, hair);
+            }
+            case SPIKY -> {                          // hair pulled up, forehead shows
+                fill(s, 8, 8, 16, 9, hair);
+                set(s, 8, 9, hair);
+                set(s, 15, 9, hair);
+            }
+            case CURLY -> {
+                fill(s, 8, 8, 16, 10, hair);
+                set(s, 9, 9, hairLight);
+                set(s, 12, 9, hairLight);
+                set(s, 14, 9, hairLight);
+                set(s, 10, 10, hair);
+                set(s, 13, 10, hair);
+            }
+            default -> fill(s, 8, 8, 16, 10, hair);
+        }
+        // brows (Mu has none, only his two dots)
+        int brow = mark == 4 ? shade(hairDark, 0.8) : hairDark;
+        if (mark != 1) {
+            fill(s, 9, 10, 11, 11, brow);
+            fill(s, 13, 10, 15, 11, brow);
+        }
+        if (mark == 1) {
+            set(s, 10, 10, 0xB03A7A);
+            set(s, 13, 10, 0xB03A7A);
+        }
+        if (mark == 2) {
+            set(s, 11, 10, 0xD02030);
+            set(s, 12, 10, 0xD02030);
+        }
+        // eyes
+        if (closedEyes) {
+            fill(s, 9, 12, 11, 13, shade(skin, 0.55));
+            fill(s, 13, 12, 15, 13, shade(skin, 0.55));
+        } else {
+            set(s, 9, 11, 0xF4F4F4);
+            set(s, 10, 11, eyes);
+            set(s, 13, 11, eyes);
+            set(s, 14, 11, 0xF4F4F4);
+            set(s, 10, 12, shade(eyes, 0.6));
+            set(s, 13, 12, shade(eyes, 0.6));
+            set(s, 9, 12, skinShade);
+            set(s, 14, 12, skinShade);
+        }
+        // nose and mouth
+        set(s, 11, 13, skinShade);
+        set(s, 12, 13, skinShade);
+        if (mark == 3) {
+            fill(s, 10, 14, 14, 15, 0x5A1A1A);
+            set(s, 11, 14, 0xF0F0F0);
+            set(s, 12, 14, 0xF0F0F0);
+        } else {
+            fill(s, 11, 14, 13, 15, shade(skin, 0.62));
+        }
+        // ---- hat layer (32,0): volume of the hair
+        fill(s, 40, 0, 48, 8, hairLight);           // top
+        fill(s, 56, 8, 64, 16, hair);               // back
+        switch (style) {
+            case SPIKY -> {
+                for (int x = 40; x < 48; x++) {
+                    set(s, x, (x % 2 == 0) ? 0 : 1, hairLight);
+                }
+                for (int x = 32; x < 40; x++) {      // spikes on the sides
+                    if (x % 2 == 0) {
+                        fill(s, x, 8, x + 1, 10, hair);
+                    }
+                }
+                for (int x = 48; x < 56; x++) {
+                    if (x % 2 == 1) {
+                        fill(s, x, 8, x + 1, 10, hair);
+                    }
+                }
+                for (int x = 40; x < 48; x += 2) {   // spikes over the forehead
+                    set(s, x, 8, hairLight);
+                }
+            }
+            case CURLY -> {
+                for (int x = 32; x < 64; x++) {
+                    for (int y = 8; y < 12; y++) {
+                        if ((x + y) % 3 != 0 && !(x >= 40 && x < 48 && y > 8)) {
+                            set(s, x, y, (x + y) % 2 == 0 ? hair : hairLight);
+                        }
+                    }
+                }
+            }
+            default -> {
+                if (longHair) {
+                    fill(s, 32, 8, 40, 16, hair);    // hair falls over the sides
+                    fill(s, 48, 8, 56, 16, hair);
+                    for (int y = 8; y < 16; y += 2) {
+                        set(s, 33, y, hairDark);
+                        set(s, 54, y, hairDark);
+                    }
+                    if (style == Hair.WILD_LONG) {
+                        for (int x = 32; x < 64; x += 3) {
+                            set(s, x, 8, hairLight);
+                        }
+                    }
+                } else {
+                    fill(s, 32, 8, 40, 10, hair);
+                    fill(s, 48, 8, 56, 10, hair);
+                }
+            }
+        }
+        // ---- body: dark undersuit (the Gold cloth goes on top), hands with skin
+        box(s, 16, 16, 8, 12, 4, suit);
+        box(s, 40, 16, 4, 12, 4, suit);
+        fill(s, 40, 28, 56, 32, skin);
+        box(s, 32, 48, 4, 12, 4, suit);
+        fill(s, 32, 60, 48, 64, skin);
+        box(s, 0, 16, 4, 12, 4, shade(suit, 0.85));
+        box(s, 16, 48, 4, 12, 4, shade(suit, 0.85));
+        fill(s, 20, 20, 28, 21, skin);              // neck line
+        // long hair down the back: jacket layer, back face (32..40 x 36..48)
+        if (longHair) {
+            int rows = style == Hair.VERY_LONG ? 12 : style == Hair.WILD_LONG ? 10 : 7;
+            fill(s, 32, 36, 40, 36 + rows, hair);
+            for (int x = 32; x < 40; x += 2) {
+                fill(s, x, 36, x + 1, 36 + rows, hairDark);
+            }
+            if (style == Hair.WILD_LONG) {
+                for (int x = 32; x < 40; x += 2) {
+                    set(s, x, 36 + rows, hair);
+                }
+            }
+            // and over the shoulders on the sides of the body
+            fill(s, 16, 36, 20, 36 + Math.min(rows, 6), hair);
+            fill(s, 28, 36, 32, 36 + Math.min(rows, 6), hair);
+        }
+        ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/saint_" + name + ".png")));
+    }
+
+    static void writeSaintSkins() throws IOException {
+        int suit = 0x2A2C3E;
+        // Mu of Aries: fair skin, long lavender hair, green eyes, the two dots instead of brows
+        saintSkin("aries", 0xF3D6BE, 0xB9A2DC, 0x3F8A6A, Hair.LONG, false, 1, suit);
+        // Aldebaran of Taurus: tanned skin, short dark brown hair, dark eyes (horned helmet on top)
+        saintSkin("taurus", 0xB07A52, 0x3E2616, 0x2A1A10, Hair.SHORT, false, 4, 0x2E2A2A);
+        // Saga of Gemini: long blue hair, blue eyes; the dark Saga: wild grey-white hair, red eyes
+        saintSkin("gemini", 0xEDC9AA, 0x3D5BAE, 0x2F57A8, Hair.LONG, false, 0, suit);
+        saintSkin("gemini_dark", 0xDDBDA2, 0xCFCFD8, 0xD42020, Hair.WILD_LONG, false, 4, 0x1E1626);
+        // Death Mask of Cancer: short spiky dark blue hair, red eyes, cruel grin
+        saintSkin("cancer", 0xE2BC9A, 0x2E3C78, 0xA01818, Hair.SPIKY, false, 3, 0x1E2030);
+        // Aiolia of Leo: curly brown hair, green eyes
+        saintSkin("leo", 0xE6B892, 0x8A5A2C, 0x2F8A52, Hair.CURLY, false, 0, suit);
+        // Shaka of Virgo: very long blond hair, eyes always closed, red bindi
+        saintSkin("virgo", 0xF4D6B8, 0xF2D46C, 0x3A6AD0, Hair.VERY_LONG, true, 2, 0x3A2E40);
     }
 
     static void writeEnemies() throws IOException {
@@ -955,6 +1150,7 @@ public class GenAssets {
         writeGuideSkin();
         writeStatueSkin();
         writeEnemies();
+        writeSaintSkins();
         List<String> done = new ArrayList<>();
         done.add("model + " + PALETTES.size() + " armor textures + items + master skin");
         System.out.println("Generated: " + done);

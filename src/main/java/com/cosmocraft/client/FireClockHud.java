@@ -11,8 +11,9 @@ import net.minecraft.util.Mth;
  * burnt-out ones are grey smoke; the flame of the House being climbed shows the time it has left.
  */
 public final class FireClockHud {
-    /** Game time when the clock started (-1 = not in the Houses), seconds per flame, Houses cleared. */
-    public static long start = -1;
+    /** Game time when the clock started (HIDDEN = not in the Houses; it can be negative when the climb continues), seconds per flame, Houses cleared. */
+    public static final long HIDDEN = Long.MIN_VALUE;
+    public static long start = HIDDEN;
     public static int flameSeconds = 300;
     public static int housesCleared = 0;
 
@@ -20,7 +21,7 @@ public final class FireClockHud {
 
     public static void render(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
-        if (start < 0 || mc.level == null || mc.options.hideGui) {
+        if (start == HIDDEN || mc.level == null || mc.options.hideGui) {
             return;
         }
         long now = mc.level.getGameTime();
@@ -53,7 +54,7 @@ public final class FireClockHud {
             }
         }
         // time left of the flame of the House being climbed
-        if (housesCleared < 3) {
+        if (housesCleared < 12) {
             long flameEnd = (housesCleared + 1L) * flameSeconds * 20L;
             long left = Math.max(0, (flameEnd - elapsed) / 20);
             Component text = left > 0

@@ -57,6 +57,24 @@ public final class TechniqueRegistry {
         reg("aries_crystal_net", AriesCrystalNet::new);
         reg("aries_starlight_extinction", AriesStarlightExtinction::new);
         // Taurus
+        reg("cancer_soul_fire", CancerSoulFire::new);
+        reg("cancer_dead_faces", CancerDeadFaces::new);
+        reg("cancer_soul_grasp", CancerSoulGrasp::new);
+        reg("cancer_yomotsu_gate", CancerYomotsuGate::new);
+        reg("cancer_underworld_waves", CancerUnderworldWaves::new);
+
+        reg("leo_lightning_bolt", LeoLightningBolt::new);
+        reg("leo_lions_heart", LeoLionsHeart::new);
+        reg("leo_lightning_fang", LeoLightningFang::new);
+        reg("leo_lightning_plasma", LeoLightningPlasma::new);
+        reg("leo_photon_burst", LeoPhotonBurst::new);
+
+        reg("virgo_demon_subjugation", VirgoDemonSubjugation::new);
+        reg("virgo_khan", VirgoKhan::new);
+        reg("virgo_six_paths", VirgoSixPaths::new);
+        reg("virgo_spirit_assault", VirgoSpiritAssault::new);
+        reg("virgo_treasure_of_heaven", VirgoTreasureOfHeaven::new);
+
         reg("taurus_great_horn", TaurusGreatHorn::new);
         reg("taurus_bull_stance", TaurusBullStance::new);
         reg("taurus_bull_charge", TaurusBullCharge::new);

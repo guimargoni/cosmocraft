@@ -302,6 +302,9 @@ public final class CommonEvents {
             if (data.hasBuff(Buff.BULL_STANCE, now)) {
                 amount *= 0.5f;
             }
+            if (data.hasBuff(Buff.KHAN, now)) {
+                amount *= 0.3f;
+            }
             if (data.hasBuff(Buff.DRAGON_AWAKENING, now)) {
                 amount *= player.getHealth() < player.getMaxHealth() * 0.5f ? 0.7f : 0.9f;
             }

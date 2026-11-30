@@ -85,6 +85,35 @@ public final class CosmoArmors {
             List.of("gemini_demon_emperor_fist", "gemini_labyrinth", "gemini_another_dimension", "gemini_golden_triangle", "gemini_galaxian_explosion"),
             "saga"));
 
+    // Cancer: a faint inverted Y (Acubens, Asellus, Praesepe, Tegmine)
+    public static final CosmoArmor CANCER = register(new CosmoArmor("cancer", ArmorTier.GOLD, 0x5BE0B0, 0xFFD54A,
+            Constellation.builder()
+                    .star(0.50f, 0.45f).star(0.48f, 0.12f).star(0.22f, 0.85f).star(0.80f, 0.80f).star(0.55f, 0.60f)
+                    .path(1, 0, 4, 3).path(0, 2)
+                    .build(),
+            List.of("cancer_soul_fire", "cancer_dead_faces", "cancer_soul_grasp", "cancer_yomotsu_gate", "cancer_underworld_waves"),
+            "deathmask"));
+
+    // Leo: the sickle (Regulus up to Ras Elased) and the triangle of the hind (Denebola)
+    public static final CosmoArmor LEO = register(new CosmoArmor("leo", ArmorTier.GOLD, 0xFFE070, 0xFFFFFF,
+            Constellation.builder()
+                    .star(0.30f, 0.72f).star(0.32f, 0.50f).star(0.26f, 0.32f).star(0.32f, 0.16f).star(0.42f, 0.12f)
+                    .star(0.40f, 0.40f).star(0.70f, 0.42f).star(0.92f, 0.58f).star(0.72f, 0.66f)
+                    .path(0, 1, 5, 2, 3, 4).path(5, 6, 7, 8, 0).path(1, 2)
+                    .build(),
+            List.of("leo_lightning_bolt", "leo_lions_heart", "leo_lightning_fang", "leo_lightning_plasma", "leo_photon_burst"),
+            "aiolia"));
+
+    // Virgo: the long figure from Zavijava through Porrima to Spica and Vindemiatrix
+    public static final CosmoArmor VIRGO = register(new CosmoArmor("virgo", ArmorTier.GOLD, 0xFFF4C0, 0xF7D664,
+            Constellation.builder()
+                    .star(0.10f, 0.30f).star(0.26f, 0.38f).star(0.42f, 0.44f).star(0.55f, 0.30f).star(0.62f, 0.12f)
+                    .star(0.60f, 0.62f).star(0.48f, 0.88f).star(0.78f, 0.56f).star(0.92f, 0.70f)
+                    .path(0, 1, 2, 3, 4).path(2, 5, 6).path(5, 7, 8)
+                    .build(),
+            List.of("virgo_demon_subjugation", "virgo_khan", "virgo_six_paths", "virgo_spirit_assault", "virgo_treasure_of_heaven"),
+            "shaka"));
+
     private CosmoArmors() {}
 
     private static CosmoArmor register(CosmoArmor armor) {

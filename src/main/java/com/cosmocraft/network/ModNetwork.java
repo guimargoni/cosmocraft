@@ -28,6 +28,7 @@ public final class ModNetwork {
         r.playToClient(Payloads.OpenMap.TYPE, Payloads.OpenMap.CODEC, (p, c) -> ClientPayloadHandler.openMap(p));
         r.playToClient(Payloads.MobLevel.TYPE, Payloads.MobLevel.CODEC, (p, c) -> com.cosmocraft.client.ClientData.MOB_LEVELS.put(p.entityId(), p.level()));
         r.playToClient(Payloads.OpenAltar.TYPE, Payloads.OpenAltar.CODEC, (p, c) -> ClientPayloadHandler.openAltar(p));
+        r.playToClient(Payloads.Senses.TYPE, Payloads.Senses.CODEC, (p, c) -> com.cosmocraft.client.ClientSenses.take(p.sense(), p.ticks()));
         r.playToClient(Payloads.FireClock.TYPE, Payloads.FireClock.CODEC, (p, c) -> {
             com.cosmocraft.client.FireClockHud.start = p.start();
             com.cosmocraft.client.FireClockHud.flameSeconds = p.flameSeconds();

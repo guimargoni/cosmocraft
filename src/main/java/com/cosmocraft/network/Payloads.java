@@ -184,7 +184,19 @@ public final class Payloads {
         }
     }
 
-    /** Server -> client: the Fire Clock of the 12 Houses (start = -1 hides it). */
+    /** Server -> client: Shaka takes a sense for a while (1 = hearing: no sound, 2 = touch: no HUD). */
+    public record Senses(int sense, int ticks) implements CustomPacketPayload {
+        public static final Type<Senses> TYPE = typeOf("senses");
+        public static final StreamCodec<ByteBuf, Senses> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, Senses::sense, ByteBufCodecs.VAR_INT, Senses::ticks, Senses::new);
+
+        @Override
+        public Type<Senses> type() {
+            return TYPE;
+        }
+    }
+
+    /** Server -> client: the Fire Clock of the 12 Houses (start = Long.MIN_VALUE hides it). */
     public record FireClock(long start, int flameSeconds, int houses) implements CustomPacketPayload {
         public static final Type<FireClock> TYPE = typeOf("fire_clock");
         public static final StreamCodec<ByteBuf, FireClock> CODEC = StreamCodec.composite(

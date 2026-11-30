@@ -516,6 +516,197 @@ public final class ObjectScripts {
             }
         });
 
+        // ============================== CANCER ==============================
+
+        // Fogo-Fátuo: pale green flames gather in the fingers before flying
+        SCRIPTS.put("cancer_soul_fire", v -> {
+            Vec3 c = hand(v);
+            for (int i = 0; i < 7; i++) {
+                double a = i * Math.PI * 2 / 7;
+                Vec3 at = c.add(side(dir(v)).scale(Math.cos(a) * 0.7)).add(0, Math.sin(a) * 0.7, 0);
+                FxObjects.glow(Meshes.FLAME, at).tint(0x7FFFC8).scale(0.5f).growTo(1.3f, 0.2f).life(14).fade(2, 6).delay(i);
+            }
+        });
+        // Rostos dos Mortos: the faces of his victims circle Death Mask
+        SCRIPTS.put("cancer_dead_faces", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            for (int i = 0; i < 6; i++) {
+                final double phase = i * Math.PI * 2 / 6;
+                FxObject face = FxObjects.solid(Meshes.SOUL_FACE, e.position()).tint(0xBFEFE0).scale(0.9f).life(160).fade(10, 20);
+                face.alpha = 0.55f;
+                face.onTick(o -> {
+                    double a = phase + o.age * 0.05;
+                    Vec3 off = new Vec3(Math.cos(a) * 2.2, 1.2 + Math.sin(o.age * 0.1 + phase) * 0.3, Math.sin(a) * 2.2);
+                    o.pos = e.position().add(off);
+                    o.face(new Vec3(Math.cos(a), 0, Math.sin(a)));
+                });
+            }
+        });
+        SCRIPTS.put("cancer_soul_grasp", v -> {});
+        // Mãos do Yomotsu (named at the point): hands of the dead rise in a ring and close in
+        SCRIPTS.put("soul_hands", v -> {
+            Vec3 c = pos(v);
+            for (int i = 0; i < 12; i++) {
+                double a = i * Math.PI * 2 / 12;
+                Vec3 at = c.add(Math.cos(a) * v.scale() * 0.8, -0.8, Math.sin(a) * v.scale() * 0.8);
+                FxObject hand = FxObjects.solid(Meshes.DEAD_HAND, at).tint(0x9FD8C0).scale(1.6f).life(30).fade(4, 8).delay(i % 4);
+                hand.alpha = 0.8f;
+                hand.vel(new Vec3(-Math.cos(a) * 0.12, 0.06, -Math.sin(a) * 0.12)).drag(0.9);
+                hand.face(new Vec3(-Math.cos(a), 0.01, -Math.sin(a)));
+            }
+        });
+        SCRIPTS.put("cancer_yomotsu_gate", v -> {});
+        // Portão do Yomotsu (named at the point): a dark hole on the ground with faces rising out of it
+        SCRIPTS.put("yomotsu_hole", v -> {
+            Vec3 c = pos(v).add(0, 0.1, 0);
+            FxObjects.glow(Meshes.PORTAL_RING, c).tint(0x5BE0B0).rotate(90, 0, 0).spin(0, 0, 3).scale(0.3f).growTo(v.scale(), 0.2f).life(v.duration()).fade(4, 10);
+            FxObject dark = FxObjects.solid(Meshes.PORTAL_RING, c.add(0, -0.05, 0)).tint(0x05100C).rotate(90, 0, 0).scale(0.3f).growTo(v.scale() * 0.8f, 0.2f)
+                    .life(v.duration()).fade(4, 10);
+            dark.alpha = 0.9f;
+            dark.onTick(o -> {
+                if (o.age % 12 == 0) {
+                    FxObject face = FxObjects.solid(Meshes.SOUL_FACE, c.add(r(v.scale() * 0.6), 0, r(v.scale() * 0.6))).tint(0xBFEFE0)
+                            .vel(new Vec3(0, 0.06, 0)).scale(0.7f).life(20).fade(4, 8);
+                    face.alpha = 0.5f;
+                }
+            });
+        });
+        // Ondas do Inferno (named on each target): the soul is torn out of the body and floats away
+        SCRIPTS.put("soul_torn", v -> {
+            Entity target = entity(v);
+            if (target == null) {
+                return;
+            }
+            FxObject soul = FxObjects.solid(Meshes.SOUL_FACE, target.position().add(0, target.getBbHeight() * 0.7, 0)).tint(0xE0FFF4)
+                    .vel(new Vec3(0, 0.05, 0)).scale(0.8f).growTo(1.3f, 0.05f).life(Math.max(20, v.duration())).fade(6, 14);
+            soul.alpha = 0.6f;
+            FxObjects.glow(Meshes.PORTAL_RING, target.position().add(0, target.getBbHeight() * 0.5, 0)).tint(0x5BE0B0).rotate(90, 0, 0)
+                    .scale(0.4f).growTo(1.6f, 0.2f).life(16).fade(2, 8);
+        });
+        // Ondas do Inferno: rings of the underworld leave the pointing finger
+        SCRIPTS.put("cancer_underworld_waves", v -> {
+            Vec3 d = dir(v);
+            for (int i = 0; i < 4; i++) {
+                FxObjects.glow(Meshes.PORTAL_RING, hand(v)).tint(i % 2 == 0 ? 0x5BE0B0 : 0x9A6AFF).face(d).vel(d.scale(0.9)).spin(0, 0, 12)
+                        .scale(0.4f).growTo(3.5f, 0.12f).life(20).fade(2, 8).delay(i * 4);
+            }
+        });
+
+        // ============================== LEO ==============================
+
+        // Relâmpago de Leão: the golden lion leaps out of the punch
+        SCRIPTS.put("leo_lightning_bolt", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.LION_HEAD, hand(v)).tint(v.color()).face(d).vel(d.scale(1.8)).scale(0.6f).growTo(1.4f, 0.3f).life(10).fade(0, 4);
+        });
+        // Coração de Leão: the spirit of the lion stands behind Aiolia
+        SCRIPTS.put("leo_lions_heart", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObject spirit = FxObjects.glow(Meshes.LION_HEAD, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(-0.7).add(0, 2.3, 0))
+                    .face(flat(dir(v))).scale(0.5f).growTo(1.8f, 0.15f).life(160).fade(6, 20);
+            spirit.alpha = 0.5f;
+        });
+        // Presa Relâmpago: the lion runs ahead with the Saint
+        SCRIPTS.put("leo_lightning_fang", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObjects.glow(Meshes.LION_HEAD, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(1.0).add(0, 1.2, 0)).face(flat(dir(v)))
+                    .scale(1.3f).life(12).fade(2, 6);
+        });
+        // Relâmpago de Plasma: a web of light flashes in front of the fist
+        SCRIPTS.put("leo_lightning_plasma", v -> {
+            Vec3 d = dir(v), c = hand(v).add(d.scale(1.5));
+            for (int i = 0; i < 16; i++) {
+                Vec3 at = c.add(side(d).scale(r(2.5))).add(0, r(1.5), 0).add(d.scale(r(1.0)));
+                FxObjects.glow(Meshes.STAR, at).tint(i % 3 == 0 ? 0xFFFFFF : v.color()).face(d).spin(0, 0, 40).scale(0.2f).growTo(0.6f, 0.4f)
+                        .life(6).fade(0, 3).delay(i % 8);
+            }
+            FxObjects.glow(Meshes.LION_HEAD, c).tint(v.color()).face(d).scale(1.5f).life(14).fade(2, 8).alpha = 0.6f;
+        });
+        // Explosão de Fótons: a small sun grows in the fist
+        SCRIPTS.put("leo_photon_burst", v -> {
+            Vec3 c = hand(v);
+            FxObjects.glow(Meshes.SPHERE, c).tint(0xFFF6D0).scale(0.2f).growTo(1.6f, 0.08f).life(22).fade(2, 4);
+            FxObjects.glow(Meshes.LION_HEAD, c.add(0, 1.4, 0)).tint(v.color()).face(dir(v)).scale(0.5f).growTo(2.4f, 0.1f).life(24).fade(4, 8).alpha = 0.55f;
+        });
+
+        // ============================== VIRGO ==============================
+
+        // Rendição Demoníaca: a lotus opens in Shaka's palm and a wall of light leaves it
+        SCRIPTS.put("virgo_demon_subjugation", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.LOTUS, hand(v)).tint(v.color()).face(d).rotate(90, 0, 0).scale(0.3f).growTo(1.2f, 0.3f).life(12).fade(2, 6);
+            FxObjects.glow(Meshes.PORTAL_RING, hand(v)).tint(0xFFFFFF).face(d).vel(d.scale(1.2)).scale(0.5f).growTo(3f, 0.25f).life(10).fade(0, 6);
+        });
+        // Kahn: a golden sphere closes around the Saint
+        SCRIPTS.put("virgo_khan", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObject sphere = FxObjects.glow(Meshes.SPHERE, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 1.0, 0)).scale(0.5f)
+                    .growTo(3.2f, 0.3f).life(80).fade(4, 12);
+            sphere.alpha = 0.28f;
+            FxObjects.glow(Meshes.LOTUS, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 0.05, 0)).scale(0.5f).growTo(2.2f, 0.2f)
+                    .spin(0, 2, 0).life(80).fade(4, 12).alpha = 0.6f;
+        });
+        SCRIPTS.put("virgo_six_paths", v -> {});
+        // Seis Caminhos (named at the point): six rings, one for each world, turn around the enemies
+        SCRIPTS.put("six_paths", v -> {
+            Vec3 c = pos(v).add(0, 1.5, 0);
+            int[] worlds = {0xFFF4C0, 0xFF5A5A, 0x9A6AFF, 0x5BE0B0, 0xFFA040, 0x6FA9FF};
+            for (int i = 0; i < 6; i++) {
+                final double phase = i * Math.PI * 2 / 6;
+                FxObject ring = FxObjects.glow(Meshes.PORTAL_RING, c).tint(worlds[i]).scale(0.3f).growTo(1.2f, 0.2f).life(v.duration()).fade(4, 8);
+                ring.onTick(o -> {
+                    double a = phase + o.age * 0.12;
+                    o.pos = c.add(Math.cos(a) * v.scale() * 0.6, Math.sin(o.age * 0.15 + phase) * 0.6, Math.sin(a) * v.scale() * 0.6);
+                    o.face(new Vec3(Math.cos(a), 0, Math.sin(a)));
+                });
+            }
+            FxObjects.glow(Meshes.WHEEL, c.add(0, 2.5, 0)).tint(v.color()).rotate(90, 0, 0).spin(0, 0, 8).scale(0.5f).growTo(v.scale() * 0.6f, 0.2f)
+                    .life(v.duration()).fade(4, 8);
+        });
+        SCRIPTS.put("virgo_spirit_assault", v -> {});
+        // Rendição dos Espíritos (named on the caster): spirits of light spiral out and strike
+        SCRIPTS.put("spirits", v -> {
+            Entity e = entity(v);
+            Vec3 c = e != null ? e.position().add(0, 1, 0) : pos(v);
+            for (int i = 0; i < 16; i++) {
+                final double phase = i * Math.PI * 2 / 16;
+                FxObject spirit = FxObjects.glow(Meshes.SPHERE_LOW, c).tint(i % 2 == 0 ? 0xFFFFFF : v.color()).scale(0.4f).life(v.duration()).fade(2, 8);
+                spirit.onTick(o -> {
+                    double a = phase + o.age * 0.2;
+                    double rad = Math.min(v.scale(), 0.5 + o.age * 0.3);
+                    o.pos = c.add(Math.cos(a) * rad, Math.sin(o.age * 0.3 + phase) * 0.8, Math.sin(a) * rad);
+                });
+            }
+        });
+        SCRIPTS.put("virgo_treasure_of_heaven", v -> {});
+        // Tesouro do Céu (named on the caster): Shaka sits on a giant lotus and the wheel of heaven turns above
+        SCRIPTS.put("treasure_of_heaven", v -> {
+            Entity e = entity(v);
+            Vec3 c = e != null ? e.position() : pos(v);
+            FxObjects.glow(Meshes.LOTUS, c.add(0, 0.05, 0)).tint(v.color()).spin(0, 1, 0).scale(0.5f).growTo(4f, 0.15f).life(v.duration()).fade(6, 12);
+            FxObjects.glow(Meshes.WHEEL, c.add(0, 6, 0)).tint(v.color()).rotate(90, 0, 0).spin(0, 0, 4).scale(0.5f).growTo(v.scale() * 0.8f, 0.1f)
+                    .life(v.duration()).fade(6, 12);
+            FxObject dome = FxObjects.glow(Meshes.SPHERE, c).tint(0xFFF6D0).scale(1f).growTo(v.scale() * 2f, 0.1f).life(v.duration()).fade(6, 16);
+            dome.alpha = 0.18f;
+            for (int i = 0; i < 8; i++) {
+                double a = i * Math.PI * 2 / 8;
+                FxObjects.glow(Meshes.LOTUS, c.add(Math.cos(a) * v.scale() * 0.8, 0.1, Math.sin(a) * v.scale() * 0.8)).tint(0xFFFFFF)
+                        .scale(0.2f).growTo(1f, 0.2f).life(v.duration()).fade(6, 12).delay(i * 3).alpha = 0.7f;
+            }
+        });
+
         // ============================== GEMINI ==============================
 
         // Satã Imperial (named on the target): a ghost fist enters the head, an evil mark appears

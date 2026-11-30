@@ -217,6 +217,7 @@ public final class ClientEvents {
     @SubscribeEvent
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientData.reset();
+        FireClockHud.start = FireClockHud.HIDDEN;
         VfxManager.clear();
         com.cosmocraft.client.vfx.BeamRenderer.clear();
         com.cosmocraft.client.vfx.WorldFx.clear();

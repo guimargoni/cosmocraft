@@ -51,6 +51,24 @@ public final class TechniqueStats {
         put("aries_crystal_net", 40, 16, 6);
         put("aries_starlight_extinction", 100, 60, 45);
         // Taurus
+        put("cancer_soul_fire", 25, 4, 4);
+        put("cancer_dead_faces", 30, 16, 5);
+        put("cancer_soul_grasp", 40, 12, 18);
+        put("cancer_yomotsu_gate", 45, 15, 10);
+        put("cancer_underworld_waves", 100, 60, 46);
+
+        put("leo_lightning_bolt", 25, 4, 13);
+        put("leo_lions_heart", 30, 18, 0);
+        put("leo_lightning_fang", 25, 7, 13);
+        put("leo_lightning_plasma", 45, 12, 4);
+        put("leo_photon_burst", 100, 60, 48);
+
+        put("virgo_demon_subjugation", 25, 4, 12);
+        put("virgo_khan", 30, 16, 0);
+        put("virgo_six_paths", 40, 12, 9);
+        put("virgo_spirit_assault", 45, 14, 8);
+        put("virgo_treasure_of_heaven", 100, 60, 44);
+
         put("taurus_great_horn", 25, 4, 12);
         put("taurus_bull_stance", 25, 14, 0);
         put("taurus_bull_charge", 25, 7, 12);

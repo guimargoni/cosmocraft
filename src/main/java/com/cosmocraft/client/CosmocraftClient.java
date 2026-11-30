@@ -54,9 +54,12 @@ public class CosmocraftClient {
         event.registerEntityRenderer(ModRegistries.RUINS_PIECE.get(), com.cosmocraft.client.render.RuinsPieceRenderer::new);
         event.registerEntityRenderer(ModRegistries.SILVER_SAINT_LIZARD.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.1f, true));
         event.registerEntityRenderer(ModRegistries.SILVER_SOLDIER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.0f, true));
-        event.registerEntityRenderer(ModRegistries.GOLD_ARIES.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.1f, true));
-        event.registerEntityRenderer(ModRegistries.GOLD_TAURUS.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.4f, true));
-        event.registerEntityRenderer(ModRegistries.GOLD_GEMINI.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.15f, true));
+        event.registerEntityRenderer(ModRegistries.GOLD_ARIES.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.1f));
+        event.registerEntityRenderer(ModRegistries.GOLD_TAURUS.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.4f));
+        event.registerEntityRenderer(ModRegistries.GOLD_GEMINI.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.15f));
+        event.registerEntityRenderer(ModRegistries.GOLD_CANCER.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.1f));
+        event.registerEntityRenderer(ModRegistries.GOLD_LEO.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.12f));
+        event.registerEntityRenderer(ModRegistries.GOLD_VIRGO.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.1f));
         event.registerEntityRenderer(ModRegistries.DUNGEON_ALTAR.get(), com.cosmocraft.client.render.DungeonAltarRenderer::new);
     }
 
