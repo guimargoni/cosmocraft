@@ -66,7 +66,8 @@ public final class TechniqueManager {
         }
 
         data.setCosmo((float) (data.cosmo() - cost));
-        data.setCooldownEnd(technique.id(), now + technique.windup() + cooldownTicks(technique, data));
+        // the Seventh Sense: techniques without cooldown
+        data.setCooldownEnd(technique.id(), now + technique.windup() + (data.hasBuff(Buff.SEVENTH_SENSE, now) ? 4 : cooldownTicks(technique, data)));
         data.addMasteryUse(technique.id());
         PlayerProgress.sync(player);
 
@@ -139,6 +140,9 @@ public final class TechniqueManager {
         double mult = 1;
         if (data.hasBuff(Buff.BURNING_COSMO, now)) {
             mult *= 1.4;
+        }
+        if (data.hasBuff(Buff.SEVENTH_SENSE, now)) {
+            mult *= 2.0;
         }
         if (data.hasBuff(Buff.DRAGON_AWAKENING, now)) {
             mult *= player.getHealth() < player.getMaxHealth() * 0.5f ? 1.5 : 1.2;

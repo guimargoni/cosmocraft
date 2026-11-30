@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("houses".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            housesSteps();
+            return;
+        }
         if ("act2".equals(System.getProperty("cosmocraft.autotest.only"))) {
             act2Steps();
             return;
@@ -500,7 +504,79 @@ private static void ruinsGo(ServerPlayer p, net.minecraft.core.BlockPos rel, flo
         Cosmocraft.LOGGER.info("[AutoTest] ruins {}: {}", when, com.cosmocraft.world.dungeon.RuinsManager.debugStage(p));
     }
 
-/** Act 2 (4.8b): Island, outpost, duel with Misty, then the Ruins. */
+private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, float yaw, float pitch) {
+        var o = com.cosmocraft.world.dungeon.HousesManager.debugOrigin(p);
+        if (o != null) {
+            var at = o.offset(rel);
+            p.teleportTo(p.serverLevel(), at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, pitch);
+        }
+    }
+
+    private static void housesLog(ServerPlayer p, String when) {
+        Cosmocraft.LOGGER.info("[AutoTest] houses {}: {} seventh={}", when, com.cosmocraft.world.dungeon.HousesManager.debug(p), PlayerProgress.data(p).seventhSense());
+    }
+
+    /** The 12 Houses (4.11): stairway, Fire Clock, Mu, Aldebaran, labyrinth, the two Sagas, Seventh Sense. */
+    private static void housesSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerProgress.setLevel(p, 32, false);
+            PlayerProgress.data(p).setSeventhSense(false);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(600);
+            p.setHealth(600);
+            com.cosmocraft.world.dungeon.HousesManager.start(java.util.List.of(p), p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION),
+                    com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL);
+        }));
+        add(5, () -> server(p -> housesGo(p, new net.minecraft.core.BlockPos(0, 2, 8), 180, -12)));
+        add(80, () -> shot("houses_stairway"));
+        add(5, () -> server(p -> housesGo(p, new net.minecraft.core.BlockPos(0, 11, -22), 180, 5)));
+        add(60, () -> {
+            server(p -> housesLog(p, "aries"));
+            shot("houses_aries");
+        });
+        add(60, () -> shot("houses_aries_fight"));
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(30, () -> server(p -> housesLog(p, "after aries")));
+        add(5, () -> server(com.cosmocraft.cosmo.SeventhSense::activate));
+        add(8, () -> shot("seventh_sense"));
+        add(5, () -> server(p -> com.cosmocraft.world.dungeon.HousesManager.debugAge(p, 20L * 60 * 6)));
+        add(40, () -> server(p -> housesGo(p, new net.minecraft.core.BlockPos(0, 21, -66), 180, 5)));
+        add(60, () -> {
+            server(p -> housesLog(p, "taurus"));
+            shot("houses_taurus");
+        });
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(30, () -> server(p -> {
+            housesLog(p, "after taurus");
+            housesGo(p, new net.minecraft.core.BlockPos(0, 32, -100), 180, 10);
+        }));
+        add(40, () -> shot("houses_labyrinth"));
+        add(5, () -> server(p -> housesGo(p, new net.minecraft.core.BlockPos(0, 31, -125), 180, 5)));
+        add(60, () -> {
+            server(p -> housesLog(p, "gemini"));
+            shot("houses_gemini");
+        });
+        add(5, () -> server(p -> {
+            var sagas = p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.GoldSaints.Saga.class, p.getBoundingBox().inflate(40));
+            if (!sagas.isEmpty()) {
+                sagas.get(0).hurt(p.damageSources().playerAttack(p), 100000);
+            }
+        }));
+        add(360, () -> server(p -> housesLog(p, "after waiting the twin")));
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(40, () -> server(p -> {
+            housesLog(p, "end");
+            housesGo(p, new net.minecraft.core.BlockPos(0, 32, -149), 180, -15);
+        }));
+        add(60, () -> shot("houses_end_clock"));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+    /** Act 2 (4.8b): Island, outpost, duel with Misty, then the Ruins. */
     private static void act2Steps() {
         Minecraft mc = Minecraft.getInstance();
         add(5, () -> setupArmor(CosmoArmors.PEGASUS));

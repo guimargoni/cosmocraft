@@ -627,4 +627,50 @@ public final class SelfTests {
             helper.succeed();
         });
     }
+
+    /** Balance: time for a typical player at the recommended level of the Houses to kill Mu of Aries (Normal, solo). */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1400)
+    public static void balanceHousesMuKill(GameTestHelper helper) {
+        FakePlayer fp = balancePlayer(helper, "cosmo_balance_houses", CosmoConfig.HOUSES_RECOMMENDED_LEVEL[0].get());
+        PlayerData data = PlayerProgress.data(fp);
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+        var boss = ModRegistries.GOLD_ARIES.get().create(helper.getLevel());
+        com.cosmocraft.entity.MobLevels.mark(boss, 1);
+        boss.moveTo(at.x, at.y, at.z + 4, 180, 0);
+        boss.scale(CosmoConfig.HOUSES_BOSS_HEALTH[0].get(), 1f);
+        boss.setNoAi(true);
+        helper.getLevel().addFreshEntity(boss);
+        float max = boss.getMaxHealth();
+        long[] killedAt = {-1};
+        float regen = PlayerProgress.cosmoRegenPerSecond(data);
+        for (int t = 1; t <= 1200; t++) {
+            int tick = t;
+            helper.runAfterDelay(t, () -> {
+                if (killedAt[0] >= 0) {
+                    return;
+                }
+                if (!boss.isAlive()) {
+                    killedAt[0] = tick;
+                    return;
+                }
+                fp.moveTo(at.x, at.y, at.z, 0, 0);
+                boss.moveTo(at.x, at.y, at.z + 4, 180, 0);
+                if (tick % 20 == 0) {
+                    data.setCosmo(Math.min(PlayerProgress.maxCosmo(data), data.cosmo() + regen));
+                }
+                for (int slot = 0; slot < 5; slot++) {
+                    TechniqueManager.tryUse(fp, slot);
+                }
+            });
+        }
+        helper.runAfterDelay(1210, () -> {
+            float dealt = boss.isAlive() ? max - boss.getHealth() : max;
+            double seconds = killedAt[0] >= 0 ? killedAt[0] / 20.0 : 60.0 * max / Math.max(1, dealt);
+            Cosmocraft.LOGGER.info("[Balance] Mu of Aries Normal solo: player lv {} dealt {} of {} -> time to kill {}s",
+                    data.level(), String.format("%.0f", dealt), String.format("%.0f", max), String.format("%.0f", seconds));
+            boss.discard();
+            helper.assertTrue(seconds >= 40 && seconds <= 200, "time to kill out of range: " + seconds + "s");
+            helper.succeed();
+        });
+    }
 }

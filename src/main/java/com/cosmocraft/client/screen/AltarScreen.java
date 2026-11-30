@@ -79,7 +79,7 @@ public class AltarScreen extends Screen {
         int py = top + 148;
         g.drawString(font, Component.translatable("screen.cosmocraft.altar.party", party.size()), left + 14, py, 0xFFFFD54A, false);
         g.drawString(font, Component.literal(String.join(", ", party)), left + 14, py + 12, 0xFFE0E0E8, false);
-        g.drawString(font, Component.translatable((info.hasKey() ? "screen.cosmocraft.altar.key_ok" : "screen.cosmocraft.altar.key_missing") + (dungeon.equals("silver_ruins") ? ".silver_ruins" : "")),
+        g.drawString(font, Component.translatable((info.hasKey() ? "screen.cosmocraft.altar.key_ok" : "screen.cosmocraft.altar.key_missing") + (dungeon.equals("silver_ruins") || dungeon.equals("twelve_houses") ? "." + dungeon : "")),
                 left + 14, py + 28, info.hasKey() ? 0xFF9AE6A0 : 0xFFFF8A80, false);
         for (var r : renderables) {
             r.render(g, mouseX, mouseY, partial);

@@ -105,6 +105,10 @@ public final class ModRegistries {
             () -> new com.cosmocraft.player.CelestialFeatherItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> SILVER_RUINS_KEY = ITEMS.register("silver_ruins_key",
             () -> new com.cosmocraft.economy.EconomyItems.Tooltip("item.cosmocraft.silver_ruins_key.tooltip", new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
+    public static final DeferredItem<Item> SILVER_CORE = ITEMS.register("silver_core",
+            () -> new com.cosmocraft.economy.EconomyItems.Tooltip("item.cosmocraft.silver_core.tooltip", new Item.Properties().rarity(Rarity.EPIC)));
+    public static final DeferredItem<Item> HOUSES_KEY = ITEMS.register("twelve_houses_key",
+            () -> new com.cosmocraft.economy.EconomyItems.Tooltip("item.cosmocraft.twelve_houses_key.tooltip", new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> COSMO_ESSENCE = ITEMS.register("cosmo_essence",
             () -> new com.cosmocraft.economy.EconomyItems.CosmoEssence(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> SHADOW_FRAGMENT = ITEMS.register("shadow_fragment", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
@@ -157,6 +161,12 @@ public final class ModRegistries {
             () -> EntityType.Builder.of(com.cosmocraft.entity.SilverSaintBoss::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.1f).clientTrackingRange(12).build("silver_saint_lizard"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.SilverSoldier>> SILVER_SOLDIER = ENTITIES.register("silver_soldier",
             () -> EntityType.Builder.of(com.cosmocraft.entity.SilverSoldier::new, MobCategory.MONSTER).sized(0.6f, 1.95f).clientTrackingRange(10).build("silver_soldier"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.Mu>> GOLD_ARIES = ENTITIES.register("gold_aries",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Mu::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_aries"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.Aldebaran>> GOLD_TAURUS = ENTITIES.register("gold_taurus",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Aldebaran::new, MobCategory.MONSTER).fireImmune().sized(0.9f, 2.7f).clientTrackingRange(12).build("gold_taurus"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.Saga>> GOLD_GEMINI = ENTITIES.register("gold_gemini",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Saga::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_gemini"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.DungeonAltarEntity>> DUNGEON_ALTAR = ENTITIES.register("dungeon_altar",
             () -> EntityType.Builder.of(com.cosmocraft.entity.DungeonAltarEntity::new, MobCategory.MISC).sized(1.4f, 1.6f).clientTrackingRange(16).build("dungeon_altar"));
 
@@ -189,6 +199,8 @@ public final class ModRegistries {
                 output.accept(new ItemStack(DEATH_QUEEN_KEY.get()));
                 output.accept(new ItemStack(TREASURE_KEY.get()));
                 output.accept(new ItemStack(SILVER_RUINS_KEY.get()));
+                output.accept(new ItemStack(SILVER_CORE.get()));
+                output.accept(new ItemStack(HOUSES_KEY.get()));
                 output.accept(new ItemStack(CELESTIAL_FEATHER.get()));
                 XP_POTIONS.forEach(p -> output.accept(new ItemStack(p.get())));
                 output.accept(new ItemStack(DUNGEON_CORE.get()));

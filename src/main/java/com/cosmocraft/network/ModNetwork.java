@@ -28,6 +28,11 @@ public final class ModNetwork {
         r.playToClient(Payloads.OpenMap.TYPE, Payloads.OpenMap.CODEC, (p, c) -> ClientPayloadHandler.openMap(p));
         r.playToClient(Payloads.MobLevel.TYPE, Payloads.MobLevel.CODEC, (p, c) -> com.cosmocraft.client.ClientData.MOB_LEVELS.put(p.entityId(), p.level()));
         r.playToClient(Payloads.OpenAltar.TYPE, Payloads.OpenAltar.CODEC, (p, c) -> ClientPayloadHandler.openAltar(p));
+        r.playToClient(Payloads.FireClock.TYPE, Payloads.FireClock.CODEC, (p, c) -> {
+            com.cosmocraft.client.FireClockHud.start = p.start();
+            com.cosmocraft.client.FireClockHud.flameSeconds = p.flameSeconds();
+            com.cosmocraft.client.FireClockHud.housesCleared = p.houses();
+        });
         r.playToClient(Payloads.DungeonDeath.TYPE, Payloads.DungeonDeath.CODEC, (p, c) -> ClientPayloadHandler.dungeonDeath());
 
         // client -> server
@@ -62,7 +67,9 @@ public final class ModNetwork {
         r.playToServer(Payloads.EnterDungeon.TYPE, Payloads.EnterDungeon.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.world.dungeon.DungeonManager.enterFromAltar(player, p.mode())));
         r.playToServer(Payloads.CosmoMode.TYPE, Payloads.CosmoMode.CODEC, (p, c) -> server(c, player -> {
-            if (p.action() == 1) {
+            if (p.action() == 2) {
+                com.cosmocraft.cosmo.SeventhSense.activate(player);
+            } else if (p.action() == 1) {
                 com.cosmocraft.cosmo.CosmoModes.burst(player);
             } else {
                 com.cosmocraft.cosmo.CosmoModes.toggleAura(player);
@@ -72,6 +79,7 @@ public final class ModNetwork {
                 (p, c) -> server(c, player -> {
                     com.cosmocraft.world.dungeon.DungeonManager.giveUp(player);
                     com.cosmocraft.world.dungeon.RuinsManager.giveUp(player);
+                    com.cosmocraft.world.dungeon.HousesManager.giveUp(player);
                 }));
         r.playToServer(Payloads.TrackQuest.TYPE, Payloads.TrackQuest.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.quest.QuestManager.track(player, p.questId())));

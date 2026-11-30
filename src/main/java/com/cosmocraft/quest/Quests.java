@@ -70,7 +70,13 @@ public final class Quests {
 
     /** Act 2: finish Misty in the Silver Ruins. */
     public static final Quest ACT2_RUINS = add(new Quest("act2_ruins", 2,
-            List.of(new Objective(Type.DUNGEON, "silver_ruins", 1)), 2000, 3, ""));
+            List.of(new Objective(Type.DUNGEON, "silver_ruins", 1)), 2000, 3, "act3_houses"));
+
+    // ---------------- Act 3: the 12 Houses ----------------
+
+    /** Act 3: climb the first Houses of the Zodiac before the Fire Clock burns out. */
+    public static final Quest ACT3_HOUSES = add(new Quest("act3_houses", 3,
+            List.of(new Objective(Type.DUNGEON, "twelve_houses", 1)), 5000, 5, ""));
 
     private Quests() {}
 

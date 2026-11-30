@@ -218,6 +218,9 @@ public class SilverSaintBoss extends Monster {
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         spawnAtLocation(new ItemStack(ModRegistries.SHADOW_FRAGMENT.get(), 6 + random.nextInt(4)));
+        if (!campaign) {
+            spawnAtLocation(new ItemStack(ModRegistries.SILVER_CORE.get()));
+        }
         spawnAtLocation(com.cosmocraft.economy.GearManager.random(random, 3));
         if (random.nextFloat() < destinyChance) {
             spawnAtLocation(new ItemStack(ModRegistries.DESTINY_STONE.get()));

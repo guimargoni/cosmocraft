@@ -558,6 +558,39 @@ public class GenAssets {
         set(skey, 10, 13, 0xE6EAF0);
         save(skey, "item/silver_ruins_key");
 
+        // Silver Core: a silver orb with pale blue light
+        BufferedImage score = img16();
+        for (int x = 0; x < 16; x++) {
+            for (int y = 0; y < 16; y++) {
+                double dx = (x - 7.5) / 6.0, dy = (y - 7.5) / 6.0, d = dx * dx + dy * dy;
+                if (d <= 1) {
+                    boolean crack = (x * 5 + y * 3) % 7 == 0;
+                    set(score, x, y, d > 0.85 ? 0x50586A : crack ? 0x9FD8FF : shade(0xC8D0DC, 1.25 - d * 0.6));
+                }
+            }
+        }
+        set(score, 6, 5, 0xFFFFFF);
+        save(score, "item/silver_core");
+
+        // Key of the 12 Houses: a gold key with a red sun on the bow
+        BufferedImage hkey = img16();
+        for (int x = 1; x <= 7; x++) {
+            for (int y = 1; y <= 7; y++) {
+                double dx = (x - 4) / 3.0, dy = (y - 4) / 3.0;
+                if (dx * dx + dy * dy <= 1.05) {
+                    set(hkey, x, y, dx * dx + dy * dy < 0.35 ? 0xE03A2A : 0xFFD54A);
+                }
+            }
+        }
+        for (int i = 0; i < 8; i++) {
+            set(hkey, 7 + i, 7 + i, 0xFFE07A);
+            set(hkey, 6 + i, 7 + i, 0xB8862E);
+        }
+        set(hkey, 12, 14, 0xFFE07A);
+        set(hkey, 13, 11, 0xFFE07A);
+        set(hkey, 10, 13, 0xFFE07A);
+        save(hkey, "item/twelve_houses_key");
+
         // Cosmo essence: golden flask with glowing content
         BufferedImage essence = img16();
         for (int x = 4; x <= 11; x++) {

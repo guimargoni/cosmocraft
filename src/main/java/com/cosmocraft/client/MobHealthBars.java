@@ -80,7 +80,7 @@ public final class MobHealthBars {
         if (!entity.isAlive() || entity.isInvisible() || entity instanceof Player || entity instanceof com.cosmocraft.entity.NpcBase) {
             return false;
         }
-        if (entity instanceof com.cosmocraft.entity.BlackLeader || entity instanceof com.cosmocraft.entity.SilverSaintBoss || entity instanceof EnderDragon || entity instanceof WitherBoss) {
+        if (entity instanceof com.cosmocraft.entity.BlackLeader || entity instanceof com.cosmocraft.entity.SilverSaintBoss || entity instanceof com.cosmocraft.entity.GoldSaintBoss || entity instanceof EnderDragon || entity instanceof WitherBoss) {
             return false; // they have the bar at the top of the screen
         }
         return entity instanceof Enemy || entity.getHealth() < entity.getMaxHealth();

@@ -13,5 +13,7 @@ public enum Buff {
     /** Phoenix T4: burns everyone nearby. */
     PHOENIX_FLAMES,
     /** Taurus T2: less damage taken, no knockback. */
-    BULL_STANCE
+    BULL_STANCE,
+    /** Seventh Sense: double damage, half damage taken, no cooldowns. */
+    SEVENTH_SENSE
 }

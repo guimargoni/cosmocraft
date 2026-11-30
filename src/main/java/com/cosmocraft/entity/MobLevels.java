@@ -80,6 +80,9 @@ public final class MobLevels {
 
     /** Damage of techniques and attacks of this mob, multiplied by its level. */
     public static float damageMultiplier(Entity entity) {
+        if (entity instanceof GoldSaintBoss gold) {
+            return gold.damageScale;
+        }
         if (entity instanceof SilverSaintBoss lizard) {
             return lizard.damageScale;
         }

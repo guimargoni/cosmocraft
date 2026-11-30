@@ -111,6 +111,9 @@ public final class ClientEvents {
             modeHold = 0;
             modeFired = false;
         }
+        while (KeyBindings.SEVENTH_SENSE.consumeClick()) {
+            PacketDistributor.sendToServer(new Payloads.CosmoMode(2));
+        }
         while (KeyBindings.CRAFTING.consumeClick()) {
             mc.setScreen(new com.cosmocraft.client.screen.CraftScreen());
         }

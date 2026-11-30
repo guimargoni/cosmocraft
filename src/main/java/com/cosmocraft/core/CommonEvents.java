@@ -51,6 +51,7 @@ public final class CommonEvents {
         ServerScheduler.tick();
         com.cosmocraft.world.dungeon.DungeonManager.tick(event.getServer());
         com.cosmocraft.world.dungeon.RuinsManager.tick(event.getServer());
+        com.cosmocraft.world.dungeon.HousesManager.tick(event.getServer());
     }
 
     @SubscribeEvent
@@ -99,8 +100,13 @@ public final class CommonEvents {
                 && !data.quests.isDone(com.cosmocraft.quest.Quests.ACT2_ISLAND.id())) {
             ServerScheduler.later(60, () -> com.cosmocraft.quest.QuestManager.start(player, com.cosmocraft.quest.Quests.ACT2_ISLAND));
         }
+        if (data.quests.isDone(com.cosmocraft.quest.Quests.ACT2_RUINS.id()) && !data.quests.isActive(com.cosmocraft.quest.Quests.ACT3_HOUSES.id())
+                && !data.quests.isDone(com.cosmocraft.quest.Quests.ACT3_HOUSES.id())) {
+            ServerScheduler.later(80, () -> com.cosmocraft.quest.QuestManager.start(player, com.cosmocraft.quest.Quests.ACT3_HOUSES));
+        }
         com.cosmocraft.world.PrologueSetup.ensureAltar(player.server);
         com.cosmocraft.world.PrologueSetup.ensureRuinsAltar(player.server);
+        com.cosmocraft.world.PrologueSetup.ensureHousesAltar(player.server);
         com.cosmocraft.world.PrologueBuilder.ensure(player.server);
         com.cosmocraft.world.PrologueBuilder.fixGuide(player.server);
         com.cosmocraft.world.act1.Act1.repair(player.server, com.cosmocraft.world.WorldData.get(player.server));
@@ -169,7 +175,9 @@ public final class CommonEvents {
             PlayerProgress.sync(player);
             com.cosmocraft.world.dungeon.DungeonManager.onRespawn(player);
             com.cosmocraft.world.dungeon.RuinsManager.onRespawn(player);
-            if (com.cosmocraft.world.dungeon.DungeonManager.runOf(player) == null && !com.cosmocraft.world.dungeon.RuinsManager.inRun(player) && !event.isEndConquered()) {
+            com.cosmocraft.world.dungeon.HousesManager.onRespawn(player);
+            if (com.cosmocraft.world.dungeon.DungeonManager.runOf(player) == null && !com.cosmocraft.world.dungeon.RuinsManager.inRun(player)
+                    && !com.cosmocraft.world.dungeon.HousesManager.inRun(player) && !event.isEndConquered()) {
                 com.cosmocraft.world.FastTravel.respawnAtStatue(player);
             }
         }
@@ -189,6 +197,7 @@ public final class CommonEvents {
         if (event.getEntity() instanceof ServerPlayer player) {
             com.cosmocraft.world.dungeon.DungeonManager.onLogout(player);
             com.cosmocraft.world.dungeon.RuinsManager.onLogout(player);
+            com.cosmocraft.world.dungeon.HousesManager.onLogout(player);
             com.cosmocraft.world.act1.Act1.onLogout(player);
             com.cosmocraft.world.act2.Act2.onLogout(player);
         }
@@ -225,6 +234,7 @@ public final class CommonEvents {
         if (dead instanceof ServerPlayer player) {
             com.cosmocraft.world.dungeon.DungeonManager.onPlayerDeath(player);
             com.cosmocraft.world.dungeon.RuinsManager.onPlayerDeath(player);
+            com.cosmocraft.world.dungeon.HousesManager.onPlayerDeath(player);
         }
         if (event.getSource().getEntity() instanceof ServerPlayer killer && !(dead instanceof Player) && killer != dead) {
             com.cosmocraft.quest.QuestManager.onKill(killer, dead);
@@ -263,6 +273,9 @@ public final class CommonEvents {
         LivingEntity target = event.getEntity();
         DamageSource source = event.getSource();
         boolean cosmo = source.is(ModRegistries.COSMO_DAMAGE);
+        if (target instanceof ServerPlayer sensed && PlayerProgress.data(sensed).hasBuff(Buff.SEVENTH_SENSE, target.level().getGameTime())) {
+            event.setAmount(event.getAmount() * 0.5f);
+        }
         float blessing = com.cosmocraft.world.dungeon.DungeonManager.blessingMultiplier(target, source.getEntity());
         if (blessing != 1f) {
             event.setAmount(event.getAmount() * blessing);

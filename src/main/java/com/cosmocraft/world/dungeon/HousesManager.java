@@ -1,0 +1,502 @@
+package com.cosmocraft.world.dungeon;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+import com.cosmocraft.Cosmocraft;
+import com.cosmocraft.armor.CosmoArmors;
+import com.cosmocraft.core.CosmoConfig;
+import com.cosmocraft.core.ModRegistries;
+import com.cosmocraft.core.ModSounds;
+import com.cosmocraft.cosmo.SeventhSense;
+import com.cosmocraft.economy.Economy;
+import com.cosmocraft.entity.DungeonAltarEntity;
+import com.cosmocraft.entity.GoldSaintBoss;
+import com.cosmocraft.entity.GoldSaints;
+import com.cosmocraft.entity.MobLevels;
+import com.cosmocraft.network.Payloads;
+import com.cosmocraft.network.VfxSender;
+import com.cosmocraft.network.VfxType;
+import com.cosmocraft.player.PlayerProgress;
+import com.cosmocraft.world.WorldData;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * Runs of the 12 Houses (first three: Aries, Taurus, Gemini) with the Fire Clock: one flame per House goes out
+ * every few minutes; a House cleared while its flame burns gives a bonus chest. Defeating Mu unlocks the Seventh
+ * Sense; every Gold Saint may give its Gold cloth.
+ */
+public final class HousesManager {
+    public static final String DUNGEON_ID = "twelve_houses";
+    private static final int EXIT_SECONDS = 60;
+    private static final String[] CLOTHS = {"aries", "taurus", "gemini"};
+
+    static final class Run {
+        final int id;
+        final BlockPos origin;
+        final Set<UUID> players = new HashSet<>();
+        final Map<UUID, GlobalPos> returnTo = new HashMap<>();
+        final Set<UUID> mobs = new HashSet<>();
+        final List<UUID> bosses = new ArrayList<>();
+        DungeonDifficulty difficulty = DungeonDifficulty.NORMAL;
+        /** House being climbed (0..2), 3 = all done. */
+        int house = 0;
+        boolean fighting = false;
+        int flamesOut = 0;
+        long startTick, endTick = -1;
+        int deaths;
+        BlockPos checkpoint;
+        UUID exitAltar;
+        /** Gemini: the dead twin and when it rises again. */
+        GoldSaints.Saga deadTwin;
+        long reviveAt = -1;
+        int twinSide;
+
+        Run(int id, BlockPos origin) {
+            this.id = id;
+            this.origin = origin;
+            checkpoint = origin.offset(HousesBuilder.ENTRANCE);
+        }
+
+        BlockPos at(BlockPos rel) {
+            return origin.offset(rel);
+        }
+    }
+
+    private static final Map<Integer, Run> RUNS = new HashMap<>();
+    private static final Map<UUID, Integer> PLAYER_RUN = new HashMap<>();
+
+    private HousesManager() {}
+
+    static Run runOf(ServerPlayer player) {
+        Integer id = PLAYER_RUN.get(player.getUUID());
+        return id == null ? null : RUNS.get(id);
+    }
+
+    public static boolean inRun(ServerPlayer player) {
+        return runOf(player) != null;
+    }
+
+    public static String debug(ServerPlayer player) {
+        Run run = runOf(player);
+        return run == null ? "none" : "house=" + run.house + " fighting=" + run.fighting + " bosses=" + run.bosses.size() + " flamesOut=" + run.flamesOut;
+    }
+
+    /** Development: moves the Fire Clock forward. */
+    public static void debugAge(ServerPlayer player, long ticks) {
+        Run run = runOf(player);
+        if (run != null) {
+            run.startTick -= ticks;
+            sendClock(player, run);
+        }
+    }
+
+    public static BlockPos debugOrigin(ServerPlayer player) {
+        Run run = runOf(player);
+        return run == null ? null : run.origin;
+    }
+
+    public static boolean hasKey(ServerPlayer player) {
+        return player.isCreative() || Economy.count(player.getInventory(), ModRegistries.HOUSES_KEY.get()) > 0;
+    }
+
+    // ---------------- entering ----------------
+
+    public static void tryEnter(ServerPlayer player, List<ServerPlayer> party, DungeonDifficulty difficulty) {
+        if (!hasKey(player)) {
+            player.displayClientMessage(Component.translatable("message.cosmocraft.houses_need_key").withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        ServerLevel level = player.server.getLevel(DungeonManager.DIMENSION);
+        if (level == null) {
+            return;
+        }
+        if (!player.isCreative()) {
+            Economy.remove(player.getInventory(), ModRegistries.HOUSES_KEY.get(), 1);
+        }
+        start(party, level, difficulty);
+    }
+
+    public static void start(List<ServerPlayer> party, ServerLevel level, DungeonDifficulty difficulty) {
+        int id = WorldData.get(level.getServer()).nextDungeonInstance();
+        BlockPos origin = new BlockPos(id * 2000, 60, 0);
+        HousesBuilder.build(level, origin, level.random);
+        Run run = new Run(id, origin);
+        run.difficulty = difficulty;
+        run.startTick = level.getGameTime();
+        DungeonAltarEntity exit = ModRegistries.DUNGEON_ALTAR.get().create(level);
+        if (exit != null) {
+            BlockPos at = run.at(HousesBuilder.ENTRANCE).offset(3, -1, 2);
+            exit.setExit(true);
+            exit.setDungeon(DUNGEON_ID);
+            exit.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 180, 0);
+            level.addFreshEntity(exit);
+            run.exitAltar = exit.getUUID();
+        }
+        RUNS.put(id, run);
+        for (ServerPlayer p : party) {
+            run.players.add(p.getUUID());
+            run.returnTo.put(p.getUUID(), GlobalPos.of(p.level().dimension(), p.blockPosition()));
+            PLAYER_RUN.put(p.getUUID(), id);
+            DungeonManager.sendTo(p, run.checkpoint, level);
+            p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_enter").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_hint", CosmoConfig.HOUSES_FLAME_SECONDS.get() / 60).withStyle(ChatFormatting.YELLOW));
+            VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(80).text("dungeon.cosmocraft.twelve_houses").sendTo(p);
+            sendClock(p, run);
+        }
+        level.playSound(null, run.checkpoint, ModSounds.GOLD_FANFARE.get(), SoundSource.PLAYERS, 1.5f, 0.8f);
+        Cosmocraft.LOGGER.info("12 Houses run {} at {} with {} player(s), mode {}", id, origin, party.size(), difficulty);
+    }
+
+    private static void sendClock(ServerPlayer p, Run run) {
+        PacketDistributor.sendToPlayer(p, new Payloads.FireClock(run == null ? -1 : run.startTick, CosmoConfig.HOUSES_FLAME_SECONDS.get(), run == null ? 0 : run.house));
+    }
+
+    // ---------------- tick ----------------
+
+    public static void tick(MinecraftServer server) {
+        ServerLevel level = server.getLevel(DungeonManager.DIMENSION);
+        if (level == null || RUNS.isEmpty()) {
+            return;
+        }
+        long now = level.getGameTime();
+        Iterator<Run> it = RUNS.values().iterator();
+        while (it.hasNext()) {
+            Run run = it.next();
+            List<ServerPlayer> players = new ArrayList<>();
+            for (UUID uuid : run.players) {
+                ServerPlayer p = server.getPlayerList().getPlayer(uuid);
+                if (p != null && (p.level().dimension().equals(DungeonManager.DIMENSION) || !p.isAlive())) {
+                    players.add(p);
+                }
+            }
+            if (players.isEmpty()) {
+                cleanup(level, run);
+                it.remove();
+                continue;
+            }
+            run.mobs.removeIf(id -> level.getEntity(id) == null || !level.getEntity(id).isAlive());
+            // the Fire Clock
+            int out = (int) Math.min(12, (now - run.startTick) / (CosmoConfig.HOUSES_FLAME_SECONDS.get() * 20L));
+            while (run.flamesOut < out) {
+                HousesBuilder.setFlame(level, run.origin, run.flamesOut, false);
+                if (run.flamesOut < 3 && run.house <= run.flamesOut) {
+                    for (ServerPlayer p : players) {
+                        p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_flame_out", Component.translatable("house.cosmocraft." + CLOTHS[run.flamesOut]))
+                                .withStyle(ChatFormatting.RED));
+                    }
+                }
+                level.playSound(null, run.at(HousesBuilder.CLOCK), net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, SoundSource.AMBIENT, 4f, 0.6f);
+                run.flamesOut++;
+            }
+            for (ServerPlayer p : players) {
+                if (!p.isAlive()) {
+                    continue;
+                }
+                if (p.getY() < run.origin.getY() - 15) {
+                    DungeonManager.sendTo(p, run.checkpoint, level);
+                    p.hurt(p.damageSources().fellOutOfWorld(), 4);
+                } else if (!p.isCreative() && run.house < 3 && p.getZ() - run.origin.getZ() < HousesBuilder.HOUSE_EXIT_Z[run.house]) {
+                    DungeonManager.sendTo(p, run.checkpoint, level);
+                    p.displayClientMessage(Component.translatable("message.cosmocraft.dungeon_no_skip").withStyle(ChatFormatting.RED), true);
+                }
+            }
+            step(level, run, players, now);
+            if (run.house >= 3 && run.endTick >= 0 && now % 20 == 0 && now - run.endTick > EXIT_SECONDS * 20L) {
+                players.forEach(HousesManager::leave);
+            }
+        }
+    }
+
+    private static void step(ServerLevel level, Run run, List<ServerPlayer> players, long now) {
+        if (run.house >= 3) {
+            return;
+        }
+        BlockPos center = run.at(HousesBuilder.HOUSES[run.house]);
+        if (!run.fighting) {
+            for (ServerPlayer p : players) {
+                if (p.isAlive() && p.position().distanceToSqr(Vec3.atBottomCenterOf(center)) < 10 * 10) {
+                    enterHouse(level, run, players);
+                    break;
+                }
+            }
+            return;
+        }
+        // Gemini: the dead twin rises again if the other is still standing
+        if (run.deadTwin != null && run.reviveAt >= 0 && now >= run.reviveAt) {
+            run.reviveAt = -1;
+            GoldSaints.Saga twin = spawnSaga(level, run, players.size(), run.twinSide);
+            for (ServerPlayer p : players) {
+                p.displayClientMessage(Component.translatable("message.cosmocraft.saga_revived").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD), true);
+            }
+            run.deadTwin = null;
+            VfxSender.of(VfxType.LIGHT_PILLAR).pos(twin.position()).color(0x9A3CFF).duration(30).send(level);
+        }
+        run.bosses.removeIf(id -> level.getEntity(id) == null || !level.getEntity(id).isAlive());
+        for (UUID id : run.bosses) {
+            if (level.getEntity(id) instanceof GoldSaintBoss boss) {
+                for (ServerPlayer p : players) {
+                    if (!boss.bossBar().getPlayers().contains(p)) {
+                        boss.bossBar().addPlayer(p);
+                    }
+                }
+            }
+        }
+        if (run.bosses.isEmpty() && run.reviveAt < 0) {
+            clearHouse(level, run, players);
+        }
+    }
+
+    private static double bossHealth(int house, int players, DungeonDifficulty difficulty) {
+        return CosmoConfig.HOUSES_BOSS_HEALTH[house].get() * (1 + 0.6 * Math.max(0, players - 1)) * difficulty.bossHealth();
+    }
+
+    private static void enterHouse(ServerLevel level, Run run, List<ServerPlayer> players) {
+        run.fighting = true;
+        BlockPos center = run.at(HousesBuilder.HOUSES[run.house]);
+        run.checkpoint = center.offset(0, 0, 9);
+        int n = players.size();
+        if (run.house == 2) {
+            spawnSaga(level, run, n, 0);
+            spawnSaga(level, run, n, 1);
+        } else {
+            GoldSaintBoss boss = (run.house == 0 ? ModRegistries.GOLD_ARIES.get() : ModRegistries.GOLD_TAURUS.get()).create(level);
+            place(level, run, boss, center.offset(0, 0, -5), bossHealth(run.house, n, run.difficulty));
+        }
+        // guards of the House
+        int mobLevel = CosmoConfig.HOUSES_LEVEL.get() + run.house * 4 + run.difficulty.levelBonus();
+        for (int i = 0; i < 1 + n / 2; i++) {
+            Mob guard = ModRegistries.SILVER_SOLDIER.get().create(level);
+            BlockPos at = DungeonManager.safeSpot(level, center, 6);
+            guard.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+            guard.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
+            MobLevels.apply(guard, mobLevel);
+            guard.setPersistenceRequired();
+            level.addFreshEntity(guard);
+            run.mobs.add(guard.getUUID());
+        }
+        String key = "house.cosmocraft." + CLOTHS[run.house];
+        for (ServerPlayer p : players) {
+            VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(70).text(key).sendTo(p);
+            p.sendSystemMessage(Component.translatable("message.cosmocraft.house_tip." + CLOTHS[run.house]).withStyle(ChatFormatting.YELLOW));
+        }
+        level.playSound(null, center, ModSounds.ULTIMATE_STING.get(), SoundSource.HOSTILE, 2f, 0.8f);
+    }
+
+    private static void place(ServerLevel level, Run run, GoldSaintBoss boss, BlockPos at, double health) {
+        MobLevels.mark(boss, 1);
+        BlockPos spot = DungeonManager.safeSpot(level, at, 2);
+        boss.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0, 0);
+        boss.scale(health, (float) run.difficulty.bossDamage());
+        boss.runId = run.id;
+        boss.clothChance = CosmoConfig.HOUSES_CLOTH_CHANCE.get().floatValue();
+        boss.setPersistenceRequired();
+        level.addFreshEntity(boss);
+        run.bosses.add(boss.getUUID());
+        VfxSender.of(VfxType.LIGHT_PILLAR).pos(boss.position()).color(GoldSaintBoss.GOLD).duration(40).send(level);
+    }
+
+    private static GoldSaints.Saga spawnSaga(ServerLevel level, Run run, int players, int side) {
+        GoldSaints.Saga saga = ModRegistries.GOLD_GEMINI.get().create(level);
+        saga.side = side;
+        BlockPos center = run.at(HousesBuilder.HOUSES[2]);
+        place(level, run, saga, center.offset(side == 0 ? -4 : 4, 0, -5), bossHealth(2, players, run.difficulty));
+        if (side == 1) {
+            saga.setCustomName(Component.translatable("entity.cosmocraft.gold_gemini_dark").withStyle(ChatFormatting.DARK_PURPLE));
+            saga.bossBar().setName(Component.translatable("entity.cosmocraft.gold_gemini_dark"));
+            saga.bossBar().setColor(net.minecraft.world.BossEvent.BossBarColor.PURPLE);
+            VfxSender.of(VfxType.AURA).entity(saga).color(0x9A3CFF).duration(100000).scale(1.3f).send(level);
+        }
+        return saga;
+    }
+
+    /** A Gold Saint fell. */
+    public static void onGoldDeath(GoldSaintBoss boss) {
+        Run run = RUNS.get(boss.runId);
+        if (run == null) {
+            return;
+        }
+        ServerLevel level = (ServerLevel) boss.level();
+        MinecraftServer server = level.getServer();
+        // his Gold cloth, by chance, for each player
+        for (UUID id : run.players) {
+            ServerPlayer p = server.getPlayerList().getPlayer(id);
+            if (p != null && p.getRandom().nextFloat() < boss.clothChance) {
+                var armor = CosmoArmors.get(boss.cloth());
+                var data = PlayerProgress.data(p);
+                if (armor != null && data.collection().add(armor.id())) {
+                    PlayerProgress.sync(p);
+                    p.sendSystemMessage(Component.translatable("message.cosmocraft.gold_cloth_won", armor.displayName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                    VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(80).text("message.cosmocraft.gold_cloth_title").sendTo(p);
+                }
+            }
+        }
+        if (boss instanceof GoldSaints.Saga saga) {
+            boolean otherAlive = false;
+            for (UUID id : run.bosses) {
+                Entity e = level.getEntity(id);
+                if (e != null && e != boss && e.isAlive()) {
+                    otherAlive = true;
+                }
+            }
+            if (otherAlive) {
+                run.deadTwin = saga;
+                run.twinSide = saga.side;
+                run.reviveAt = level.getGameTime() + CosmoConfig.HOUSES_TWIN_SECONDS.get() * 20L;
+                for (UUID id : run.players) {
+                    ServerPlayer p = server.getPlayerList().getPlayer(id);
+                    if (p != null) {
+                        p.sendSystemMessage(Component.translatable("message.cosmocraft.saga_hurry", CosmoConfig.HOUSES_TWIN_SECONDS.get()).withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+                    }
+                }
+            } else {
+                run.reviveAt = -1;
+                run.deadTwin = null;
+            }
+        }
+    }
+
+    private static void clearHouse(ServerLevel level, Run run, List<ServerPlayer> players) {
+        int house = run.house;
+        run.mobs.forEach(id -> {
+            Entity e = level.getEntity(id);
+            if (e != null) {
+                e.kill();
+            }
+        });
+        HousesBuilder.gate(level, run.origin, house, false);
+        BlockPos center = run.at(HousesBuilder.HOUSES[house]);
+        boolean bonus = run.flamesOut <= house;
+        if (bonus) {
+            DungeonManager.placeChest(level, center.offset(0, 0, -8), 2 + house + run.difficulty.ordinal());
+            VfxSender.of(VfxType.LIGHT_PILLAR).pos(Vec3.atBottomCenterOf(center.offset(0, 0, -8))).color(0xFF8A2A).duration(60).send(level);
+        }
+        for (ServerPlayer p : players) {
+            p.sendSystemMessage(Component.translatable(bonus ? "message.cosmocraft.house_cleared_bonus" : "message.cosmocraft.house_cleared",
+                    Component.translatable("house.cosmocraft." + CLOTHS[house])).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            if (house == 0) {
+                SeventhSense.unlock(p);
+            }
+        }
+        level.playSound(null, center, ModSounds.GOLD_FANFARE.get(), SoundSource.PLAYERS, 1.5f, 1.1f);
+        run.house++;
+        run.fighting = false;
+        run.checkpoint = run.origin.offset(0, HousesBuilder.HOUSES[house].getY(), HousesBuilder.HOUSE_EXIT_Z[house] - 2);
+        players.forEach(p -> sendClock(p, run));
+        if (run.house >= 3) {
+            finish(level, run, players);
+        }
+    }
+
+    private static void finish(ServerLevel level, Run run, List<ServerPlayer> players) {
+        long seconds = (level.getGameTime() - run.startTick) / 20;
+        BlockPos end = run.at(HousesBuilder.END);
+        DungeonManager.placeChest(level, end.offset(-2, -1, 0), 4 + run.difficulty.ordinal());
+        DungeonManager.placeChest(level, end.offset(2, -1, 0), 3 + run.difficulty.ordinal());
+        long flameSeconds = CosmoConfig.HOUSES_FLAME_SECONDS.get();
+        int g = seconds < flameSeconds * 2 && run.deaths == 0 ? 0 : seconds < flameSeconds * 3 && run.deaths <= 2 ? 1
+                : seconds < flameSeconds * 4 && run.deaths <= 4 ? 2 : run.deaths <= 8 ? 3 : 4;
+        String grade = new String[] {"S", "A", "B", "C", "D"}[g];
+        int dracmas = (int) Math.round(CosmoConfig.DUNGEON_GRADE_DRACMAS[g].get() * run.difficulty.reward() * CosmoConfig.HOUSES_REWARD.get());
+        run.endTick = level.getGameTime();
+        for (ServerPlayer p : players) {
+            Economy.give(p, dracmas);
+            PlayerProgress.addXp(p, dracmas * 3L);
+            var data = PlayerProgress.data(p);
+            data.recordDungeonClear(DUNGEON_ID, run.difficulty.ordinal());
+            com.cosmocraft.quest.QuestManager.onDungeonClear(p, DUNGEON_ID);
+            PlayerProgress.sync(p);
+            p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_grade", grade, String.format("%d:%02d", seconds / 60, seconds % 60), run.deaths, dracmas)
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_more").withStyle(ChatFormatting.YELLOW));
+            VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(80).text("dungeon.cosmocraft.grade." + grade.toLowerCase()).sendTo(p);
+        }
+    }
+
+    public static void leave(ServerPlayer player) {
+        Run run = runOf(player);
+        PLAYER_RUN.remove(player.getUUID());
+        GlobalPos back = run != null ? run.returnTo.get(player.getUUID()) : null;
+        if (run != null) {
+            run.players.remove(player.getUUID());
+            for (UUID id : run.bosses) {
+                if (player.serverLevel().getEntity(id) instanceof GoldSaintBoss boss) {
+                    boss.bossBar().removePlayer(player);
+                }
+            }
+        }
+        sendClock(player, null);
+        DungeonManager.sendHome(player, back);
+    }
+
+    private static void cleanup(ServerLevel level, Run run) {
+        List<UUID> all = new ArrayList<>(run.mobs);
+        all.addAll(run.bosses);
+        if (run.exitAltar != null) {
+            all.add(run.exitAltar);
+        }
+        for (UUID id : all) {
+            Entity e = level.getEntity(id);
+            if (e != null) {
+                e.discard();
+            }
+        }
+    }
+
+    // ---------------- player events ----------------
+
+    public static void onPlayerDeath(ServerPlayer player) {
+        Run run = runOf(player);
+        if (run != null) {
+            run.deaths++;
+        }
+    }
+
+    public static void onRespawn(ServerPlayer player) {
+        Run run = runOf(player);
+        ServerLevel level = player.server.getLevel(DungeonManager.DIMENSION);
+        if (run != null && level != null) {
+            DungeonManager.sendTo(player, run.checkpoint, level);
+            sendClock(player, run);
+            if (run.house < 3) {
+                PacketDistributor.sendToPlayer(player, Payloads.DungeonDeath.INSTANCE);
+            }
+        }
+    }
+
+    public static void giveUp(ServerPlayer player) {
+        if (runOf(player) != null) {
+            leave(player);
+            player.displayClientMessage(Component.translatable("message.cosmocraft.dungeon_gave_up").withStyle(ChatFormatting.GRAY), false);
+        }
+    }
+
+    public static void onLogout(ServerPlayer player) {
+        Run run = runOf(player);
+        if (run != null) {
+            run.players.remove(player.getUUID());
+            PLAYER_RUN.remove(player.getUUID());
+        }
+    }
+
+}

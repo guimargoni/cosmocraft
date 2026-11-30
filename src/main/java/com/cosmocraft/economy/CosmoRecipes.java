@@ -32,6 +32,8 @@ public final class CosmoRecipes {
                 List.of(new Ingredient(ModRegistries.STAR_FRAGMENT, 9)));
         add("silver_ruins_key", () -> new ItemStack(ModRegistries.SILVER_RUINS_KEY.get()),
                 List.of(new Ingredient(ModRegistries.DUNGEON_CORE, 1), new Ingredient(ModRegistries.SHADOW_FRAGMENT, 6)));
+        add("twelve_houses_key", () -> new ItemStack(ModRegistries.HOUSES_KEY.get()),
+                List.of(new Ingredient(ModRegistries.SILVER_CORE, 1), new Ingredient(ModRegistries.STAR_FRAGMENT, 9)));
         add("healing_herb", () -> new ItemStack(ModRegistries.HEALING_HERB.get(), 3),
                 List.of(new Ingredient(ModRegistries.STAR_FRAGMENT, 1), new Ingredient(() -> Items.BREAD, 1)));
         add("cosmo_essence", () -> new ItemStack(ModRegistries.COSMO_ESSENCE.get()),

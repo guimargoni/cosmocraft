@@ -68,12 +68,14 @@ public static final String DUNGEON_ID = "death_queen_island";
 
     /** Right-click on the altar: shows the modes, the recommended levels, the group and the key. */
     public static void openAltar(ServerPlayer player, Entity altar) {
-        if (runOf(player) != null || RuinsManager.inRun(player)) {
+        if (runOf(player) != null || RuinsManager.inRun(player) || HousesManager.inRun(player)) {
             return;
         }
-        boolean ruins = altar instanceof com.cosmocraft.entity.DungeonAltarEntity a && RuinsManager.DUNGEON_ID.equals(a.dungeon());
+        String dungeonId = altar instanceof com.cosmocraft.entity.DungeonAltarEntity a ? a.dungeon() : DUNGEON_ID;
+        boolean ruins = RuinsManager.DUNGEON_ID.equals(dungeonId);
+        boolean houses = HousesManager.DUNGEON_ID.equals(dungeonId);
         // first line: which dungeon, then the names of the group
-        StringBuilder party = new StringBuilder(ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID).append('\n');
+        StringBuilder party = new StringBuilder(houses ? HousesManager.DUNGEON_ID : ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID).append('\n');
         for (ServerPlayer p : partyAround(player, altar)) {
             party.append(p.getGameProfile().getName()).append('\n');
         }
@@ -82,9 +84,12 @@ public static final String DUNGEON_ID = "death_queen_island";
                 || Economy.count(player.getInventory(), ModRegistries.STAR_FRAGMENT.get()) >= need;
         if (ruins) {
             hasKey = RuinsManager.hasKey(player);
+        } else if (houses) {
+            hasKey = HousesManager.hasKey(player);
         }
-        int unlocked = PlayerProgress.data(player).dungeonModeUnlocked(ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID);
-        var rec = com.cosmocraft.core.CosmoConfig.RUINS_RECOMMENDED_LEVEL;
+        int unlocked = PlayerProgress.data(player).dungeonModeUnlocked(houses ? HousesManager.DUNGEON_ID : ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID);
+        var rec = houses ? com.cosmocraft.core.CosmoConfig.HOUSES_RECOMMENDED_LEVEL : com.cosmocraft.core.CosmoConfig.RUINS_RECOMMENDED_LEVEL;
+        ruins |= houses;
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new com.cosmocraft.network.Payloads.OpenAltar(unlocked, hasKey, party.toString(),
                 ruins ? rec[0].get() : DungeonDifficulty.NORMAL.recommendedLevel(), ruins ? rec[1].get() : DungeonDifficulty.HARD.recommendedLevel(),
                 ruins ? rec[2].get() : DungeonDifficulty.NIGHTMARE.recommendedLevel()));
@@ -104,15 +109,17 @@ public static final String DUNGEON_ID = "death_queen_island";
     /** "Enter" in the altar screen: the altar must still be near, and the mode open for this player. */
     public static void enterFromAltar(ServerPlayer player, int mode) {
         var altars = player.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.DungeonAltarEntity.class, player.getBoundingBox().inflate(8), a -> !a.isExit());
-        if (altars.isEmpty() || runOf(player) != null || RuinsManager.inRun(player)) {
+        if (altars.isEmpty() || runOf(player) != null || RuinsManager.inRun(player) || HousesManager.inRun(player)) {
             return;
         }
         var altar = altars.get(0);
         boolean ruins = RuinsManager.DUNGEON_ID.equals(altar.dungeon());
-        if (mode > PlayerProgress.data(player).dungeonModeUnlocked(ruins ? RuinsManager.DUNGEON_ID : DUNGEON_ID) && !player.isCreative()) {
+        if (mode > PlayerProgress.data(player).dungeonModeUnlocked(altar.dungeon()) && !player.isCreative()) {
             return;
         }
-        if (ruins) {
+        if (HousesManager.DUNGEON_ID.equals(altar.dungeon())) {
+            HousesManager.tryEnter(player, partyAround(player, altar), DungeonDifficulty.of(mode));
+        } else if (ruins) {
             RuinsManager.tryEnter(player, partyAround(player, altar), DungeonDifficulty.of(mode));
         } else {
             tryEnter(player, altar, DungeonDifficulty.of(mode));

@@ -203,6 +203,7 @@ public final class QuestManager {
             case DUNGEON -> switch (objective.target()) {
                 case "death_queen_island" -> world.anchor("dungeon_altar");
                 case "silver_ruins" -> world.anchor("ruins_altar");
+                case "twelve_houses" -> world.anchor("houses_altar");
                 case "lizard_duel" -> world.anchor("duel_cliff");
                 default -> null;
             };

@@ -184,7 +184,19 @@ public final class Payloads {
         }
     }
 
-    /** Client -> server: special modes (0 = toggle the Cosmo Aura, 1 = Cosmo Burst). */
+    /** Server -> client: the Fire Clock of the 12 Houses (start = -1 hides it). */
+    public record FireClock(long start, int flameSeconds, int houses) implements CustomPacketPayload {
+        public static final Type<FireClock> TYPE = typeOf("fire_clock");
+        public static final StreamCodec<ByteBuf, FireClock> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_LONG, FireClock::start, ByteBufCodecs.VAR_INT, FireClock::flameSeconds, ByteBufCodecs.VAR_INT, FireClock::houses, FireClock::new);
+
+        @Override
+        public Type<FireClock> type() {
+            return TYPE;
+        }
+    }
+
+    /** Client -> server: special modes (0 = toggle the Cosmo Aura, 1 = Cosmo Burst, 2 = Seventh Sense). */
     public record CosmoMode(int action) implements CustomPacketPayload {
         public static final Type<CosmoMode> TYPE = typeOf("cosmo_mode");
         public static final StreamCodec<ByteBuf, CosmoMode> CODEC = ByteBufCodecs.VAR_INT.map(CosmoMode::new, CosmoMode::action);

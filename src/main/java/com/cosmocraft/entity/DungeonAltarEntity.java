@@ -64,6 +64,8 @@ public class DungeonAltarEntity extends NpcBase {
                     DungeonManager.leave(serverPlayer);
                 } else if (com.cosmocraft.world.dungeon.RuinsManager.inRun(serverPlayer)) {
                     com.cosmocraft.world.dungeon.RuinsManager.leave(serverPlayer);
+                } else if (com.cosmocraft.world.dungeon.HousesManager.inRun(serverPlayer)) {
+                    com.cosmocraft.world.dungeon.HousesManager.leave(serverPlayer);
                 }
             } else {
                 DungeonManager.openAltar(serverPlayer, this);

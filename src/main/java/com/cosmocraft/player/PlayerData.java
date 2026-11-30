@@ -56,6 +56,8 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     private long flightUntil = 0;
     /** Cosmo Aura on (special mode). */
     private boolean auraOn = false;
+    /** Seventh Sense awakened (after defeating the first Gold Saint). */
+    private boolean seventhSense = false;
     /** Last Athena statue activated or used: where the player comes back after dying (without a bed). */
     private String lastStatue = "";
 
@@ -258,6 +260,15 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         markChanged();
     }
 
+    public boolean seventhSense() {
+        return seventhSense;
+    }
+
+    public void setSeventhSense(boolean on) {
+        seventhSense = on;
+        markChanged();
+    }
+
     public boolean auraOn() {
         return auraOn;
     }
@@ -406,6 +417,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         tag.putBoolean("techniqueRefundDone", techniqueRefundDone);
         tag.putLong("flightUntil", flightUntil);
         tag.putBoolean("auraOn", auraOn);
+        tag.putBoolean("seventhSense", seventhSense);
         tag.putString("lastStatue", lastStatue);
         tag.putLong("dracmas", dracmas);
         CompoundTag gearTag = new CompoundTag();
@@ -468,6 +480,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         techniqueRefundDone = tag.getBoolean("techniqueRefundDone");
         flightUntil = tag.getLong("flightUntil");
         auraOn = tag.getBoolean("auraOn");
+        seventhSense = tag.getBoolean("seventhSense");
         lastStatue = tag.getString("lastStatue");
         dracmas = tag.getLong("dracmas");
         CompoundTag gearTag = tag.getCompound("gear");

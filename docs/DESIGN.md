@@ -300,7 +300,8 @@ Esta seção manda sobre as anteriores quando houver conflito (ela substitui a t
 
 | Chefe | Mecânica |
 | --- | --- |
-| Gêmeos (Saga bom e Saga mau) | Dois corpos. Derrotado um, o outro tem poucos segundos antes de reviver o primeiro com vida cheia |
+| Gêmeos (Saga bom e Saga mau) | Dois corpos. Derrotado um, o outro tem poucos segundos antes de reviver o primeiro com vida cheia (implementado: 15 s, config) |
+| Mu de Áries | Teleporta pela arena; Parede de Cristal devolve 30% dos golpes de frente (implementado) |
 | Hypnos e Thanatos | A mesma regra dos gêmeos, em versão divina |
 | Shaka | A cada fase tira um sentido: tela escura, som desligado, HUD escondido |
 | Aldebaran | O Grande Chifre bloqueia golpes de frente; só leva dano depois de "quebrar o chifre" |

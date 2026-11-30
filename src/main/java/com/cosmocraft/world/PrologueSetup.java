@@ -98,6 +98,29 @@ public final class PrologueSetup {
         data.setFlag("ruins_altar");
     }
 
+    /** The altar of the 12 Houses, in front of the steps of the temple at the Sanctuary (task 4.11). */
+    public static void ensureHousesAltar(MinecraftServer server) {
+        WorldData data = WorldData.get(server);
+        WorldData.Statue sanctuary = data.statue(SANCTUARY);
+        if (data.flag("houses_altar") || sanctuary == null) {
+            return;
+        }
+        ServerLevel level = server.getLevel(sanctuary.pos().dimension());
+        if (level == null) {
+            return;
+        }
+        BlockPos pos = ground(level, sanctuary.pos().pos().offset(11, 0, 0));
+        com.cosmocraft.entity.DungeonAltarEntity altar = ModRegistries.DUNGEON_ALTAR.get().create(level);
+        if (altar == null) {
+            return;
+        }
+        altar.setDungeon(com.cosmocraft.world.dungeon.HousesManager.DUNGEON_ID);
+        altar.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 90, 0);
+        level.addFreshEntity(altar);
+        data.putAnchor("houses_altar", GlobalPos.of(level.dimension(), pos));
+        data.setFlag("houses_altar");
+    }
+
     /** Top of the ground at a column (generates the chunk if needed). */
     private static BlockPos ground(ServerLevel level, BlockPos pos) {
         level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);

@@ -53,6 +53,9 @@ public class Cosmocraft {
         event.put(ModRegistries.RUINS_PIECE.get(), com.cosmocraft.entity.NpcBase.createAttributes().build());
         event.put(ModRegistries.SILVER_SAINT_LIZARD.get(), com.cosmocraft.entity.SilverSaintBoss.createAttributes().build());
         event.put(ModRegistries.SILVER_SOLDIER.get(), com.cosmocraft.entity.SilverSoldier.createAttributes().build());
+        event.put(ModRegistries.GOLD_ARIES.get(), com.cosmocraft.entity.GoldSaintBoss.createAttributes().build());
+        event.put(ModRegistries.GOLD_TAURUS.get(), com.cosmocraft.entity.GoldSaintBoss.createAttributes().build());
+        event.put(ModRegistries.GOLD_GEMINI.get(), com.cosmocraft.entity.GoldSaintBoss.createAttributes().build());
         event.put(ModRegistries.ARENA_FIGHTER.get(), com.cosmocraft.entity.ArenaFighter.createAttributes().build());
     }
 }
