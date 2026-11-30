@@ -123,8 +123,13 @@ public final class CommonEvents {
     static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerData data = PlayerProgress.data(player);
+            boolean wore = data.armorEquipped();
             data.setArmorEquipped(false);
             data.setCosmo(PlayerProgress.maxCosmo(data) * 0.5f);
+            if (wore) {
+                // the cloth pieces vanish with the body: put the armor back on after respawning
+                ServerScheduler.later(2, () -> com.cosmocraft.armor.ArmorManager.equip(player));
+            }
             PlayerProgress.applyModifiers(player);
             player.setHealth(player.getMaxHealth());
             PlayerProgress.sync(player);

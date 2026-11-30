@@ -441,5 +441,6 @@
   "screen.cosmocraft.dungeon_death.stay": "Continuar na Ilha",
   "screen.cosmocraft.dungeon_death.leave": "Desistir e voltar para casa",
   "message.cosmocraft.dungeon_gave_up": "Você desistiu da Ilha da Rainha da Morte. Volte quando estiver mais forte!",
-  "hud.cosmocraft.mob_level": "Nv. %s"
+  "hud.cosmocraft.mob_level": "Nv. %s",
+  "message.cosmocraft.can_unlock": "Nova técnica disponível: %s (%s pontos). Abra o menu com K → Técnicas para desbloquear!"
 }

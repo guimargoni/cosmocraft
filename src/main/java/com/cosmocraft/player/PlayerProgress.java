@@ -126,9 +126,29 @@ public final class PlayerProgress {
                     diff * CosmoConfig.POINTS_PER_LEVEL.get()).withStyle(ChatFormatting.GOLD), false);
             player.setHealth(player.getMaxHealth());
             data.setCosmo(maxCosmo(data));
+            hintUnlock(player);
         }
         com.cosmocraft.quest.QuestManager.onLevel(player);
         applyModifiers(player);
+    }
+
+    /** After a level up: if the next locked technique can be paid with the points, say so. */
+    public static void hintUnlock(ServerPlayer player) {
+        PlayerData data = data(player);
+        CosmoArmor armor = data.armor();
+        if (armor == null) {
+            return;
+        }
+        for (int slot = 0; slot < 5; slot++) {
+            if (!data.isUnlocked(armor.id(), slot)) {
+                if (data.points() >= CosmoConfig.unlockCost(slot)) {
+                    player.displayClientMessage(Component.translatable("message.cosmocraft.can_unlock",
+                            Component.translatable("technique.cosmocraft." + armor.techniques().get(slot)), CosmoConfig.unlockCost(slot))
+                            .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD), false);
+                }
+                return;
+            }
+        }
     }
 
     // ---------------- points ----------------

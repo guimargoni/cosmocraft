@@ -441,5 +441,6 @@
   "screen.cosmocraft.dungeon_death.stay": "Stay on the Island",
   "screen.cosmocraft.dungeon_death.leave": "Give up and go home",
   "message.cosmocraft.dungeon_gave_up": "You gave up the Death Queen Island. Come back when you are stronger!",
-  "hud.cosmocraft.mob_level": "Lv. %s"
+  "hud.cosmocraft.mob_level": "Lv. %s",
+  "message.cosmocraft.can_unlock": "New technique available: %s (%s points). Open the menu with K → Techniques to unlock it!"
 }
