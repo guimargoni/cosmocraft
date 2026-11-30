@@ -28,6 +28,10 @@ public class RenegadeSoldier extends Monster {
     public RenegadeSoldier(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(level.random.nextInt(3) == 0 ? Items.STONE_SWORD : Items.IRON_SWORD));
+        // a readable silhouette: bronze-like helmet and a red tunic
+        MobGear.wear(this, EquipmentSlot.HEAD, Items.CHAINMAIL_HELMET, -1);
+        MobGear.wear(this, EquipmentSlot.CHEST, Items.LEATHER_CHESTPLATE, 0x8E2222);
+        MobGear.wear(this, EquipmentSlot.LEGS, Items.LEATHER_LEGGINGS, 0x5A3A22);
         setDropChance(EquipmentSlot.MAINHAND, 0);
         xpReward = 6;
     }

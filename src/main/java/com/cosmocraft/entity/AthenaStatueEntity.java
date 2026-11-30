@@ -67,6 +67,18 @@ public class AthenaStatueEntity extends NpcBase {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        // the saved position of the statue is the truth (fixes of older worlds move it while its chunk is unloaded)
+        if (!level().isClientSide && tickCount % 40 == 0 && !statueId().isEmpty()) {
+            var statue = com.cosmocraft.world.WorldData.get(level().getServer()).statue(statueId());
+            if (statue != null && statue.pos().dimension().equals(level().dimension()) && blockPosition().distSqr(statue.pos().pos()) > 4) {
+                teleportTo(statue.pos().pos().getX() + 0.5, statue.pos().pos().getY(), statue.pos().pos().getZ() + 0.5);
+            }
+        }
+    }
+
+    @Override
     public boolean isPickable() {
         return true;
     }

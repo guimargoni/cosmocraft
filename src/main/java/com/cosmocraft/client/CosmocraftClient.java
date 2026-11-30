@@ -44,9 +44,9 @@ public class CosmocraftClient {
         event.registerEntityRenderer(ModRegistries.COSMO_PROJECTILE.get(), com.cosmocraft.client.render.CosmoProjectileRenderer::new);
         event.registerEntityRenderer(ModRegistries.MASTER.get(), MasterRenderer::new);
         event.registerEntityRenderer(ModRegistries.GUIDE.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "sanctuary_guide", 1.0f));
-        event.registerEntityRenderer(ModRegistries.ATHENA_STATUE.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "athena_statue", 1.5f));
-        event.registerEntityRenderer(ModRegistries.RENEGADE_SOLDIER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.0f));
-        event.registerEntityRenderer(ModRegistries.APPRENTICE_HUNTER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "apprentice_hunter", 0.95f));
+        event.registerEntityRenderer(ModRegistries.ATHENA_STATUE.get(), com.cosmocraft.client.render.AthenaStatueRenderer::new);
+        event.registerEntityRenderer(ModRegistries.RENEGADE_SOLDIER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.0f, true));
+        event.registerEntityRenderer(ModRegistries.APPRENTICE_HUNTER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "apprentice_hunter", 0.95f, true));
         event.registerEntityRenderer(ModRegistries.BLACK_KNIGHT.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "black_knight", 1.0f, true));
         event.registerEntityRenderer(ModRegistries.BLACK_LEADER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "black_knight", 1.25f, true));
         event.registerEntityRenderer(ModRegistries.HOST.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "tournament_host", 1.0f));

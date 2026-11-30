@@ -510,5 +510,10 @@
   "message.cosmocraft.mode_locked": "Unlocked at level %s",
   "message.cosmocraft.burst_cooldown": "Cosmo Burst recharging: %s s",
   "quest.cosmocraft.training_hunt.2": "Reach level 3 (drink the Experience Potions with right-click)",
-  "message.cosmocraft.food_pack": "The people of Rodorio gave you food for the journey."
+  "message.cosmocraft.food_pack": "The people of Rodorio gave you food for the journey.",
+  "screen.cosmocraft.map.unknown": "Unknown statue",
+  "screen.cosmocraft.map.distance": "%s blocks away",
+  "screen.cosmocraft.map.locked": "Not activated yet: go there first",
+  "screen.cosmocraft.map.click": "Click to travel",
+  "screen.cosmocraft.map.hint2": "Golden statues: click to travel · Grey: not activated yet · Star: your quest"
 }

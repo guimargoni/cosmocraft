@@ -94,6 +94,8 @@ public final class CommonEvents {
         }
         com.cosmocraft.world.PrologueSetup.ensureAltar(player.server);
         com.cosmocraft.world.PrologueBuilder.ensure(player.server);
+        com.cosmocraft.world.PrologueBuilder.fixGuide(player.server);
+        com.cosmocraft.world.act1.Act1.repair(player.server, com.cosmocraft.world.WorldData.get(player.server));
         if (!data.greeted()) {
             data.setGreeted(true);
             data.setCosmo(PlayerProgress.maxCosmo(data));
@@ -158,6 +160,9 @@ public final class CommonEvents {
             player.setHealth(player.getMaxHealth());
             PlayerProgress.sync(player);
             com.cosmocraft.world.dungeon.DungeonManager.onRespawn(player);
+            if (com.cosmocraft.world.dungeon.DungeonManager.runOf(player) == null && !event.isEndConquered()) {
+                com.cosmocraft.world.FastTravel.respawnAtStatue(player);
+            }
         }
     }
 

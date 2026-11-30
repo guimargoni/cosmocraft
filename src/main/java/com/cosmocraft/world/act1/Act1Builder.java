@@ -98,7 +98,7 @@ public final class Act1Builder {
                 // wall and stands: higher as they go out
                 int step = (int) (d - FLOOR);
                 int height = d <= FLOOR + 1.5 ? 3 : 2 + step;
-                if (gate && step < OUTER - FLOOR) {
+                if (gate) {
                     set(level, c.offset(x, -1, z), Blocks.SMOOTH_SANDSTONE.defaultBlockState());
                     if (d > OUTER - 1) {
                         // arch over the gate
@@ -135,6 +135,21 @@ public final class Act1Builder {
                 int d2 = x * x + z * z;
                 if (d2 <= 25 && d2 > 16) {
                     set(level, c.offset(x, -1, z), Blocks.RED_SANDSTONE.defaultBlockState());
+                }
+            }
+        }
+    }
+
+    /** Opens the four gates of a Colosseum built before the fix (the outer wall covered them). */
+    public static void carveGates(ServerLevel level, BlockPos c) {
+        for (int dir = 0; dir < 4; dir++) {
+            for (int d = FLOOR; d <= OUTER + 3; d++) {
+                for (int w = -2; w <= 2; w++) {
+                    int x = dir == 0 ? d : dir == 1 ? -d : w, z = dir == 2 ? d : dir == 3 ? -d : w;
+                    set(level, c.offset(x, -1, z), Blocks.SMOOTH_SANDSTONE.defaultBlockState());
+                    for (int y = 0; y <= 4; y++) {
+                        set(level, c.offset(x, y, z), Blocks.AIR.defaultBlockState());
+                    }
                 }
             }
         }

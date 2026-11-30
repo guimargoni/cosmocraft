@@ -62,6 +62,7 @@ public final class Act1 {
     public static void ensureBuilt(MinecraftServer server) {
         WorldData data = WorldData.get(server);
         if (data.anchor(HOST) != null) {
+            repair(server, data);
             return;
         }
         ServerLevel level = server.overworld();
@@ -69,7 +70,9 @@ public final class Act1 {
         BlockPos col = spawn.offset(CosmoConfig.ACT1_COLOSSEUM_X.get(), 0, CosmoConfig.ACT1_COLOSSEUM_Z.get());
         col = Act1Builder.findFlat(level, col, 64, Act1Builder.OUTER);
         Act1Builder.colosseum(level, col, level.random);
-        BlockPos statue = col.offset(Act1Builder.OUTER + 5, 0, 0);
+        data.setFlag("colosseum_gates");
+        data.setFlag("colosseum_statue_side");
+        BlockPos statue = col.offset(Act1Builder.OUTER + 5, 0, 7);
         statue = new BlockPos(statue.getX(), Act1Builder.ground(level, statue.getX(), statue.getZ()), statue.getZ());
         PrologueSetup.statue(level, data, COLOSSEUM, "statue.cosmocraft.colosseum", statue);
         BlockPos hostPos = col.offset(Act1Builder.FLOOR - 2, 0, 3);
@@ -86,6 +89,31 @@ public final class Act1 {
         Act1Builder.camp(level, camp, level.random);
         data.putAnchor(CAMP, GlobalPos.of(level.dimension(), camp));
         Cosmocraft.LOGGER.info("Act 1 built: Colosseum {}, camp {}", col, camp);
+    }
+
+    /** Fixes of places built by older versions (once per world). */
+    public static void repair(MinecraftServer server, WorldData data) {
+        BlockPos col = anchor(server, COLOSSEUM);
+        if (col != null && !data.flag("colosseum_gates")) {
+            Act1Builder.carveGates(server.overworld(), col);
+            data.setFlag("colosseum_gates");
+            Cosmocraft.LOGGER.info("Colosseum gates opened at {}", col);
+        }
+        if (col != null && !data.flag("colosseum_statue_side")) {
+            // older worlds: the statue stood in front of the east gate
+            ServerLevel level = server.overworld();
+            WorldData.Statue st = data.statue(COLOSSEUM);
+            if (st != null) {
+                BlockPos to = col.offset(Act1Builder.OUTER + 5, 0, 7);
+                to = new BlockPos(to.getX(), Act1Builder.ground(level, to.getX(), to.getZ()), to.getZ());
+                for (var e : level.getEntitiesOfClass(com.cosmocraft.entity.AthenaStatueEntity.class, new net.minecraft.world.phys.AABB(st.pos().pos()).inflate(3))) {
+                    e.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+                }
+                Cosmocraft.LOGGER.info("Colosseum statue moved from {} to {}", st.pos().pos(), to);
+                data.putStatue(new WorldData.Statue(st.id(), st.name(), GlobalPos.of(level.dimension(), to)));
+            }
+            data.setFlag("colosseum_statue_side");
+        }
     }
 
     private static BlockPos anchor(MinecraftServer server, String name) {

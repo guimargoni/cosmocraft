@@ -510,5 +510,10 @@
   "message.cosmocraft.mode_locked": "Liberado no nível %s",
   "message.cosmocraft.burst_cooldown": "Explosão de Cosmo em recarga: %s s",
   "quest.cosmocraft.training_hunt.2": "Chegue ao nível 3 (beba as Poções de Experiência com o botão direito)",
-  "message.cosmocraft.food_pack": "Os moradores de Rodório te deram comida para a viagem."
+  "message.cosmocraft.food_pack": "Os moradores de Rodório te deram comida para a viagem.",
+  "screen.cosmocraft.map.unknown": "Estátua desconhecida",
+  "screen.cosmocraft.map.distance": "%s blocos daqui",
+  "screen.cosmocraft.map.locked": "Ainda não ativada: vá até ela",
+  "screen.cosmocraft.map.click": "Clique para viajar",
+  "screen.cosmocraft.map.hint2": "Estátuas douradas: clique para viajar · Cinzas: ainda não ativadas · Estrela: sua missão"
 }

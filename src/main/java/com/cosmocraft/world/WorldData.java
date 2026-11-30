@@ -29,6 +29,8 @@ public class WorldData extends SavedData {
     private boolean prologueBuilt = false;
     private boolean altarBuilt = false;
     private int dungeonInstances = 0;
+    /** One-time fixes already applied to this world. */
+    private final java.util.Set<String> flags = new java.util.HashSet<>();
 
     public static WorldData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
@@ -82,6 +84,15 @@ public class WorldData extends SavedData {
         return dungeonInstances;
     }
 
+    public boolean flag(String name) {
+        return flags.contains(name);
+    }
+
+    public void setFlag(String name) {
+        flags.add(name);
+        setDirty();
+    }
+
     // ---------------- save ----------------
 
     private static CompoundTag writePos(GlobalPos pos) {
@@ -111,6 +122,9 @@ public class WorldData extends SavedData {
         tag.putBoolean("prologueBuilt", prologueBuilt);
         tag.putBoolean("altarBuilt", altarBuilt);
         tag.putInt("dungeonInstances", dungeonInstances);
+        net.minecraft.nbt.ListTag flagTag = new net.minecraft.nbt.ListTag();
+        flags.forEach(f -> flagTag.add(net.minecraft.nbt.StringTag.valueOf(f)));
+        tag.put("flags", flagTag);
         return tag;
     }
 
@@ -128,6 +142,7 @@ public class WorldData extends SavedData {
         data.prologueBuilt = tag.getBoolean("prologueBuilt");
         data.altarBuilt = tag.getBoolean("altarBuilt");
         data.dungeonInstances = tag.getInt("dungeonInstances");
+        tag.getList("flags", 8).forEach(t -> data.flags.add(t.getAsString()));
         return data;
     }
 }

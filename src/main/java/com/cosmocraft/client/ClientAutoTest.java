@@ -421,6 +421,27 @@ private static void look(ServerPlayer p, String anchor, double dx, double dy, do
         }));
         add(5, () -> server(p -> look(p, "guide", -16, 10, -16, -45, 25)));
         add(80, () -> shot("start_rodorio"));
+        add(5, () -> server(p -> {
+            var st = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio");
+            var pos = st.pos().pos();
+            int y = com.cosmocraft.world.act1.Act1Builder.ground(p.serverLevel(), pos.getX(), pos.getZ() + 5);
+            p.teleportTo(p.serverLevel(), pos.getX() + 0.5, y + 1, pos.getZ() + 5.5, 180, 5);
+            var g = com.cosmocraft.world.WorldData.get(p.server).anchor("guide");
+            Cosmocraft.LOGGER.info("[AutoTest] guide anchor {} statue {}", g, pos);
+        }));
+        add(60, () -> shot("statue_3d"));
+        add(5, () -> mc.setScreen(new com.cosmocraft.client.screen.TravelMapScreen("rodorio")));
+        add(30, () -> shot("travel_map_new"));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> {
+            var col = com.cosmocraft.world.WorldData.get(p.server).anchor("colosseum");
+            if (col != null) {
+                var c = col.pos();
+                int y = com.cosmocraft.world.act1.Act1Builder.ground(p.serverLevel(), c.getX() + 30, c.getZ());
+                p.teleportTo(p.serverLevel(), c.getX() + 30.5, y + 1, c.getZ() + 0.5, 90, 5);
+            }
+        }));
+        add(80, () -> shot("colosseum_gate"));
         // 3D urn opening the menu: frames at 0.3 s, 0.7 s and 0.95 s
         add(20, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.STATUS)));
         add(6, () -> shot("urn_1"));
@@ -447,7 +468,7 @@ private static void look(ServerPlayer p, String anchor, double dx, double dy, do
             PlayerData d = PlayerProgress.data(p);
             d.quests.restartForTest("training_hunt");
             com.cosmocraft.quest.QuestManager.start(p, com.cosmocraft.quest.Quests.HUNT);
-            look(p, "bandit_camp", 0, 6, 16, 180, 25);
+            look(p, "bandit_camp", 0, 12, 16, 180, 40);
         }));
         add(80, () -> shot("start_bandit_camp"));
         add(5, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] start: quest {} stage {} pos {} camp {} tick {}", PlayerProgress.data(p).quests.active(), PlayerProgress.data(p).quests.stage("training_hunt"), p.blockPosition(), com.cosmocraft.world.WorldData.get(p.server).anchor("bandit_camp"), p.tickCount)));

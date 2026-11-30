@@ -39,6 +39,10 @@ public class ApprenticeHunter extends Monster implements RangedAttackMob {
     public ApprenticeHunter(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+        // hunter in green and brown leather with a hood
+        MobGear.wear(this, EquipmentSlot.HEAD, Items.LEATHER_HELMET, 0x3E5A2A);
+        MobGear.wear(this, EquipmentSlot.CHEST, Items.LEATHER_CHESTPLATE, 0x5C7A34);
+        MobGear.wear(this, EquipmentSlot.FEET, Items.LEATHER_BOOTS, 0x4A3020);
         setDropChance(EquipmentSlot.MAINHAND, 0);
         xpReward = 6;
     }

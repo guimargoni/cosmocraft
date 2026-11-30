@@ -56,6 +56,8 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     private long flightUntil = 0;
     /** Cosmo Aura on (special mode). */
     private boolean auraOn = false;
+    /** Last Athena statue activated or used: where the player comes back after dying (without a bed). */
+    private String lastStatue = "";
 
     // Economy
     private long dracmas = 0;
@@ -247,6 +249,15 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         return level >= com.cosmocraft.core.CosmoConfig.unlockLevel(slot) || (unlocked.getOrDefault(armor, 0) & (1 << slot)) != 0;
     }
 
+    public String lastStatue() {
+        return lastStatue;
+    }
+
+    public void setLastStatue(String id) {
+        lastStatue = id;
+        markChanged();
+    }
+
     public boolean auraOn() {
         return auraOn;
     }
@@ -395,6 +406,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         tag.putBoolean("techniqueRefundDone", techniqueRefundDone);
         tag.putLong("flightUntil", flightUntil);
         tag.putBoolean("auraOn", auraOn);
+        tag.putString("lastStatue", lastStatue);
         tag.putLong("dracmas", dracmas);
         CompoundTag gearTag = new CompoundTag();
         for (int i = 0; i < gear.length; i++) {
@@ -456,6 +468,7 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         techniqueRefundDone = tag.getBoolean("techniqueRefundDone");
         flightUntil = tag.getLong("flightUntil");
         auraOn = tag.getBoolean("auraOn");
+        lastStatue = tag.getString("lastStatue");
         dracmas = tag.getLong("dracmas");
         CompoundTag gearTag = tag.getCompound("gear");
         for (int i = 0; i < gear.length; i++) {

@@ -42,6 +42,9 @@ import net.minecraft.world.phys.Vec3;
 public final class PrologueBuilder {
     public static final String BANDIT_CAMP = "bandit_camp";
     private static final Map<UUID, List<UUID>> BANDITS = new HashMap<>();
+    /** Game time when the camp may send bandits again, per player. */
+    private static final Map<UUID, Long> NEXT_WAVE = new HashMap<>();
+    private static final int BANDITS_NEEDED = 5;
 
     private PrologueBuilder() {}
 
@@ -79,8 +82,30 @@ public final class PrologueBuilder {
 
         // the NPCs and statues stand on the new ground
         relocate(level, data, r, 26);
+        data.setFlag("guide_on_plaza");
+        for (GuideEntity guide : level.getEntitiesOfClass(GuideEntity.class, new AABB(r).inflate(30))) {
+            guide.teleportTo(r.getX() + 3.5, r.getY(), r.getZ() + 3.5);
+            data.putAnchor("guide", GlobalPos.of(level.dimension(), r.offset(3, 0, 3)));
+        }
         relocate(level, data, s, 22);
         Cosmocraft.LOGGER.info("Prologue places built: Rodorio {}, Sanctuary {}, bandit camp {}", r, s, camp);
+    }
+
+    /** The guide of older villages stood inside the fountain: put him on the plaza, next to the Rodorio statue (once). */
+    public static void fixGuide(MinecraftServer server) {
+        WorldData data = WorldData.get(server);
+        WorldData.Statue rodorio = data.statue(PrologueSetup.RODORIO);
+        if (data.flag("guide_on_plaza") || rodorio == null || data.anchor(BANDIT_CAMP) == null) {
+            return;
+        }
+        ServerLevel level = server.overworld();
+        BlockPos r = rodorio.pos().pos();
+        for (GuideEntity guide : level.getEntitiesOfClass(GuideEntity.class, new AABB(r).inflate(30))) {
+            BlockPos at = new BlockPos(r.getX() + 3, Act1Builder.ground(level, r.getX() + 3, r.getZ() + 3), r.getZ() + 3);
+            guide.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+            data.putAnchor("guide", GlobalPos.of(level.dimension(), at));
+        }
+        data.setFlag("guide_on_plaza");
     }
 
     /** Puts the NPCs, statues and altar of an area back on the ground, and updates their saved positions. */
@@ -122,7 +147,7 @@ public final class PrologueBuilder {
             }
         }
         // fountain next to the statue
-        BlockPos f = c.offset(-4, 0, 4);
+        BlockPos f = c.offset(0, 0, -5);
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
                 set(level, f.offset(x, 0, z), x == 0 && z == 0 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : Blocks.WATER.defaultBlockState());
@@ -348,15 +373,22 @@ public final class PrologueBuilder {
         List<UUID> alive = BANDITS.computeIfAbsent(player.getUUID(), k -> new java.util.ArrayList<>());
         alive.removeIf(id -> level.getEntity(id) == null || !level.getEntity(id).isAlive());
         if (!alive.isEmpty()) {
+            NEXT_WAVE.put(player.getUUID(), level.getGameTime() + 200);
             return;
         }
-        for (int i = 0; i < 5; i++) {
+        if (level.getGameTime() < NEXT_WAVE.getOrDefault(player.getUUID(), 0L)) {
+            return; // a short rest before the camp sends more
+        }
+        // only the bandits still needed for the quest
+        int missing = Math.max(1, BANDITS_NEEDED - data.quests.progress(Quests.HUNT.id()));
+        for (int i = 0; i < missing; i++) {
             Mob bandit = ModRegistries.RENEGADE_SOLDIER.get().create(level);
             if (bandit == null) {
                 continue;
             }
-            double a = i * Math.PI * 2 / 5;
-            bandit.moveTo(camp.pos().getX() + 0.5 + Math.cos(a) * 4, camp.pos().getY(), camp.pos().getZ() + 0.5 + Math.sin(a) * 4, 0, 0);
+            BlockPos at = com.cosmocraft.world.dungeon.DungeonManager.safeSpot(level, camp.pos(), 6);
+            bandit.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
+            bandit.setPersistenceRequired();
             MobLevels.mark(bandit, 1);
             bandit.finalizeSpawn(level, level.getCurrentDifficultyAt(bandit.blockPosition()), MobSpawnType.EVENT, null);
             MobLevels.apply(bandit, 1);

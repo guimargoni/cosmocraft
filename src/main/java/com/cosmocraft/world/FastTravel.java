@@ -40,6 +40,9 @@ public final class FastTravel {
     public static void activate(ServerPlayer player, String id) {
         PlayerData data = PlayerProgress.data(player);
         WorldData.Statue statue = WorldData.get(player.server).statue(id);
+        if (statue != null) {
+            data.setLastStatue(id);
+        }
         if (statue == null || !data.activateStatue(id)) {
             return;
         }
@@ -50,6 +53,23 @@ public final class FastTravel {
                 .withStyle(ChatFormatting.GOLD), false);
         QuestManager.onActivate(player, id);
         PlayerProgress.sync(player);
+    }
+
+    /** After dying without a bed: back to the last statue activated or used. */
+    public static void respawnAtStatue(ServerPlayer player) {
+        PlayerData data = PlayerProgress.data(player);
+        WorldData.Statue statue = WorldData.get(player.server).statue(data.lastStatue());
+        if (statue == null || player.getRespawnPosition() != null) {
+            return;
+        }
+        ServerLevel target = player.server.getLevel(statue.pos().dimension());
+        if (target == null) {
+            return;
+        }
+        BlockPos base = statue.pos().pos();
+        int y = target.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX() + 2, base.getZ());
+        player.teleportTo(target, base.getX() + 2.5, y, base.getZ() + 0.5, player.getYRot(), player.getXRot());
+        player.fallDistance = 0;
     }
 
     /** Trip to an activated statue (from the map). */
@@ -77,6 +97,7 @@ public final class FastTravel {
         player.teleportTo(target, base.getX() + 2.5, y, base.getZ() + 0.5, player.getYRot(), player.getXRot());
         player.fallDistance = 0;
         data.setTravelCooldownEnd(target.getGameTime() + CosmoConfig.FAST_TRAVEL_COOLDOWN.get() * 20L);
+        data.setLastStatue(id);
         VfxSender.of(VfxType.TELEPORT).pos(player.position().add(0, 1, 0)).color(0xFFE8A0).send(target);
         VfxSender.of(VfxType.LIGHT_PILLAR).pos(player.position()).color(0xFFE8A0).duration(20).send(target);
         target.playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.TELEPORT.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
