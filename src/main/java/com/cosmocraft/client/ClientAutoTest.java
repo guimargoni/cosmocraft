@@ -39,6 +39,8 @@ public final class ClientAutoTest {
     private static int wait = 200;
     private static boolean built = false;
 
+    private static float balanceStart, balanceTaken;
+
     private ClientAutoTest() {}
 
     private static void add(int delay, Runnable action) {
@@ -227,6 +229,9 @@ public final class ClientAutoTest {
         add(5, () -> mc.setScreen(null));
         add(5, () -> server(p -> { PlayerProgress.setLevel(p, 25, false); PlayerProgress.sync(p); }));
         add(40, () -> shot("dungeon_altar"));
+        add(5, () -> mc.setScreen(new com.cosmocraft.client.screen.AltarScreen(new Payloads.OpenAltar(1, true, "Dev\nSeiya_BR", 12, 22, 32))));
+        add(15, () -> shot("altar_screen"));
+        add(5, () -> mc.setScreen(null));
         add(5, () -> server(p -> {
             for (int i = 0; i < 2; i++) {
                 var mob = (i == 0 ? com.cosmocraft.core.ModRegistries.RENEGADE_SOLDIER.get() : com.cosmocraft.core.ModRegistries.BLACK_KNIGHT.get()).create(p.serverLevel());
@@ -263,6 +268,36 @@ public final class ClientAutoTest {
             p.setHealth(400);
         }));
         add(70, () -> shot("dungeon_boss"));
+        // balance: a level 12 player (recommended for Normal) stands still in front of the boss for 30 s
+        add(5, () -> server(p -> {
+            PlayerData d = PlayerProgress.data(p);
+            PlayerProgress.setLevel(p, com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL.recommendedLevel(), false);
+            for (var attr : com.cosmocraft.player.CosmoAttribute.VALUES) {
+                d.setAttribute(attr, 0);
+            }
+            int pts = 3 * (d.level() - 1);
+            d.setAttribute(com.cosmocraft.player.CosmoAttribute.COSMO_DAMAGE, pts * 4 / 10);
+            d.setAttribute(com.cosmocraft.player.CosmoAttribute.HEALTH, pts * 3 / 10);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
+            PlayerProgress.applyModifiers(p);
+            p.setHealth(p.getMaxHealth());
+            balanceStart = p.getHealth();
+            balanceTaken = 0;
+            PlayerProgress.sync(p);
+        }));
+        for (int i = 0; i < 30; i++) {
+            add(20, () -> server(p -> {
+                balanceTaken += p.getMaxHealth() - p.getHealth();
+                p.setHealth(p.getMaxHealth());
+            }));
+        }
+        add(1, () -> server(p -> {
+            Cosmocraft.LOGGER.info("[Balance] boss Normal vs player lv {} ({} HP, armor {}): {} damage in 30 s = {}/s -> survives {} s standing still",
+                    PlayerProgress.data(p).level(), String.format("%.0f", balanceStart), String.format("%.0f", p.getAttributeValue(Attributes.ARMOR)),
+                    String.format("%.0f", balanceTaken), String.format("%.2f", balanceTaken / 30.0), String.format("%.0f", balanceStart / Math.max(0.01, balanceTaken / 30.0)));
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400);
+            p.setHealth(400);
+        }));
         add(60, () -> shot("dungeon_boss_attack"));
         // throw the boss off the island: he must come back to the arena
         add(5, () -> server(p -> {

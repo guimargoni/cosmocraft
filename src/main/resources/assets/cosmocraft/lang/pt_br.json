@@ -444,5 +444,22 @@
   "hud.cosmocraft.mob_level": "Nv. %s",
   "message.cosmocraft.can_unlock": "Nova técnica disponível: %s (%s pontos). Abra o menu com K → Técnicas para desbloquear!",
   "message.cosmocraft.technique_refund": "As técnicas agora são liberadas pelo nível. Você recebeu de volta %s pontos gastos nelas.",
-  "screen.cosmocraft.unlock_level": "Nível %s"
+  "screen.cosmocraft.unlock_level": "Nível %s",
+  "dungeon.cosmocraft.mode.normal": "Normal",
+  "dungeon.cosmocraft.mode.hard": "Difícil",
+  "dungeon.cosmocraft.mode.nightmare": "Pesadelo",
+  "screen.cosmocraft.altar.subtitle": "Escolha o modo. Quem estiver perto do altar entra com você.",
+  "screen.cosmocraft.altar.enter": "Entrar",
+  "screen.cosmocraft.altar.locked": "Vença o modo %s primeiro",
+  "screen.cosmocraft.altar.recommended": "Nível recomendado: %s",
+  "screen.cosmocraft.altar.reward.normal": "Recompensa normal",
+  "screen.cosmocraft.altar.reward.hard": "×1,6 recompensa, mais loot",
+  "screen.cosmocraft.altar.reward.nightmare": "×2,5 recompensa, loot raro",
+  "screen.cosmocraft.altar.party": "Grupo (%s/4):",
+  "screen.cosmocraft.altar.key_ok": "✔ Você tem a chave (ou 9 Fragmentos de Estrela)",
+  "screen.cosmocraft.altar.key_missing": "✘ Falta a Chave da Ilha (ou 9 Fragmentos de Estrela)",
+  "message.cosmocraft.dungeon_mode": "Modo: %s · nível recomendado %s",
+  "message.cosmocraft.dungeon_underleveled": "Atenção: você está abaixo do nível recomendado (%s). Use o altar dourado para sair se ficar difícil.",
+  "message.cosmocraft.dungeon_mode_unlocked": "Novo modo liberado na Ilha: %s!",
+  "message.cosmocraft.blessing": "Bênção de Atena! Até o fim desta Ilha você causa %s%% a mais de dano e recebe menos dano."
 }

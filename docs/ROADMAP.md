@@ -58,7 +58,7 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [x] 4.5 Itens de Cosmo com raridade e tooltip de RPG
 - [x] 4.6 Dungeon tier 1 (Ilha da Rainha da Morte): altar, boss, núcleo, chave do tesouro, sala do tesouro, nota S a D 🎮
 - [x] 4.6b Níveis dos mobs por região (anéis em volta do spawn, um por arco) e teto de nível 50 no MVP
-- [ ] 4.7 Dificuldades Normal, Difícil e Pesadelo; grupo de até 4; nível recomendado e Bênção de Atena após 3 derrotas; teste de balanceamento do chefe da Ilha
+- [x] 4.7 Dificuldades Normal, Difícil e Pesadelo; grupo de até 4; nível recomendado e Bênção de Atena após 3 derrotas; teste de balanceamento do chefe da Ilha
 - [ ] 4.7b Arte: retratos e ícones de técnica com a constelação desenhada no lugar dos personagens
 - [ ] 4.8 Dungeon 2 do Santuário (Ruínas de Prata: puzzles, parkour, chefe com mecânica) e Ato 2 da campanha
 - [ ] 4.9 Ato 1 (Guerra Galáctica) e Pena Celeste
@@ -68,6 +68,7 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [ ] 4.13 Ordens com tag no chat e placa de nome; PvP por zonas e duelos
 - [ ] 4.14 Mercado entre jogadores com correio
 - [ ] 4.15 Hub do Santuário (estrutura) com NPCs, áreas e o gacha da região: Estátua de Atena com o Relógio de Fogo
+- [ ] 4.17 Menu principal próprio (tela de título com logo e fundo do Santuário) com links de apoio (Ko-fi/Patreon), Discord e aviso "servidor oficial com eventos e prêmios se as doações permitirem" (ideia do usuário)
 - [ ] 4.16 Revisão geral, balanceamento e preparação do Lançamento 1 🎮
 
 ## Fase V: Polimento visual (intercalada com as fases 3 e 4; DESIGN: "Efeitos visuais das técnicas")
@@ -116,3 +117,4 @@ Gacha Divino (Templo Divino: Kamui de Atena, Poseidon, Hades, Odin), world bosse
 - 29/11/2026 — Balanceamento (usuário no nível 31 sem vencer a Ilha). Análise do save: só a técnica 1 da Fênix desbloqueada (90 pontos foram todos para atributos) e a armadura saía ao morrer, então cada volta na dungeon era sem armadura. Correções: (1) rajadas dos monstros respeitam o tempo de invulnerabilidade do jogador, como flechas (o Meteoro Negro deixa de acertar 15 golpes cheios); (2) quem morre vestido renasce vestido; (3) ao subir de nível, aviso quando há pontos para a próxima técnica ("Nova técnica disponível... K → Técnicas").
 - 29/11/2026 — Técnicas liberadas por nível (pedido do usuário): T1 nv 1, T2 nv 5, T3 nv 10, T4 nv 15, T5 nv 25 (config `unlockLevels`). Menu mostra "Nível X" nas bloqueadas; aviso e som ao liberar; pontos agora só para atributos; quem pagou técnicas com pontos recebe de volta uma vez ao entrar. GameTest unlockByLevel (22 passando) e screenshot do menu conferido.
 - 29/11/2026 — Estrutura do jogo aprovada pelo usuário e registrada no DESIGN ("Estrutura do jogo"): 3 regiões até Hades com gacha próprio e marco visual, 3 dungeons + raide por região, chefes com mecânicas, arte de constelações no lugar dos personagens, monetização sem pay-to-win e regra de ritmo em dente de serra. ROADMAP reorganizado (fases 5, 6 e 7; tarefas 4.7, 4.7b, 4.8 e 4.15 ampliadas).
+- 29/11/2026 — 4.7: tela do altar com os modos Normal/Difícil/Pesadelo (Difícil libera ao vencer o Normal, Pesadelo ao vencer o Difícil, salvo por jogador), nível recomendado (12/22/32) colorido conforme o nível do jogador, grupo de até 4 que está perto do altar e status da chave. Modos mudam nível dos mobs (+0/+8/+16), vida (×1/1,7/2,6) e dano (×1/1,4/1,9) do chefe, recompensa (×1/1,6/2,5), loot dos baús e chance de Pedra do Destino (25/40/60%). Aviso ao entrar abaixo do nível. Bênção de Atena após 3 mortes no chefe na mesma corrida (+10% de dano causado, −10% recebido). Balanceamento MEDIDO: GameTest balanceIslandBossKill (Pégaso nv 12 mata o chefe Normal em ~48 s) e medição no autoteste com jogador real nv 12 parado (o chefe causa ~2,1 de dano/s, sobrevive ~15 s parado). Dano do chefe reduzido (soco 9→5 escalando com o modo, Meteoro 3→1,8, Investida 9→6, Fênix 12→8, Chamas 10→7). Decisão técnica: o teste de sobrevivência virou medição no autoteste porque o chefe não age contra bonecos no servidor de GameTest. 23 GameTests passando; tela do altar conferida em screenshot.

@@ -13,6 +13,9 @@ import net.minecraft.world.phys.Vec3;
 public final class MobCombat {
     private MobCombat() {}
 
+    /** Test dummies with this tag take hits like a player (hurt time respected), for balance measurements. */
+    public static final String PLAYER_LIKE_TAG = "cosmocraft_player_like";
+
     /** Only players and whatever the mob is fighting can be hit by its Cosmo. */
     public static boolean canHit(Mob mob, LivingEntity target) {
         return target != mob && target.isAlive() && (target instanceof Player p && !p.isCreative() && !p.isSpectator() || target == mob.getTarget());
@@ -22,7 +25,7 @@ public final class MobCombat {
         if (!canHit(mob, target)) {
             return;
         }
-        if (!(target instanceof Player)) {
+        if (!(target instanceof Player) && !target.getTags().contains(PLAYER_LIKE_TAG)) {
             target.invulnerableTime = 0;
         }
         damage *= MobLevels.damageMultiplier(mob);

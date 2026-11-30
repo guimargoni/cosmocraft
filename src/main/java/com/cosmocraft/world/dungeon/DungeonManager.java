@@ -64,8 +64,50 @@ public final class DungeonManager {
 
     // ---------------- entering ----------------
 
-    /** Right-click on the altar: the key (or 9 Star Fragments) opens the island for everyone around (up to 4). */
-    public static void tryEnter(ServerPlayer player, Entity altar) {
+public static final String DUNGEON_ID = "death_queen_island";
+
+    /** Right-click on the altar: shows the modes, the recommended levels, the group and the key. */
+    public static void openAltar(ServerPlayer player, Entity altar) {
+        if (runOf(player) != null) {
+            return;
+        }
+        StringBuilder party = new StringBuilder();
+        for (ServerPlayer p : partyAround(player, altar)) {
+            party.append(p.getGameProfile().getName()).append('\n');
+        }
+        int need = com.cosmocraft.core.CosmoConfig.DUNGEON_KEY_FRAGMENTS.get();
+        boolean hasKey = player.isCreative() || Economy.count(player.getInventory(), ModRegistries.DEATH_QUEEN_KEY.get()) > 0
+                || Economy.count(player.getInventory(), ModRegistries.STAR_FRAGMENT.get()) >= need;
+        int unlocked = PlayerProgress.data(player).dungeonModeUnlocked(DUNGEON_ID);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new com.cosmocraft.network.Payloads.OpenAltar(unlocked, hasKey, party.toString(),
+                DungeonDifficulty.NORMAL.recommendedLevel(), DungeonDifficulty.HARD.recommendedLevel(), DungeonDifficulty.NIGHTMARE.recommendedLevel()));
+    }
+
+    private static List<ServerPlayer> partyAround(ServerPlayer player, Entity altar) {
+        List<ServerPlayer> party = new ArrayList<>();
+        party.add(player);
+        for (ServerPlayer other : player.serverLevel().getEntitiesOfClass(ServerPlayer.class, altar.getBoundingBox().inflate(8))) {
+            if (other != player && runOf(other) == null && party.size() < 4 && !other.isSpectator()) {
+                party.add(other);
+            }
+        }
+        return party;
+    }
+
+    /** "Enter" in the altar screen: the altar must still be near, and the mode open for this player. */
+    public static void enterFromAltar(ServerPlayer player, int mode) {
+        var altars = player.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.DungeonAltarEntity.class, player.getBoundingBox().inflate(8), a -> !a.isExit());
+        if (altars.isEmpty() || runOf(player) != null) {
+            return;
+        }
+        if (mode > PlayerProgress.data(player).dungeonModeUnlocked(DUNGEON_ID) && !player.isCreative()) {
+            return;
+        }
+        tryEnter(player, altars.get(0), DungeonDifficulty.of(mode));
+    }
+
+    /** The key (or 9 Star Fragments) opens the island for everyone around (up to 4). */
+    public static void tryEnter(ServerPlayer player, Entity altar, DungeonDifficulty difficulty) {
         if (runOf(player) != null) {
             return;
         }
@@ -89,17 +131,14 @@ public final class DungeonManager {
                 Economy.remove(player.getInventory(), ModRegistries.STAR_FRAGMENT.get(), need);
             }
         }
-        List<ServerPlayer> party = new ArrayList<>();
-        party.add(player);
-        for (ServerPlayer other : player.serverLevel().getEntitiesOfClass(ServerPlayer.class, altar.getBoundingBox().inflate(8))) {
-            if (other != player && runOf(other) == null && party.size() < 4 && !other.isSpectator()) {
-                party.add(other);
-            }
-        }
-        start(party, dungeon);
+        start(partyAround(player, altar), dungeon, difficulty);
     }
 
     public static DungeonRun start(List<ServerPlayer> party, ServerLevel dungeon) {
+        return start(party, dungeon, DungeonDifficulty.NORMAL);
+    }
+
+    public static DungeonRun start(List<ServerPlayer> party, ServerLevel dungeon, DungeonDifficulty difficulty) {
         WorldData data = WorldData.get(dungeon.getServer());
         int id = data.nextDungeonInstance();
         BlockPos origin = new BlockPos(id * 2000, 90, 0);
@@ -117,6 +156,7 @@ public final class DungeonManager {
         run.doorLabel = label(dungeon, origin.offset(IslandBuilder.TREASURE_DOOR_X - 2, 4, IslandBuilder.TREASURE.getZ()),
                 Component.translatable("message.cosmocraft.treasure_door_label").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
         run.startTick = dungeon.getServer().overworld().getGameTime();
+        run.difficulty = difficulty;
         RUNS.put(id, run);
         for (ServerPlayer p : party) {
             run.players.add(p.getUUID());
@@ -125,6 +165,11 @@ public final class DungeonManager {
             sendTo(p, run.checkpoint, dungeon);
             p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_enter").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_hint").withStyle(ChatFormatting.YELLOW));
+            p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_mode", Component.translatable("dungeon.cosmocraft.mode." + difficulty.key()),
+                    difficulty.recommendedLevel()).withStyle(ChatFormatting.GOLD));
+            if (PlayerProgress.data(p).level() < difficulty.recommendedLevel()) {
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_underleveled", difficulty.recommendedLevel()).withStyle(ChatFormatting.RED));
+            }
             VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(0xFF7A3A).duration(70).text("dungeon.cosmocraft.death_queen_island").sendTo(p);
         }
         dungeon.playSound(null, run.checkpoint, ModSounds.STATUE.get(), SoundSource.PLAYERS, 1.5f, 0.7f);
@@ -395,7 +440,7 @@ public final class DungeonManager {
             mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), MobSpawnType.EVENT, null);
             mob.setPersistenceRequired();
-            com.cosmocraft.entity.MobLevels.apply(mob, com.cosmocraft.core.CosmoConfig.DUNGEON_TIER1_LEVEL.get());
+            com.cosmocraft.entity.MobLevels.apply(mob, com.cosmocraft.core.CosmoConfig.DUNGEON_TIER1_LEVEL.get() + run.difficulty.levelBonus());
             level.addFreshEntity(mob);
             run.mobs.add(mob.getUUID());
             run.mobHome.put(mob.getUUID(), center);
@@ -413,6 +458,9 @@ public final class DungeonManager {
         BlockPos at = safeSpot(level, run.at(IslandBuilder.BOSS).offset(0, 0, -4), 3);
         boss.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
         boss.scaleForPlayers(players.size());
+        boss.scaleHealth(run.difficulty.bossHealth());
+        boss.setDamageScale((float) run.difficulty.bossDamage());
+        boss.destinyChance = (float) run.difficulty.destinyChance();
         boss.setPersistenceRequired();
         level.addFreshEntity(boss);
         run.boss = boss.getUUID();
@@ -458,8 +506,8 @@ public final class DungeonManager {
         if (run.doorLabel != null && level.getEntity(run.doorLabel) != null) {
             level.getEntity(run.doorLabel).discard();
         }
-        placeChest(level, run.at(IslandBuilder.TREASURE).offset(2, 0, -2), 2);
-        placeChest(level, run.at(IslandBuilder.TREASURE).offset(2, 0, 2), 1);
+        placeChest(level, run.at(IslandBuilder.TREASURE).offset(2, 0, -2), 2 + run.difficulty.ordinal());
+        placeChest(level, run.at(IslandBuilder.TREASURE).offset(2, 0, 2), 1 + run.difficulty.ordinal());
         level.playSound(null, door, ModSounds.GOLD_FANFARE.get(), SoundSource.PLAYERS, 1.5f, 1.0f);
         VfxSender.of(VfxType.LIGHT_PILLAR).pos(Vec3.atBottomCenterOf(run.at(IslandBuilder.TREASURE))).color(0xFFD54A).duration(60).send(level);
         finish(level, run);
@@ -500,12 +548,19 @@ public final class DungeonManager {
         int g = seconds < limits[0].get() && run.deaths == 0 ? 0 : seconds < limits[1].get() && run.deaths <= 1 ? 1
                 : seconds < limits[2].get() && run.deaths <= 3 ? 2 : run.deaths <= 6 ? 3 : 4;
         String grade = new String[] {"S", "A", "B", "C", "D"}[g];
-        int dracmas = com.cosmocraft.core.CosmoConfig.DUNGEON_GRADE_DRACMAS[g].get();
+        int dracmas = (int) Math.round(com.cosmocraft.core.CosmoConfig.DUNGEON_GRADE_DRACMAS[g].get() * run.difficulty.reward());
         run.stage = DungeonRun.Stage.DONE;
         run.endTick = level.getServer().overworld().getGameTime();
         for (ServerPlayer p : players(level.getServer(), run)) {
             Economy.give(p, dracmas);
             PlayerProgress.addXp(p, dracmas);
+            var pdata = PlayerProgress.data(p);
+            int before = pdata.dungeonModeUnlocked(DUNGEON_ID);
+            pdata.recordDungeonClear(DUNGEON_ID, run.difficulty.ordinal());
+            if (pdata.dungeonModeUnlocked(DUNGEON_ID) > before) {
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_mode_unlocked",
+                        Component.translatable("dungeon.cosmocraft.mode." + DungeonDifficulty.of(pdata.dungeonModeUnlocked(DUNGEON_ID)).key())).withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+            }
             PlayerProgress.sync(p);
             p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_grade", grade, String.format("%d:%02d", seconds / 60, seconds % 60), run.deaths, dracmas)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -574,7 +629,7 @@ public final class DungeonManager {
                 run.mobHome.put(mob.getUUID(), run.at(IslandBuilder.BOSS));
                 run.mobRadius.put(mob.getUUID(), 11);
                 mob.setPersistenceRequired();
-                com.cosmocraft.entity.MobLevels.apply(mob, com.cosmocraft.core.CosmoConfig.DUNGEON_TIER1_LEVEL.get());
+                com.cosmocraft.entity.MobLevels.apply(mob, com.cosmocraft.core.CosmoConfig.DUNGEON_TIER1_LEVEL.get() + run.difficulty.levelBonus());
             }
         }
     }
@@ -583,9 +638,43 @@ public final class DungeonManager {
 
     public static void onPlayerDeath(ServerPlayer player) {
         DungeonRun run = runOf(player);
-        if (run != null) {
-            run.deaths++;
+        if (run == null) {
+            return;
         }
+        run.deaths++;
+        int needed = com.cosmocraft.core.CosmoConfig.BLESSING_DEATHS.get();
+        if (run.stage == DungeonRun.Stage.BOSS && needed > 0 && !run.blessed.contains(player.getUUID())
+                && run.bossDeaths.merge(player.getUUID(), 1, Integer::sum) >= needed) {
+            run.blessed.add(player.getUUID());
+            // given after the respawn, so the player sees it
+            com.cosmocraft.core.ServerScheduler.later(30, () -> {
+                if (player.isAlive() && runOf(player) == run) {
+                    player.sendSystemMessage(Component.translatable("message.cosmocraft.blessing",
+                            Math.round(com.cosmocraft.core.CosmoConfig.BLESSING_BONUS.get() * 100)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                    VfxSender.of(VfxType.LIGHT_PILLAR).pos(player.position()).color(0xFFE8A0).duration(40).send(player.serverLevel());
+                    VfxSender.of(VfxType.AURA).entity(player).color(0xFFE8A0).duration(60).send(player.serverLevel());
+                    player.serverLevel().playSound(null, player.blockPosition(), ModSounds.GOLD_FANFARE.get(), SoundSource.PLAYERS, 1.0f, 1.2f);
+                }
+            });
+        }
+    }
+
+    /** Blessing of Athena: blessed players hit the dungeon monsters harder and take less damage from them. */
+    public static float blessingMultiplier(LivingEntity target, Entity attacker) {
+        double bonus = com.cosmocraft.core.CosmoConfig.BLESSING_BONUS.get();
+        if (attacker instanceof ServerPlayer p && target.level().dimension().equals(DIMENSION)) {
+            DungeonRun run = runOf(p);
+            if (run != null && run.blessed.contains(p.getUUID())) {
+                return (float) (1 + bonus);
+            }
+        }
+        if (target instanceof ServerPlayer p && attacker != null && !(attacker instanceof net.minecraft.world.entity.player.Player)) {
+            DungeonRun run = runOf(p);
+            if (run != null && run.blessed.contains(p.getUUID())) {
+                return (float) (1 - bonus);
+            }
+        }
+        return 1f;
     }
 
     /** After respawning, players of a run go back to the last checkpoint. */

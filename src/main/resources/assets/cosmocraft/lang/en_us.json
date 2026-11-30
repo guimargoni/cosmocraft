@@ -444,5 +444,22 @@
   "hud.cosmocraft.mob_level": "Lv. %s",
   "message.cosmocraft.can_unlock": "New technique available: %s (%s points). Open the menu with K → Techniques to unlock it!",
   "message.cosmocraft.technique_refund": "Techniques now unlock by level. You got back %s points spent on them.",
-  "screen.cosmocraft.unlock_level": "Level %s"
+  "screen.cosmocraft.unlock_level": "Level %s",
+  "dungeon.cosmocraft.mode.normal": "Normal",
+  "dungeon.cosmocraft.mode.hard": "Hard",
+  "dungeon.cosmocraft.mode.nightmare": "Nightmare",
+  "screen.cosmocraft.altar.subtitle": "Choose the mode. Players near the altar enter with you.",
+  "screen.cosmocraft.altar.enter": "Enter",
+  "screen.cosmocraft.altar.locked": "Beat %s mode first",
+  "screen.cosmocraft.altar.recommended": "Recommended level: %s",
+  "screen.cosmocraft.altar.reward.normal": "Normal reward",
+  "screen.cosmocraft.altar.reward.hard": "×1.6 reward, more loot",
+  "screen.cosmocraft.altar.reward.nightmare": "×2.5 reward, rare loot",
+  "screen.cosmocraft.altar.party": "Group (%s/4):",
+  "screen.cosmocraft.altar.key_ok": "✔ You have the key (or 9 Star Fragments)",
+  "screen.cosmocraft.altar.key_missing": "✘ Missing the Island Key (or 9 Star Fragments)",
+  "message.cosmocraft.dungeon_mode": "Mode: %s · recommended level %s",
+  "message.cosmocraft.dungeon_underleveled": "Warning: you are below the recommended level (%s). Use the golden altar to leave if it gets too hard.",
+  "message.cosmocraft.dungeon_mode_unlocked": "New mode unlocked on the Island: %s!",
+  "message.cosmocraft.blessing": "Blessing of Athena! Until the end of this Island you deal %s%% more damage and take less damage."
 }

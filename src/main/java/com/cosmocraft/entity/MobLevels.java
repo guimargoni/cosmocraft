@@ -80,6 +80,9 @@ public final class MobLevels {
 
     /** Damage of techniques and attacks of this mob, multiplied by its level. */
     public static float damageMultiplier(Entity entity) {
+        if (entity instanceof BlackLeader boss) {
+            return boss.damageScale; // bosses take their numbers from the dungeon mode
+        }
         return (float) (1 + CosmoConfig.MOB_DAMAGE_PER_LEVEL.get() * (level(entity) - 1));
     }
 

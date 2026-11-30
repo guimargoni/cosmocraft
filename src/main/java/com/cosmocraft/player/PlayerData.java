@@ -35,6 +35,8 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
     private boolean armorEquipped = false;
     /** Unlocked technique slots (bitmask) per armor id, so they are kept when switching armors. */
     private final Map<String, Integer> unlocked = new HashMap<>();
+    /** Per dungeon: how many modes were cleared (0 none, 1 Normal, 2 Hard, 3 Nightmare). */
+    private final Map<String, Integer> dungeonClears = new HashMap<>();
     /** Collection of armors the player owns (album). */
     private final Set<String> collection = new HashSet<>();
 
@@ -260,6 +262,16 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         markChanged();
     }
 
+    /** Highest mode the player may choose in a dungeon (0 Normal, 1 Hard, 2 Nightmare). */
+    public int dungeonModeUnlocked(String dungeon) {
+        return Math.min(2, dungeonClears.getOrDefault(dungeon, 0));
+    }
+
+    public void recordDungeonClear(String dungeon, int mode) {
+        dungeonClears.merge(dungeon, mode + 1, Math::max);
+        markChanged();
+    }
+
     public int unlockedMask(String armor) {
         return unlocked.getOrDefault(armor, 0);
     }
@@ -343,6 +355,9 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         CompoundTag unlockedTag = new CompoundTag();
         unlocked.forEach(unlockedTag::putInt);
         tag.put("unlocked", unlockedTag);
+        CompoundTag clearsTag = new CompoundTag();
+        dungeonClears.forEach(clearsTag::putInt);
+        tag.put("dungeonClears", clearsTag);
         CompoundTag collectionTag = new CompoundTag();
         collection.forEach(id -> collectionTag.putBoolean(id, true));
         tag.put("collection", collectionTag);
@@ -391,6 +406,11 @@ public class PlayerData implements INBTSerializable<CompoundTag> {
         CompoundTag unlockedTag = tag.getCompound("unlocked");
         for (String key : unlockedTag.getAllKeys()) {
             unlocked.put(key, unlockedTag.getInt(key));
+        }
+        dungeonClears.clear();
+        CompoundTag clearsTag = tag.getCompound("dungeonClears");
+        for (String key : clearsTag.getAllKeys()) {
+            dungeonClears.put(key, clearsTag.getInt(key));
         }
         collection.clear();
         collection.addAll(tag.getCompound("collection").getAllKeys());

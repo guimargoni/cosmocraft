@@ -106,6 +106,14 @@ public final class CosmoConfig {
     public static final ModConfigSpec.IntValue DUNGEON_BOSS_HEALTH;
     public static final ModConfigSpec.DoubleValue DUNGEON_BOSS_HEALTH_PER_PLAYER;
     public static final ModConfigSpec.IntValue DUNGEON_KEY_FRAGMENTS;
+    public static final ModConfigSpec.IntValue[] DUNGEON_LEVEL_BONUS = new ModConfigSpec.IntValue[3];
+    public static final ModConfigSpec.DoubleValue[] DUNGEON_BOSS_HEALTH_MULT = new ModConfigSpec.DoubleValue[3];
+    public static final ModConfigSpec.DoubleValue[] DUNGEON_BOSS_DAMAGE_MULT = new ModConfigSpec.DoubleValue[3];
+    public static final ModConfigSpec.DoubleValue[] DUNGEON_REWARD_MULT = new ModConfigSpec.DoubleValue[3];
+    public static final ModConfigSpec.DoubleValue[] DUNGEON_DESTINY_CHANCE = new ModConfigSpec.DoubleValue[3];
+    public static final ModConfigSpec.IntValue[] DUNGEON_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
+    public static final ModConfigSpec.IntValue BLESSING_DEATHS;
+    public static final ModConfigSpec.DoubleValue BLESSING_BONUS;
     public static final ModConfigSpec.IntValue[] DUNGEON_GRADE_SECONDS = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.IntValue[] DUNGEON_GRADE_DRACMAS = new ModConfigSpec.IntValue[5];
 
@@ -251,6 +259,25 @@ public final class CosmoConfig {
         DUNGEON_BOSS_HEALTH = B.comment("Health of the Leader of the Black Knights for one player").defineInRange("bossHealth", 260, 10, 100000);
         DUNGEON_BOSS_HEALTH_PER_PLAYER = B.comment("Extra boss health for each extra player (0.6 = +60%)").defineInRange("bossHealthPerPlayer", 0.6, 0, 10);
         DUNGEON_KEY_FRAGMENTS = B.comment("Star Fragments the altar accepts instead of the key").defineInRange("keyFragments", 9, 1, 64);
+        String[] modes = {"normal", "hard", "nightmare"};
+        int[] levelBonus = {0, 8, 16};
+        double[] bossHealth = {1.0, 1.7, 2.6};
+        double[] bossDamage = {1.0, 1.4, 1.9};
+        double[] reward = {1.0, 1.6, 2.5};
+        double[] destiny = {0.25, 0.4, 0.6};
+        int[] recommended = {12, 22, 32};
+        for (int i = 0; i < 3; i++) {
+            B.comment("Mode " + modes[i]).push(modes[i]);
+            DUNGEON_LEVEL_BONUS[i] = B.comment("Levels added to the monsters of the waves").defineInRange("levelBonus", levelBonus[i], 0, 1000);
+            DUNGEON_BOSS_HEALTH_MULT[i] = B.comment("Boss health multiplier").defineInRange("bossHealth", bossHealth[i], 0.1, 100);
+            DUNGEON_BOSS_DAMAGE_MULT[i] = B.comment("Boss damage multiplier").defineInRange("bossDamage", bossDamage[i], 0.1, 100);
+            DUNGEON_REWARD_MULT[i] = B.comment("Dracmas and XP multiplier of the grade reward").defineInRange("reward", reward[i], 0, 100);
+            DUNGEON_DESTINY_CHANCE[i] = B.comment("Chance of a Destiny Stone from the boss").defineInRange("destinyChance", destiny[i], 0, 1);
+            DUNGEON_RECOMMENDED_LEVEL[i] = B.comment("Recommended level shown at the altar").defineInRange("recommendedLevel", recommended[i], 1, 1000);
+            B.pop();
+        }
+        BLESSING_DEATHS = B.comment("Deaths against a boss in one run before the Blessing of Athena (0 = never)").defineInRange("blessingDeaths", 3, 0, 100);
+        BLESSING_BONUS = B.comment("Blessing of Athena: more damage dealt and less damage taken against the dungeon (0.10 = 10%)").defineInRange("blessingBonus", 0.10, 0, 1);
         String[] gradeNames = {"S", "A", "B"};
         int[] gradeSeconds = {300, 480, 720};
         for (int i = 0; i < 3; i++) {

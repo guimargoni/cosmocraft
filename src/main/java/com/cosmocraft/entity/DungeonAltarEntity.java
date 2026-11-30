@@ -54,7 +54,7 @@ public class DungeonAltarEntity extends NpcBase {
                     DungeonManager.leave(serverPlayer);
                 }
             } else {
-                DungeonManager.tryEnter(serverPlayer, this);
+                DungeonManager.openAltar(serverPlayer, this);
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);

@@ -31,6 +31,10 @@ public final class ClientPayloadHandler {
         Minecraft.getInstance().setScreen(new com.cosmocraft.client.screen.NpcDialogScreen(payload.npc(), payload.textKey()));
     }
 
+    public static void openAltar(Payloads.OpenAltar payload) {
+        Minecraft.getInstance().setScreen(new com.cosmocraft.client.screen.AltarScreen(payload));
+    }
+
     public static void dungeonDeath() {
         Minecraft.getInstance().setScreen(new com.cosmocraft.client.screen.DungeonDeathScreen());
     }

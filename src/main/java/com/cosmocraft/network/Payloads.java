@@ -155,6 +155,35 @@ public final class Payloads {
         }
     }
 
+    /** Server -> client: open the altar screen. {@code unlocked} = highest mode open; party = names, one per line. */
+    public record OpenAltar(int unlocked, boolean hasKey, String party, int recNormal, int recHard, int recNightmare) implements CustomPacketPayload {
+        public static final Type<OpenAltar> TYPE = typeOf("open_altar");
+        public static final StreamCodec<ByteBuf, OpenAltar> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, OpenAltar::unlocked, ByteBufCodecs.BOOL, OpenAltar::hasKey, ByteBufCodecs.STRING_UTF8, OpenAltar::party,
+                ByteBufCodecs.VAR_INT, OpenAltar::recNormal, ByteBufCodecs.VAR_INT, OpenAltar::recHard, ByteBufCodecs.VAR_INT, OpenAltar::recNightmare,
+                OpenAltar::new);
+
+        public int[] recommended() {
+            return new int[] {recNormal, recHard, recNightmare};
+        }
+
+        @Override
+        public Type<OpenAltar> type() {
+            return TYPE;
+        }
+    }
+
+    /** Client -> server: enter the dungeon of the nearby altar in a mode. */
+    public record EnterDungeon(int mode) implements CustomPacketPayload {
+        public static final Type<EnterDungeon> TYPE = typeOf("enter_dungeon");
+        public static final StreamCodec<ByteBuf, EnterDungeon> CODEC = ByteBufCodecs.VAR_INT.map(EnterDungeon::new, EnterDungeon::mode);
+
+        @Override
+        public Type<EnterDungeon> type() {
+            return TYPE;
+        }
+    }
+
     /** Server -> client: the player died in a dungeon, ask whether to stay or give up. */
     public record DungeonDeath() implements CustomPacketPayload {
         public static final DungeonDeath INSTANCE = new DungeonDeath();

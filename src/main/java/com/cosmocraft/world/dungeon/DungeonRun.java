@@ -23,6 +23,10 @@ public class DungeonRun {
     public final Map<UUID, BlockPos> mobHome = new HashMap<>();
     public final Map<UUID, Integer> mobRadius = new HashMap<>();
     public Stage stage = Stage.AWAIT_1;
+    public DungeonDifficulty difficulty = DungeonDifficulty.NORMAL;
+    /** Deaths of each player against the boss, and who received the Blessing of Athena. */
+    public final Map<UUID, Integer> bossDeaths = new HashMap<>();
+    public final Set<UUID> blessed = new HashSet<>();
     public long startTick;
     public long endTick = -1;
     public int deaths = 0;

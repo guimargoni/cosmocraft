@@ -222,6 +222,10 @@ public final class CommonEvents {
         LivingEntity target = event.getEntity();
         DamageSource source = event.getSource();
         boolean cosmo = source.is(ModRegistries.COSMO_DAMAGE);
+        float blessing = com.cosmocraft.world.dungeon.DungeonManager.blessingMultiplier(target, source.getEntity());
+        if (blessing != 1f) {
+            event.setAmount(event.getAmount() * blessing);
+        }
 
         // attacker buffs apply to melee and other damage (techniques already include them)
         if (!cosmo && source.getEntity() instanceof ServerPlayer attacker && source.getDirectEntity() == attacker) {

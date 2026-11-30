@@ -464,4 +464,78 @@ public final class SelfTests {
         helper.assertTrue(data.points() == before + 5, "refunded twice");
         helper.succeed();
     }
+
+    /** A typical player at the recommended level of the Island (Normal): Pegasus, T1-T3, points spread like a real player. */
+    private static FakePlayer balancePlayer(GameTestHelper helper, String name) {
+        FakePlayer fp = player(helper, name);
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        data.resetUnlocks(CosmoArmors.PEGASUS.id());
+        ArmorManager.switchArmor(fp, CosmoArmors.PEGASUS, true);
+        int level = com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL.recommendedLevel();
+        PlayerProgress.setLevel(fp, level, false);
+        int points = data.points();
+        data.setAttribute(com.cosmocraft.player.CosmoAttribute.COSMO_DAMAGE, points * 4 / 10);
+        data.setAttribute(com.cosmocraft.player.CosmoAttribute.HEALTH, points * 3 / 10);
+        data.setAttribute(com.cosmocraft.player.CosmoAttribute.MAX_COSMO, points * 15 / 100);
+        data.setAttribute(com.cosmocraft.player.CosmoAttribute.COSMO_REGEN, points * 15 / 100);
+        data.setPoints(0);
+        PlayerProgress.applyModifiers((net.minecraft.server.level.ServerPlayer) fp);
+        data.setCosmo(PlayerProgress.maxCosmo(data));
+        return fp;
+    }
+
+    private static com.cosmocraft.entity.BlackLeader islandBoss(GameTestHelper helper, Vec3 at) {
+        var boss = ModRegistries.BLACK_LEADER.get().create(helper.getLevel());
+        com.cosmocraft.entity.MobLevels.mark(boss, 1);
+        boss.moveTo(at.x, at.y, at.z, 180, 0);
+        boss.scaleForPlayers(1);
+        boss.scaleHealth(com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL.bossHealth());
+        boss.setDamageScale((float) com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL.bossDamage());
+        helper.getLevel().addFreshEntity(boss);
+        return boss;
+    }
+
+    /** Balance: how long a typical player at the recommended level takes to kill the Island boss (Normal, solo). */
+    @GameTest(template = TEMPLATE, timeoutTicks = 1400)
+    public static void balanceIslandBossKill(GameTestHelper helper) {
+        FakePlayer fp = balancePlayer(helper, "cosmo_balance_dps");
+        PlayerData data = PlayerProgress.data(fp);
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+        var boss = islandBoss(helper, at.add(0, 0, 4));
+        boss.setNoAi(true);
+        float max = boss.getMaxHealth();
+        long[] killedAt = {-1};
+        float regen = PlayerProgress.cosmoRegenPerSecond(data);
+        for (int t = 1; t <= 1200; t++) {
+            int tick = t;
+            helper.runAfterDelay(t, () -> {
+                if (killedAt[0] >= 0) {
+                    return;
+                }
+                if (!boss.isAlive()) {
+                    killedAt[0] = tick;
+                    return;
+                }
+                fp.moveTo(at.x, at.y, at.z, 0, 0);
+                boss.moveTo(at.x, at.y, at.z + 4, 180, 0);
+                boss.setDeltaMovement(Vec3.ZERO);
+                if (tick % 20 == 0) {
+                    data.setCosmo(Math.min(PlayerProgress.maxCosmo(data), data.cosmo() + regen));
+                }
+                for (int slot = 0; slot < 5; slot++) {
+                    TechniqueManager.tryUse(fp, slot);
+                }
+            });
+        }
+        helper.runAfterDelay(1210, () -> {
+            float dealt = boss.isAlive() ? max - boss.getHealth() : max;
+            double seconds = killedAt[0] >= 0 ? killedAt[0] / 20.0 : 60.0 * max / Math.max(1, dealt);
+            Cosmocraft.LOGGER.info("[Balance] Island boss Normal solo: player lv {} dealt {} of {} in 60s -> time to kill {}s",
+                    data.level(), String.format("%.0f", dealt), String.format("%.0f", max), String.format("%.0f", seconds));
+            boss.discard();
+            helper.assertTrue(seconds >= 20 && seconds <= 150, "time to kill out of range: " + seconds + "s");
+            helper.succeed();
+        });
+    }
 }

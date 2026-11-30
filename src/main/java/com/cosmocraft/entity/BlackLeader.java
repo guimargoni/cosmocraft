@@ -42,12 +42,16 @@ import net.minecraft.world.phys.Vec3;
 public class BlackLeader extends Monster {
     public static final int COLOR = 0x9A3CFF;
     private static final double BASE_HEALTH = 260;
+    private static final double BASE_MELEE = 5;
 
     private final ServerBossEvent bossBar = new ServerBossEvent(Component.translatable("entity.cosmocraft.black_leader"),
             BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.NOTCHED_10);
     private int meteorCooldown = 60, rushCooldown = 120, birdCooldown = 80, summonCooldown = 0, slamCooldown = 100;
     private int casting = 0, castType = 0, castLength = 0;
     private int phase = 1;
+    /** Set by the dungeon from its mode. */
+    public float damageScale = 1f;
+    public float destinyChance = 0.25f;
 
     public BlackLeader(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -69,7 +73,7 @@ public class BlackLeader extends Monster {
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, BASE_HEALTH)
-                .add(Attributes.ATTACK_DAMAGE, 9)
+                .add(Attributes.ATTACK_DAMAGE, BASE_MELEE)
                 .add(Attributes.ARMOR, 12)
                 .add(Attributes.MOVEMENT_SPEED, 0.3)
                 .add(Attributes.FOLLOW_RANGE, 40)
@@ -78,6 +82,19 @@ public class BlackLeader extends Monster {
 
     public ServerBossEvent bossBar() {
         return bossBar;
+    }
+
+    /** Damage of the techniques and of the punches, from the mode of the dungeon. */
+    public void setDamageScale(float scale) {
+        damageScale = scale;
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(BASE_MELEE * scale);
+    }
+
+    /** Multiplies the current max health (mode of the dungeon). */
+    public void scaleHealth(double multiplier) {
+        double health = getAttribute(Attributes.MAX_HEALTH).getBaseValue() * multiplier;
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(health);
+        setHealth((float) health);
     }
 
     /** More health for bigger groups. */
@@ -187,7 +204,7 @@ public class BlackLeader extends Monster {
                     MobCombat.object(this, "pegasus_meteor", COLOR, 34);
                 }
                 swing(elapsed % 2 == 0 ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
-                MobCombat.shoot(this, target, CosmoProjectile.METEOR, COLOR, 0.55f, 2.1, 3.0f, 0.2);
+                MobCombat.shoot(this, target, CosmoProjectile.METEOR, COLOR, 0.55f, 2.1, 1.8f, 0.2);
                 if (elapsed % 2 == 0) {
                     level.playSound(null, getX(), getY(), getZ(), ModSounds.METEOR_SHOT.get(), SoundSource.HOSTILE, 0.7f, 1.0f);
                 }
@@ -203,7 +220,7 @@ public class BlackLeader extends Monster {
                 setDeltaMovement(dir.scale(1.4).add(0, 0.05, 0));
                 hurtMarked = true;
                 if (distanceTo(target) < 2.0) {
-                    MobCombat.hit(this, target, 9, position(), 1.4, 2.0f, COLOR);
+                    MobCombat.hit(this, target, 6, position(), 1.4, 2.0f, COLOR);
                     casting = 0;
                 }
             }
@@ -214,7 +231,7 @@ public class BlackLeader extends Monster {
                     level.playSound(null, getX(), getY(), getZ(), ModSounds.FIRE.get(), SoundSource.HOSTILE, 1.6f, 0.6f);
                 }
                 if (elapsed == 18) {
-                    MobCombat.shoot(this, target, CosmoProjectile.FIRE_BIRD, COLOR, 1.4f, 1.3, 12f, 0.0);
+                    MobCombat.shoot(this, target, CosmoProjectile.FIRE_BIRD, COLOR, 1.4f, 1.3, 8f, 0.0);
                 }
             }
             case 4 -> {
@@ -251,7 +268,7 @@ public class BlackLeader extends Monster {
                     level.playSound(null, getX(), getY(), getZ(), ModSounds.IMPACT_HEAVY.get(), SoundSource.HOSTILE, 2.0f, 0.6f);
                     for (LivingEntity e : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(7))) {
                         if (MobCombat.canHit(this, e)) {
-                            MobCombat.hit(this, e, 10, position(), 1.6, 2.2f, COLOR);
+                            MobCombat.hit(this, e, 7, position(), 1.6, 2.2f, COLOR);
                         }
                     }
                 }
@@ -266,7 +283,7 @@ public class BlackLeader extends Monster {
         spawnAtLocation(new ItemStack(ModRegistries.DUNGEON_CORE.get()));
         spawnAtLocation(new ItemStack(ModRegistries.SHADOW_FRAGMENT.get(), 4 + random.nextInt(3)));
         spawnAtLocation(com.cosmocraft.economy.GearManager.random(random, 2));
-        if (random.nextFloat() < 0.25f) {
+        if (random.nextFloat() < destinyChance) {
             spawnAtLocation(new ItemStack(ModRegistries.DESTINY_STONE.get()));
         }
     }
