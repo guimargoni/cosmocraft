@@ -275,6 +275,60 @@ Os movimentos gastam **Fôlego**, uma barra pequena que recarrega rápido, separ
 - O Fôlego aparece no HUD como uma barra fina abaixo do Cosmo.
 - Na Arena, os movimentos são iguais para todos, para a luta depender de habilidade.
 
+## Estrutura do jogo: regiões, gachas, dungeons e ritmo (aprovado pelo usuário em 29/11/2026)
+
+Esta seção manda sobre as anteriores quando houver conflito (ela substitui a tabela de regiões e o teto de nível por saga de "Mundo").
+
+**Escopo do jogo completo:** do prólogo até a saga de Hades, em 3 regiões. Asgard entra como conteúdo extra dentro da região do Mar. Se o mod fizer sucesso, sagas seguintes viram atualizações.
+
+| Região | Sagas | Níveis | Teto de nível ao terminar | Gacha da região (marco visual no mundo) |
+| --- | --- | --- | --- | --- |
+| 1. Santuário | Prólogo, Guerra Galáctica, Cavaleiros Negros, Prata, 12 Casas | 1–50 | 50 | **Estátua de Atena com o Relógio de Fogo**: armaduras de Bronze, Prata e Ouro |
+| 2. Mar | Poseidon (Asgard como ilha gelada extra) | 50–75 | 75 | **Pilar Central com o Tridente**: Escamas. **Árvore Yggdrasil** em Asgard: Robes dos Guerreiros Deuses |
+| 3. Submundo | Hades | 75–100 | 100 | **Muro das Lamentações em chamas roxas**: Súplicas (Radamanthys, Minos, Aiacos e outros) |
+| Endgame | — | 100 | — | **Templo Divino**: Kamui de Atena, Poseidon, Hades e Odin, o gacha mais raro do jogo |
+
+- Cada gacha é um lugar marcante no mundo, que o jogador reconhece de longe (luz, chamas, estátua gigante).
+- A moeda de cada gacha vem das dungeons e chefes daquela região. Farmar uma região leva ao gacha dela.
+- O lançamento 1 é a região do Santuário inteira. Mar e Submundo vêm em atualizações.
+
+**Dungeons por região:** cada região tem a própria escada de **3 dungeons + 1 raide final**. Os tiers sobem dentro da região, e a primeira dungeon da região seguinte é mais forte que a raide da anterior. A chave de cada dungeon vem do chefe da anterior (como na Ilha). Na região do Santuário: Ilha da Rainha da Morte → Ruínas de Prata → Templo de Prata → raide das 12 Casas.
+
+**Chefes com mecânicas próprias:** nenhum chefe é só "bater até cair". Exemplos aprovados:
+
+| Chefe | Mecânica |
+| --- | --- |
+| Gêmeos (Saga bom e Saga mau) | Dois corpos. Derrotado um, o outro tem poucos segundos antes de reviver o primeiro com vida cheia |
+| Hypnos e Thanatos | A mesma regra dos gêmeos, em versão divina |
+| Shaka | A cada fase tira um sentido: tela escura, som desligado, HUD escondido |
+| Aldebaran | O Grande Chifre bloqueia golpes de frente; só leva dano depois de "quebrar o chifre" |
+| Milo | A Agulha Escarlate empilha marcas; na 15ª vem a Antares, a menos que o jogador limpe as marcas |
+| Camus | O chão congela; quem fica parado vira gelo |
+| Afrodite | Campo de rosas venenosas que precisa ser destruído |
+| Sorento | Notas da flauta invertem os controles; dá para cortá-las no ar |
+| Minos | A Marionete Cósmica controla o movimento do jogador |
+
+**Arte:** retratos e ícones mostram a **constelação desenhada** (um Pégaso, um Cisne, um Dragão em estrelas), não o rosto dos personagens. Os nomes continuam.
+
+**Monetização (decisão):** mod gratuito; renda pelo programa de recompensas do CurseForge, pela monetização do Modrinth e por doações (Patreon/Ko-fi). Nada que dê vantagem de jogo é vendido por dinheiro real (regras de uso comercial do Minecraft). O usuário está ciente do risco de marca registrada.
+
+### Ritmo e dificuldade (preocupação principal do usuário)
+
+O jogo precisa ser difícil o bastante para prender ("quero ficar forte para liberar tal coisa"), mas não pode ser difícil o tempo todo, senão fica maçante. A regra é a **curva em dente de serra**:
+
+1. **Começo de trecho fácil:** cada ato ou região começa com o jogador se sentindo forte, com ferramentas novas e inimigos que ele vence com folga.
+2. **Subida:** os inimigos e as missões vão apertando aos poucos.
+3. **Muro:** um chefe ou dungeon exige que o jogador esteja no nível recomendado, com as técnicas liberadas e um pouco de equipamento. É o momento "preciso ficar mais forte".
+4. **Recompensa grande:** vencer o muro dá um salto de poder visível (técnica nova, armadura de tier maior, sentido novo, item raro). O trecho seguinte parece fácil por um tempo, e o ciclo recomeça.
+
+Regras práticas:
+- **Nível recomendado** aparece em toda missão, dungeon e chefe. No Normal, quem está no nível recomendado com as técnicas liberadas vence sem precisar de sorte.
+- **Desafio opcional** para quem quer sofrer: modos Difícil e Pesadelo, notas S, segredos e chefes opcionais. O caminho principal não depende deles.
+- **Ajuda depois de falhar:** após 3 derrotas seguidas num chefe, o jogador recebe a Bênção de Atena (+10% de dano e vida contra aquele chefe, configurável). Ninguém fica preso para sempre.
+- **Respiros:** entre os muros há momentos sem pressão: vilas, missões secundárias, coleção de armaduras, Loja.
+- **Sem grind obrigatório:** a história principal leva o jogador ao nível certo de cada muro com as missões e os mobs do caminho. O grind extra deixa tudo mais fácil, mas não é exigido.
+- **Medir, não chutar:** cada chefe ganha um teste automático de balanceamento: o tempo para matar e o dano recebido de um jogador no nível recomendado precisam ficar dentro de uma faixa.
+
 ## Mundo
 
 O Santuário é o centro do mundo: tem o fast travel, os NPCs e as 12 Casas como dungeon principal.

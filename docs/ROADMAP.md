@@ -46,7 +46,8 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - Só o prólogo é curto (fast travel em menos de 1 minuto). Depois dele, os pontos de missão ficam distantes entre si (centenas de blocos), para o jogador atravessar o mapa e matar mobs no caminho.
 - A Pena Celeste (item de voo, 4.9) chega no meio do Ato 1 e facilita ir a lugares que ainda não têm estátua de Atena liberada.
 - Arcos seguintes (Asgard, Poseidon, Hades) podem acontecer em outro mapa ou dimensão própria (Fase 5).
-- O MVP do jogo é a história do início até a Batalha das 12 Casas. Sagas posteriores entram depois, em atualizações, sem precisar mudar o mapa principal.
+- O jogo completo vai até Hades em 3 regiões (Santuário, Mar com Asgard extra, Submundo) mais um endgame com o gacha Divino (DESIGN: "Estrutura do jogo"). O Lançamento 1 é a região do Santuário (até as 12 Casas). Sagas posteriores entram depois, em atualizações.
+- Ritmo em dente de serra: trecho fácil, subida, muro (chefe/dungeon no nível recomendado), recompensa grande. Desafio extra só nos modos opcionais. Todo chefe ganha teste automático de balanceamento.
 - Dificuldade crescente nas dungeons a partir do tier 2: inimigos mais fortes, puzzles, parkour e chefes com mecânicas (DESIGN: "Progressão de dificuldade"). A Ilha da Rainha da Morte é a régua do nível inicial.
 
 ## Fase 4: Mundo e Lançamento 1 (DESIGN: "Mundo", "Servidor sem blocos e crafting", "Elementos de RPG", "Modos especiais", "Ordens, postos e PvP")
@@ -57,15 +58,16 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [x] 4.5 Itens de Cosmo com raridade e tooltip de RPG
 - [x] 4.6 Dungeon tier 1 (Ilha da Rainha da Morte): altar, boss, núcleo, chave do tesouro, sala do tesouro, nota S a D 🎮
 - [x] 4.6b Níveis dos mobs por região (anéis em volta do spawn, um por arco) e teto de nível 50 no MVP
-- [ ] 4.7 Dificuldades Normal, Difícil e Pesadelo; grupo de até 4
-- [ ] 4.8 Dungeon tier 2 (Ruínas de Prata) e Ato 2 da campanha
+- [ ] 4.7 Dificuldades Normal, Difícil e Pesadelo; grupo de até 4; nível recomendado e Bênção de Atena após 3 derrotas; teste de balanceamento do chefe da Ilha
+- [ ] 4.7b Arte: retratos e ícones de técnica com a constelação desenhada no lugar dos personagens
+- [ ] 4.8 Dungeon 2 do Santuário (Ruínas de Prata: puzzles, parkour, chefe com mecânica) e Ato 2 da campanha
 - [ ] 4.9 Ato 1 (Guerra Galáctica) e Pena Celeste
 - [ ] 4.10 Aura de Cosmo e Explosão de Cosmo
 - [ ] 4.11 Primeiras 3 Casas (Áries, Touro, Gêmeos) com Relógio de Fogo e Sétimo Sentido
 - [ ] 4.12 World boss a cada 30 minutos (configurável)
 - [ ] 4.13 Ordens com tag no chat e placa de nome; PvP por zonas e duelos
 - [ ] 4.14 Mercado entre jogadores com correio
-- [ ] 4.15 Hub do Santuário (estrutura) com NPCs e áreas
+- [ ] 4.15 Hub do Santuário (estrutura) com NPCs, áreas e o gacha da região: Estátua de Atena com o Relógio de Fogo
 - [ ] 4.16 Revisão geral, balanceamento e preparação do Lançamento 1 🎮
 
 ## Fase V: Polimento visual (intercalada com as fases 3 e 4; DESIGN: "Efeitos visuais das técnicas")
@@ -75,8 +77,14 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [ ] V.4 Modelo próprio por armadura (asas do Pégaso, escudo do Dragão, chifres de Áries e Touro, elmo de Gêmeos...) e animação de montagem saindo da urna
 - [ ] V.5 Shaders de tela: tingimento dourado do Sétimo Sentido e flash das supremas
 
-## Fase 5: Expansões
-Planejar com o usuário quando a fase 4 estiver concluída (Pratas, Ouros restantes, Asgard, Poseidon, Inferno, Divinas).
+## Fase 5: Região do Mar (Poseidon, com Asgard extra)
+Planejar em detalhe ao terminar a fase 4: região 50–75, gacha das Escamas (Pilar Central) e dos Robes (Yggdrasil), 3 dungeons + raide dos 7 Pilares, Generais Marinas com mecânicas.
+
+## Fase 6: Região do Submundo (Hades)
+Região 75–100, gacha das Súplicas (Muro das Lamentações), 3 dungeons + raide, Juízes, Hypnos e Thanatos (mecânica dos gêmeos), Hades.
+
+## Fase 7: Endgame
+Gacha Divino (Templo Divino: Kamui de Atena, Poseidon, Hades, Odin), world bosses, modos Pesadelo e conteúdo repetível.
 
 ## Registro de progresso
 (O Claude Code adiciona aqui uma linha por tarefa concluída: data, tarefa, observações.)
@@ -107,3 +115,4 @@ Planejar com o usuário quando a fase 4 estiver concluída (Pratas, Ouros restan
 - 29/11/2026 — Correção de crash (relatado pelo usuário): abrir o inventário do criativo fechava o jogo porque as Poções de Experiência entravam na aba com 64 unidades (o Minecraft só aceita 1). Corrigido e criado o GameTest creativeTab, que monta as abas do criativo e pegaria esse erro (21 testes passando).
 - 29/11/2026 — Balanceamento (usuário no nível 31 sem vencer a Ilha). Análise do save: só a técnica 1 da Fênix desbloqueada (90 pontos foram todos para atributos) e a armadura saía ao morrer, então cada volta na dungeon era sem armadura. Correções: (1) rajadas dos monstros respeitam o tempo de invulnerabilidade do jogador, como flechas (o Meteoro Negro deixa de acertar 15 golpes cheios); (2) quem morre vestido renasce vestido; (3) ao subir de nível, aviso quando há pontos para a próxima técnica ("Nova técnica disponível... K → Técnicas").
 - 29/11/2026 — Técnicas liberadas por nível (pedido do usuário): T1 nv 1, T2 nv 5, T3 nv 10, T4 nv 15, T5 nv 25 (config `unlockLevels`). Menu mostra "Nível X" nas bloqueadas; aviso e som ao liberar; pontos agora só para atributos; quem pagou técnicas com pontos recebe de volta uma vez ao entrar. GameTest unlockByLevel (22 passando) e screenshot do menu conferido.
+- 29/11/2026 — Estrutura do jogo aprovada pelo usuário e registrada no DESIGN ("Estrutura do jogo"): 3 regiões até Hades com gacha próprio e marco visual, 3 dungeons + raide por região, chefes com mecânicas, arte de constelações no lugar dos personagens, monetização sem pay-to-win e regra de ritmo em dente de serra. ROADMAP reorganizado (fases 5, 6 e 7; tarefas 4.7, 4.7b, 4.8 e 4.15 ampliadas).
