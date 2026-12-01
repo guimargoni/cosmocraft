@@ -130,6 +130,32 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("silver".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            for (CosmoArmor a : new CosmoArmor[] {CosmoArmors.LIZARD, CosmoArmors.EAGLE, CosmoArmors.CROW}) {
+                add(5, () -> setupArmor(a));
+                add(10, () -> server(p -> {
+                    com.cosmocraft.armor.ArmorManager.equip(p);
+                    p.setInvulnerable(true);
+                    p.serverLevel().setDayTime(13000);
+                    PlayerProgress.data(p).setCosmo(PlayerProgress.maxCosmo(PlayerProgress.data(p)));
+                    for (int i = 0; i < 3; i++) {
+                        Zombie z = EntityType.ZOMBIE.create(p.serverLevel());
+                        com.cosmocraft.entity.MobLevels.mark(z, 1);
+                        z.moveTo(p.getX() + (i - 1) * 2, p.getY(), p.getZ() + 5, 180, 0);
+                        z.setNoAi(true);
+                        p.serverLevel().addFreshEntity(z);
+                    }
+                }));
+                add(5, () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+                add(40, () -> shot("silver_" + a.id() + "_cloth"));
+                add(5, () -> Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+                add(5, () -> server(p -> com.cosmocraft.technique.TechniqueManager.tryUse(p, 4)));
+                add(28, () -> shot("silver_" + a.id() + "_ultimate"));
+                add(60, () -> server(p -> p.serverLevel().getEntitiesOfClass(Zombie.class, p.getBoundingBox().inflate(20)).forEach(z -> z.discard())));
+            }
+            add(20, () -> Minecraft.getInstance().stop());
+            return;
+        }
         if ("music".equals(System.getProperty("cosmocraft.autotest.only"))) {
             add(5, () -> server(p -> {
                 p.setInvulnerable(true);

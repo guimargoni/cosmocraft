@@ -58,6 +58,39 @@ public final class CosmoArmors {
             List.of("phoenix_phoenix_wing", "phoenix_flaming_rush", "phoenix_phantom_fist", "phoenix_phoenix_flames", "phoenix_rebirth"),
             "ikki"));
 
+    // ---------------- Silver (4.11g) ----------------
+
+    // Lizard (Lacerta): a thin zigzag of stars, like the lizard climbing
+    public static final CosmoArmor LIZARD = register(new CosmoArmor("lizard", ArmorTier.SILVER, 0x6FE0C0, 0xE8F4FF,
+            Constellation.builder()
+                    .star(0.50f, 0.07f).star(0.40f, 0.20f).star(0.56f, 0.33f).star(0.43f, 0.47f)
+                    .star(0.60f, 0.60f).star(0.46f, 0.73f).star(0.62f, 0.85f).star(0.52f, 0.95f)
+                    .path(0, 1, 2, 3, 4, 5, 6, 7)
+                    .build(),
+            List.of("lizard_wind_blade", "lizard_air_barrier", "lizard_agility", "lizard_marble_tripper", "lizard_marble_tornado"),
+            "misty"));
+
+    // Eagle (Aquila): bright Altair between its two neighbours, wide wings and the tail
+    public static final CosmoArmor EAGLE = register(new CosmoArmor("eagle", ArmorTier.SILVER, 0xFF6A4A, 0xFFE0B0,
+            Constellation.builder()
+                    .star(0.50f, 0.45f).star(0.56f, 0.37f).star(0.44f, 0.53f) // Altair, Tarazed, Alshain 0-2
+                    .star(0.30f, 0.30f).star(0.10f, 0.22f) // left wing 3-4
+                    .star(0.70f, 0.62f).star(0.90f, 0.70f) // right wing 5-6
+                    .star(0.52f, 0.74f).star(0.47f, 0.92f) // tail 7-8
+                    .path(1, 0, 2).path(0, 3, 4).path(0, 5, 6).path(0, 7, 8)
+                    .build(),
+            List.of("eagle_claw", "eagle_toe_flash", "eagle_flight", "eagle_dive", "eagle_meteor"),
+            "marin"));
+
+    // Crow (Corvus): the little sail of four stars and the head
+    public static final CosmoArmor CROW = register(new CosmoArmor("crow", ArmorTier.SILVER, 0x9A7AE8, 0x2A2238,
+            Constellation.builder()
+                    .star(0.26f, 0.34f).star(0.72f, 0.28f).star(0.80f, 0.70f).star(0.32f, 0.76f).star(0.12f, 0.18f)
+                    .path(4, 0, 1, 2, 3, 0)
+                    .build(),
+            List.of("crow_black_feathers", "crow_flock", "crow_flight", "crow_black_wing_shaft", "crow_storm"),
+            "jamian"));
+
     public static final CosmoArmor ARIES = register(new CosmoArmor("aries", ArmorTier.GOLD, 0xFFD54A, 0xD9B8FF,
             Constellation.builder()
                     .star(0.12f, 0.58f).star(0.46f, 0.40f).star(0.70f, 0.42f).star(0.88f, 0.56f)

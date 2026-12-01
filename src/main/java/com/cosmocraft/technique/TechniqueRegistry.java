@@ -50,6 +50,24 @@ public final class TechniqueRegistry {
         reg("phoenix_phantom_fist", PhoenixPhantomFist::new);
         reg("phoenix_phoenix_flames", PhoenixPhoenixFlames::new);
         reg("phoenix_rebirth", PhoenixRebirth::new);
+        // Lizard (Silver)
+        reg("lizard_wind_blade", LizardWindBlade::new);
+        reg("lizard_air_barrier", LizardAirBarrier::new);
+        reg("lizard_agility", LizardAgility::new);
+        reg("lizard_marble_tripper", LizardMarbleTripper::new);
+        reg("lizard_marble_tornado", LizardMarbleTornado::new);
+        // Eagle (Silver)
+        reg("eagle_claw", EagleClaw::new);
+        reg("eagle_toe_flash", EagleToeFlash::new);
+        reg("eagle_flight", EagleFlight::new);
+        reg("eagle_dive", EagleDive::new);
+        reg("eagle_meteor", EagleMeteor::new);
+        // Crow (Silver)
+        reg("crow_black_feathers", CrowBlackFeathers::new);
+        reg("crow_flock", CrowFlock::new);
+        reg("crow_flight", CrowFlight::new);
+        reg("crow_black_wing_shaft", CrowBlackWingShaft::new);
+        reg("crow_storm", CrowStorm::new);
         // Aries
         reg("aries_stardust_revolution", AriesStardustRevolution::new);
         reg("aries_crystal_wall", AriesCrystalWall::new);

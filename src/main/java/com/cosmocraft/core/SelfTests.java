@@ -132,6 +132,21 @@ public final class SelfTests {
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void lizard(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.LIZARD);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void eagle(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.EAGLE);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    public static void crow(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.CROW);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 500)
     public static void aries(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.ARIES);
     }

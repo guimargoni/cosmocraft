@@ -44,6 +44,22 @@ public final class TechniqueStats {
         put("phoenix_phantom_fist", 30, 15, 4);
         put("phoenix_phoenix_flames", 35, 20, 2);
         put("phoenix_rebirth", 0, 300, 0);
+        // Silver: between the Bronze and the Gold cloths
+        put("lizard_wind_blade", 16, 3, 5);
+        put("lizard_air_barrier", 25, 13, 0);
+        put("lizard_agility", 18, 5, 7);
+        put("lizard_marble_tripper", 38, 14, 13);
+        put("lizard_marble_tornado", 95, 60, 30);
+        put("eagle_claw", 15, 3, 3.4);
+        put("eagle_toe_flash", 24, 7, 11);
+        put("eagle_flight", 20, 20, 0);
+        put("eagle_dive", 32, 10, 14);
+        put("eagle_meteor", 95, 60, 2.2);
+        put("crow_black_feathers", 16, 3, 3.5);
+        put("crow_flock", 26, 9, 9);
+        put("crow_flight", 18, 5, 7);
+        put("crow_black_wing_shaft", 36, 12, 16);
+        put("crow_storm", 95, 60, 20);
         // Aries
         put("aries_stardust_revolution", 25, 4, 4);
         put("aries_crystal_wall", 30, 14, 0);

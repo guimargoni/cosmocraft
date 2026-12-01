@@ -124,6 +124,7 @@ public final class CosmoConfig {
     public static final ModConfigSpec.IntValue RUINS_LEVEL;
     public static final ModConfigSpec.IntValue[] RUINS_RECOMMENDED_LEVEL = new ModConfigSpec.IntValue[3];
     public static final ModConfigSpec.DoubleValue RUINS_REWARD;
+    public static final ModConfigSpec.DoubleValue RUINS_LIZARD_CHANCE;
     public static final ModConfigSpec.DoubleValue SAFE_FALL_EXTRA;
     public static final ModConfigSpec.IntValue AURA_LEVEL, BURST_LEVEL, BURST_COOLDOWN;
     public static final ModConfigSpec.DoubleValue AURA_DRAIN, AURA_ARMOR, AURA_HEAL, BURST_COST, BURST_RADIUS, BURST_DAMAGE, BURST_ALLY_COSMO;
@@ -314,6 +315,7 @@ public final class CosmoConfig {
             RUINS_RECOMMENDED_LEVEL[i] = B.comment("Recommended level of the Silver Ruins, " + ruinsModes[i]).defineInRange("ruinsRecommended" + ruinsModes[i], ruinsRec[i], 1, 1000);
         }
         RUINS_REWARD = B.comment("Reward multiplier of the Silver Ruins over the Island").defineInRange("ruinsReward", 1.8, 0, 100);
+        RUINS_LIZARD_CHANCE = B.comment("Chance that the Lizard cloth of Misty is offered to each player at the end of the Silver Ruins (times the reward of the mode)").defineInRange("ruinsLizardClothChance", 0.2, 0, 1);
         HOUSES_LEVEL = B.comment("Level of the guards of the first House (Normal); the twelfth is 20 levels higher").defineInRange("housesLevel", 28, 1, 1000);
         HOUSES_FLAME_SECONDS = B.comment("Seconds each flame of the Fire Clock burns").defineInRange("housesFlameSeconds", 300, 10, 100000);
         HOUSES_TWIN_SECONDS = B.comment("Seconds to defeat the second Saga before the first rises again").defineInRange("housesTwinSeconds", 15, 1, 600);

@@ -133,7 +133,7 @@ As armaduras ocupam o lugar dos grimórios: cada uma tem um conjunto próprio de
 **Lançamento 1 (escopo mínimo)**
 
 - Bronze: Pégaso, Dragão, Cisne, Andrômeda, Fênix
-- Prata: 2 ou 3 (por exemplo Lagarto, Águia, Corvo)
+- Prata: 2 ou 3 (por exemplo Lagarto, Águia, Corvo). **Feitas em 01/12/2026:** Lagarto (Misty, Cosmo verde-menta): Lâmina de Vento, Barreira de Ar, Agilidade do Lagarto, Marble Tripper, Tornado de Mármore (suprema). Águia (Marin, Cosmo vermelho): Garras da Águia, Eagle Toe Flash, Voo da Águia, Mergulho da Águia, Meteoro da Águia (suprema). Corvo (Jamian, Cosmo violeta): Penas Negras, Bando de Corvos (cega), Voo do Corvo, Black Wing Shaft, Tempestade de Corvos (suprema). Força entre Bronze e Ouro (medida no teste automático). Ao vencer as Ruínas de Prata, a armadura de Lagarto pode ser oferecida (20% vezes a recompensa do modo, na config), com a escolha de vesti-la ou manter a sua, como no reroll; não é oferecida a quem já tem Ouro
 - Ouro: as das Casas que entrarem como dungeon no lançamento (ver Mundo)
 
 **Expansões depois:** o resto dos Bronze (Unicórnio, Lobo, Urso, Leão Menor, Hidra), mais Pratas e os 12 Ouros completos.

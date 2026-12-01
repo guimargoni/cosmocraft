@@ -570,7 +570,30 @@ public final class RuinsManager {
             p.sendSystemMessage(Component.translatable("message.cosmocraft.dungeon_grade", grade, String.format("%d:%02d", seconds / 60, seconds % 60), run.deaths, dracmas)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(0xFFD54A).duration(80).text("dungeon.cosmocraft.grade." + grade.toLowerCase()).sendTo(p);
+            offerLizardCloth(p, run.difficulty.reward());
         }
+    }
+
+    /**
+     * The Silver cloth of the Lizard, left by Misty, may answer the Cosmo of the winner (DESIGN: a Silver cloth comes
+     * from the roulette or from beating its owner): the player chooses to wear it or to keep his own, like a reroll.
+     */
+    private static void offerLizardCloth(ServerPlayer p, double reward) {
+        var data = PlayerProgress.data(p);
+        var lizard = com.cosmocraft.armor.CosmoArmors.LIZARD;
+        if (data.armor() == null || data.armor() == lizard || data.armor().tier() == com.cosmocraft.armor.ArmorTier.GOLD || !data.pendingReroll().isEmpty()
+                || p.getRandom().nextDouble() >= Math.min(1, CosmoConfig.RUINS_LIZARD_CHANCE.get() * reward)) {
+            return;
+        }
+        data.setPendingReroll(lizard.id());
+        PlayerProgress.sync(p);
+        com.cosmocraft.core.ServerScheduler.later(90, () -> {
+            if (p.isRemoved()) {
+                return;
+            }
+            p.sendSystemMessage(Component.translatable("message.cosmocraft.lizard_cloth_offer").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.cosmocraft.network.Payloads.RouletteResult(lizard.id(), true, data.armorId(), false));
+        });
     }
 
     public static void leave(ServerPlayer player) {

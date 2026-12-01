@@ -563,6 +563,37 @@ public class GenCloths {
     }
 
 
+    static Model eagle() {
+        Model m = new Model("eagle", new Palette(0xE4E8EE, 0x8E98A8, 0xD04A3A, 0xFFFFFF), null);
+        bronzeBase(m);
+        // the Silver cloth of the Eagle: a helmet with the head and beak of the eagle, folded wings on the shoulders
+        m.box(HEAD, -4, 29.5, -4, 8, 2, 8, 0.5, "metal");
+        m.box(HEAD, -1.5, 29, -5.4, 3, 2, 2, 0.05, "trim");
+        m.box(HEAD, -0.5, 28, -6.2, 1, 2, 1, 0.0, "gem");
+        m.chain(HEAD, false, 4.4, 30, -1, 30, new double[][] {{0, 3, 1}, {20, 3, 1}, {20, 2, 1}}, "trim");
+        m.chain(HEAD, false, -4.4, 30, -1, 150, new double[][] {{0, 3, 1}, {-20, 3, 1}, {-20, 2, 1}}, "trim");
+        m.pair(RARM, LARM, -9.4, 21.5, -3.2, 5, 3, 7, 0.35, "metal");
+        m.pairRot(RARM, LARM, -10.6, 22.5, -3, 3, 1, 7, 0.1, "trim", 0, 0, 35);
+        m.box(BODY, -4, 14, -2, 8, 4, 4, 0.45, "metal");
+        m.box(BODY, -1, 18, -3, 2, 2, 1, 0.05, "gem");
+        return m;
+    }
+
+    static Model crow() {
+        Model m = new Model("crow", new Palette(0x4A4E5C, 0x22242E, 0x9A7AE8, 0xC8CCD8), null);
+        bronzeBase(m);
+        // the Silver cloth of the Crow: dark, a beaked helmet and black wings on the back and shoulders
+        m.box(HEAD, -4, 29.5, -4, 8, 2, 8, 0.5, "metal");
+        m.box(HEAD, -1, 28.5, -5.6, 2, 2, 2, 0.05, "metal");
+        m.box(HEAD, -1, 30, -5.2, 2, 1, 1, 0.05, "gem");
+        m.pair(RARM, LARM, -9.4, 21.5, -3.2, 5, 3, 7, 0.35, "metal");
+        m.pairRot(RARM, LARM, -10.8, 23, -2.6, 3, 1, 6, 0.1, "trim", 0, 0, 40);
+        m.chain(BODY, false, 2, 22, 2.6, 30, new double[][] {{0, 4, 1}, {25, 4, 1}, {25, 3, 1}}, "metal");
+        m.chain(BODY, false, -2, 22, 2.6, 150, new double[][] {{0, 4, 1}, {-25, 4, 1}, {-25, 3, 1}}, "metal");
+        m.box(BODY, -4, 14, -2, 8, 4, 4, 0.45, "metal");
+        return m;
+    }
+
     // ------------------------------------------------------------------ the people of the Sanctuary
 
     /** The Grand Master: tall closed golden helmet with the dark mask, navy robe with a golden stole, long cape. */
@@ -844,7 +875,7 @@ public class GenCloths {
             return;
         }
         for (Model m : List.of(aries(), taurus(), gemini(), cancer(), leo(), virgo(), libra(), scorpio(), sagittarius(), capricorn(), aquarius(), pisces(),
-                pegasus(), dragon(), cygnus(), andromeda(), phoenix(), blackKnight(), lizard(), pope(), guard())) {
+                pegasus(), dragon(), cygnus(), andromeda(), phoenix(), blackKnight(), lizard(), eagle(), crow(), pope(), guard())) {
             int[][] uv = pack(m.cubes);
             writeModel(m, uv);
             writeTexture(m, uv);
