@@ -666,6 +666,21 @@ public class GenAssets {
         saintSkin("sagittarius", 0xE6B892, 0x7A4A24, 0x3A8A8A, Hair.SHORT, false, 5, suit);
     }
 
+    /** The five Bronze Saints of the Galactic War (tournament fighters and the travel screen scenes). */
+    static void writeBronzeSkins() throws IOException {
+        int suit = 0x2A2C3E;
+        // Seiya of Pegasus: spiky brown hair, brown eyes
+        saintSkin("pegasus", 0xEEC29E, 0x5A3418, 0x5A3A22, Hair.SPIKY, false, 0, suit);
+        // Shiryu of the Dragon: very long straight black hair, dark green eyes
+        saintSkin("dragon", 0xEEC6A4, 0x15151C, 0x2E5A3E, Hair.VERY_LONG, false, 4, 0x1E2A22);
+        // Hyoga of the Swan: blond hair, blue eyes
+        saintSkin("cygnus", 0xF6DCC6, 0xF0D27A, 0x3A78C8, Hair.SHORT, false, 0, 0x2A3040);
+        // Shun of Andromeda: soft green hair down to the neck, green eyes
+        saintSkin("andromeda", 0xF8DCC8, 0x3E8A4A, 0x3A8A52, Hair.LONG, false, 0, 0x3A2A36);
+        // Ikki of the Phoenix: wild spiky dark blue hair, stern blue eyes
+        saintSkin("phoenix", 0xDDAE88, 0x1E2440, 0x2A4A8A, Hair.SPIKY, false, 4, 0x2A1E1E);
+    }
+
     static void writeEnemies() throws IOException {
         // renegade soldier: worn Sanctuary armor, torn dark red cape colors
         humanoid("renegade_soldier", 0xC9946A, 0x4A3020, 0x6B4A2B, 0x5A3E22, 0x4A3A2A, 0x2A1E14, 0x9E1F1F, false);
@@ -1238,6 +1253,10 @@ public class GenAssets {
     }
 
     public static void main(String[] args) throws IOException {
+        if (args.length > 0 && args[0].equals("bronze")) {
+            writeBronzeSkins(); // only the Bronze Saint skins
+            return;
+        }
         writeEmptyStructure();
         writeParticles();
         writeEffects();
@@ -1250,6 +1269,7 @@ public class GenAssets {
         writeStatueSkin();
         writeEnemies();
         writeSaintSkins();
+        writeBronzeSkins();
         List<String> done = new ArrayList<>();
         done.add("model + " + PALETTES.size() + " armor textures + items + master skin");
         System.out.println("Generated: " + done);

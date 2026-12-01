@@ -50,7 +50,7 @@ public class CosmocraftClient {
         event.registerEntityRenderer(ModRegistries.BLACK_KNIGHT.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "black_knight", 1.0f, true));
         event.registerEntityRenderer(ModRegistries.BLACK_LEADER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "black_knight", 1.25f, true));
         event.registerEntityRenderer(ModRegistries.HOST.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "tournament_host", 1.0f));
-        event.registerEntityRenderer(ModRegistries.ARENA_FIGHTER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "apprentice_hunter", 1.0f, true));
+        event.registerEntityRenderer(ModRegistries.ARENA_FIGHTER.get(), com.cosmocraft.client.render.GoldSaintRenderer::bronze);
         event.registerEntityRenderer(ModRegistries.RUINS_PIECE.get(), com.cosmocraft.client.render.RuinsPieceRenderer::new);
         event.registerEntityRenderer(ModRegistries.SILVER_SAINT_LIZARD.get(), c -> com.cosmocraft.client.render.GoldSaintRenderer.fixed(c, "misty", 1.1f));
         event.registerEntityRenderer(ModRegistries.SILVER_SOLDIER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.0f, true));

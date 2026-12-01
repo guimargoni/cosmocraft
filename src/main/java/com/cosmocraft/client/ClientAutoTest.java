@@ -652,17 +652,27 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             com.cosmocraft.world.FastTravel.travel(p, com.cosmocraft.world.PrologueSetup.SANCTUARY);
             Cosmocraft.LOGGER.info("[AutoTest] travel to the Sanctuary: arrived at {}", p.blockPosition());
         }));
-        add(12, () -> shot("travel_loading_1"));
-        add(14, () -> shot("travel_loading_2"));
-        add(14, () -> shot("travel_loading_3"));
-        add(8, () -> shot("travel_loading_5"));
-        add(10, () -> {
-            Cosmocraft.LOGGER.info("[AutoTest] screen 3 s into the trip: {}", mc.screen == null ? "none" : mc.screen.getClass().getSimpleName());
-            shot("travel_loading_4");
-        });
+        add(20, () -> shot("travel_loading"));
+        add(38, () -> Cosmocraft.LOGGER.info("[AutoTest] screen 3 s into the trip: {}", mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()));
         add(40, () -> Cosmocraft.LOGGER.info("[AutoTest] screen 5 s into the trip: {}", mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()));
         add(1, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] 5 s after the trip: {} alive {} onGround {}", p.blockPosition(), p.isAlive(), p.onGround())));
         add(1, () -> shot("newworld_travel"));
+        // every still scene of the travel screen (a far destination keeps it open)
+        for (int k = 0; k < com.cosmocraft.client.screen.TravelLoadingScreen.SCENE_COUNT; k++) {
+            final int scene = k;
+            add(5, () -> {
+                com.cosmocraft.client.screen.TravelLoadingScreen.forceScene = scene;
+                com.cosmocraft.client.screen.TravelLoadingScreen.open(new com.cosmocraft.network.Payloads.TravelLoading(
+                        "statue.cosmocraft.sanctuary", "minecraft:overworld", 900000, 900000));
+            });
+            add(12, () -> shot("travel_scene_" + scene));
+        }
+        add(5, () -> {
+            com.cosmocraft.client.screen.TravelLoadingScreen.forceScene = -1;
+            com.cosmocraft.client.screen.TravelLoadingScreen.open(new com.cosmocraft.network.Payloads.TravelLoading(
+                    "statue.cosmocraft.sanctuary", "minecraft:overworld", mc.player.getBlockX(), mc.player.getBlockZ()));
+        });
+        add(80, () -> Cosmocraft.LOGGER.info("[AutoTest] scene screen closed by itself: {}", mc.screen == null));
         // dying there brings the player back to the statue, on the ground
         add(5, () -> server(p -> p.kill()));
         add(20, () -> { if (mc.player.isDeadOrDying()) mc.player.respawn(); });

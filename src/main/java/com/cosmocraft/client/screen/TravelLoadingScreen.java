@@ -1,16 +1,20 @@
 package com.cosmocraft.client.screen;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import com.cosmocraft.armor.CosmoArmor;
+import com.cosmocraft.armor.CosmoArmors;
 import com.cosmocraft.client.KeyBindings;
+import com.cosmocraft.client.anim.TechniquePoses;
+import com.cosmocraft.client.anim.TechniquePoses.Pose;
 import com.cosmocraft.core.ClientConfig;
 import com.cosmocraft.core.ModRegistries;
 import com.cosmocraft.entity.ArenaFighter;
 import com.cosmocraft.network.Payloads;
+import com.mojang.math.Axis;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -21,18 +25,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 /**
- * Shown during long trips (Athena statues, dungeons): a starry night, the destination, a tip of the game and two
- * characters of the mod fighting in Minecraft style, until the destination is loaded and drawn (never less than a
- * couple of seconds, so the tip can be read). It also hides the moment the world around the player is still empty.
+ * Shown during long trips (Athena statues, dungeons): the destination, a still "splash art" scene made with the
+ * models of the mod (a Bronze Saint hitting an enemy with a technique, frozen at the impact) and a tip of the game,
+ * until the destination is loaded and drawn (never less than a couple of seconds, so the tip can be read).
  */
 public class TravelLoadingScreen extends Screen {
-    /** Tips: translation key suffix and the keys shown in it. */
+    /** Tips: translation key suffix and the key shown in it. */
     private static final Object[][] TIPS = {
             {"techniques", null}, {"technique_levels", null}, {"status", "status"}, {"aura", "cosmo_mode"},
             {"burst", "cosmo_mode"}, {"regen", null}, {"dash", "dash"}, {"potions", null}, {"shop", "shop"},
@@ -40,42 +43,50 @@ public class TravelLoadingScreen extends Screen {
             {"pity", null}, {"dungeons", null}, {"seventh_sense", "seventh_sense"}, {"crafting", "crafting"},
             {"armor", "toggle_armor"}, {"colors", null}, {"technique_menu", "techniques"}, {"regions", null},
     };
-    /** Heroes: cloth style of the arena fighter and its Cosmo color. */
-    private static final int[] HERO_COLORS = {0x7FD8FF, 0x3DDC84, 0xCFF4FF, 0xFF7FC8, 0xFF8A2A};
-    private static final int CYCLE = 64;
+
+    private enum Effect { METEOR, DRAGON, DIAMOND, CHAIN, PHOENIX }
+
+    /** A scene: the Bronze Saint (arena fighter style + cloth), its technique and pose, the enemy, how it flies. */
+    private record Scene(int style, String cloth, String technique, Pose pose, float progress, int foe, Effect effect,
+            float foeLift, float foeTilt) {}
+
+    public static final int SCENE_COUNT = 5;
+    private static final Scene[] SCENES = {
+            new Scene(0, "pegasus", "pegasus_meteor", Pose.PUNCH, 1f, 1, Effect.METEOR, 0f, 14f),
+            new Scene(1, "dragon", "dragon_rising_dragon", Pose.UPPERCUT, 1f, 3, Effect.DRAGON, 0.13f, 30f),
+            new Scene(2, "cygnus", "cygnus_diamond_dust", Pose.OVERHEAD, 1f, 4, Effect.DIAMOND, 0f, 10f),
+            new Scene(3, "andromeda", "andromeda_nebula_chain", Pose.WHIP, 0.85f, 0, Effect.CHAIN, 0.05f, 12f),
+            new Scene(4, "phoenix", "phoenix_phoenix_wing", Pose.OPEN_ARMS, 1f, 2, Effect.PHOENIX, 0.12f, 22f),
+    };
+    /** Development only: the autotest picks the scene (-1 = random). */
+    public static int forceScene = -1;
 
     private static TravelLoadingScreen current;
 
     private final Payloads.TravelLoading trip;
-    private final RandomSource random = RandomSource.create();
     private final int tip;
-    private final int heroStyle;
-    private final int foeIndex;
-    private final float[][] stars = new float[90][3];
-    private final List<Spark> sparks = new ArrayList<>();
+    private final Scene scene;
+    private final long seed;
     private int ticks;
     private int readyAt = -1;
-    private float shake;
     private LivingEntity hero, foe;
-    private Level fightLevel;
-    private float heroX, foeX, heroHit, foeHit;
+    private Level sceneLevel;
 
     private TravelLoadingScreen(Payloads.TravelLoading trip) {
         super(Component.translatable("travel.cosmocraft.title"));
+        RandomSource random = RandomSource.create();
         this.trip = trip;
         this.tip = random.nextInt(TIPS.length);
-        this.heroStyle = random.nextInt(HERO_COLORS.length);
-        this.foeIndex = random.nextInt(foes().length);
-        for (float[] s : stars) {
-            s[0] = random.nextFloat();
-            s[1] = random.nextFloat();
-            s[2] = random.nextFloat() * Mth.TWO_PI;
-        }
+        this.scene = SCENES[forceScene >= 0 ? forceScene % SCENES.length : random.nextInt(SCENES.length)];
+        this.seed = random.nextLong();
     }
 
     public static void open(Payloads.TravelLoading trip) {
         if (!ClientConfig.TRAVEL_SCREEN.get()) {
             return;
+        }
+        if (current != null) {
+            current.releasePoses();
         }
         current = new TravelLoadingScreen(trip);
         Minecraft.getInstance().setScreen(current);
@@ -86,21 +97,19 @@ public class TravelLoadingScreen extends Screen {
         return current != null && current.ticks < 20 * 25 ? current : null;
     }
 
-    /** Opponents: entity type and Cosmo color. */
-    private static Object[][] foes() {
-        return new Object[][] {
-                {ModRegistries.RENEGADE_SOLDIER.get(), 0xC9B48A}, {ModRegistries.BLACK_KNIGHT.get(), 0x8A3CFF},
-                {ModRegistries.BLACK_LEADER.get(), 0xB04CFF}, {ModRegistries.SILVER_SOLDIER.get(), 0xC8D2E6},
-                {ModRegistries.SILVER_SAINT_LIZARD.get(), 0xE6E6FF}, {ModRegistries.APPRENTICE_HUNTER.get(), 0xFFB060},
+    private static EntityType<?> foeType(int index) {
+        return switch (index) {
+            case 1 -> ModRegistries.BLACK_KNIGHT.get();
+            case 2 -> ModRegistries.BLACK_LEADER.get();
+            case 3 -> ModRegistries.SILVER_SOLDIER.get();
+            case 4 -> ModRegistries.SILVER_SAINT_LIZARD.get();
+            default -> ModRegistries.RENEGADE_SOLDIER.get();
         };
     }
 
-    private int heroColor() {
-        return HERO_COLORS[heroStyle];
-    }
-
-    private int foeColor() {
-        return (int) foes()[foeIndex][1];
+    private int color() {
+        CosmoArmor armor = CosmoArmors.get(scene.cloth());
+        return armor == null ? 0xE8C766 : armor.color() & 0xFFFFFF;
     }
 
     @Override
@@ -113,10 +122,19 @@ public class TravelLoadingScreen extends Screen {
         return false;
     }
 
-    /** Closes the screen for good. */
     private void finish() {
         current = null;
+        releasePoses();
         minecraft.setScreen(null);
+    }
+
+    private void releasePoses() {
+        if (hero != null) {
+            TechniquePoses.release(hero.getId());
+        }
+        if (foe != null) {
+            TechniquePoses.release(foe.getId());
+        }
     }
 
     @Override
@@ -136,164 +154,49 @@ public class TravelLoadingScreen extends Screen {
         int min = (int) Math.round(ClientConfig.TRAVEL_SCREEN_SECONDS.get() * 20);
         if (arrived && ticks >= min && ticks - readyAt >= 6 || ticks > 20 * 20) {
             finish();
-            return;
         }
-        tickFight();
     }
 
-    // ---------------- the fight ----------------
+    // ---------------- the models of the scene ----------------
 
-    private void ensureFighters() {
+    private void ensureModels() {
         Level level = minecraft.level;
-        if (level == null || level == fightLevel && hero != null) {
+        if (level == null || level == sceneLevel && hero != null) {
             return;
         }
-        fightLevel = level;
+        releasePoses();
+        sceneLevel = level;
         hero = null;
         foe = null;
         try {
             ArenaFighter h = ModRegistries.ARENA_FIGHTER.get().create(level);
             if (h != null) {
-                h.setStyle(heroStyle);
+                h.setStyle(scene.style());
                 hero = h;
+                stance(hero, 130, 0.5f);
+                TechniquePoses.hold(hero.getId(), scene.pose(), scene.progress());
             }
-            foe = (LivingEntity) ((EntityType<?>) foes()[foeIndex][0]).create(level);
+            foe = (LivingEntity) foeType(scene.foe()).create(level);
+            if (foe != null) {
+                stance(foe, 230, 0.35f);
+                // thrown back by the blow: the arms fly behind
+                TechniquePoses.hold(foe.getId(), Pose.DASH, 1f);
+            }
         } catch (RuntimeException e) {
             hero = null;
             foe = null;
         }
     }
 
-    /** Timeline of one round (ticks): run in, three blows, charge, blast flies, impact, back to the start. */
-    private static final int RUN = 10, BLOWS = 34, CHARGE = 44, BLAST = 50, IMPACT = 50, BLOW = 8;
-
-    private void tickFight() {
-        ensureFighters();
-        int t = ticks % CYCLE;
-        boolean heroBlast = (ticks / CYCLE) % 2 == 0;
-        heroHit = Math.max(0, heroHit - 1);
-        foeHit = Math.max(0, foeHit - 1);
-        shake = Math.max(0, shake - 1);
-        // impacts of the blows (the two take turns)
-        if (t >= RUN && t < BLOWS && (t - RUN) % BLOW == 3) {
-            boolean heroStrikes = ((t - RUN) / BLOW) % 2 == 0;
-            impact(heroStrikes ? foeHit() : heroHitSide(), heroStrikes ? heroColor() : foeColor(), 12, 2.4f);
-            if (heroStrikes) {
-                foeHit = 8;
-            } else {
-                heroHit = 8;
-            }
-            shake = 3;
-        }
-        // charge: Cosmo gathers around the one who will blast
-        if (t >= BLOWS && t < CHARGE) {
-            float cx = heroBlast ? heroX : foeX;
-            int color = heroBlast ? heroColor() : foeColor();
-            for (int i = 0; i < count(4); i++) {
-                float a = random.nextFloat() * Mth.TWO_PI;
-                float r = 30 + random.nextFloat() * 12;
-                sparks.add(new Spark(cx + Mth.cos(a) * r, -32 + Mth.sin(a) * r * 1.2f, -Mth.cos(a) * 2.6f, -Mth.sin(a) * 3.0f, 10, color, 2));
-            }
-        }
-        // the blast flies and explodes
-        if (t >= CHARGE && t < BLAST) {
-            float from = heroBlast ? heroX + 16 : foeX - 16, to = heroBlast ? foeX : heroX;
-            float x = Mth.lerp((t - CHARGE) / (float) (BLAST - CHARGE), from, to);
-            int color = heroBlast ? heroColor() : foeColor();
-            for (int i = 0; i < count(6); i++) {
-                sparks.add(new Spark(x + random.nextFloat() * 6 - 3, -36 + random.nextFloat() * 8 - 4,
-                        (heroBlast ? -1 : 1) * random.nextFloat() * 1.8f, random.nextFloat() - 0.5f, 9, i % 4 == 0 ? 0xFFFFFF : color, 3));
-            }
-        }
-        if (t == IMPACT) {
-            impact(heroBlast ? foeX : heroX, heroBlast ? heroColor() : foeColor(), 36, 5f);
-            if (heroBlast) {
-                foeHit = 10;
-            } else {
-                heroHit = 10;
-            }
-            shake = 7;
-        }
-        sparks.removeIf(Spark::tick);
-        animate(hero, t, true, heroBlast);
-        animate(foe, t, false, heroBlast);
-    }
-
-    private float foeHit() {
-        return (heroX + foeX) / 2 + 8;
-    }
-
-    private float heroHitSide() {
-        return (heroX + foeX) / 2 - 8;
-    }
-
-    private int count(int n) {
-        return Math.max(1, Math.round(n * ClientConfig.particles(true)));
-    }
-
-    private void impact(float x, int color, int n, float speed) {
-        for (int i = 0; i < count(n); i++) {
-            float a = random.nextFloat() * Mth.TWO_PI;
-            float s = speed * (0.4f + random.nextFloat());
-            sparks.add(new Spark(x, -36, Mth.cos(a) * s, Mth.sin(a) * s, 10 + random.nextInt(8), i % 3 == 0 ? 0xFFFFFF : color, 2 + random.nextInt(2)));
-        }
-    }
-
-    /** Position (px from the center of the stage) and body animation of one fighter at this tick of the round. */
-    private void animate(LivingEntity e, int t, boolean isHero, boolean heroBlast) {
-        float start = isHero ? -110 : 110, close = isHero ? -24 : 24;
-        boolean blaster = isHero == heroBlast;
-        float x;
-        boolean running = false;
-        if (t < RUN) {
-            x = Mth.lerp(t / (float) RUN, start, close);
-            running = true;
-        } else if (t < BLOWS) {
-            x = close;
-        } else if (t < IMPACT) {
-            // the one who blasts jumps back a bit before throwing
-            x = blaster ? Mth.lerp(Math.min(1, (t - BLOWS) / 4f), close, close * 2.4f) : close;
-        } else {
-            float knocked = blaster ? close * 2.4f : start * 0.85f;
-            float hold = IMPACT + 5;
-            x = t < hold ? Mth.lerp((t - IMPACT) / 5f, blaster ? close * 2.4f : close, knocked)
-                    : Mth.lerp((t - hold) / (float) (CYCLE - hold), knocked, start);
-            running = t >= hold;
-        }
-        if (isHero) {
-            heroX = x;
-        } else {
-            foeX = x;
-        }
-        if (e == null) {
-            return;
-        }
-        e.tickCount++;
-        e.walkAnimation.update(running ? 1.0f : 0.0f, 0.4f);
-        // swing: the blows, and the throw of the blast
-        float swing = 0;
-        if (t >= RUN && t < BLOWS) {
-            int phase = (t - RUN) % BLOW;
-            boolean mine = (((t - RUN) / BLOW) % 2 == 0) == isHero;
-            swing = mine && phase < 6 ? phase / 6f : 0;
-        } else if (t >= CHARGE - 2 && t < CHARGE + 4 && blaster) {
-            swing = (t - CHARGE + 2) / 6f;
-        }
-        e.oAttackAnim = e.attackAnim;
-        e.attackAnim = swing;
-        e.swinging = swing > 0;
-        e.swingingArm = InteractionHand.MAIN_HAND;
-        e.hurtTime = (int) (isHero ? heroHit : foeHit);
-        // three-quarter view: facing the other one, turned a little toward the camera
-        float yaw = isHero ? 130 : 230;
+    /** Turns the model (three-quarter view) and opens its legs in a fighting stance. */
+    private static void stance(LivingEntity e, float yaw, float stride) {
         e.setYRot(yaw);
         e.yRotO = yaw;
         e.yBodyRot = yaw;
         e.yBodyRotO = yaw;
         e.yHeadRot = yaw;
         e.yHeadRotO = yaw;
-        e.setXRot(0);
-        e.xRotO = 0;
+        e.walkAnimation.update(stride, 1f);
     }
 
     // ---------------- drawing ----------------
@@ -306,100 +209,278 @@ public class TravelLoadingScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         float time = ticks + partialTick;
-        // night sky with twinkling stars
-        g.fillGradient(0, 0, width, height, 0xFF03050F, 0xFF101A3A);
-        for (float[] s : stars) {
-            float tw = 0.5f + 0.5f * Mth.sin(time * 0.12f + s[2]);
-            int a = (int) (60 + 170 * tw);
-            int x = (int) (s[0] * width), y = (int) (s[1] * height * 0.8f);
-            g.fill(x, y, x + 1, y + 1, a << 24 | 0xFFF4D8);
-            if (tw > 0.92f) {
-                g.fill(x - 1, y, x + 2, y + 1, (a / 3) << 24 | 0xFFF4D8);
-                g.fill(x, y - 1, x + 1, y + 2, (a / 3) << 24 | 0xFFF4D8);
-            }
+        g.fillGradient(0, 0, width, height, 0xFF03050F, 0xFF0C1430);
+        RandomSource r = RandomSource.create(seed);
+        for (int i = 0; i < 70; i++) {
+            int x = r.nextInt(Math.max(1, width)), y = r.nextInt(Math.max(1, height));
+            g.fill(x, y, x + 1, y + 1, (60 + r.nextInt(150)) << 24 | 0xFFF4D8);
         }
 
         // title: where the trip goes
-        Component dest = Component.translatable(trip.destination());
-        Component title = Component.translatable("travel.cosmocraft.going_to", dest);
+        Component title = Component.translatable("travel.cosmocraft.going_to", Component.translatable(trip.destination()));
         g.pose().pushPose();
-        g.pose().translate(width / 2f, height * 0.09f, 0);
-        g.pose().scale(1.6f, 1.6f, 1);
+        g.pose().translate(width / 2f, height * 0.04f, 0);
+        g.pose().scale(1.5f, 1.5f, 1);
         g.drawCenteredString(font, title, 0, 0, GuiDraw.GOLD);
         g.pose().popPose();
 
-        renderFight(g, time, partialTick);
-        renderTip(g, time);
+        int fw = Math.min(460, width - 24);
+        int fh = Math.min(200, (int) (height * 0.56f));
+        int fx = (width - fw) / 2, fy = (int) (height * 0.04f) + 17;
+        renderScene(g, fx, fy, fw, fh);
+        renderTip(g, fy + fh + 5, time);
 
         // slow fade in
         if (time < 8) {
-            int a = (int) (255 * (1 - time / 8f));
-            g.fill(0, 0, width, height, a << 24);
+            g.fill(0, 0, width, height, (int) (255 * (1 - time / 8f)) << 24);
         }
     }
 
-    private void renderFight(GuiGraphics g, float time, float partialTick) {
-        int cx = width / 2;
-        int ground = (int) (height * 0.56f);
-        int ox = 0, oy = 0;
-        if (shake > 0 && ClientConfig.SCREEN_SHAKE.get()) {
-            float s = (float) (shake * 0.6f * ClientConfig.SHAKE_STRENGTH.get());
-            ox = Math.round((random.nextFloat() - 0.5f) * 2 * s);
-            oy = Math.round((random.nextFloat() - 0.5f) * 2 * s);
-        }
-        // the stage: a marble floor fading into the dark
-        int half = Math.min(170, width / 2 - 10);
-        for (int i = 0; i < 10; i++) {
-            int a = 150 - i * 14;
-            g.fill(cx - half + ox, ground + i + oy, cx + half + ox, ground + i + 1 + oy, a << 24 | 0xBFB6A6);
-        }
-        g.fill(cx - half + ox, ground + oy, cx + half + ox, ground + 1 + oy, 0xFFE8C766);
-        // soft Cosmo glow behind each fighter
-        glow(g, cx + (int) heroX + ox, ground - 36 + oy, heroColor(), 44);
-        glow(g, cx + (int) foeX + ox, ground - 36 + oy, foeColor(), 44);
+    /** The still scene, inside a golden frame. */
+    private void renderScene(GuiGraphics g, int fx, int fy, int fw, int fh) {
+        ensureModels();
+        int color = color();
+        RandomSource r = RandomSource.create(seed ^ 0x5EEDL);
+        float scale = fh * 0.34f;
+        float heroX = fx + fw * 0.27f, heroFeet = fy + fh * 0.93f;
+        float foeX = fx + fw * 0.75f, foeFeet = fy + fh * (0.9f - scene.foeLift());
+        float handX = heroX + scale * 0.55f, handY = heroFeet - scale * 1.35f;
+        float hitX = foeX - scale * 0.25f, hitY = foeFeet - scale * 1.15f;
 
-        float scale = 38;
-        drawFighter(g, hero, cx + heroX + ox, ground + oy, scale);
-        drawFighter(g, foe, cx + foeX + ox, ground + oy, scale);
+        g.enableScissor(fx + 1, fy + 1, fx + fw - 1, fy + fh - 1);
+        // sky: the color of the Cosmo on the side of the Saint, darkness on the side of the enemy
+        g.fillGradient(fx, fy, fx + fw, fy + fh, 0xFF070A18, 0xFF121A36);
+        for (int i = 0; i < fw; i += 3) {
+            int a = (int) (70 * Math.pow(1 - i / (float) fw, 1.6));
+            g.fill(fx + i, fy, fx + i + 3, fy + fh, a << 24 | color);
+        }
+        for (int i = 0; i < 60; i++) {
+            int x = fx + r.nextInt(fw), y = fy + r.nextInt(fh);
+            g.fill(x, y, x + 1, y + 1, (80 + r.nextInt(170)) << 24 | 0xFFFFFF);
+        }
+        CosmoArmor armor = CosmoArmors.get(scene.cloth());
+        if (armor != null) {
+            GuiDraw.constellation(g, armor.constellation(), fx + 14, fy + 10, (int) (fw * 0.36f), (int) (fh * 0.5f), color, 1f, 0);
+        }
+        // speed lines out of the impact
+        for (int i = 0; i < 46; i++) {
+            float a = r.nextFloat() * Mth.TWO_PI;
+            ray(g, hitX, hitY, a, fw, 1, (18 + r.nextInt(26)) << 24 | color, scale * 0.6f);
+        }
+        // the Sanctuary far away: broken columns and the ground
+        int ground = (int) (fy + fh * 0.93f);
+        for (int i = 0; i < 9; i++) {
+            int cx = fx + 10 + i * fw / 9 + r.nextInt(14);
+            int ch = (int) (fh * (0.18f + r.nextFloat() * 0.28f));
+            g.fill(cx, ground - ch, cx + 7, ground, 0xFF0A0E1E);
+            g.fill(cx - 2, ground - ch, cx + 9, ground - ch + 3, 0xFF0A0E1E);
+        }
+        g.fill(fx, ground, fx + fw, fy + fh, 0xFF05070F);
+        g.fill(fx, ground, fx + fw, ground + 1, 0x60E8C766);
 
-        // sparks over the fighters
+        // aura behind the Saint
+        glow(g, heroX, heroFeet - scale * 0.95f, color, (int) (scale * 1.25f));
+        if (scene.effect() == Effect.PHOENIX) {
+            phoenixWings(g, heroX, heroFeet - scale * 1.45f, scale, r);
+        }
+
+        // the two fighters
+        drawModel(g, hero, heroX, heroFeet, scale, 0);
+        drawModel(g, foe, foeX, foeFeet, scale * 0.92f, scene.foeTilt());
+
+        // the technique, in front of the models
         g.pose().pushPose();
-        g.pose().translate(0, 0, 200);
-        for (Spark s : sparks) {
-            float life = s.life / (float) s.max;
-            int a = (int) (255 * Mth.clamp(life * 1.4f, 0, 1));
-            int x = Math.round(cx + s.x + s.vx * partialTick) + ox, y = Math.round(ground + s.y + s.vy * partialTick) + oy;
-            g.fill(x, y, x + s.size, y + s.size, a << 24 | (s.color & 0xFFFFFF));
+        g.pose().translate(0, 0, 300);
+        switch (scene.effect()) {
+            case METEOR -> meteors(g, handX, handY, hitX, hitY, scale, color, r);
+            case DRAGON -> dragon(g, handX, handY - scale * 0.5f, hitX, hitY, scale, color);
+            case DIAMOND -> diamondDust(g, handX, handY, hitX, hitY, scale, r);
+            case CHAIN -> chain(g, handX, handY - scale * 0.2f, hitX, hitY, scale, color);
+            case PHOENIX -> fireWave(g, handX, handY, hitX, hitY, scale, r);
         }
+        impact(g, hitX, hitY, scale, color, r);
+        // name of the technique, like the title card of the anime
+        Component name = Component.translatable("technique.cosmocraft." + scene.technique());
+        g.pose().pushPose();
+        g.pose().translate(fx + fw - 12, fy + 10, 0);
+        g.pose().scale(1.7f, 1.7f, 1);
+        int w = font.width(name);
+        g.drawString(font, name, -w, 0, 0xFF000000 | mix(color, 0xFFFFFF, 0.35f), true);
         g.pose().popPose();
+        g.pose().popPose();
+        g.disableScissor();
+
+        // golden frame
+        GuiDraw.outline(g, fx, fy, fw, fh, GuiDraw.GOLD);
+        GuiDraw.outline(g, fx + 2, fy + 2, fw - 4, fh - 4, GuiDraw.GOLD_DARK);
     }
 
-    /** A soft oval of light: rows whose width follows an ellipse, several layers from wide and faint to small. */
-    private static void glow(GuiGraphics g, int x, int y, int color, int r) {
-        for (int layer = 0; layer < 4; layer++) {
-            int ry = r - layer * r / 5, rx = ry * 3 / 5;
-            for (int dy = -ry; dy <= ry; dy++) {
-                int w = (int) (rx * Math.sqrt(1 - (dy / (double) ry) * (dy / (double) ry)));
-                g.fill(x - w, y + dy, x + w, y + dy + 1, 9 << 24 | (color & 0xFFFFFF));
-            }
-        }
-    }
-
-    private void drawFighter(GuiGraphics g, LivingEntity e, float x, float feetY, float scale) {
+    private void drawModel(GuiGraphics g, LivingEntity e, float x, float feetY, float scale, float tilt) {
         if (e == null) {
             return;
         }
         float half = e.getBbHeight() / 2f;
-        Quaternionf pose = new Quaternionf().rotateZ(Mth.PI);
+        Quaternionf pose = new Quaternionf().rotateZ(Mth.PI + tilt * Mth.DEG_TO_RAD);
         try {
             InventoryScreen.renderEntityInInventory(g, x, feetY - half * scale, scale, new Vector3f(0, half, 0), pose, null, e);
         } catch (RuntimeException ignored) {
-            // a model that cannot be drawn in a screen: the fight goes on with the other one
+            // a model that cannot be drawn in a screen: the scene goes on without it
         }
     }
 
-    private void renderTip(GuiGraphics g, float time) {
-        int w = Math.min(340, width - 30);
+    // ---------------- pieces of light ----------------
+
+    /** A straight beam from (x, y) at an angle, starting {@code skip} px away. */
+    private static void ray(GuiGraphics g, float x, float y, float angle, float length, int thickness, int argb, float skip) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().mulPose(Axis.ZP.rotation(angle));
+        g.fill((int) skip, -thickness / 2, (int) (skip + length), thickness - thickness / 2, argb);
+        g.pose().popPose();
+    }
+
+    private static void square(GuiGraphics g, float x, float y, float size, float angle, int argb) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().mulPose(Axis.ZP.rotation(angle));
+        int s = Math.max(1, Math.round(size));
+        g.fill(-s, -s, s, s, argb);
+        g.pose().popPose();
+    }
+
+    /** A soft oval of light: rows whose width follows an ellipse, several layers from wide and faint to small. */
+    private static void glow(GuiGraphics g, float x, float y, int color, int radius) {
+        for (int layer = 0; layer < 5; layer++) {
+            int ry = radius - layer * radius / 6, rx = ry * 3 / 5;
+            for (int dy = -ry; dy <= ry; dy++) {
+                int w = (int) (rx * Math.sqrt(1 - (dy / (double) ry) * (dy / (double) ry)));
+                g.fill((int) x - w, (int) y + dy, (int) x + w, (int) y + dy + 1, 12 << 24 | color);
+            }
+        }
+    }
+
+    private static void disc(GuiGraphics g, float x, float y, float radius, int argb) {
+        int rad = Math.max(1, Math.round(radius));
+        for (int dy = -rad; dy <= rad; dy++) {
+            int w = (int) Math.sqrt(rad * rad - dy * dy);
+            g.fill((int) x - w, (int) y + dy, (int) x + w + 1, (int) y + dy + 1, argb);
+        }
+    }
+
+    private static int mix(int a, int b, float t) {
+        int r = (int) Mth.lerp(t, a >> 16 & 255, b >> 16 & 255), gr = (int) Mth.lerp(t, a >> 8 & 255, b >> 8 & 255), bl = (int) Mth.lerp(t, a & 255, b & 255);
+        return r << 16 | gr << 8 | bl;
+    }
+
+    /** Pegasus Meteor: a rain of light streaks from the fist to the enemy. */
+    private static void meteors(GuiGraphics g, float x1, float y1, float x2, float y2, float scale, int color, RandomSource r) {
+        float angle = (float) Math.atan2(y2 - y1, x2 - x1);
+        float nx = -Mth.sin(angle), ny = Mth.cos(angle);
+        for (int i = 0; i < 60; i++) {
+            float t = r.nextFloat();
+            float spread = (r.nextFloat() - 0.5f) * scale * (0.3f + t * 1.3f);
+            float x = Mth.lerp(t, x1, x2) + nx * spread, y = Mth.lerp(t, y1, y2) + ny * spread;
+            float len = 8 + r.nextFloat() * 22;
+            ray(g, x, y, angle + Mth.PI, len, 2, 0x90000000 | mix(color, 0xFFFFFF, r.nextFloat() * 0.6f), 0);
+            square(g, x, y, 1.5f, Mth.PI / 4, 0xFFFFFFFF);
+        }
+    }
+
+    /** Rising Dragon: a green dragon of light climbing from the fist to the enemy. */
+    private static void dragon(GuiGraphics g, float x1, float y1, float x2, float y2, float scale, int color) {
+        int n = 34;
+        for (int i = 0; i <= n; i++) {
+            float s = i / (float) n;
+            float x = Mth.lerp(s, x1, x2) + Mth.sin(s * Mth.PI * 3) * scale * 0.18f;
+            float y = Mth.lerp(s, y1 + scale * 0.4f, y2) - Mth.sin(s * Mth.PI) * scale * 0.7f;
+            float rad = Mth.lerp(s, scale * 0.12f, scale * 0.24f);
+            disc(g, x, y, rad * 1.6f, 0x30000000 | color);
+            disc(g, x, y, rad, 0xA0000000 | color);
+            disc(g, x, y, rad * 0.45f, 0xC0FFFFFF);
+            if (i == n) {
+                // the head: two horns and the eye
+                ray(g, x, y, -2.4f, scale * 0.5f, 3, 0xE0000000 | color, rad * 0.6f);
+                ray(g, x, y, -1.9f, scale * 0.42f, 3, 0xE0000000 | color, rad * 0.6f);
+                disc(g, x - rad * 0.3f, y - rad * 0.3f, 2, 0xFFFFF27A);
+            }
+        }
+    }
+
+    /** Diamond Dust: a cone of ice crystals. */
+    private static void diamondDust(GuiGraphics g, float x1, float y1, float x2, float y2, float scale, RandomSource r) {
+        float angle = (float) Math.atan2(y2 - y1, x2 - x1);
+        float nx = -Mth.sin(angle), ny = Mth.cos(angle);
+        for (int i = 0; i < 26; i++) {
+            float t = r.nextFloat();
+            ray(g, Mth.lerp(t, x1, x2), Mth.lerp(t, y1, y2) + (r.nextFloat() - 0.5f) * scale * t, angle, scale * 0.3f, 3, 0x30CFF4FF, 0);
+        }
+        for (int i = 0; i < 90; i++) {
+            float t = r.nextFloat();
+            float spread = (r.nextFloat() - 0.5f) * scale * (0.2f + t * 1.5f);
+            float x = Mth.lerp(t, x1, x2) + nx * spread, y = Mth.lerp(t, y1, y2) + ny * spread;
+            int c = r.nextBoolean() ? 0xFFFFFF : 0xBFEFFF;
+            square(g, x, y, 1 + r.nextFloat() * 2.2f, Mth.PI / 4, 0xD0000000 | c);
+        }
+    }
+
+    /** Nebula Chain: a chain of links flying to the enemy, with the triangle at its tip. */
+    private static void chain(GuiGraphics g, float x1, float y1, float x2, float y2, float scale, int color) {
+        int n = 26;
+        float px = x1, py = y1;
+        for (int i = 1; i <= n; i++) {
+            float s = i / (float) n;
+            float x = Mth.lerp(s, x1, x2), y = Mth.lerp(s, y1, y2) - Mth.sin(s * Mth.PI) * scale * 0.35f;
+            float a = (float) Math.atan2(y - py, x - px);
+            int c = i % 2 == 0 ? color : 0xFFD6EE;
+            square(g, x, y, i % 2 == 0 ? 3 : 2.2f, a + (i % 2 == 0 ? Mth.PI / 4 : 0), 0xF0000000 | c);
+            if (i == n) {
+                for (int k = 0; k < 7; k++) {
+                    ray(g, x, y, a, 3, 9 - k, 0xFF000000 | mix(color, 0xFFFFFF, 0.5f), k * 2);
+                }
+            }
+            px = x;
+            py = y;
+        }
+    }
+
+    /** Phoenix Wing: wings of fire behind the Saint. */
+    private static void phoenixWings(GuiGraphics g, float x, float y, float scale, RandomSource r) {
+        for (int side = -1; side <= 1; side += 2) {
+            for (int i = 0; i < 11; i++) {
+                float a = (side < 0 ? Mth.PI : 0) + side * (-0.25f - i * 0.11f);
+                float len = scale * (0.9f + i * 0.08f) * (0.85f + r.nextFloat() * 0.3f);
+                ray(g, x, y, a, len, 6, 0x70FF6A1A, 4);
+                ray(g, x, y, a, len * 0.75f, 3, 0xA0FFB040, 4);
+                ray(g, x, y, a, len * 0.45f, 1, 0xC0FFF2A0, 4);
+            }
+        }
+    }
+
+    /** The storm of fire thrown by the Phoenix. */
+    private static void fireWave(GuiGraphics g, float x1, float y1, float x2, float y2, float scale, RandomSource r) {
+        for (int i = 0; i < 70; i++) {
+            float t = r.nextFloat();
+            float x = Mth.lerp(t, x1, x2), y = Mth.lerp(t, y1, y2) + (r.nextFloat() - 0.5f) * scale * (0.2f + t);
+            int c = r.nextFloat() < 0.3f ? 0xFFF2A0 : r.nextBoolean() ? 0xFF8A2A : 0xFF5A14;
+            disc(g, x, y, 1 + r.nextFloat() * scale * 0.08f, 0xB0000000 | c);
+        }
+    }
+
+    /** The flash of the blow on the enemy. */
+    private static void impact(GuiGraphics g, float x, float y, float scale, int color, RandomSource r) {
+        disc(g, x, y, scale * 0.55f, 0x40000000 | color);
+        for (int i = 0; i < 16; i++) {
+            float a = i * Mth.TWO_PI / 16 + r.nextFloat() * 0.2f;
+            float len = scale * (0.3f + r.nextFloat() * 0.6f);
+            ray(g, x, y, a, len, 2, 0xD0000000 | (i % 2 == 0 ? 0xFFFFFF : color), 2);
+        }
+        disc(g, x, y, scale * 0.2f, 0xE0FFFFFF);
+    }
+
+    // ---------------- the tip ----------------
+
+    private void renderTip(GuiGraphics g, int top, float time) {
+        int w = Math.min(380, width - 30);
         int x = (width - w) / 2;
         Object[] entry = TIPS[tip];
         Component key = entry[1] == null ? Component.empty() : keyName((String) entry[1]);
@@ -408,21 +489,17 @@ public class TravelLoadingScreen extends Screen {
                         keyName(KeyBindings.TECHNIQUES[2]), keyName(KeyBindings.TECHNIQUES[3]), keyName(KeyBindings.TECHNIQUES[4]))
                 : Component.translatable("tip.cosmocraft." + entry[0], key);
         List<FormattedCharSequence> lines = font.split(text, w - 20);
-        int h = 26 + lines.size() * 10 + 16;
-        int y = (int) (height * 0.66f);
-        if (y + h > height - 4) {
-            y = height - 4 - h;
-        }
+        int h = 24 + lines.size() * 10 + 14;
+        int y = Math.min(top, height - 4 - h);
         GuiDraw.framedPanel(g, x, y, w, h);
-        g.drawCenteredString(font, Component.translatable("travel.cosmocraft.tip"), width / 2, y + 10, GuiDraw.GOLD);
+        g.drawCenteredString(font, Component.translatable("travel.cosmocraft.tip"), width / 2, y + 9, GuiDraw.GOLD);
         for (int i = 0; i < lines.size(); i++) {
-            g.drawCenteredString(font, lines.get(i), width / 2, y + 24 + i * 10, GuiDraw.MARBLE);
+            g.drawCenteredString(font, lines.get(i), width / 2, y + 22 + i * 10, GuiDraw.MARBLE);
         }
         // loading bar: fills up while the destination loads
         int min = (int) Math.round(ClientConfig.TRAVEL_SCREEN_SECONDS.get() * 20);
         float progress = Math.min(time / min, readyAt >= 0 ? 1f : 0.9f);
-        int bw = w - 40;
-        GuiDraw.bar(g, x + 20, y + h - 13, bw, 3, progress, GuiDraw.GOLD_DARK, GuiDraw.GOLD);
+        GuiDraw.bar(g, x + 20, y + h - 12, w - 40, 3, progress, GuiDraw.GOLD_DARK, GuiDraw.GOLD);
     }
 
     private static Component keyName(String id) {
@@ -437,32 +514,5 @@ public class TravelLoadingScreen extends Screen {
 
     private static Component keyName(KeyMapping k) {
         return Component.literal("[").append(k.getTranslatedKeyMessage()).append("]").withStyle(net.minecraft.ChatFormatting.YELLOW);
-    }
-
-    /** A square of light that flies and fades (positions in px from the stage center and the floor). */
-    private static final class Spark {
-        float x, y, vx, vy;
-        int life;
-        final int max, color, size;
-
-        Spark(float x, float y, float vx, float vy, int life, int color, int size) {
-            this.x = x;
-            this.y = y;
-            this.vx = vx;
-            this.vy = vy;
-            this.life = life;
-            this.max = life;
-            this.color = color;
-            this.size = size;
-        }
-
-        /** Moves one tick; true when it is gone. */
-        boolean tick() {
-            x += vx;
-            y += vy;
-            vx *= 0.9f;
-            vy *= 0.9f;
-            return --life <= 0;
-        }
     }
 }

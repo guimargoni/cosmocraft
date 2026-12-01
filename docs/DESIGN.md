@@ -544,10 +544,10 @@ O Black Clover Republic não tem mapa aberto: tudo passa por um menu em forma de
 Nas viagens longas (estátuas de Atena, entrar e sair de dungeons, renascer longe) aparece uma tela própria no lugar do mundo vazio carregando:
 
 - Céu estrelado, "Viajando para <lugar>" em dourado no alto.
-- No meio, dois personagens do mod lutando no estilo Minecraft, sorteados a cada viagem: um Cavaleiro de Bronze (Pégaso, Dragão, Cisne, Andrômeda ou Fênix) contra um inimigo (bandido, Cavaleiro Negro, líder Negro, soldado de Prata, Misty, aprendiz). Correm um até o outro, trocam socos com faíscas e tremor, e um deles carrega o Cosmo e solta um golpe de luz na sua cor.
+- No meio, uma cena parada em moldura dourada, como uma splash art (pedido do usuário: imagem, não animação), montada com os modelos do mod: um Cavaleiro de Bronze acertando um inimigo com sua técnica, congelado no impacto. São 5 cenas sorteadas: Meteoro de Pégaso (Seiya x Cavaleiro Negro), Cólera do Dragão (Shiryu x soldado de Prata), Pó de Diamante (Hyoga x Misty), Corrente Nebulosa (Shun x bandido) e Ave Fênix (Ikki x líder Negro). Cada uma tem o céu na cor do Cosmo do herói, a constelação dele, linhas de velocidade saindo do impacto, colunas do Santuário ao fundo e o nome da técnica no canto.
 - Embaixo, um quadro com uma dica do jogo (sorteada entre 22, com as teclas atuais do jogador) e uma barra de carregamento.
 - A tela fica no mínimo 3 segundos (opção do cliente) e só some quando o destino já está carregado e desenhado, então o jogador nunca cai nem vê o mundo vazio. Enquanto ela aparece (6 segundos, na config), o jogador não toma dano.
-- Opções do cliente: desligar a tela e mudar o tempo mínimo. Respeita a qualidade de partículas e o tremor de tela.
+- Opções do cliente: desligar a tela e mudar o tempo mínimo. Os Cavaleiros de Bronze do torneio e das cenas usam rosto e cabelo próprios (Seiya, Shiryu com cabelo longo em 3D, Hyoga, Shun, Ikki).
 
 ## Hub: o Santuário
 

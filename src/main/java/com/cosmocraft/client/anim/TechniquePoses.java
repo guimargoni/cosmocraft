@@ -30,6 +30,10 @@ public final class TechniquePoses {
 
     private static final Map<Integer, Active> ACTIVE = new HashMap<>();
     private static final Map<String, Pose> OVERRIDES = new HashMap<>();
+    /** Poses frozen on purpose (the still scenes of the travel screen): entity id -> pose and its progress. */
+    private static final Map<Integer, Held> HELD = new HashMap<>();
+
+    private record Held(Pose pose, float progress) {}
 
     static {
         for (String id : new String[] {"aries_stardust_revolution", "aries_crystal_net", "phoenix_phoenix_wing", "gemini_labyrinth", "virgo_spirit_assault",
@@ -109,6 +113,15 @@ public final class TechniquePoses {
         ACTIVE.clear();
     }
 
+    /** Freezes an entity in a pose (progress 0..1 of its motion) until {@link #release}. */
+    public static void hold(int entityId, Pose pose, float progress) {
+        HELD.put(entityId, new Held(pose, progress));
+    }
+
+    public static void release(int entityId) {
+        HELD.remove(entityId);
+    }
+
     private static void set(ModelPart part, float x, float y, float z, float w) {
         part.xRot = Mth.lerp(w, part.xRot, x);
         part.yRot = Mth.lerp(w, part.yRot, y);
@@ -117,24 +130,35 @@ public final class TechniquePoses {
 
     /** Called at the end of HumanoidModel.setupAnim: overrides the arms (and a little the body) during a pose. */
     public static void apply(HumanoidModel<?> model, LivingEntity entity, float ageInTicks) {
-        Active a = ACTIVE.get(entity.getId());
-        if (a == null) {
-            return;
+        Held held = HELD.get(entity.getId());
+        Pose pose;
+        float t, w, p;
+        if (held != null) {
+            pose = held.pose();
+            t = 20;
+            w = 1;
+            p = held.progress();
+        } else {
+            Active a = ACTIVE.get(entity.getId());
+            if (a == null) {
+                return;
+            }
+            pose = a.pose();
+            t = now() - a.start();
+            if (t > a.duration() || t < -2) {
+                ACTIVE.remove(entity.getId());
+                return;
+            }
+            // blend in fast, out slowly
+            w = Math.min(1, Math.min(t / 3f, (a.duration() - t) / 6f));
+            if (w <= 0) {
+                return;
+            }
+            p = Mth.clamp(t / Math.min(8, a.duration()), 0, 1); // progress of the motion itself
         }
-        float t = now() - a.start();
-        if (t > a.duration() || t < -2) {
-            ACTIVE.remove(entity.getId());
-            return;
-        }
-        // blend in fast, out slowly
-        float w = Math.min(1, Math.min(t / 3f, (a.duration() - t) / 6f));
-        if (w <= 0) {
-            return;
-        }
-        float p = Mth.clamp(t / Math.min(8, a.duration()), 0, 1); // progress of the motion itself
         ModelPart r = model.rightArm, l = model.leftArm;
         float pi = (float) Math.PI;
-        switch (a.pose()) {
+        switch (pose) {
             case CHARGE -> {
                 // fists pulled to the hips, elbows out, Cosmo burning
                 set(r, -0.4f, 0.3f, 0.35f, w);

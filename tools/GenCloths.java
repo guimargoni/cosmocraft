@@ -838,6 +838,11 @@ public class GenCloths {
     }
 
     public static void main(String[] args) throws IOException {
+        if (args.length > 0 && args[0].equals("hair")) {
+            hair("dragon", 0x15151C); // only the hair of the Bronze Saints
+            hair("andromeda", 0x3E8A4A);
+            return;
+        }
         for (Model m : List.of(aries(), taurus(), gemini(), cancer(), leo(), virgo(), libra(), scorpio(), sagittarius(), capricorn(), aquarius(), pisces(),
                 pegasus(), dragon(), cygnus(), andromeda(), phoenix(), blackKnight(), lizard(), pope(), guard())) {
             int[][] uv = pack(m.cubes);
@@ -853,5 +858,7 @@ public class GenCloths {
         hair("aquarius", 0x2C5868);
         hair("pisces", 0x8CCCE6);
         hair("misty", 0xF0D474);
+        hair("dragon", 0x15151C);
+        hair("andromeda", 0x3E8A4A);
     }
 }

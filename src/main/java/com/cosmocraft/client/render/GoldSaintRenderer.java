@@ -57,6 +57,18 @@ public class GoldSaintRenderer<T extends GoldSaintBoss> extends NpcRenderer<T> {
         return renderer;
     }
 
+    /** The Bronze Saints of the tournament: the face and hair of their Saint (saint_<cloth>), Shiryu's long hair in 3D. */
+    public static NpcRenderer<com.cosmocraft.entity.ArenaFighter> bronze(EntityRendererProvider.Context context) {
+        NpcRenderer<com.cosmocraft.entity.ArenaFighter> renderer = new NpcRenderer<>(context, "saint_pegasus", 1.0f, true) {
+            @Override
+            public ResourceLocation getTextureLocation(com.cosmocraft.entity.ArenaFighter entity) {
+                return TEXTURES.computeIfAbsent(entity.cloth(), s -> Cosmocraft.id("textures/entity/saint_" + s + ".png"));
+            }
+        };
+        renderer.addHairLayer(new HairLayer<>(renderer, com.cosmocraft.entity.ArenaFighter::cloth));
+        return renderer;
+    }
+
     /** Long hair in 3D: a mane down the back and two locks framing the face, following the head. */
     static final class HairLayer<T extends net.minecraft.world.entity.Mob> extends RenderLayer<T, PlayerModel<T>> {
         private static final Map<String, ModelPart> STYLES = new HashMap<>();
@@ -76,6 +88,8 @@ public class GoldSaintRenderer<T extends GoldSaintBoss> extends NpcRenderer<T> {
                 case "pisces" -> 16;
                 case "gemini_dark", "scorpio" -> 16;
                 case "virgo" -> 22;
+                case "dragon" -> 23;
+                case "andromeda" -> 11;
                 default -> 0;
             };
         }
