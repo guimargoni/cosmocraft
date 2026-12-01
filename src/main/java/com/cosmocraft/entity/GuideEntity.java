@@ -16,6 +16,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class GuideEntity extends NpcBase {
     public GuideEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        MobGear.costume(this, "sanctuary_guard");
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        // NPCs saved before the costume existed get it back
+        MobGear.costume(this, "sanctuary_guard");
     }
 
     @Override

@@ -562,6 +562,56 @@ public class GenCloths {
         return m;
     }
 
+
+    // ------------------------------------------------------------------ the people of the Sanctuary
+
+    /** The Grand Master: tall closed golden helmet with the dark mask, navy robe with a golden stole, long cape. */
+    static Model pope() {
+        Model m = new Model("pope", new Palette(0xE8C766, 0x1B2340, 0x9A1F2B, 0xF6E7B0), null);
+        // helmet: closed, the face hidden by a dark mask, a tall crest and golden wings
+        m.box(HEAD, -4, 24, -4, 8, 8, 8, 0.75, "metal");
+        m.box(HEAD, -3.5, 24.5, -5.0, 7, 5, 1, 0.05, "robe");
+        m.box(HEAD, -2.5, 27.5, -5.3, 2, 1, 1, 0.0, "spike");
+        m.box(HEAD, 0.5, 27.5, -5.3, 2, 1, 1, 0.0, "spike");
+        m.box(HEAD, -1, 30.2, -5.2, 2, 2, 1, 0.05, "gem");
+        m.box(HEAD, -1, 32.4, -3, 2, 5, 6, 0.2, "metal");
+        m.chain(HEAD, false, 4.6, 29, -1, 40, new double[][] {{0, 3, 2}, {25, 3, 1}, {25, 2, 1}}, "horn");
+        m.chain(HEAD, false, -4.6, 29, -1, 140, new double[][] {{0, 3, 2}, {-25, 3, 1}, {-25, 2, 1}}, "horn");
+        // robe with the golden stole and a mantle over the shoulders
+        m.box(BODY, -4, 12, -2, 8, 12, 4, 0.55, "robe");
+        m.box(BODY, -5, 21, -3, 10, 3, 6, 0.45, "metal");
+        m.box(BODY, -1, 11, -2.9, 2, 11, 1, 0.1, "metal");
+        m.box(BODY, -1, 18, -3.3, 2, 2, 1, 0.05, "gem");
+        m.rot(BODY, -6, 0, 3.2, 12, 24, 1, 0.0, "robe", 5, 0, 0);
+        // wide sleeves with golden cuffs
+        m.pair(RARM, LARM, -8.6, 13, -2.6, 5, 11, 5, 0.3, "robe");
+        m.pair(RARM, LARM, -8.8, 12, -2.8, 5, 2, 5, 0.4, "metal");
+        // the robe down to the feet
+        m.pair(RLEG, LLEG, -4.3, 1, -2.5, 5, 11, 5, 0.3, "robe");
+        m.pair(RBOOT, LBOOT, -4.3, 0, -2.6, 5, 2, 5, 0.4, "metal");
+        return m;
+    }
+
+    /** A guard of the Sanctuary: bronze helmet with a red crest, breastplate, leather strips, red cape. */
+    static Model guard() {
+        Model m = new Model("sanctuary_guard", new Palette(0xC0904A, 0x6A4022, 0xB02020, 0xE8E0D0), null);
+        m.box(HEAD, -4, 27.5, -4, 8, 4, 8, 0.55, "metal");
+        m.pair(HEAD, HEAD, -4.7, 24.5, -3.8, 1, 4, 5, 0.3, "metal");
+        m.box(HEAD, -0.5, 25.5, -4.9, 1, 4, 1, 0.1, "metal");
+        m.box(HEAD, -0.5, 31.5, -4.5, 1, 3, 10, 0.25, "redrobe");
+        m.box(BODY, -4, 15, -2, 8, 9, 4, 0.55, "metal");
+        m.box(BODY, -4, 13, -2, 8, 2, 4, 0.6, "robe");
+        for (int k = 0; k < 4; k++) {
+            m.box(BODY, -4 + k * 2, 8.5, -2.7, 2, 4, 1, 0.05, "robe");
+        }
+        m.rot(BODY, -5, 3, 3.1, 10, 21, 1, 0.0, "redrobe", 6, 0, 0);
+        m.pair(RARM, LARM, -8.8, 21.5, -2.8, 5, 3, 6, 0.3, "metal");
+        m.pair(RARM, LARM, -8.2, 12, -2.2, 4, 4, 4, 0.4, "robe");
+        m.pair(RLEG, LLEG, -3.9, 2, -2.5, 4, 6, 1, 0.3, "metal");
+        m.pair(RBOOT, LBOOT, -3.9, 0, -2, 4, 2, 4, 0.4, "robe");
+        return m;
+    }
+
     // ------------------------------------------------------------------ writing
 
     static String num(double d) {
@@ -650,6 +700,13 @@ public class GenCloths {
                 double t = H <= 1 ? 0 : j / (double) (H - 1);
                 int c;
                 switch (part) {
+                    case "robe" -> {
+                        double fold = 0.9 + 0.1 * Math.sin(i * Math.PI * 2 / (S * 3.0));
+                        c = shade(color, light * fold * (1.05 - 0.12 * t));
+                        if (j >= H - S / 2) {
+                            c = shade(0xE0B840, light);
+                        }
+                    }
                     case "cape" -> {
                         double fold = 0.9 + 0.1 * Math.sin(i * Math.PI * 2 / (S * 3.0));
                         c = shade(0xFFFFFF, Math.max(0.93, light) * fold * (1.03 - 0.06 * t));
@@ -685,7 +742,7 @@ public class GenCloths {
                     }
                 }
                 // bevel: bright top/left edge, dark bottom/right edge
-                if (!part.equals("cape") && !part.equals("gem")) {
+                if (!part.equals("cape") && !part.equals("gem") && !part.equals("robe")) {
                     if (i == 0 || j == 0) {
                         c = shade(color, light * 1.45);
                     } else if (i == W - 1 || j == H - 1) {
@@ -741,9 +798,11 @@ public class GenCloths {
                 case "spike" -> p.spike();
                 case "horn" -> shade(p.metal(), 1.05);
                 case "wing" -> shade(p.metal(), 1.15);
+                case "robe" -> p.trim();
+                case "redrobe" -> p.gem();
                 default -> p.metal();
             };
-            String part = c.part().equals("emblem") ? "metal" : c.part().equals("wing") ? "horn" : c.part();
+            String part = c.part().equals("emblem") ? "metal" : c.part().equals("wing") ? "horn" : c.part().equals("redrobe") ? "robe" : c.part();
             int u = uv[i][0], v = uv[i][1], w = c.sx(), h = c.sy(), d = c.sz();
             Random r = new Random(random.nextLong());
             face(img, glow, u + d, v, w, d, base, part, 1.15, null, r);                       // top
@@ -755,6 +814,8 @@ public class GenCloths {
         }
         File out = ASSETS.resolve("textures/armor/" + m.id + "_hd.png").toFile();
         ImageIO.write(img, "png", out);
+        // GeckoLib refuses an empty glow mask: one lit pixel in a corner no model uses
+        glow.setRGB(TEX * S - 1, TEX * S - 1, 0xFF000000 | p.gem());
         ImageIO.write(glow, "png", ASSETS.resolve("textures/armor/" + m.id + "_hd_glowmask.png").toFile());
     }
 
@@ -778,7 +839,7 @@ public class GenCloths {
 
     public static void main(String[] args) throws IOException {
         for (Model m : List.of(aries(), taurus(), gemini(), cancer(), leo(), virgo(), libra(), scorpio(), sagittarius(), capricorn(), aquarius(), pisces(),
-                pegasus(), dragon(), cygnus(), andromeda(), phoenix(), blackKnight(), lizard())) {
+                pegasus(), dragon(), cygnus(), andromeda(), phoenix(), blackKnight(), lizard(), pope(), guard())) {
             int[][] uv = pack(m.cubes);
             writeModel(m, uv);
             writeTexture(m, uv);

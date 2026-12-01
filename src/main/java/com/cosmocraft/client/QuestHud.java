@@ -57,6 +57,9 @@ public final class QuestHud {
             text = text.copy().append(" (" + data.quests.progress(quest.id()) + "/" + objective.count() + ")");
         }
         BlockPos marker = ClientData.marker();
+        if (marker != null) {
+            screenMarker(g, mc, marker, delta.getGameTimeDeltaPartialTick(false));
+        }
         Component distance = marker == null ? null
                 : Component.literal((int) Math.sqrt(marker.distToCenterSqr(mc.player.position())) + "m");
 
@@ -102,6 +105,78 @@ public final class QuestHud {
         g.pose().popPose();
     }
 
+    // ---------------- marker on the screen ----------------
+
+    /**
+     * The golden diamond over the place of the quest, drawn on the screen where the place is, so walls and hills
+     * never hide it; when the place is off the screen it waits at the edge, pointing the way.
+     */
+    private static void screenMarker(GuiGraphics g, Minecraft mc, BlockPos marker, float partial) {
+        net.minecraft.client.Camera camera = mc.gameRenderer.getMainCamera();
+        Vec3 rel = Vec3.atBottomCenterOf(marker).add(0, 3.2, 0).subtract(camera.getPosition());
+        double dist = rel.length();
+        if (dist < 4) {
+            return;
+        }
+        org.joml.Vector3f f = camera.getLookVector(), u = camera.getUpVector(), l = camera.getLeftVector();
+        double z = rel.x * f.x() + rel.y * f.y() + rel.z * f.z();
+        double x = -(rel.x * l.x() + rel.y * l.y() + rel.z * l.z());
+        double y = rel.x * u.x() + rel.y * u.y() + rel.z * u.z();
+        int w = g.guiWidth(), h = g.guiHeight();
+        double scale = (h / 2.0) / Math.tan(Math.toRadians(mc.options.fov().get()) / 2);
+        double sx = 0, sy = 0;
+        boolean inside = false;
+        if (z > 0.1) {
+            sx = w / 2.0 + x / z * scale;
+            sy = h / 2.0 - y / z * scale;
+            inside = sx > 14 && sx < w - 14 && sy > 14 && sy < h - 40;
+        }
+        double dx = 0, dy = 0;
+        if (!inside) {
+            // at the edge of the screen, in the direction to turn
+            dx = z > 0.1 ? x : (x >= 0 ? 1 : -1);
+            dy = z > 0.1 ? -y : 0;
+            double len = Math.sqrt(dx * dx + dy * dy);
+            if (len < 1.0E-4) {
+                dx = 1;
+                len = 1;
+            }
+            dx /= len;
+            dy /= len;
+            double t = Math.min((w / 2.0 - 18) / Math.max(1.0E-4, Math.abs(dx)), (h / 2.0 - 44) / Math.max(1.0E-4, Math.abs(dy)));
+            sx = w / 2.0 + dx * t;
+            sy = h / 2.0 + dy * t;
+        }
+        float time = mc.level.getGameTime() + partial;
+        int cx = (int) Math.round(sx), cy = (int) Math.round(sy + Math.sin(time * 0.12) * 1.5);
+        // the diamond: dark outline, gold body, bright core
+        for (int i = 0; i <= 7; i++) {
+            int half = 7 - i;
+            g.fill(cx - half - 1, cy - i - 1, cx + half + 2, cy - i + 1, 0xC0302008);
+            g.fill(cx - half - 1, cy + i - 1, cx + half + 2, cy + i + 1, 0xC0302008);
+        }
+        for (int i = 0; i <= 6; i++) {
+            int half = 6 - i;
+            g.fill(cx - half, cy - i, cx + half + 1, cy - i + 1, 0xFFE8B020);
+            g.fill(cx - half, cy + i, cx + half + 1, cy + i + 1, 0xFFE8B020);
+        }
+        for (int i = 0; i <= 3; i++) {
+            int half = 3 - i;
+            g.fill(cx - half, cy - i, cx + half + 1, cy - i + 1, 0xFFFFF2B0);
+            g.fill(cx - half, cy + i, cx + half + 1, cy + i + 1, 0xFFFFF2B0);
+        }
+        if (!inside) {
+            // a small arrow beyond the diamond, toward the place
+            for (int k = 0; k < 4; k++) {
+                int ax = (int) Math.round(cx + dx * (11 + k)), ay = (int) Math.round(cy + dy * (11 + k));
+                int s = 3 - k;
+                g.fill(ax - s, ay - s, ax + s + 1, ay + s + 1, 0xFFE8B020);
+            }
+        }
+        String text = (int) dist + "m";
+        g.drawCenteredString(mc.font, text, cx, cy + 10, 0xFFFFE066);
+    }
+
     // ---------------- world marker ----------------
 
     @SubscribeEvent
@@ -121,10 +196,26 @@ public final class QuestHud {
         if (dist < 4) {
             return;
         }
-        // only when looking towards it (DESIGN)
+        MultiBufferSource.BufferSource beamBuffers = mc.renderBuffers().bufferSource();
+        // a golden column of light rising from the place, above the hills, seen from far
+        if (dist < 400) {
+            VertexConsumer beam = beamBuffers.getBuffer(RenderType.lightning());
+            Vec3 base = Vec3.atBottomCenterOf(marker).subtract(cam);
+            Vec3 right = new Vec3(-rel.z, 0, rel.x).normalize().scale(0.35 + dist * 0.004);
+            for (int k = 0; k < 2; k++) {
+                Vec3 w = k == 0 ? right : right.scale(0.45);
+                int alpha = k == 0 ? 70 : 150;
+                beam.addVertex((float) (base.x - w.x), (float) base.y, (float) (base.z - w.z)).setColor(0xFF, 0xD5, 0x4A, alpha);
+                beam.addVertex((float) (base.x + w.x), (float) base.y, (float) (base.z + w.z)).setColor(0xFF, 0xD5, 0x4A, alpha);
+                beam.addVertex((float) (base.x + w.x), (float) base.y + 90, (float) (base.z + w.z)).setColor(0xFF, 0xF0, 0xB0, 0);
+                beam.addVertex((float) (base.x - w.x), (float) base.y + 90, (float) (base.z - w.z)).setColor(0xFF, 0xF0, 0xB0, 0);
+            }
+            beamBuffers.endBatch(RenderType.lightning());
+        }
+        // the diamond only when looking towards it (DESIGN), but seen through walls and hills
         Vec3 look = Vec3.directionFromRotation(event.getCamera().getXRot(), event.getCamera().getYRot());
-        if (rel.normalize().dot(look) < 0.75) {
-            return;
+        if (rel.normalize().dot(look) < 2) {
+            return; // the diamond is drawn on the screen (screenMarker), always over everything
         }
         // keep a constant size on screen: place it at most 40 blocks away, scaled with distance
         double shown = Math.min(dist, 40);
@@ -139,11 +230,11 @@ public final class QuestHud {
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
 
         // diamond (two triangles as a quad) with the lightning render type: glows and is drawn on top of the sky
-        VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
+        VertexConsumer vc = buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.MARKER);
         Matrix4f m = pose.last().pose();
         diamond(vc, m, size, 0xE8, 0xB0, 0x20, 230);
         diamond(vc, m, size * 0.55f, 0xFF, 0xF2, 0xB0, 255);
-        buffers.endBatch(RenderType.lightning());
+        buffers.endBatch(com.cosmocraft.client.fx3d.FxRenderTypes.MARKER);
 
         // distance text under it, always readable through walls
         String text = (int) dist + "m";

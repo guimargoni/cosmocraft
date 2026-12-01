@@ -42,8 +42,8 @@ public class CosmocraftClient {
 
     private static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModRegistries.COSMO_PROJECTILE.get(), com.cosmocraft.client.render.CosmoProjectileRenderer::new);
-        event.registerEntityRenderer(ModRegistries.MASTER.get(), MasterRenderer::new);
-        event.registerEntityRenderer(ModRegistries.GUIDE.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "sanctuary_guide", 1.0f));
+        event.registerEntityRenderer(ModRegistries.MASTER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "grand_master", 1.05f, true));
+        event.registerEntityRenderer(ModRegistries.GUIDE.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "sanctuary_guide", 1.0f, true));
         event.registerEntityRenderer(ModRegistries.ATHENA_STATUE.get(), com.cosmocraft.client.render.AthenaStatueRenderer::new);
         event.registerEntityRenderer(ModRegistries.RENEGADE_SOLDIER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.0f, true));
         event.registerEntityRenderer(ModRegistries.APPRENTICE_HUNTER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "apprentice_hunter", 0.95f, true));

@@ -31,6 +31,18 @@ public final class PrologueSetup {
         }
         ServerLevel level = server.overworld();
         BlockPos spawn = level.getSharedSpawnPos();
+        if (!data.flag("home_chosen")) {
+            // new world: move the spawn to a place where the whole campaign stands on land (any seed)
+            data.setFlag("home_chosen");
+            BlockPos home = HomeFinder.find(level, spawn);
+            if (!home.equals(spawn)) {
+                spawn = ground(level, home);
+                level.setDefaultSpawnPos(spawn, 0);
+                for (var player : server.getPlayerList().getPlayers()) {
+                    player.teleportTo(level, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, player.getYRot(), player.getXRot());
+                }
+            }
+        }
 
         BlockPos guidePos = ground(level, spawn.offset(3, 0, 1));
         npc(level, ModRegistries.GUIDE.get(), guidePos);

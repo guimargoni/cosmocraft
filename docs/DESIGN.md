@@ -336,6 +336,8 @@ Ajuste registrado para Áries e Gêmeos: Mu continua como teste de força (não 
 
 **Modelos das armaduras de Ouro (pedido do usuário, 30/11/2026):** cada armadura de Ouro tem modelo próprio (elmo, ombreiras, chifres, símbolo do signo em relevo, saiotes) com textura detalhada, e capa branca. **Libra e Sagitário não têm capa** (as armas de Libra e as asas de Sagitário ocupam as costas). Os Cavaleiros de cabelo longo têm mechas em 3D caindo sobre a capa; Aldebaran é mais largo que os outros. Referência de estilo: arte enviada pelo usuário (Aldebaran e Mu em estilo Minecraft).
 
+**Começo em terra firme (pedido do usuário, 30/11/2026):** em qualquer mundo novo, o mod escolhe sozinho uma área de terra firme para toda a campanha (Rodorio, Santuário, Coliseu, acampamentos) e move o nascimento do mundo para lá, então qualquer seed funciona. **Marcador da quest:** desenhado na tela por cima de tudo, com a distância, e preso na borda quando fora da tela; coluna de luz dourada no local.
+
 **Relógio de Fogo no céu:** durante a subida, as 12 chamas ficam num círculo dourado no céu à frente, visível de qualquer Casa.
 
 **Arte:** retratos e ícones mostram a **constelação desenhada** (um Pégaso, um Cisne, um Dragão em estrelas), não o rosto dos personagens. Os nomes continuam.

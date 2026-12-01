@@ -121,6 +121,14 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("marker".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            markerSteps();
+            return;
+        }
+        if ("newworld".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            newWorldSteps();
+            return;
+        }
         if ("firstlook".equals(System.getProperty("cosmocraft.autotest.only"))) {
             firstLookSteps();
             return;
@@ -595,6 +603,87 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
 
 
 
+
+
+    private static void lookAt(ServerPlayer p, net.minecraft.core.BlockPos from, net.minecraft.core.BlockPos to) {
+        double dx = to.getX() - from.getX(), dz = to.getZ() - from.getZ();
+        float yaw = (float) (Math.toDegrees(Math.atan2(-dx, dz)));
+        p.serverLevel().getChunk(from.getX() >> 4, from.getZ() >> 4);
+        int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, from.getX(), from.getZ());
+        p.setHealth(p.getMaxHealth());
+        p.fallDistance = 0;
+        p.teleportTo(p.serverLevel(), from.getX() + 0.5, y, from.getZ() + 0.5, yaw, 5);
+    }
+
+    /** The quest marker seen through what is in front of it (look straight at it). */
+    private static void markerSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(80, () -> {
+            var m = ClientData.marker();
+            Cosmocraft.LOGGER.info("[AutoTest] marker {} player {}", m, mc.player.blockPosition());
+            if (m != null) {
+                double dx = m.getX() + 0.5 - mc.player.getX(), dz = m.getZ() + 0.5 - mc.player.getZ();
+                float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                server(p -> p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), yaw, -8));
+            }
+        });
+        add(20, () -> shot("marker_far"));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+    /** A brand new world (AUTOTEST_SEED): the campaign must begin on land, the first NPCs and the quest marker. */
+    private static void newWorldSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(100, () -> server(p -> {
+            p.server.overworld().setDayTime(4000);
+            var level = p.serverLevel();
+            var data = com.cosmocraft.world.WorldData.get(p.server);
+            Cosmocraft.LOGGER.info("[AutoTest] new world: player {} biome {} spawn {}", p.blockPosition(),
+                    level.getBiome(p.blockPosition()).unwrapKey().map(k -> k.location().toString()).orElse("?"), level.getSharedSpawnPos());
+            for (String id : new String[] {com.cosmocraft.world.PrologueSetup.RODORIO, com.cosmocraft.world.PrologueSetup.SANCTUARY}) {
+                var st = data.statue(id);
+                if (st != null) {
+                    var pos = st.pos().pos();
+                    Cosmocraft.LOGGER.info("[AutoTest] statue {} at {} biome {} water {}", id, pos,
+                            level.getBiome(pos).unwrapKey().map(k -> k.location().toString()).orElse("?"), !level.getFluidState(pos.below()).isEmpty() || !level.getFluidState(pos).isEmpty());
+                }
+            }
+        }));
+        add(20, () -> shot("newworld_spawn"));
+        add(5, () -> server(p -> {
+            var data = com.cosmocraft.world.WorldData.get(p.server);
+            var master = data.anchor("master");
+            if (master != null) {
+                lookAt(p, master.pos().offset(0, 0, 4), master.pos());
+            }
+        }));
+        add(40, () -> shot("newworld_master"));
+        add(5, () -> server(p -> {
+            var data = com.cosmocraft.world.WorldData.get(p.server);
+            var guide = data.anchor("guide");
+            if (guide != null) {
+                lookAt(p, guide.pos().offset(3, 0, 0), guide.pos());
+            }
+        }));
+        add(40, () -> shot("newworld_guide"));
+        add(5, () -> server(p -> {
+            var data = com.cosmocraft.world.WorldData.get(p.server);
+            var rodorio = data.statue(com.cosmocraft.world.PrologueSetup.RODORIO);
+            var camp = data.anchor(com.cosmocraft.world.PrologueBuilder.BANDIT_CAMP);
+            com.cosmocraft.quest.QuestManager.start(p, com.cosmocraft.quest.Quests.HUNT);
+            if (rodorio != null && camp != null) {
+                lookAt(p, rodorio.pos().pos().offset(2, 0, 2), camp.pos());
+            }
+        }));
+        add(60, () -> shot("newworld_marker"));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
 
     private static net.minecraft.core.BlockPos lookStage;
 
@@ -1598,8 +1687,35 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     }
 
     /** Called every client tick. */
+    private static boolean freshWorldStarted = false;
+
+    /** A brand new survival world with this seed, in saves/SeedTest (deleted first), like a new player would make. */
+    private static void createFreshWorld(Minecraft mc, long seed) {
+        try {
+            java.nio.file.Path dir = mc.gameDirectory.toPath().resolve("saves").resolve("SeedTest");
+            if (java.nio.file.Files.exists(dir)) {
+                try (var walk = java.nio.file.Files.walk(dir)) {
+                    walk.sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
+                }
+            }
+        } catch (java.io.IOException e) {
+            Cosmocraft.LOGGER.error("[AutoTest] could not clear SeedTest", e);
+        }
+        var settings = new net.minecraft.world.level.LevelSettings("SeedTest", net.minecraft.world.level.GameType.SURVIVAL, false, net.minecraft.world.Difficulty.NORMAL, true,
+                new net.minecraft.world.level.GameRules(), net.minecraft.world.level.WorldDataConfiguration.DEFAULT);
+        Cosmocraft.LOGGER.info("[AutoTest] creating a new world with seed {}", seed);
+        mc.createWorldOpenFlows().createFreshLevel("SeedTest", settings, new net.minecraft.world.level.levelgen.WorldOptions(seed, true, false),
+                net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, mc.screen);
+    }
+
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
+        if (ENABLED && !freshWorldStarted && System.getProperty("cosmocraft.autotest.seed") != null && mc.level == null
+                && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
+            freshWorldStarted = true;
+            createFreshWorld(mc, Long.parseLong(System.getProperty("cosmocraft.autotest.seed")));
+            return;
+        }
         if (!ENABLED || mc.player == null || mc.level == null || mc.getSingleplayerServer() == null) {
             return;
         }

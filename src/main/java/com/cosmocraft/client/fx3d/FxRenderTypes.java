@@ -17,6 +17,16 @@ public final class FxRenderTypes {
                     .setWriteMaskState(RenderStateShard.COLOR_WRITE)
                     .createCompositeState(false));
 
+    /** Additive and drawn over everything (no depth test): the quest marker, seen through hills and walls. */
+    public static final RenderType MARKER = RenderType.create("cosmocraft_marker", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
+            1024, false, true, RenderType.CompositeState.builder()
+                    .setShaderState(RenderStateShard.POSITION_COLOR_SHADER)
+                    .setTransparencyState(RenderStateShard.LIGHTNING_TRANSPARENCY)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .createCompositeState(false));
+
     /** Normal translucency: matter (ice, rock, crystal). */
     public static final RenderType SOLID = RenderType.create("cosmocraft_fx_solid", DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS,
             8192, false, true, RenderType.CompositeState.builder()

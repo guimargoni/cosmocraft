@@ -18,6 +18,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class MasterEntity extends NpcBase {
     public MasterEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        MobGear.costume(this, "pope");
+    }
+
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        // NPCs saved before the costume existed get it back
+        MobGear.costume(this, "pope");
     }
 
     public static AttributeSupplier.Builder createAttributes() {

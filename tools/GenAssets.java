@@ -672,6 +672,8 @@ public class GenAssets {
         // apprentice hunter: green hood, leather
         humanoid("apprentice_hunter", 0xD9A47A, 0x3E5A2A, 0x4A6B2B, 0x3E5A2A, 0x5A4A30, 0x3A2A1A, 0xE8C060, true);
         // black knight: pale skin, black hair (the cloth covers the rest)
+        // the host of the Galactic Tournament: bald, black suit (a butler of the Kido Foundation)
+        humanoid("tournament_host", 0xE0B494, 0xD8AC8C, 0x1A1A22, 0x1A1A22, 0x1A1A22, 0x0E0E12, 0xE8E8EC, false);
         humanoid("black_knight", 0xB8A8B8, 0x15101F, 0x1E1828, 0x1E1828, 0x15101F, 0x0E0A14, 0x7A3CFF, false);
 
         // items

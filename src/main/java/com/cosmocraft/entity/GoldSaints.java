@@ -1035,9 +1035,7 @@ public final class GoldSaints {
         public GrandMaster(EntityType<? extends Monster> type, Level level) {
             super(type, level, "gemini", "entity.cosmocraft.grand_master_boss");
             setSkin("pope");
-            for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
-                setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
-            }
+            MobGear.costume(this, "pope");
         }
 
         @Override
@@ -1048,6 +1046,7 @@ public final class GoldSaints {
         private void unmask(ServerLevel level) {
             phase = 1;
             setSkin("gemini_dark");
+            setItemSlot(EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
             for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                 var item = switch (slot) {
                     case CHEST -> com.cosmocraft.core.ModRegistries.CLOTH_CHESTPLATE.get();
