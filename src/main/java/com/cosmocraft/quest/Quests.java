@@ -32,6 +32,20 @@ public final class Quests {
             List.of(new Objective(Type.REACH, "bandit_camp", 1), new Objective(Type.KILL, "cosmocraft:renegade_soldier", 5),
                     new Objective(Type.LEVEL, "", 3)), 150, 2, "act1_journey"));
 
+    // ---------------- side quests of the people of Rodorio (act -1) ----------------
+
+    /** Bóreas the smith: the renegades rob the ore carts. */
+    public static final Quest SIDE_SMITH = add(new Quest("side_smith", -1,
+            List.of(new Objective(Type.KILL, "cosmocraft:renegade_soldier", 6), new Objective(Type.TALK, "smith", 1)), 150, 0, ""));
+
+    /** Hélia the baker: the apprentice hunters stole her flour. */
+    public static final Quest SIDE_BAKER = add(new Quest("side_baker", -1,
+            List.of(new Objective(Type.KILL, "cosmocraft:apprentice_hunter", 4), new Objective(Type.TALK, "baker", 1)), 150, 0, ""));
+
+    /** Dafne the tailor: a message for the innkeeper. */
+    public static final Quest SIDE_TAILOR = add(new Quest("side_tailor", -1,
+            List.of(new Objective(Type.TALK, "innkeeper", 1), new Objective(Type.TALK, "tailor", 1)), 60, 0, ""));
+
     // ---------------- Act 1: Galactic War ----------------
 
     /** Act 1: travel to the Colosseum (far away: monsters on the way) and talk to the host. */

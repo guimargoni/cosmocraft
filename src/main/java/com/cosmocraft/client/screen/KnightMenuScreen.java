@@ -342,7 +342,7 @@ public class KnightMenuScreen extends Screen {
             }
             int y = top + 34 + i * 38;
             g.fill(x, y, left + W - 12, y + 34, i % 2 == 0 ? 0x30FFFFFF : 0x18FFFFFF);
-            Component act = Component.translatable(quest.act() == 0 ? "quest.cosmocraft.act.prologue" : "quest.cosmocraft.act", quest.act());
+            Component act = Component.translatable(quest.act() < 0 ? "quest.cosmocraft.act.side" : quest.act() == 0 ? "quest.cosmocraft.act.prologue" : "quest.cosmocraft.act", quest.act());
             g.drawString(font, act, x + 4, y + 3, 0xFF8FA3C8, false);
             g.drawString(font, quest.title().copy().withStyle(ChatFormatting.BOLD), x + 4, y + 13, 0xFFFFE066, false);
             int stage = Math.min(data.quests.stage(id), quest.objectives().size() - 1);

@@ -50,7 +50,7 @@ public final class QuestHud {
         Font font = mc.font;
         int stage = Math.min(data.quests.stage(quest.id()), quest.objectives().size() - 1);
         Quest.Objective objective = quest.objectives().get(stage);
-        Component act = Component.translatable(quest.act() == 0 ? "quest.cosmocraft.act.prologue" : "quest.cosmocraft.act", quest.act());
+        Component act = Component.translatable(quest.act() < 0 ? "quest.cosmocraft.act.side" : quest.act() == 0 ? "quest.cosmocraft.act.prologue" : "quest.cosmocraft.act", quest.act());
         Component title = quest.title();
         Component text = quest.objectiveText(stage);
         if (objective.count() > 1) {

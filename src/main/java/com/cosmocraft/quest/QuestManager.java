@@ -177,6 +177,7 @@ public final class QuestManager {
         }
         PlayerProgress.addXp(player, quest.rewardXp());
         com.cosmocraft.world.act1.Act1.onQuestDone(player, quest);
+        com.cosmocraft.world.Rodorio.onQuestDone(player, quest);
         if (!quest.next().isEmpty()) {
             start(player, Quests.get(quest.next()));
         }

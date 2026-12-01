@@ -362,7 +362,7 @@ public class GenAssets {
         BufferedImage s = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
         java.util.Random random = new java.util.Random(name.hashCode());
         int skinShade = shade(skin, 0.82), hairDark = shade(hair, 0.7);
-        boolean beard = name.equals("renegade_soldier");
+        boolean beard = name.equals("renegade_soldier") || BEARD.contains(name);
         // ---- head: skin, hair with strands, ears, a face with shading
         box(s, 0, 0, 8, 8, 8, skin);
         fill(s, 0, 0, 32, 8, hair);
@@ -393,8 +393,26 @@ public class GenAssets {
             fill(s, 11, 14, 13, 15, shade(skin, 0.55));
             set(s, 10, 13, skin);
             set(s, 13, 13, skin);
-            set(s, 9, 12, 0x8A3A30);                // a scar over the eye
-            set(s, 10, 10, 0x8A3A30);
+            if (name.equals("renegade_soldier")) {
+                set(s, 9, 12, 0x8A3A30);            // a scar over the eye
+                set(s, 10, 10, 0x8A3A30);
+            }
+        }
+        if (LONG_HAIR.contains(name)) {
+            fill(s, 0, 8, 8, 16, hair);             // hair down the sides and the back
+            fill(s, 16, 8, 24, 16, hair);
+            fill(s, 24, 8, 32, 16, hair);
+            for (int x = 0; x < 32; x += 3) {
+                fill(s, x, 12, x + 1, 16, hairDark);
+            }
+            fill(s, 32 + 24, 8, 32 + 32, 16, hair);  // hat layer: the hair falls over the neck
+            fill(s, 33, 8, 34, 16, hair);
+            fill(s, 32 + 22, 8, 32 + 23, 16, hair);
+            fill(s, 8, 8, 16, 10, hair);            // fringe
+        }
+        if (BEARD.contains(name) && name.equals("villager_elder")) {
+            fill(s, 9, 13, 15, 16, 0xE8E8E8);      // the long white beard of the old man
+            fill(s, 11, 14, 13, 15, shade(skin, 0.55));
         }
         if (hood) {
             fill(s, 32, 0, 64, 16, 0x00000000);
@@ -452,6 +470,23 @@ public class GenAssets {
         fill(s, 0, 31, 16, 32, shade(boots, 0.6));
         fill(s, 16, 63, 32, 64, shade(boots, 0.6));
         ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/" + name + ".png")));
+    }
+
+    static final java.util.Set<String> BEARD = java.util.Set.of("villager_smith", "villager_innkeeper", "villager_elder", "villager_fishmonger");
+    static final java.util.Set<String> LONG_HAIR = java.util.Set.of("villager_baker", "villager_tailor", "villager_priestess", "villager_girl");
+
+    /** The people of Rodorio: Greek tunics and work clothes (DESIGN: "Rodório com vida"). */
+    static void writeVillagers() throws IOException {
+        // name, skin, hair, tunic, sleeves, pants, boots, accent
+        humanoid("villager_smith", 0xB07A52, 0x1E1A18, 0x5A3A22, 0xB07A52, 0x3A2E26, 0x2A1E14, 0x8A8A90, false);      // leather apron, bare arms
+        humanoid("villager_baker", 0xF0C8A8, 0x8A3A1E, 0xF2EEE6, 0xF2EEE6, 0xC8B89A, 0x6A4A2A, 0xE8C060, false);      // white with flour
+        humanoid("villager_fishmonger", 0xC89070, 0x3A2A1A, 0x2E5A7A, 0x2E5A7A, 0x6A5A40, 0x3A2A1A, 0xD8D0B0, false);
+        humanoid("villager_tailor", 0xF4D2B8, 0x15151C, 0x3A6AC8, 0x3A6AC8, 0x2A3A6A, 0x6A4A2A, 0xFFD54A, false);      // blue dress, gold brooch
+        humanoid("villager_innkeeper", 0xD8A07A, 0x7A7A7A, 0x8A2E22, 0x8A2E22, 0x4A3A2A, 0x2A1E14, 0xC8A050, false);
+        humanoid("villager_elder", 0xE0B494, 0xE8E8E8, 0xD8CCB0, 0xD8CCB0, 0xC8BC9E, 0x6A4A2A, 0x8A6A3A, false);      // long beige robe
+        humanoid("villager_priestess", 0xF6DCC6, 0x6A4026, 0xF8F6F0, 0xF8F6F0, 0xF0ECE0, 0xC8A050, 0xFFD54A, false); // white robe of Athena
+        humanoid("villager_boy", 0xE8B890, 0x5A3418, 0x5AA040, 0xE8B890, 0x6A4A2A, 0x5A3A22, 0xE8E0C0, false);
+        humanoid("villager_girl", 0xF0CCAE, 0xE0B050, 0xE06A8A, 0xE06A8A, 0xE06A8A, 0x8A5A3A, 0xFFFFFF, false);
     }
 
     // ------------------------------------------------------------------ Saint skins (64x64), faithful to the anime
@@ -1253,6 +1288,10 @@ public class GenAssets {
     }
 
     public static void main(String[] args) throws IOException {
+        if (args.length > 0 && args[0].equals("villagers")) {
+            writeVillagers();
+            return;
+        }
         if (args.length > 0 && args[0].equals("bronze")) {
             writeBronzeSkins(); // only the Bronze Saint skins
             return;
@@ -1270,6 +1309,7 @@ public class GenAssets {
         writeEnemies();
         writeSaintSkins();
         writeBronzeSkins();
+        writeVillagers();
         List<String> done = new ArrayList<>();
         done.add("model + " + PALETTES.size() + " armor textures + items + master skin");
         System.out.println("Generated: " + done);

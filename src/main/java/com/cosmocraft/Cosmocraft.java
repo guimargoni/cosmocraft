@@ -50,6 +50,7 @@ public class Cosmocraft {
         event.put(ModRegistries.BLACK_LEADER.get(), com.cosmocraft.entity.BlackLeader.createAttributes().build());
         event.put(ModRegistries.DUNGEON_ALTAR.get(), com.cosmocraft.entity.NpcBase.createAttributes().build());
         event.put(ModRegistries.HOST.get(), com.cosmocraft.entity.NpcBase.createAttributes().build());
+        event.put(ModRegistries.VILLAGER.get(), com.cosmocraft.entity.VillagerNpc.createAttributes().build());
         event.put(ModRegistries.RUINS_PIECE.get(), com.cosmocraft.entity.NpcBase.createAttributes().build());
         event.put(ModRegistries.SILVER_SAINT_LIZARD.get(), com.cosmocraft.entity.SilverSaintBoss.createAttributes().build());
         event.put(ModRegistries.SILVER_SOLDIER.get(), com.cosmocraft.entity.SilverSoldier.createAttributes().build());

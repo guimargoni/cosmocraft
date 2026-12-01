@@ -61,6 +61,7 @@ public final class PrologueSetup {
         data.setPrologueBuilt(true);
         ensureAltar(server);
         PrologueBuilder.ensure(server);
+        Rodorio.ensurePeople(server);
         // the village raised or lowered the ground: the spawn and anyone already here go on top of the new plaza
         // and the new player looks at the plaza: the statue and the guide, not a wall
         float facing = (float) Math.toDegrees(Math.atan2(-(rodorio.getX() - spawn.getX()), rodorio.getZ() - spawn.getZ()));

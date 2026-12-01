@@ -151,6 +151,8 @@ public final class ModRegistries {
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.BlackLeader>> BLACK_LEADER = ENTITIES.register("black_leader",
             () -> EntityType.Builder.of(com.cosmocraft.entity.BlackLeader::new, MobCategory.MONSTER).fireImmune().sized(0.75f, 2.4f).clientTrackingRange(12).build("black_leader"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.VillagerNpc>> VILLAGER = ENTITIES.register("rodorio_villager",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.VillagerNpc::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10).build("rodorio_villager"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.HostEntity>> HOST = ENTITIES.register("tournament_host",
             () -> EntityType.Builder.of(com.cosmocraft.entity.HostEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10).build("tournament_host"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.ArenaFighter>> ARENA_FIGHTER = ENTITIES.register("arena_fighter",

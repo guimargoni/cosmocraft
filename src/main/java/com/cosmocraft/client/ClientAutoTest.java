@@ -125,6 +125,10 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("people".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            peopleSteps();
+            return;
+        }
         if ("rodorio".equals(System.getProperty("cosmocraft.autotest.only"))) {
             rodorioSteps();
             return;
@@ -645,6 +649,99 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     }
 
     /** A brand new world (AUTOTEST_SEED): the campaign must begin on land, the first NPCs and the quest marker. */
+    /** The people of Rodorio (feedback 01/12: few NPCs): where they are by day and night, their lines, the side quests. */
+    private static void peopleSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            p.setInvulnerable(true);
+            p.serverLevel().setDayTime(3000);
+            PlayerProgress.setLevel(p, 5, false);
+            peopleLog(p, "morning");
+        }));
+        Object[][] views = {
+                {"people_plaza", -8.0, 2.0, 6.0, -130f, 8f},
+                {"people_market", 22.0, 1.0, 2.0, -40f, 8f},
+                {"people_smithy", 12.0, 0.0, -9.0, 180f, 10f},
+                {"people_guards", 33.0, 1.0, 4.0, -90f, 5f},
+                {"people_temple", 0.0, 1.0, -12.0, 180f, 5f},
+        };
+        add(400, () -> server(p -> peopleLog(p, "after 20 s")));
+        for (Object[] v : views) {
+            add(5, () -> server(p -> {
+                var r = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio").pos().pos();
+                p.teleportTo(p.serverLevel(), r.getX() + 0.5 + (double) v[1], r.getY() + (double) v[2], r.getZ() + 0.5 + (double) v[3], (float) v[4], (float) v[5]);
+            }));
+            add(50, () -> shot((String) v[0]));
+        }
+        // talking: the smith offers his quest, the old man tells his stories in order
+        add(5, () -> server(p -> peopleTalk(p, "smith")));
+        add(30, () -> shot("people_smith_offer"));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> peopleTalk(p, "elder")));
+        add(30, () -> shot("people_elder"));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> peopleTalk(p, "elder")));
+        add(5, () -> mc.setScreen(null));
+        // the smith's quest: six renegades, then back to him
+        add(5, () -> server(p -> {
+            for (int i = 0; i < 6; i++) {
+                var m = com.cosmocraft.core.ModRegistries.RENEGADE_SOLDIER.get().create(p.serverLevel());
+                m.moveTo(p.getX() + 3, p.getY(), p.getZ());
+                p.serverLevel().addFreshEntity(m);
+                m.hurt(p.damageSources().playerAttack(p), 100000);
+            }
+        }));
+        add(20, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] people: smith quest after 6 kills: stage {} active {}", PlayerProgress.data(p).quests.stage("side_smith"), PlayerProgress.data(p).quests.active())));
+        add(5, () -> server(p -> {
+            long before = PlayerProgress.data(p).dracmas();
+            peopleTalk(p, "smith");
+            Cosmocraft.LOGGER.info("[AutoTest] people: smith done {} dracmas +{} potions {}", PlayerProgress.data(p).quests.isDone("side_smith"), PlayerProgress.data(p).dracmas() - before,
+                    com.cosmocraft.economy.Economy.count(p.getInventory(), com.cosmocraft.core.ModRegistries.XP_POTIONS.get(0).get()));
+        }));
+        add(30, () -> shot("people_smith_thanks"));
+        add(5, () -> mc.setScreen(null));
+        // the tailor's errand: tailor -> innkeeper -> tailor
+        add(5, () -> server(p -> peopleTalk(p, "tailor")));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> peopleTalk(p, "innkeeper")));
+        add(30, () -> shot("people_innkeeper_delivery"));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> {
+            peopleTalk(p, "tailor");
+            Cosmocraft.LOGGER.info("[AutoTest] people: tailor done {}", PlayerProgress.data(p).quests.isDone("side_tailor"));
+        }));
+        add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> peopleTalk(p, "baker")));
+        add(5, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] people: baker quest active {}", PlayerProgress.data(p).quests.isActive("side_baker"))));
+        add(5, () -> mc.setScreen(null));
+        // night: everyone goes home (except the guards, the innkeeper and the priestess)
+        add(5, () -> server(p -> p.serverLevel().setDayTime(14000)));
+        add(600, () -> server(p -> peopleLog(p, "night")));
+        add(5, () -> server(p -> {
+            var r = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio").pos().pos();
+            p.teleportTo(p.serverLevel(), r.getX() - 7.5, r.getY() + 2, r.getZ() + 6.5, -130, 8);
+        }));
+        add(50, () -> shot("people_night"));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+    private static void peopleTalk(ServerPlayer p, String role) {
+        p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.VillagerNpc.class, p.getBoundingBox().inflate(80), v -> v.role().equals(role)).stream().findFirst().ifPresent(v -> {
+            p.teleportTo(p.serverLevel(), v.getX() + 1.5, v.getY(), v.getZ() + 1.5, 135, 5);
+            com.cosmocraft.world.Rodorio.talk(p, v);
+        });
+    }
+
+    private static void peopleLog(ServerPlayer p, String when) {
+        var r = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio").pos().pos();
+        var all = p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.VillagerNpc.class, new net.minecraft.world.phys.AABB(r).inflate(80, 30, 80));
+        Cosmocraft.LOGGER.info("[AutoTest] people {}: {} -> {}", when, all.size(), all.stream().map(v -> v.role() + "@" + (v.getBlockX() - r.getX()) + "," + (v.getBlockY() - r.getY()) + "," + (v.getBlockZ() - r.getZ())).toList());
+    }
+
     /** Rodorio (feedback 01/12: lifeless buildings): the plaza, the street, the houses inside, from the player's eyes. */
     private static void rodorioSteps() {
         Minecraft mc = Minecraft.getInstance();

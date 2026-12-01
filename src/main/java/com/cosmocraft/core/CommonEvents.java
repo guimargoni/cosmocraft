@@ -71,6 +71,7 @@ public final class CommonEvents {
         com.cosmocraft.world.TravelLoading.clear();
         com.cosmocraft.world.Encounters.clear();
         com.cosmocraft.world.act1.Act1.clear();
+        com.cosmocraft.world.Rodorio.clear();
     }
 
     @SubscribeEvent
@@ -126,6 +127,7 @@ public final class CommonEvents {
         com.cosmocraft.world.PrologueBuilder.ensure(player.server);
         com.cosmocraft.world.PrologueBuilder.fixGuide(player.server);
         com.cosmocraft.world.PrologueBuilder.ensureRodorio(player.server);
+        com.cosmocraft.world.Rodorio.ensurePeople(player.server);
         com.cosmocraft.world.act1.Act1.repair(player.server, com.cosmocraft.world.WorldData.get(player.server));
         if (!data.greeted()) {
             data.setGreeted(true);
