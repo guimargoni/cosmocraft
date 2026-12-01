@@ -244,6 +244,15 @@ public final class ClientAutoTest {
             upgradeSteps();
             return;
         }
+        if ("assembly".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+            add(40, () -> setupArmor(CosmoArmors.LEO));
+            for (int k : new int[] {12, 22, 16, 14, 10}) {
+                add(k, () -> shot("assembly_" + Minecraft.getInstance().level.getGameTime()));
+            }
+            add(60, () -> Minecraft.getInstance().stop());
+            return;
+        }
         if ("chains".equals(System.getProperty("cosmocraft.autotest.only"))) {
             add(5, () -> setupArmor(CosmoArmors.ANDROMEDA));
             Object[][] moves = {{0, "chain_a", 3}, {0, "chain_b", 6}, {0, "chain_c", 12}, {2, "thunder_a", 4}, {2, "thunder_b", 9}, {3, "net_a", 8}, {3, "net_b", 20}};

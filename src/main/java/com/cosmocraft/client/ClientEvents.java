@@ -72,6 +72,13 @@ public final class ClientEvents {
         com.cosmocraft.client.vfx.WorldFx.tick();
         com.cosmocraft.client.fx3d.FxObjects.tick();
         com.cosmocraft.client.vfx.ScreenFx.tick();
+        if (ClientData.pendingAssembly != null && mc.player != null && mc.screen == null) {
+            var cloth = com.cosmocraft.armor.CosmoArmors.get(ClientData.pendingAssembly);
+            ClientData.pendingAssembly = null;
+            if (cloth != null && com.cosmocraft.core.ClientConfig.ARMOR_CUTSCENE.get() && (!ClientAutoTest.ENABLED || "assembly".equals(System.getProperty("cosmocraft.autotest.only")))) {
+                mc.setScreen(new com.cosmocraft.client.screen.ClothAssemblyScreen(cloth));
+            }
+        }
         CameraShake.tick();
         ClientAutoTest.tick();
         LocalPlayer player = mc.player;

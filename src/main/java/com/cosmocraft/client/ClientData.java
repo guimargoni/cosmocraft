@@ -17,6 +17,9 @@ public final class ClientData {
     private static PlayerData data = new PlayerData();
     private static List<StatueView> statues = List.of();
     private static BlockPos marker = null;
+    private static boolean synced = false;
+    /** Cloth whose assembling scene is waiting to play, or null. */
+    public static String pendingAssembly = null;
     /** Smoothed values for the HUD bars. */
     public static float shownCosmo = 0;
     public static float shownStamina = 0;
@@ -40,6 +43,11 @@ public final class ClientData {
     static void update(CompoundTag tag) {
         PlayerData fresh = new PlayerData();
         fresh.deserializeNBT(null, tag);
+        // a new cloth (roulette, reroll, a cloth won): its assembling scene plays as soon as no other screen is open
+        if (synced && !fresh.armorId().isEmpty() && !fresh.armorId().equals(data.armorId())) {
+            pendingAssembly = fresh.armorId();
+        }
+        synced = true;
         data = fresh;
         CompoundTag client = tag.getCompound("client");
         List<StatueView> list = new ArrayList<>();
@@ -55,6 +63,8 @@ public final class ClientData {
     public static final java.util.Map<Integer, Integer> MOB_LEVELS = new java.util.HashMap<>();
 
     public static void reset() {
+        synced = false;
+        pendingAssembly = null;
         MOB_LEVELS.clear();
         data = new PlayerData();
         statues = List.of();

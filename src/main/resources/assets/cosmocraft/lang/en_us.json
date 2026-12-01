@@ -956,5 +956,7 @@
   "title.cosmocraft.support": "Support the mod",
   "title.cosmocraft.discord": "Discord",
   "title.cosmocraft.notice": "Official server with events and prizes, if donations allow.",
-  "cosmocraft.configuration.customTitle": "Cosmocraft title screen"
+  "cosmocraft.configuration.customTitle": "Cosmocraft title screen",
+  "screen.cosmocraft.cloth_assembly": "Cloth assembly",
+  "cosmocraft.configuration.armorCutscene": "Cloth assembly scene"
 }
