@@ -409,6 +409,7 @@ public final class Act1 {
             return;
         }
         ServerLevel level = player.serverLevel();
+        BlackFortress.placeUrn(level, camp);
         BlackLeader leader = ModRegistries.BLACK_LEADER.get().create(level);
         if (leader == null) {
             return;
@@ -525,6 +526,14 @@ public final class Act1 {
     /** The leader of the camp died. */
     public static void onLeaderDeath(BlackLeader leader) {
         LEADERS.values().removeIf(id -> id.equals(leader.getUUID()));
+        BlockPos camp = leader.getServer() == null ? null : anchor(leader.getServer(), CAMP);
+        if (camp != null && leader.level() instanceof ServerLevel level) {
+            // the urn goes with the player: a golden light where it stood
+            BlockPos urn = camp.offset(0, 3, 13);
+            VfxSender.of(VfxType.LIGHT_PILLAR).pos(Vec3.atBottomCenterOf(urn)).color(0xFFE8A0).duration(40).send(level);
+            level.playSound(null, urn, ModSounds.LEVEL_UP.get(), SoundSource.PLAYERS, 1.2f, 1.4f);
+            BlackFortress.takeUrn(level, camp);
+        }
     }
 
     public static void onLogout(ServerPlayer player) {

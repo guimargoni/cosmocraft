@@ -31,6 +31,17 @@ public class NpcDialogScreen extends Screen {
         int y = height - 100;
         addRenderableWidget(Button.builder(Component.translatable("dialog.cosmocraft.ok"), b -> onClose())
                 .bounds(x + boxW - 110, y + 66, 100, 18).build());
+        com.cosmocraft.economy.ShopCatalog.Category wares = switch (npc) {
+            case "villager_baker", "villager_fishmonger" -> com.cosmocraft.economy.ShopCatalog.Category.FOOD;
+            case "villager_smith" -> com.cosmocraft.economy.ShopCatalog.Category.MATERIALS;
+            case "villager_priestess" -> com.cosmocraft.economy.ShopCatalog.Category.CONSUMABLES;
+            default -> null;
+        };
+        if (wares != null) {
+            // the merchants of Rodorio open the Shop on what they sell
+            addRenderableWidget(Button.builder(Component.translatable("dialog.cosmocraft.wares"), b -> minecraft.setScreen(new ShopScreen(wares)))
+                    .bounds(x + boxW - 216, y + 66, 100, 18).build());
+        }
     }
 
     @Override

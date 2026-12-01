@@ -899,5 +899,6 @@
   "quest.cosmocraft.side_tailor.1": "Volte à costureira Dafne",
   "message.cosmocraft.side_reward.side_smith": "Recompensa: 80 Dracmas e 2 Poções de XP menores.",
   "message.cosmocraft.side_reward.side_baker": "Recompensa: 40 Dracmas, 12 pães e 2 Ervas de Cura.",
-  "message.cosmocraft.side_reward.side_tailor": "Recompensa: 50 Dracmas."
+  "message.cosmocraft.side_reward.side_tailor": "Recompensa: 50 Dracmas.",
+  "dialog.cosmocraft.wares": "Ver mercadorias"
 }

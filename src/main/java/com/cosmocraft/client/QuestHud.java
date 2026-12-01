@@ -72,10 +72,10 @@ public final class QuestHud {
         g.fillGradient(x, y, x + width, y + h, 0xB00B1226, 0xB0162246);
         g.fill(x, y, x + 2, y + h, 0xFFE8C766);
         g.drawString(font, act, x + 6, y + 4, 0xFF8FA3C8, false);
-        g.drawString(font, title, x + 6, y + 14, 0xFFFFE066, true);
+        g.drawString(font, title, x + 6, y + 14, text(), true);
         g.drawString(font, Component.literal("› ").append(text), x + 6, y + 25, 0xFFF2EEE6, false);
         if (distance != null) {
-            g.drawString(font, Component.literal("◆ ").append(distance), x + 6, y + 35, 0xFFE8B020, false);
+            g.drawString(font, Component.literal("◆ ").append(distance), x + 6, y + 35, body(), false);
         }
 
         if (marker != null && ClientConfig.MARKER_EDGE_ARROW.get()) {
@@ -100,7 +100,7 @@ public final class QuestHud {
         g.pose().translate(ax, ay, 0);
         g.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees((float) diff));
         for (int i = 0; i < 7; i++) {
-            g.fill(-i, i, i + 1, i + 1, 0xE0E8B020);
+            g.fill(-i, i, i + 1, i + 1, (body() & 0x00FFFFFF | 0xE0000000));
         }
         g.pose().popPose();
     }
@@ -157,24 +157,24 @@ public final class QuestHud {
         }
         for (int i = 0; i <= 6; i++) {
             int half = 6 - i;
-            g.fill(cx - half, cy - i, cx + half + 1, cy - i + 1, 0xFFE8B020);
-            g.fill(cx - half, cy + i, cx + half + 1, cy + i + 1, 0xFFE8B020);
+            g.fill(cx - half, cy - i, cx + half + 1, cy - i + 1, body());
+            g.fill(cx - half, cy + i, cx + half + 1, cy + i + 1, body());
         }
         for (int i = 0; i <= 3; i++) {
             int half = 3 - i;
-            g.fill(cx - half, cy - i, cx + half + 1, cy - i + 1, 0xFFFFF2B0);
-            g.fill(cx - half, cy + i, cx + half + 1, cy + i + 1, 0xFFFFF2B0);
+            g.fill(cx - half, cy - i, cx + half + 1, cy - i + 1, core());
+            g.fill(cx - half, cy + i, cx + half + 1, cy + i + 1, core());
         }
         if (!inside) {
             // a small arrow beyond the diamond, toward the place
             for (int k = 0; k < 4; k++) {
                 int ax = (int) Math.round(cx + dx * (11 + k)), ay = (int) Math.round(cy + dy * (11 + k));
                 int s = 3 - k;
-                g.fill(ax - s, ay - s, ax + s + 1, ay + s + 1, 0xFFE8B020);
+                g.fill(ax - s, ay - s, ax + s + 1, ay + s + 1, body());
             }
         }
         String text = (int) dist + "m";
-        g.drawCenteredString(mc.font, text, cx, cy + 10, 0xFFFFE066);
+        g.drawCenteredString(mc.font, text, cx, cy + 10, text());
     }
 
     // ---------------- world marker ----------------
@@ -205,10 +205,10 @@ public final class QuestHud {
             for (int k = 0; k < 2; k++) {
                 Vec3 w = k == 0 ? right : right.scale(0.45);
                 int alpha = k == 0 ? 70 : 150;
-                beam.addVertex((float) (base.x - w.x), (float) base.y, (float) (base.z - w.z)).setColor(0xFF, 0xD5, 0x4A, alpha);
-                beam.addVertex((float) (base.x + w.x), (float) base.y, (float) (base.z + w.z)).setColor(0xFF, 0xD5, 0x4A, alpha);
-                beam.addVertex((float) (base.x + w.x), (float) base.y + 90, (float) (base.z + w.z)).setColor(0xFF, 0xF0, 0xB0, 0);
-                beam.addVertex((float) (base.x - w.x), (float) base.y + 90, (float) (base.z - w.z)).setColor(0xFF, 0xF0, 0xB0, 0);
+                beam.addVertex((float) (base.x - w.x), (float) base.y, (float) (base.z - w.z)).setColor(side() ? 0xC8 : 0xFF, side() ? 0xD8 : 0xD5, side() ? 0xF0 : 0x4A, alpha);
+                beam.addVertex((float) (base.x + w.x), (float) base.y, (float) (base.z + w.z)).setColor(side() ? 0xC8 : 0xFF, side() ? 0xD8 : 0xD5, side() ? 0xF0 : 0x4A, alpha);
+                beam.addVertex((float) (base.x + w.x), (float) base.y + 90, (float) (base.z + w.z)).setColor(0xFF, 0xF0, side() ? 0xFF : 0xB0, 0);
+                beam.addVertex((float) (base.x - w.x), (float) base.y + 90, (float) (base.z - w.z)).setColor(0xFF, 0xF0, side() ? 0xFF : 0xB0, 0);
             }
             beamBuffers.endBatch(RenderType.lightning());
         }
@@ -232,8 +232,8 @@ public final class QuestHud {
         // diamond (two triangles as a quad) with the lightning render type: glows and is drawn on top of the sky
         VertexConsumer vc = buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.MARKER);
         Matrix4f m = pose.last().pose();
-        diamond(vc, m, size, 0xE8, 0xB0, 0x20, 230);
-        diamond(vc, m, size * 0.55f, 0xFF, 0xF2, 0xB0, 255);
+        diamond(vc, m, size, side() ? 0xC8 : 0xE8, side() ? 0xD4 : 0xB0, side() ? 0xE0 : 0x20, 230);
+        diamond(vc, m, size * 0.55f, 0xFF, side() ? 0xFF : 0xF2, side() ? 0xFF : 0xB0, 255);
         buffers.endBatch(com.cosmocraft.client.fx3d.FxRenderTypes.MARKER);
 
         // distance text under it, always readable through walls
@@ -243,10 +243,28 @@ public final class QuestHud {
         pose.translate(0, -size * 1.3, 0);
         float textScale = size * 0.09f;
         pose.scale(-textScale, -textScale, textScale);
-        font.drawInBatch(text, -font.width(text) / 2f, 0, 0xFFFFE066, false, pose.last().pose(), buffers,
+        font.drawInBatch(text, -font.width(text) / 2f, 0, text(), false, pose.last().pose(), buffers,
                 Font.DisplayMode.SEE_THROUGH, 0x60000000, LightTexture.FULL_BRIGHT);
         pose.popPose();
         buffers.endBatch();
+    }
+
+    /** Side quests are marked in silver, the story in gold (DESIGN: "Marcador de missão"). */
+    private static boolean side() {
+        Quest q = Quests.get(ClientData.get().quests.tracked());
+        return q != null && q.act() < 0;
+    }
+
+    private static int body() {
+        return side() ? 0xFFC8D4E0 : 0xFFE8B020;
+    }
+
+    private static int core() {
+        return side() ? 0xFFFFFFFF : 0xFFFFF2B0;
+    }
+
+    private static int text() {
+        return side() ? 0xFFE8F0FF : 0xFFFFE066;
     }
 
     private static void diamond(VertexConsumer vc, Matrix4f m, float s, int r, int g, int b, int a) {

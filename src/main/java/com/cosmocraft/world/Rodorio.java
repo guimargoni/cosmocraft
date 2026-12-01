@@ -97,12 +97,7 @@ public final class Rodorio {
 
     /** Which side quest each person gives. */
     private static Quest questOf(String role) {
-        return switch (role) {
-            case "smith" -> Quests.SIDE_SMITH;
-            case "baker" -> Quests.SIDE_BAKER;
-            case "tailor" -> Quests.SIDE_TAILOR;
-            default -> null;
-        };
+        return Quests.givenBy(role);
     }
 
     public static void talk(ServerPlayer player, VillagerNpc npc) {
@@ -129,6 +124,7 @@ public final class Rodorio {
             } else if (!data.quests.isDone(own.id()) && (!needsArmor || data.hasArmor())) {
                 line = prefix + "offer";
                 QuestManager.start(player, own);
+                QuestManager.track(player, own.id()); // the new errand is followed at once, in silver
             }
         }
         if (line == null) {

@@ -46,6 +46,16 @@ public final class Quests {
     public static final Quest SIDE_TAILOR = add(new Quest("side_tailor", -1,
             List.of(new Objective(Type.TALK, "innkeeper", 1), new Objective(Type.TALK, "tailor", 1)), 60, 0, ""));
 
+    /** The side quest a person of Rodorio gives, or null. */
+    public static Quest givenBy(String role) {
+        return switch (role) {
+            case "smith" -> SIDE_SMITH;
+            case "baker" -> SIDE_BAKER;
+            case "tailor" -> SIDE_TAILOR;
+            default -> null;
+        };
+    }
+
     // ---------------- Act 1: Galactic War ----------------
 
     /** Act 1: travel to the Colosseum (far away: monsters on the way) and talk to the host. */

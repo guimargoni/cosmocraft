@@ -36,6 +36,12 @@ public class ShopScreen extends Screen {
         super(Component.translatable("screen.cosmocraft.shop"));
     }
 
+    /** Opened by a merchant of Rodorio: starts on what they sell. */
+    public ShopScreen(ShopCatalog.Category start) {
+        this();
+        category = start;
+    }
+
     @Override
     protected void init() {
         left = (width - W) / 2;

@@ -67,6 +67,25 @@ public final class BlackFortress {
         new BlackFortress(level, center, random).build();
     }
 
+    /** Puts the stolen urn back over the altar (when another player comes for it), if it is not there. */
+    public static void placeUrn(ServerLevel level, BlockPos center) {
+        if (urnPresent(level, center)) {
+            return;
+        }
+        new BlackFortress(level, center, level.random).urn(center.offset(0, 3, 13));
+    }
+
+    /** The player took the urn back: it leaves the altar. */
+    public static void takeUrn(ServerLevel level, BlockPos center) {
+        for (var e : level.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new AABB(center).inflate(24), e -> e.getTags().contains(URN_TAG))) {
+            e.discard();
+        }
+    }
+
+    private static boolean urnPresent(ServerLevel level, BlockPos center) {
+        return !level.getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new AABB(center).inflate(24), e -> e.getTags().contains(URN_TAG)).isEmpty();
+    }
+
     private void build() {
         for (int x = -GROUND - 2; x <= GROUND + 2; x += 16) {
             for (int z = -GROUND - 2; z <= GROUND + 2; z += 16) {

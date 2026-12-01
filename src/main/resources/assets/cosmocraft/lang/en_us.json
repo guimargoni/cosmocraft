@@ -899,5 +899,6 @@
   "quest.cosmocraft.side_tailor.1": "Go back to Daphne the tailor",
   "message.cosmocraft.side_reward.side_smith": "Reward: 80 Drachmas and 2 Minor XP Potions.",
   "message.cosmocraft.side_reward.side_baker": "Reward: 40 Drachmas, 12 bread and 2 Healing Herbs.",
-  "message.cosmocraft.side_reward.side_tailor": "Reward: 50 Drachmas."
+  "message.cosmocraft.side_reward.side_tailor": "Reward: 50 Drachmas.",
+  "dialog.cosmocraft.wares": "See wares"
 }

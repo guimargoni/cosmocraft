@@ -86,7 +86,9 @@ public class QuestState {
         progress.remove(id);
         done.add(id);
         if (tracked.equals(id)) {
-            tracked = stage.isEmpty() ? "" : stage.keySet().iterator().next();
+            // back to the story first, then any other side quest
+            tracked = stage.keySet().stream().filter(q -> Quests.get(q) != null && Quests.get(q).act() >= 0).findFirst()
+                    .orElse(stage.isEmpty() ? "" : stage.keySet().iterator().next());
         }
         onChange.run();
     }
