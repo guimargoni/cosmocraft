@@ -945,5 +945,11 @@
   "npc.cosmocraft.villager_sentry": "Sanctuary Sentry",
   "dialog.cosmocraft.villager.sentry.0": "Welcome to the Sanctuary of Athena. Here train the Saints who protect the goddess.",
   "dialog.cosmocraft.villager.sentry.1": "Behind the temple begins the climb of the 12 Houses. Only the strongest reach the top.",
-  "dialog.cosmocraft.villager.sentry.2": "The Grand Master receives the young ones who awaken their Cosmo. Speak to him in the middle of the plaza."
+  "dialog.cosmocraft.villager.sentry.2": "The Grand Master receives the young ones who awaken their Cosmo. Speak to him in the middle of the plaza.",
+  "npc.cosmocraft.villager_spectator": "Spectator",
+  "dialog.cosmocraft.villager.spectator.0": "Go, Saint! Show us your Cosmo!",
+  "dialog.cosmocraft.villager.spectator.1": "I came from far away just to see the Galactic War. What a fight!",
+  "dialog.cosmocraft.villager.spectator.2": "They say the prize of the tournament is a Gold Cloth. Can it be true?",
+  "dialog.cosmocraft.villager.spectator.3": "I am betting on you! Do not make me lose my Drachmas.",
+  "dialog.cosmocraft.villager.spectator.4": "When I grow up, I want to fight in this arena too!"
 }

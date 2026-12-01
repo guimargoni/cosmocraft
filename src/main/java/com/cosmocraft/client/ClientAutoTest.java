@@ -130,6 +130,27 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("colosseum".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            add(10, () -> server(p -> {
+                p.setInvulnerable(true);
+                p.serverLevel().setDayTime(5000);
+                com.cosmocraft.world.act1.Act1.ensureBuilt(p.server);
+            }));
+            add(900, () -> {});
+            Object[][] views = {{"colosseum_inside", 0.0, 1.0, 6.0, 180f, -10f}, {"colosseum_air", 30.0, 26.0, 30.0, 135f, 35f}, {"colosseum_gate_out", 34.0, 2.0, 0.0, 90f, 0f}};
+            for (Object[] v : views) {
+                add(10, () -> server(p -> {
+                    var col = com.cosmocraft.world.WorldData.get(p.server).anchor("colosseum").pos();
+                    p.getAbilities().mayfly = true;
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    p.teleportTo(p.serverLevel(), col.getX() + 0.5 + (double) v[1], col.getY() + (double) v[2], col.getZ() + 0.5 + (double) v[3], (float) v[4], (float) v[5]);
+                }));
+                add(100, () -> shot((String) v[0]));
+            }
+            add(20, () -> Minecraft.getInstance().stop());
+            return;
+        }
         if ("seventh".equals(System.getProperty("cosmocraft.autotest.only"))) {
             add(5, () -> setupArmor(CosmoArmors.LEO));
             add(10, () -> server(p -> {

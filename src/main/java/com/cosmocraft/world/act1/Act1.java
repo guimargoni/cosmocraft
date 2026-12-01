@@ -79,6 +79,8 @@ public final class Act1 {
         data.setFlag("colosseum_gates");
         data.setFlag("colosseum_statue_side");
         data.setFlag("colosseum_blended");
+        ColosseumDecor.build(level, col, level.random);
+        data.setFlag(ColosseumDecor.FLAG);
         BlockPos statue = col.offset(Act1Builder.OUTER + 5, 0, 7);
         statue = new BlockPos(statue.getX(), Act1Builder.ground(level, statue.getX(), statue.getZ()), statue.getZ());
         PrologueSetup.statue(level, data, COLOSSEUM, "statue.cosmocraft.colosseum", statue);
@@ -116,6 +118,10 @@ public final class Act1 {
                 data.putStatue(new WorldData.Statue(st.id(), st.name(), GlobalPos.of(level.dimension(), to)));
             }
             data.setFlag("colosseum_blended");
+        }
+        if (col != null && !data.flag(ColosseumDecor.FLAG)) {
+            ColosseumDecor.build(server.overworld(), col, server.overworld().random);
+            data.setFlag(ColosseumDecor.FLAG);
         }
         BlockPos oldCamp = anchor(server, CAMP);
         if (oldCamp != null && !data.flag("camp_fortress")) {

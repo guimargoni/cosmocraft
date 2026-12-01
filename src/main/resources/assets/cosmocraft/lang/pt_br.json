@@ -945,5 +945,11 @@
   "npc.cosmocraft.villager_sentry": "Sentinela do Santuário",
   "dialog.cosmocraft.villager.sentry.0": "Bem-vindo ao Santuário de Atena. Aqui treinam os Cavaleiros que protegem a deusa.",
   "dialog.cosmocraft.villager.sentry.1": "Atrás do templo começa a subida das 12 Casas. Só os mais fortes chegam ao topo.",
-  "dialog.cosmocraft.villager.sentry.2": "O Grande Mestre recebe os jovens que despertam o Cosmo. Fale com ele no meio da praça."
+  "dialog.cosmocraft.villager.sentry.2": "O Grande Mestre recebe os jovens que despertam o Cosmo. Fale com ele no meio da praça.",
+  "npc.cosmocraft.villager_spectator": "Espectador",
+  "dialog.cosmocraft.villager.spectator.0": "Vai, Cavaleiro! Mostra o seu Cosmo!",
+  "dialog.cosmocraft.villager.spectator.1": "Vim de longe só para ver a Guerra Galáctica. Que luta!",
+  "dialog.cosmocraft.villager.spectator.2": "Dizem que o prêmio do torneio é uma Armadura de Ouro. Será verdade?",
+  "dialog.cosmocraft.villager.spectator.3": "Eu aposto em você! Não me faça perder minhas Dracmas.",
+  "dialog.cosmocraft.villager.spectator.4": "Quando eu crescer, quero lutar nessa arena também!"
 }

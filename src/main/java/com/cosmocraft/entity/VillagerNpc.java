@@ -90,7 +90,12 @@ public class VillagerNpc extends NpcBase {
     /** The texture and the dialog name: guards wear the Sanctuary guard look. */
     public String look() {
         String role = role();
-        return role.startsWith("guard") ? "guard" : role.startsWith("sentry") ? "sentry" : role;
+        return role.startsWith("guard") ? "guard" : role.startsWith("sentry") ? "sentry" : role.startsWith("spectator_") ? role.substring(10) : role;
+    }
+
+    /** Whose lines this person says: the spectators of the Colosseum all cheer the same way. */
+    public String voice() {
+        return role().startsWith("spectator_") ? "spectator" : look();
     }
 
     @Override

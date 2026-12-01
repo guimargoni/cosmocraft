@@ -64,7 +64,7 @@ public class NpcDialogScreen extends Screen {
         g.fillGradient(px, py, px + ps, py + ps, 0xFF1A1030, 0xFF3A2450);
         if (Hud.textureExists(portrait)) {
             g.blit(portrait, px, py, ps, ps, 0, 0, 256, 256, 256, 256);
-        } else if (npc.startsWith("villager_")) {
+        } else if (npc.startsWith("villager_") && Hud.textureExists(com.cosmocraft.client.render.VillagerRenderer.texture(npc.substring("villager_".length())))) {
             // no painted portrait: the face of the skin, big (face and the hat layer over it)
             ResourceLocation skin = com.cosmocraft.client.render.VillagerRenderer.texture(npc.substring("villager_".length()));
             g.blit(skin, px + 4, py + 4, ps - 8, ps - 8, 8, 8, 8, 8, 64, 64);
