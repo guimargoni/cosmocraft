@@ -53,7 +53,7 @@ public final class HousesManager {
     private static final String[] HOUSE_KEYS = {"aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius",
             "capricorn", "aquarius", "pisces", "grand_master"};
     /** Houses playable in this version (the climb ends after the last one). */
-    public static final int AVAILABLE = 12;
+    public static final int AVAILABLE = 13;
 
     static final class Run {
         final int id;
@@ -369,6 +369,20 @@ public final class HousesManager {
         }
         run.bosses.removeIf(id -> run.deadBosses.contains(id) || (level.getEntity(id) != null && !level.getEntity(id).isAlive()));
         for (UUID id : run.bosses) {
+            if (level.getEntity(id) instanceof GoldSaints.GrandMaster master) {
+                if (master.wantsShield) {
+                    master.wantsShield = false;
+                    spawnCrystals(level, run, new BlockPos[] {new BlockPos(4, 0, -8)}, 0xFFF6D0);
+                    VfxSender.of(VfxType.LIGHT_PILLAR).pos(Vec3.atBottomCenterOf(run.at(HousesBuilder.HOUSES[12]).offset(4, 0, -9))).color(0xFFF6D0).duration(200).send(level);
+                } else if (master.phase == 2 && !run.marks.isEmpty()) {
+                    run.marks.removeIf(m -> level.getEntity(m) == null || !level.getEntity(m).isAlive());
+                    if (run.marks.isEmpty()) {
+                        VfxSender.of(VfxType.BEAM).pos(Vec3.atCenterOf(run.at(HousesBuilder.HOUSES[12]).offset(4, 2, -9))).dir(master.getEyePosition()
+                                .subtract(Vec3.atCenterOf(run.at(HousesBuilder.HOUSES[12]).offset(4, 2, -9)))).color(0xFFF6D0).scale(1.2f).duration(30).text("horn").send(level);
+                        master.purify();
+                    }
+                }
+            }
             if (level.getEntity(id) instanceof GoldSaints.Aphrodite aphrodite) {
                 if (aphrodite.wantsCrystals) {
                     aphrodite.wantsCrystals = false;
@@ -437,8 +451,12 @@ public final class HousesManager {
                 case 9 -> ModRegistries.GOLD_CAPRICORN.get().create(level);
                 case 10 -> ModRegistries.GOLD_AQUARIUS.get().create(level);
                 case 11 -> ModRegistries.GOLD_PISCES.get().create(level);
+                case 12 -> ModRegistries.GOLD_GRAND_MASTER.get().create(level);
                 default -> ModRegistries.GOLD_VIRGO.get().create(level);
             };
+            if (boss instanceof GoldSaints.GrandMaster master) {
+                master.exile = center.offset(0, 0, 10);
+            }
             if (boss instanceof GoldSaints.DeathMask deathMask) {
                 deathMask.yomotsu = run.at(HousesBuilder.YOMOTSU);
             }
@@ -691,13 +709,14 @@ public final class HousesManager {
         });
         HousesBuilder.gate(level, run.origin, house, false);
         BlockPos center = run.at(HousesBuilder.HOUSES[house]);
-        boolean bonus = run.flamesOut <= house;
+        // the Hall has no flame of its own: the bonus needs a flame still burning
+        boolean bonus = house == HousesBuilder.ZODIAC ? run.flamesOut < HousesBuilder.ZODIAC : run.flamesOut <= house;
         if (bonus) {
             DungeonManager.placeChest(level, center.offset(0, 0, -8), 2 + house + run.difficulty.ordinal());
             VfxSender.of(VfxType.LIGHT_PILLAR).pos(Vec3.atBottomCenterOf(center.offset(0, 0, -8))).color(0xFF8A2A).duration(60).send(level);
         }
         for (ServerPlayer p : players) {
-            p.sendSystemMessage(Component.translatable(bonus ? "message.cosmocraft.house_cleared_bonus" : "message.cosmocraft.house_cleared",
+            p.sendSystemMessage(Component.translatable(house == HousesBuilder.ZODIAC ? "message.cosmocraft.hall_cleared" : bonus ? "message.cosmocraft.house_cleared_bonus" : "message.cosmocraft.house_cleared",
                     Component.translatable("house.cosmocraft." + HOUSE_KEYS[house])).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             if (house == 6 || house == 8) {
                 giveCloth(p, house == 6 ? "libra" : "sagittarius",
@@ -758,7 +777,16 @@ public final class HousesManager {
             if (run.startHouse > 0) {
                 p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_full_climb_tip").withStyle(ChatFormatting.LIGHT_PURPLE));
             }
-            p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_more").withStyle(ChatFormatting.YELLOW));
+            if (AVAILABLE > HousesBuilder.ZODIAC) {
+                // the end of Act 3: Athena is saved
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.act3_end").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.act3_next").withStyle(ChatFormatting.AQUA));
+                // after the title of the grade
+                com.cosmocraft.core.ServerScheduler.later(100, () -> VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(120)
+                        .text("message.cosmocraft.act3_end_title").sendTo(p));
+            } else {
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.houses_more").withStyle(ChatFormatting.YELLOW));
+            }
             VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GoldSaintBoss.GOLD).duration(80).text("dungeon.cosmocraft.grade." + grade.toLowerCase()).sendTo(p);
         }
     }

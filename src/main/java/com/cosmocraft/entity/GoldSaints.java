@@ -15,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -1009,6 +1010,196 @@ public final class GoldSaints {
                 return super.hurt(source, amount * 0.2f);
             }
             return super.hurt(source, amount);
+        }
+    }
+
+    // ============================== THE GRAND MASTER ==============================
+
+    /**
+     * The Grand Master, final boss of the 12 Houses. Phase 1, masked in his robe: the Demon Emperor Fist and dark
+     * shots. At 60% the mask breaks: he was Saga of Gemini, in the Gemini cloth, with the grey hair of his dark side:
+     * Galaxian Explosion (a growing circle) and Another Dimension (a portal that pulls; whoever is swallowed falls
+     * back at the entrance of the Hall). At 20% only the light of the shield of Athena can stop him: strike the
+     * shield of the statue; the light purifies Saga, who is stunned and wide open.
+     */
+    public static class GrandMaster extends GoldSaintBoss {
+        private static final int DARK = 0x9A3CFF;
+        /** 0 = masked, 1 = Saga revealed, 2 = shielded (only Athena), 3 = purified. */
+        public int phase = 0;
+        public boolean wantsShield = false;
+        /** Where the swallowed fall back (set by the House). */
+        public net.minecraft.core.BlockPos exile;
+        private int fist = 60, shot = 40, galaxian = 140, dimension = 220, charging = 0, portal = 0, stunned = 0;
+        private Vec3 blastAt, portalAt;
+
+        public GrandMaster(EntityType<? extends Monster> type, Level level) {
+            super(type, level, "gemini", "entity.cosmocraft.grand_master_boss");
+            setSkin("pope");
+            for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                setItemSlot(slot, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        private void unmask(ServerLevel level) {
+            phase = 1;
+            setSkin("gemini_dark");
+            for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                var item = switch (slot) {
+                    case CHEST -> com.cosmocraft.core.ModRegistries.CLOTH_CHESTPLATE.get();
+                    case LEGS -> com.cosmocraft.core.ModRegistries.CLOTH_LEGGINGS.get();
+                    default -> com.cosmocraft.core.ModRegistries.CLOTH_BOOTS.get();
+                };
+                var stack = new net.minecraft.world.item.ItemStack(item);
+                stack.set(com.cosmocraft.core.ModRegistries.ARMOR_ID.get(), "gemini");
+                setItemSlot(slot, stack);
+            }
+            bossBar().setName(Component.translatable("entity.cosmocraft.grand_master_saga"));
+            bossBar().setColor(net.minecraft.world.BossEvent.BossBarColor.PURPLE);
+            VfxSender.of(VfxType.EXPLOSION).pos(getEyePosition()).color(DARK).scale(4).send(level);
+            VfxSender.of(VfxType.LIGHT_PILLAR).pos(position()).color(DARK).duration(60).send(level);
+            level.playSound(null, getX(), getY(), getZ(), ModSounds.SHATTER.get(), SoundSource.HOSTILE, 2f, 0.6f);
+            level.playSound(null, getX(), getY(), getZ(), ModSounds.CHARGE_ULTIMATE.get(), SoundSource.HOSTILE, 2f, 0.5f);
+            for (ServerPlayer p : bossBar().getPlayers()) {
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.grand_master_unmasked").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
+                VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(DARK).duration(80).text("entity.cosmocraft.grand_master_saga").sendTo(p);
+            }
+        }
+
+        /** The House: the shield of Athena was struck, its light purifies Saga. */
+        public void purify() {
+            phase = 3;
+            stunned = 120;
+            setSkin("gemini");
+            if (level() instanceof ServerLevel level) {
+                VfxSender.of(VfxType.LIGHT_PILLAR).pos(position()).color(0xFFF6D0).duration(80).send(level);
+                VfxSender.of(VfxType.EXPLOSION).pos(getEyePosition()).color(0xFFF6D0).scale(3).send(level);
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.GOLD_FANFARE.get(), SoundSource.HOSTILE, 2f, 1.2f);
+                for (ServerPlayer p : bossBar().getPlayers()) {
+                    p.sendSystemMessage(Component.translatable("message.cosmocraft.grand_master_purified").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                    VfxSender.of(VfxType.ULTIMATE_TITLE).entity(p).color(GOLD).duration(70).text("message.cosmocraft.athena_light_title").sendTo(p);
+                }
+            }
+            bossBar().setName(Component.translatable("entity.cosmocraft.gold_gemini_true"));
+            bossBar().setColor(net.minecraft.world.BossEvent.BossBarColor.YELLOW);
+        }
+
+        @Override
+        protected void fight(ServerLevel level, LivingEntity target) {
+            if (phase == 2 && tickCount % 30 == 0) {
+                VfxSender.of(VfxType.AURA).entity(this).color(DARK).duration(32).scale(1.6f).send(level);
+            }
+            if (stunned > 0) {
+                stunned--;
+                getNavigation().stop();
+                return;
+            }
+            // Another Dimension: the portal pulls, whoever is swallowed falls back at the entrance
+            if (portal > 0) {
+                portal--;
+                if (portal % 5 == 0) {
+                    VfxSender.of(VfxType.SHOCKWAVE).pos(portalAt).color(DARK).scale(1.5f + portal / 12f).send(level);
+                }
+                for (Player p : level.getEntitiesOfClass(Player.class, new AABB(portalAt, portalAt).inflate(7))) {
+                    Vec3 pull = portalAt.subtract(p.position()).multiply(1, 0, 1);
+                    if (pull.length() > 0.3 && MobCombat.canHit(this, p)) {
+                        p.setDeltaMovement(p.getDeltaMovement().add(pull.normalize().scale(0.07)));
+                        p.hurtMarked = true;
+                    }
+                }
+                if (portal == 0) {
+                    for (Player p : level.getEntitiesOfClass(Player.class, new AABB(portalAt, portalAt).inflate(2))) {
+                        if (p instanceof ServerPlayer sp && MobCombat.canHit(this, p) && p.position().distanceTo(portalAt) < 2 && exile != null) {
+                            VfxSender.of(VfxType.OBJECT).entity(sp).pos(sp.position()).color(DARK).duration(26).text("dimension_portal").send(level);
+                            com.cosmocraft.world.dungeon.DungeonManager.sendTo(sp, exile, level);
+                            sp.invulnerableTime = 0;
+                            sp.hurt(damageSources().magic(), sp.getMaxHealth() * 0.15f);
+                            sp.sendSystemMessage(Component.translatable("message.cosmocraft.grand_master_dimension_hit").withStyle(ChatFormatting.DARK_PURPLE));
+                        }
+                    }
+                }
+            }
+            if (charging > 0) {
+                charging--;
+                getNavigation().stop();
+                if (charging % 5 == 0) {
+                    VfxSender.of(VfxType.SHOCKWAVE).pos(blastAt).color(0xFF6060).scale(5f).send(level);
+                }
+                if (charging == 0) {
+                    MobCombat.object(this, "gemini_galaxian_explosion", DARK, 30);
+                    VfxSender.of(VfxType.EXPLOSION).pos(blastAt.add(0, 1, 0)).color(DARK).scale(5).send(level);
+                    level.playSound(null, blastAt.x, blastAt.y, blastAt.z, ModSounds.EXPLOSION_COSMIC.get(), SoundSource.HOSTILE, 2f, 0.6f);
+                    for (Player p : level.getEntitiesOfClass(Player.class, new AABB(blastAt, blastAt).inflate(5, 3, 5))) {
+                        if (MobCombat.canHit(this, p) && p.position().subtract(blastAt).horizontalDistance() < 5) {
+                            MobCombat.hit(this, p, 16, blastAt, 1.8, 3f, DARK);
+                        }
+                    }
+                }
+                return;
+            }
+            if (target == null || phase == 2) {
+                return;
+            }
+            if (phase >= 1 && --galaxian <= 0) {
+                galaxian = 200 + random.nextInt(60);
+                blastAt = target.position();
+                charging = 35;
+                VfxSender.of(VfxType.CHARGE).entity(this).color(DARK).duration(35).scale(1.8f).text("gemini").send(level);
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.CHARGE_ULTIMATE.get(), SoundSource.HOSTILE, 1.5f, 0.8f);
+                tell(this, "message.cosmocraft.saga_galaxian", ChatFormatting.RED);
+            } else if (phase >= 1 && --dimension <= 0) {
+                dimension = 260 + random.nextInt(60);
+                portalAt = target.position();
+                portal = 50;
+                VfxSender.of(VfxType.OBJECT).pos(portalAt.add(0, 1, 0)).dir(new Vec3(0, 1, 0)).color(DARK).duration(50).text("dimension_portal").send(level);
+                level.playSound(null, portalAt.x, portalAt.y, portalAt.z, ModSounds.TELEPORT.get(), SoundSource.HOSTILE, 2f, 0.5f);
+                tell(this, "message.cosmocraft.grand_master_dimension", ChatFormatting.DARK_PURPLE);
+            } else if (--fist <= 0 && distanceTo(target) < 10 && hasLineOfSight(target)) {
+                fist = 160 + random.nextInt(60);
+                MobCombat.object(this, "gemini_demon_emperor_fist", DARK, 20);
+                MobCombat.hit(this, target, 5, position(), 0, 1.2f, DARK);
+                target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0));
+            } else if (--shot <= 0 && hasLineOfSight(target)) {
+                shot = 50 + random.nextInt(20);
+                MobCombat.shoot(this, target, CosmoProjectile.GALAXY, DARK, 0.7f, 1.2, 4f, 0.1);
+            }
+        }
+
+        @Override
+        public boolean hurt(DamageSource source, float amount) {
+            if (level().isClientSide) {
+                return super.hurt(source, amount);
+            }
+            ServerLevel level = (ServerLevel) level();
+            if (phase == 2) {
+                if (tickCount % 20 == 0) {
+                    tell(this, "message.cosmocraft.grand_master_shield_hint", ChatFormatting.GOLD);
+                }
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.6f, 0.6f);
+                return false;
+            }
+            float after = getHealth() - amount / toughness;
+            if (phase == 0 && after < getMaxHealth() * 0.6f) {
+                unmask(level);
+            }
+            if (phase <= 1 && after < getMaxHealth() * 0.2f) {
+                boolean hit = super.hurt(source, Math.max(0, (getHealth() - getMaxHealth() * 0.2f)) * toughness);
+                setHealth(Math.max(getHealth(), getMaxHealth() * 0.2f));
+                if (phase == 0) {
+                    unmask(level);
+                }
+                phase = 2;
+                wantsShield = true;
+                for (ServerPlayer p : bossBar().getPlayers()) {
+                    p.sendSystemMessage(Component.translatable("message.cosmocraft.grand_master_shielded").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                }
+                return hit;
+            }
+            return super.hurt(source, phase == 3 ? amount * 2 : amount);
         }
     }
 }

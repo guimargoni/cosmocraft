@@ -129,6 +129,10 @@ public final class ClientAutoTest {
             modelsSteps();
             return;
         }
+        if ("houses5".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            houses5Steps();
+            return;
+        }
         if ("houses4".equals(System.getProperty("cosmocraft.autotest.only"))) {
             houses4Steps();
             return;
@@ -550,8 +554,10 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     private static void housesBossTo(ServerPlayer p, float fraction) {
         if (housesBoss(p) instanceof com.cosmocraft.entity.GoldSaintBoss boss) {
             float target = boss.getMaxHealth() * fraction;
-            boss.invulnerableTime = 0;
-            boss.hurt(p.damageSources().playerAttack(p), Math.max(1, boss.getHealth() - target));
+            for (int k = 0; k < 60 && boss.isAlive() && boss.getHealth() > target; k++) {
+                boss.invulnerableTime = 0;
+                boss.hurt(p.damageSources().playerAttack(p), Math.max(5, (boss.getHealth() - target) * 0.5f));
+            }
             Cosmocraft.LOGGER.info("[AutoTest] boss {} health {} / {}", boss.cloth(), boss.getHealth(), boss.getMaxHealth());
         }
     }
@@ -719,6 +725,86 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         });
     }
 
+
+
+    private static void masterLog(ServerPlayer p, String when) {
+        if (housesBoss(p) instanceof com.cosmocraft.entity.GoldSaints.GrandMaster m) {
+            Cosmocraft.LOGGER.info("[AutoTest] master {}: phase={} skin={} health={}/{}", when, m.phase, m.skin(), m.getHealth(), m.getMaxHealth());
+        } else {
+            Cosmocraft.LOGGER.info("[AutoTest] master {}: none", when);
+        }
+    }
+
+    /** The Hall of the Grand Master (4.11f): masked Pope, Saga revealed, the shield of Athena, the end of Act 3. */
+    private static void houses5Steps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerProgress.setLevel(p, 50, false);
+            PlayerProgress.data(p).setHousesProgress(12);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            p.setHealth(1000);
+            var party = java.util.List.of(p);
+            com.cosmocraft.world.dungeon.HousesManager.start(party, p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION),
+                    com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL, com.cosmocraft.world.dungeon.HousesManager.resumeHouse(party));
+        }));
+        add(40, () -> server(p -> {
+            housesLog(p, "start");
+            p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 180, -5);
+        }));
+        add(30, () -> shot("hall_roses"));
+        add(5, () -> server(p -> housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[12].offset(0, 0, 8), 180, 5)));
+        add(60, () -> {
+            server(p -> masterLog(p, "arrival"));
+            shot("hall_pope");
+        });
+        add(5, () -> server(p -> housesBossTo(p, 0.55f)));
+        add(40, () -> {
+            server(p -> masterLog(p, "unmasked"));
+            shot("hall_saga");
+        });
+        add(200, () -> server(p -> {
+            masterLog(p, "after fighting");
+            Cosmocraft.LOGGER.info("[AutoTest] player health {}", p.getHealth());
+            p.setHealth(p.getMaxHealth());
+        }));
+        add(5, () -> server(p -> housesBossTo(p, 0.05f)));
+        add(30, () -> {
+            server(p -> {
+                masterLog(p, "shielded");
+                housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[12].offset(2, 0, -3), 160, 0);
+            });
+        });
+        add(30, () -> shot("hall_athena_shield"));
+        add(5, () -> server(p -> {
+            for (int hit = 0; hit < 3; hit++) {
+                for (var c : p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.RuinsPiece.class, p.getBoundingBox().inflate(30))) {
+                    c.invulnerableTime = 0;
+                    c.hurt(p.damageSources().playerAttack(p), 5);
+                }
+            }
+        }));
+        add(20, () -> {
+            server(p -> {
+                masterLog(p, "purified");
+                housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[12].offset(0, 0, 3), 180, 5);
+            });
+        });
+        add(20, () -> shot("hall_purified"));
+        add(5, () -> server(p -> {
+            housesBossTo(p, 0f);
+            act1KillAll(p, net.minecraft.world.entity.monster.Monster.class);
+        }));
+        add(40, () -> {
+            server(p -> Cosmocraft.LOGGER.info("[AutoTest] end: {} progress={}", com.cosmocraft.world.dungeon.HousesManager.debug(p), PlayerProgress.data(p).housesProgress()));
+            shot("hall_end");
+        });
+        add(80, () -> shot("hall_act3"));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
 
     /** Houses 10 to 12 (4.11e): Shura and Excalibur, Camus and the frozen floor, Aphrodite and the rose garden. */
     private static void houses4Steps() {

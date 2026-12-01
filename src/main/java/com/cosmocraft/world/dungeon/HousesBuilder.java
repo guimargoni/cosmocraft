@@ -80,6 +80,22 @@ public final class HousesBuilder {
             default -> {
                 int y0 = HOUSES[i - 1].getY();
                 stairs(level, o, HOUSE_EXIT_Z[i - 1] - 1, HOUSE_EXIT_Z[i - 1] - 20, y0, y0 + 10);
+                if (i == ZODIAC) {
+                    // the path of roses of Aphrodite up to the Hall of the Grand Master
+                    for (int k = 1; k < 20; k += 2) {
+                        int z = HOUSE_EXIT_Z[i - 1] - k, y = y0 + 10 * k / 20;
+                        for (int sx : new int[] {-3, 3}) {
+                            set(level, o, sx, y, z, Blocks.MOSS_BLOCK.defaultBlockState());
+                            if (k % 4 == 1) {
+                                set(level, o, sx, y + 1, z, Blocks.ROSE_BUSH.defaultBlockState());
+                                set(level, o, sx, y + 2, z, Blocks.ROSE_BUSH.defaultBlockState().setValue(net.minecraft.world.level.block.DoublePlantBlock.HALF,
+                                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
+                            } else {
+                                set(level, o, sx, y + 1, z, Blocks.POPPY.defaultBlockState());
+                            }
+                        }
+                    }
+                }
             }
         }
         house(level, o, i, random);
@@ -302,6 +318,40 @@ public final class HousesBuilder {
                     set(level, o, x, y0 + 4, c.getZ() - 10, Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState());
                 }
                 set(level, o, 0, y0 + 5, c.getZ() - 10, Blocks.GOLD_BLOCK.defaultBlockState());
+            }
+            case 12 -> {
+                // the Hall of the Grand Master: a red carpet to the throne, and the statue of Athena with her shield
+                for (int z = -11; z <= 9; z++) {
+                    for (int x = -1; x <= 1; x++) {
+                        set(level, o, x, c.getY() - 1, c.getZ() + z, Blocks.RED_WOOL.defaultBlockState());
+                    }
+                }
+                int tz = c.getZ() - 8;
+                for (int x = -2; x <= 2; x++) {
+                    set(level, o, x, c.getY(), tz, Blocks.QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.NORTH));
+                    set(level, o, x, c.getY(), tz - 1, Blocks.GOLD_BLOCK.defaultBlockState());
+                }
+                for (int y = 1; y <= 3; y++) {
+                    set(level, o, -2, c.getY() + y, tz - 1, Blocks.GOLD_BLOCK.defaultBlockState());
+                    set(level, o, 2, c.getY() + y, tz - 1, Blocks.GOLD_BLOCK.defaultBlockState());
+                }
+                set(level, o, 0, c.getY() + 1, tz - 1, Blocks.RED_WOOL.defaultBlockState());
+                // Athena behind the throne: robe, head, the staff of Nike and the round shield
+                int az = c.getZ() - 10;
+                for (int y = 0; y < 7; y++) {
+                    for (int x = -1; x <= 1; x++) {
+                        set(level, o, x, c.getY() + y, az, y == 6 && x != 0 ? Blocks.AIR.defaultBlockState()
+                                : y == 6 ? Blocks.CHISELED_QUARTZ_BLOCK.defaultBlockState() : Blocks.QUARTZ_PILLAR.defaultBlockState());
+                    }
+                }
+                for (int y = 0; y < 8; y++) {
+                    set(level, o, -3, c.getY() + y, az, Blocks.GOLD_BLOCK.defaultBlockState());
+                }
+                for (int x = 3; x <= 5; x++) {
+                    for (int y = 1; y <= 3; y++) {
+                        set(level, o, x, c.getY() + y, az + 1, (x == 4 && y == 2) ? Blocks.SHROOMLIGHT.defaultBlockState() : Blocks.GOLD_BLOCK.defaultBlockState());
+                    }
+                }
             }
             case 9 -> {
                 // Capricorn: deep cuts of Excalibur across the floor

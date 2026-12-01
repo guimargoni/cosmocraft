@@ -35,7 +35,8 @@ public class GoldSaintRenderer<T extends GoldSaintBoss> extends NpcRenderer<T> {
 
     @Override
     public ResourceLocation getTextureLocation(T entity) {
-        return TEXTURES.computeIfAbsent(entity.skin(), s -> Cosmocraft.id("textures/entity/saint_" + s + ".png"));
+        // the Grand Master in his robe and mask uses the portrait skin of the Pope
+        return TEXTURES.computeIfAbsent(entity.skin(), s -> s.equals("pope") ? Cosmocraft.id("textures/entity/grand_master.png") : Cosmocraft.id("textures/entity/saint_" + s + ".png"));
     }
 
     @Override
