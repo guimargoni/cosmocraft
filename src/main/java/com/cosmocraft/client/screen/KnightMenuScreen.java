@@ -410,7 +410,8 @@ public class KnightMenuScreen extends Screen {
         toggle(x, y + 76, w, "hideVanillaHealth", com.cosmocraft.core.ClientConfig.HIDE_VANILLA_HEALTH);
         toggle(x, y + 95, w, "doubleTapSneakDash", com.cosmocraft.core.ClientConfig.DOUBLE_TAP_SNEAK_DASH);
         toggle(x, y + 114, w, "markerEdgeArrow", com.cosmocraft.core.ClientConfig.MARKER_EDGE_ARROW);
-        toggle(x, y + 133, w, "showMobHealth", com.cosmocraft.core.ClientConfig.SHOW_MOB_HEALTH);
+        toggle(x, y + 133, w / 2 - 2, "showMobHealth", com.cosmocraft.core.ClientConfig.SHOW_MOB_HEALTH);
+        toggle(x + w / 2 + 2, y + 133, w / 2 - 2, "music", com.cosmocraft.core.ClientConfig.MUSIC);
     }
 
     private Component settingText(String key, Component value) {

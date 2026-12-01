@@ -12,6 +12,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, Cosmocraft.MODID);
 
+    /** Music (tools/synth-music.mjs), streamed. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_RODORIO = register("music_rodorio");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_BATTLE = register("music_battle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SANCTUARY = register("music_sanctuary");
+
     public static final DeferredHolder<SoundEvent, SoundEvent> ARMOR_ASSEMBLE = register("armor_assemble");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARMOR_REMOVE = register("armor_remove");
     public static final DeferredHolder<SoundEvent, SoundEvent> BEAM = register("beam");

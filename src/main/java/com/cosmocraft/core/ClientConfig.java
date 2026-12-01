@@ -52,6 +52,10 @@ public final class ClientConfig {
             .comment("Arrow at the screen edge when the quest destination is out of view")
             .define("markerEdgeArrow", true);
 
+    public static final ModConfigSpec.BooleanValue MUSIC = B
+            .comment("Music of the mod: Rodorio, the Sanctuary and the 12 Houses, and the boss fights (volume: the Music slider)")
+            .define("music", true);
+
     public static final ModConfigSpec.BooleanValue TRAVEL_SCREEN = B
             .comment("Loading screen with tips and a little fight during long trips (statues, dungeons)")
             .define("travelLoadingScreen", true);

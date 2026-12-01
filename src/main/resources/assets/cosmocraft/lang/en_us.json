@@ -903,5 +903,6 @@
   "dialog.cosmocraft.wares": "See wares",
   "screen.cosmocraft.page.album": "Album",
   "screen.cosmocraft.album.count": "Collection: %s of %s cloths",
-  "screen.cosmocraft.album.unknown": "Cloth not obtained yet"
+  "screen.cosmocraft.album.unknown": "Cloth not obtained yet",
+  "cosmocraft.configuration.music": "Mod music"
 }

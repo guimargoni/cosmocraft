@@ -903,5 +903,6 @@
   "dialog.cosmocraft.wares": "Ver mercadorias",
   "screen.cosmocraft.page.album": "Álbum",
   "screen.cosmocraft.album.count": "Coleção: %s de %s armaduras",
-  "screen.cosmocraft.album.unknown": "Armadura ainda não obtida"
+  "screen.cosmocraft.album.unknown": "Armadura ainda não obtida",
+  "cosmocraft.configuration.music": "Música do mod"
 }

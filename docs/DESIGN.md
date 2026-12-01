@@ -246,6 +246,8 @@ Os efeitos são o chamariz do mod: cada técnica tem que ser reconhecível num c
 - Em multiplayer, os efeitos de outros jogadores podem ser reduzidos para não pesar em lutas grandes.
 - Ferramentas: GeckoLib para modelos e animações, AAA Particles para partículas, shaders de pós-processamento do próprio Minecraft para o tingimento da tela.
 
+**Música (01/12/2026, revisão pedida pelo usuário):** três músicas originais compostas e sintetizadas pelo próprio projeto (`tools/synth-music.mjs`, sem samples nem melodias de outras obras): Rodório (lira dedilhada, flauta e tambor de mão, Ré menor, 84 BPM), Batalha (tambores, cordas em ostinato, metais e coro, 138 BPM) e Santuário (coro solene e sinos, 66 BPM). A batalha toca perto de um chefe ou numa luta do torneio; Rodório na vila; Santuário perto do Santuário e nas dungeons; no resto do mundo, a música do Minecraft. Volume pelo controle "Música" do jogo e opção de desligar no menu do Cavaleiro. São placeholders até haver trilha feita por um músico.
+
 ## Modos especiais
 
 Quatro modos desbloqueados em sequência fazem o papel de Mana Skin, Mana Zone e Spirit Drive.

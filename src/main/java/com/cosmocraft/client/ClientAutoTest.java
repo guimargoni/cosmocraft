@@ -47,6 +47,11 @@ public final class ClientAutoTest {
         STEPS.add(new Step(delay, action));
     }
 
+    private static boolean musicPlaying(String id) {
+        var holder = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getHolder(Cosmocraft.id(id)).orElseThrow();
+        return Minecraft.getInstance().getMusicManager().isPlayingMusic(new net.minecraft.sounds.Music(holder, 0, 0, false));
+    }
+
     private static void server(java.util.function.Consumer<ServerPlayer> action) {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();
@@ -123,6 +128,25 @@ public final class ClientAutoTest {
         add(60, () -> shot("first_join"));
         if ("marker".equals(System.getProperty("cosmocraft.autotest.only"))) {
             markerSteps();
+            return;
+        }
+        if ("music".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            add(5, () -> server(p -> {
+                p.setInvulnerable(true);
+                var r = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio").pos().pos();
+                p.teleportTo(p.serverLevel(), r.getX() + 2.5, r.getY(), r.getZ() + 2.5, 0, 0);
+            }));
+            add(200, () -> Cosmocraft.LOGGER.info("[AutoTest] music in Rodorio: rodorio {} battle {} sanctuary {}", musicPlaying("music_rodorio"), musicPlaying("music_battle"), musicPlaying("music_sanctuary")));
+            add(5, () -> server(p -> {
+                var b = com.cosmocraft.core.ModRegistries.BLACK_LEADER.get().create(p.serverLevel());
+                b.moveTo(p.getX() + 6, p.getY(), p.getZ());
+                b.setNoAi(true);
+                p.serverLevel().addFreshEntity(b);
+            }));
+            add(120, () -> Cosmocraft.LOGGER.info("[AutoTest] music near a boss: rodorio {} battle {}", musicPlaying("music_rodorio"), musicPlaying("music_battle")));
+            add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.BlackLeader.class)));
+            add(120, () -> Cosmocraft.LOGGER.info("[AutoTest] music after the boss: rodorio {} battle {}", musicPlaying("music_rodorio"), musicPlaying("music_battle")));
+            add(20, () -> Minecraft.getInstance().stop());
             return;
         }
         if ("album".equals(System.getProperty("cosmocraft.autotest.only"))) {

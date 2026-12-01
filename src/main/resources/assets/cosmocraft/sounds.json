@@ -303,5 +303,29 @@
         "name": "cosmocraft:wind"
       }
     ]
+  },
+  "music_rodorio": {
+    "sounds": [
+      {
+        "name": "cosmocraft:music/rodorio",
+        "stream": true
+      }
+    ]
+  },
+  "music_battle": {
+    "sounds": [
+      {
+        "name": "cosmocraft:music/battle",
+        "stream": true
+      }
+    ]
+  },
+  "music_sanctuary": {
+    "sounds": [
+      {
+        "name": "cosmocraft:music/sanctuary",
+        "stream": true
+      }
+    ]
   }
 }
