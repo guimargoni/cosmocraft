@@ -84,7 +84,7 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [x] V.3 Animações do corpo do jogador nos golpes (soco, braços cruzados, mãos sobre a cabeça)
 - [x] V.4 Modelo próprio por armadura (asas do Pégaso, escudo do Dragão, chifres de Áries e Touro, elmo de Gêmeos...) — falta só a animação de montagem saindo da urna (pode virar tarefa nova)
 - [x] V.6 Arte própria dos mobs e NPCs (skins dos soldados, caçadores, lutadores, anfitrião; modelos com capa/elmo) — pedido do usuário: "estão muito feios"
-- [ ] V.5 Shaders de tela: tingimento dourado do Sétimo Sentido e flash das supremas
+- [x] V.5 Shaders de tela: tingimento dourado do Sétimo Sentido e flash das supremas
 
 ## Fase 5: Região do Mar (Poseidon, com Asgard extra)
 Planejar em detalhe ao terminar a fase 4: região 50–75, gacha das Escamas (Pilar Central) e dos Robes (Yggdrasil), 3 dungeons + raide dos 7 Pilares, Generais Marinas com mecânicas.
@@ -159,3 +159,4 @@ Gacha Divino (Templo Divino: Kamui de Atena, Poseidon, Hades, Odin), world bosse
 - 01/12/2026 — Retratos pintados do apresentador do torneio e dos 9 moradores de Rodório (estilo anime anos 80, `tools/gen-images.mjs` → `tools/ResizeArt.java`, que agora copia qualquer `*_portrait`); os guardas de Rodório usam o retrato do guarda do Santuário.
 - 01/12/2026 — Bordas suaves: `Act1Builder.flatten` agora termina com um anel de 8 blocos que desce ou sobe suavemente até o terreno natural (`blendEdge`), em vez do paredão de terra ou do buraco na borda (a estrada da entrada do Santuário batia num paredão). Vale para Rodório, Santuário, Coliseu, fortaleza, acampamento dos bandidos e posto do Ato 2; a falésia do duelo mantém a queda. A estrada é refeita no trecho da rampa. Mundos antigos: Santuário, acampamento dos bandidos e Coliseu são suavizados uma vez (flags `edges_blended`, `colosseum_blended`), e a estátua do Coliseu volta ao chão.
 - 01/12/2026 — Entrada do Santuário com mais vida (`SanctuaryDecor`, também em mundos antigos, flag `sanctuary_v2`): frontão triangular no templo com o escudo dourado de Atena, estandartes brancos e dourados nas colunas, braseiros acesos no arco, oliveiras, canteiros de flores e duas Sentinelas do Santuário no arco, com falas próprias (como os moradores). Autoteste `sanctuary`.
+- 01/12/2026 — V.5: com o Sétimo Sentido desperto, um brilho dourado pulsa nas bordas da tela como batidas de coração, com um clarão dourado ao despertar (`client/SeventhSenseHud`; desliga com a opção de clarões de tela). O cliente deduz o estado pelo tempo de recarga do Sentido (os buffs não vão para o cliente). O flash das supremas já existia (título e clarão).

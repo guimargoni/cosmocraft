@@ -21,7 +21,7 @@ import net.minecraft.sounds.SoundSource;
  * mod: golden flash, tall golden aura, the constellation in the sky and a strong sound.
  */
 public final class SeventhSense {
-    private static final String COOLDOWN_ID = "seventh_sense";
+    public static final String COOLDOWN_ID = "seventh_sense";
 
     private SeventhSense() {}
 

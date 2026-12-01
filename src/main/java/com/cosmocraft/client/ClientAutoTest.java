@@ -130,6 +130,19 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("seventh".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            add(5, () -> setupArmor(CosmoArmors.LEO));
+            add(10, () -> server(p -> {
+                PlayerProgress.data(p).setSeventhSense(true);
+                PlayerProgress.data(p).setCooldownEnd(com.cosmocraft.cosmo.SeventhSense.COOLDOWN_ID, 0);
+                p.setInvulnerable(true);
+                com.cosmocraft.cosmo.SeventhSense.activate(p);
+            }));
+            add(4, () -> shot("seventh_flash"));
+            add(40, () -> shot("seventh_glow"));
+            add(20, () -> Minecraft.getInstance().stop());
+            return;
+        }
         if ("sanctuary".equals(System.getProperty("cosmocraft.autotest.only"))) {
             Object[][] views = {{"sanctuary_arch", -24.0, 2.0, 0.0, -90f, 5f}, {"sanctuary_temple", 2.0, 2.0, 0.0, -90f, -12f}, {"sanctuary_air", -30.0, 22.0, 22.0, -125f, 30f}};
             for (Object[] v : views) {

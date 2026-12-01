@@ -72,6 +72,7 @@ public class CosmocraftClient {
 
     private static void onGuiLayers(RegisterGuiLayersEvent event) {
         event.registerBelow(VanillaGuiLayers.HOTBAR, Cosmocraft.id("screen_fx"), com.cosmocraft.client.vfx.ScreenFx::render);
+        event.registerBelow(VanillaGuiLayers.HOTBAR, Cosmocraft.id("seventh_sense"), SeventhSenseHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, Cosmocraft.id("hud"), Hud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, Cosmocraft.id("quest_tracker"), QuestHud::render);
         event.registerAbove(VanillaGuiLayers.HOTBAR, Cosmocraft.id("fire_clock"), FireClockHud::render);
