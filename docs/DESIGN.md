@@ -1,4 +1,3 @@
-
 Detalhes do Ato 1 (ajustados após o teste do usuário em 01/12/2026): cada luta do torneio só começa quando o jogador fecha a fala do apresentador, com contagem "3, 2, 1, Lutem!" (o adversário fica parado e invencível durante a contagem). No roubo, 4 Cavaleiros Negros (nível 4, dano ×0,6, na config) atacam, no máximo 2 ao mesmo tempo, e ficam presos dentro do Coliseu: não perseguem o jogador para fora nem esperam por ele na estátua. Depois, a missão "Para onde foram?" manda falar com o apresentador, que explica quem são os Cavaleiros Negros, para onde fugiram e avisa para ficar mais forte antes de ir. Ao renascer, o jogador fica 4 segundos sem tomar dano.
 # Mod Cavaleiros do Zodíaco — Documento de Design
 
@@ -86,6 +85,8 @@ O jogador é um novo Cavaleiro que vive os grandes arcos do anime ao lado dos pr
 | 4 | Asgard | Os Guerreiros Deuses ameaçam o norte gelado | Boss em Valhalla | Dungeon de Asgard |
 | 5 | Poseidon | Invasão pelo mar e os 7 Pilares submarinos | Boss no Templo de Poseidon | Dungeon do Santuário Submarino |
 | 6 | Hades | Descida ao Inferno pelas provações dos Juízes | Boss final | Oitavo Sentido, armadura Divina, modo Pesadelo |
+
+
 
 **Regras da campanha**
 
