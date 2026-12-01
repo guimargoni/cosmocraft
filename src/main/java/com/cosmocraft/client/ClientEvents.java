@@ -218,6 +218,7 @@ public final class ClientEvents {
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientData.reset();
         FireClockHud.start = FireClockHud.HIDDEN;
+        com.cosmocraft.client.anim.TechniquePoses.clear();
         VfxManager.clear();
         com.cosmocraft.client.vfx.BeamRenderer.clear();
         com.cosmocraft.client.vfx.WorldFx.clear();

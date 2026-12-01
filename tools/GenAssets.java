@@ -360,26 +360,97 @@ public class GenAssets {
     /** Generic humanoid skin: head color, face details, tunic, sleeves, pants, boots and an accent. */
     static void humanoid(String name, int skin, int hair, int tunic, int sleeves, int pants, int boots, int accent, boolean hood) throws IOException {
         BufferedImage s = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        java.util.Random random = new java.util.Random(name.hashCode());
+        int skinShade = shade(skin, 0.82), hairDark = shade(hair, 0.7);
+        boolean beard = name.equals("renegade_soldier");
+        // ---- head: skin, hair with strands, ears, a face with shading
         box(s, 0, 0, 8, 8, 8, skin);
-        fill(s, 0, 0, 32, 8, hair);                 // top and sides of the head
-        fill(s, 8, 8, 16, 10, hair);                // fringe
-        fill(s, 9, 11, 11, 12, 0x2A2030);           // eyes
-        fill(s, 13, 11, 15, 12, 0x2A2030);
-        fill(s, 11, 14, 13, 15, shade(skin, 0.7));  // mouth
+        fill(s, 0, 0, 32, 8, hair);
+        fill(s, 0, 8, 8, 11, hair);
+        fill(s, 16, 8, 24, 11, hair);
+        fill(s, 24, 8, 32, 14, hair);
+        for (int x = 0; x < 32; x += 2) {
+            set(s, x, 8 + random.nextInt(2), hairDark);
+        }
+        fill(s, 1, 11, 3, 13, skinShade);           // ears
+        fill(s, 21, 11, 23, 13, skinShade);
+        fill(s, 8, 8, 16, 10, hair);                // fringe, uneven
+        set(s, 9, 10, hair);
+        set(s, 14, 10, hair);
+        fill(s, 9, 10, 11, 11, hairDark);           // brows
+        fill(s, 13, 10, 15, 11, hairDark);
+        set(s, 9, 11, 0xEEEEEE);                    // eyes with white
+        set(s, 10, 11, 0x2A2030);
+        set(s, 13, 11, 0x2A2030);
+        set(s, 14, 11, 0xEEEEEE);
+        set(s, 8, 12, skinShade);                   // cheeks shading
+        set(s, 15, 12, skinShade);
+        set(s, 11, 12, skinShade);                  // nose
+        set(s, 12, 12, skinShade);
+        fill(s, 11, 14, 13, 15, shade(skin, 0.62)); // mouth
+        if (beard) {
+            fill(s, 9, 13, 15, 16, shade(hair, 0.9));
+            fill(s, 11, 14, 13, 15, shade(skin, 0.55));
+            set(s, 10, 13, skin);
+            set(s, 13, 13, skin);
+            set(s, 9, 12, 0x8A3A30);                // a scar over the eye
+            set(s, 10, 10, 0x8A3A30);
+        }
         if (hood) {
             fill(s, 32, 0, 64, 16, 0x00000000);
-            fill(s, 32, 8, 64, 10, hair);
+            fill(s, 40, 0, 48, 8, hair);            // hood on the hat layer
+            fill(s, 32, 8, 40, 16, hair);
+            fill(s, 48, 8, 64, 16, hair);
+            fill(s, 40, 8, 48, 9, hairDark);
+            for (int y = 8; y < 16; y += 2) {
+                set(s, 33, y, hairDark);
+                set(s, 62, y, hairDark);
+            }
         }
+        // ---- body: tunic with shading and folds, a strap across the chest, belt with buckle
         box(s, 16, 16, 8, 12, 4, tunic);
-        fill(s, 20, 28, 28, 30, accent);            // belt
+        for (int y = 20; y < 32; y++) {
+            for (int x = 20; x < 28; x++) {
+                if ((x + y * 3) % 7 == 0) {
+                    set(s, x, y, shade(tunic, 0.85));
+                }
+            }
+            set(s, 20, y, shade(tunic, 0.78));
+            set(s, 27, y, shade(tunic, 0.78));
+        }
+        fill(s, 20, 20, 28, 21, shade(tunic, 0.7));     // collar
+        for (int k = 0; k < 8; k++) {                   // strap from the right shoulder to the left hip
+            set(s, 20 + k, 21 + k, shade(accent, 0.6));
+            set(s, 21 + k, 21 + k, shade(accent, 0.45));
+        }
+        fill(s, 20, 28, 28, 30, shade(boots, 1.1));      // belt
+        fill(s, 23, 28, 25, 30, accent);                // buckle
+        fill(s, 32, 28, 40, 30, shade(boots, 1.0));     // belt on the back
+        // ---- arms: sleeves with cuffs, hands
         box(s, 40, 16, 4, 12, 4, sleeves);
-        fill(s, 44, 29, 48, 32, skin);              // hands
+        fill(s, 40, 26, 56, 28, shade(sleeves, 0.7));
+        fill(s, 40, 28, 56, 32, skin);
+        fill(s, 44, 31, 48, 32, skinShade);
         box(s, 32, 48, 4, 12, 4, sleeves);
-        fill(s, 36, 61, 40, 64, skin);
+        fill(s, 32, 58, 48, 60, shade(sleeves, 0.7));
+        fill(s, 32, 60, 48, 64, skin);
+        // ---- legs: pants with a crease, boots with laces
         box(s, 0, 16, 4, 12, 4, pants);
-        fill(s, 0, 27, 16, 32, boots);
         box(s, 16, 48, 4, 12, 4, pants);
-        fill(s, 16, 59, 32, 64, boots);
+        for (int y = 20; y < 27; y++) {
+            set(s, 5, y, shade(pants, 0.8));
+            set(s, 21, y + 32, shade(pants, 0.8));
+        }
+        fill(s, 0, 26, 16, 32, boots);
+        fill(s, 16, 58, 32, 64, boots);
+        for (int y = 27; y < 31; y += 2) {
+            set(s, 5, y, shade(boots, 1.5));
+            set(s, 6, y, shade(boots, 1.5));
+            set(s, 21, y + 32, shade(boots, 1.5));
+            set(s, 22, y + 32, shade(boots, 1.5));
+        }
+        fill(s, 0, 31, 16, 32, shade(boots, 0.6));
+        fill(s, 16, 63, 32, 64, shade(boots, 0.6));
         ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/" + name + ".png")));
     }
 
@@ -590,6 +661,8 @@ public class GenAssets {
         saintSkin("aquarius", 0xF0D4C0, 0x2C5868, 0x3A78B8, Hair.LONG, false, 0, 0x22303E);
         // Aphrodite of Pisces: very pale, long light blue wavy hair, blue eyes, a beauty mark
         saintSkin("pisces", 0xF8E0D2, 0x8CCCE6, 0x3A8AD0, Hair.WILD_LONG, false, 6, 0x2E2A3E);
+        // Misty of the Lizard (Silver): pale, long golden blond hair, blue eyes
+        saintSkin("misty", 0xF6DCC8, 0xF0D474, 0x3A80D0, Hair.LONG, false, 0, 0x2E3440);
         saintSkin("sagittarius", 0xE6B892, 0x7A4A24, 0x3A8A8A, Hair.SHORT, false, 5, suit);
     }
 

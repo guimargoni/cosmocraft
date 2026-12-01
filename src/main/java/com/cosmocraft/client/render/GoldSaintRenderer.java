@@ -30,7 +30,7 @@ public class GoldSaintRenderer<T extends GoldSaintBoss> extends NpcRenderer<T> {
 
     public GoldSaintRenderer(EntityRendererProvider.Context context, float size) {
         super(context, "saint_aries", size, true);
-        addLayer(new HairLayer<>(this));
+        addLayer(new HairLayer<>(this, GoldSaintBoss::skin));
     }
 
     @Override
@@ -50,19 +50,29 @@ public class GoldSaintRenderer<T extends GoldSaintBoss> extends NpcRenderer<T> {
         }
     }
 
+    /** A Saint that is not a Gold Saint (Misty...): own skin saint_<skin> and the long hair in 3D. */
+    public static <T extends net.minecraft.world.entity.Mob> NpcRenderer<T> fixed(EntityRendererProvider.Context context, String skin, float size) {
+        NpcRenderer<T> renderer = new NpcRenderer<>(context, "saint_" + skin, size, true);
+        renderer.addHairLayer(new HairLayer<>(renderer, e -> skin));
+        return renderer;
+    }
+
     /** Long hair in 3D: a mane down the back and two locks framing the face, following the head. */
-    static final class HairLayer<T extends GoldSaintBoss> extends RenderLayer<T, PlayerModel<T>> {
+    static final class HairLayer<T extends net.minecraft.world.entity.Mob> extends RenderLayer<T, PlayerModel<T>> {
         private static final Map<String, ModelPart> STYLES = new HashMap<>();
         private static final Map<String, ResourceLocation> HAIR = new HashMap<>();
 
-        HairLayer(RenderLayerParent<T, PlayerModel<T>> parent) {
+        private final java.util.function.Function<T, String> skinOf;
+
+        HairLayer(RenderLayerParent<T, PlayerModel<T>> parent, java.util.function.Function<T, String> skinOf) {
             super(parent);
+            this.skinOf = skinOf;
         }
 
         /** Length of the mane (pixels below the top of the head), by Saint; 0 = short hair. */
         private static int length(String skin) {
             return switch (skin) {
-                case "aries", "gemini", "aquarius" -> 17;
+                case "aries", "gemini", "aquarius", "misty" -> 17;
                 case "pisces" -> 16;
                 case "gemini_dark", "scorpio" -> 16;
                 case "virgo" -> 22;
@@ -91,7 +101,7 @@ public class GoldSaintRenderer<T extends GoldSaintBoss> extends NpcRenderer<T> {
         @Override
         public void render(PoseStack pose, MultiBufferSource buffers, int light, T entity, float limbSwing, float limbSwingAmount, float partialTick,
                 float ageInTicks, float netHeadYaw, float headPitch) {
-            String skin = entity.skin();
+            String skin = skinOf.apply(entity);
             if (length(skin) == 0 || entity.isInvisible()) {
                 return;
             }

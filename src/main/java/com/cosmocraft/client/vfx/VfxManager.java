@@ -164,7 +164,10 @@ public final class VfxManager {
                     WorldFx.burst(pos, c, 0.8f + v.scale() * 0.7f, 6, 0);
                 }
             }
-            case CHARGE -> WorldFx.aura(v.entityId(), pos, c, 2.4f * v.scale(), 1.0f, Math.max(6, v.duration()));
+            case CHARGE -> {
+                WorldFx.aura(v.entityId(), pos, c, 2.4f * v.scale(), 1.0f, Math.max(6, v.duration()));
+                com.cosmocraft.client.anim.TechniquePoses.charge(v.entityId(), v.duration(), v.scale() >= 1.5f);
+            }
             case AURA -> {
                 switch (v.text()) {
                     case "shield" -> WorldFx.disc(v.entityId(), c, 0.95f, false, v.duration());

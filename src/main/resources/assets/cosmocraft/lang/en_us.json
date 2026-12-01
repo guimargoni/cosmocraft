@@ -793,5 +793,6 @@
   "message.cosmocraft.act3_end": "The Sanctuary is saved! Athena is safe and the Gold Saints recognize your courage.",
   "message.cosmocraft.act3_next": "The sea is restless... Poseidon awakens. The next saga comes in a future update.",
   "message.cosmocraft.act3_end_title": "End of Act 3",
-  "message.cosmocraft.hall_cleared": "%s: the Grand Master has fallen!"
+  "message.cosmocraft.hall_cleared": "%s: the Grand Master has fallen!",
+  "cosmocraft.configuration.cosmoBloom": "Cosmo glow (bloom)"
 }

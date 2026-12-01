@@ -121,6 +121,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("firstlook".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            firstLookSteps();
+            return;
+        }
         if ("cloths".equals(System.getProperty("cosmocraft.autotest.only"))) {
             clothsSteps();
             return;
@@ -590,6 +594,124 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
 
 
 
+
+
+    private static net.minecraft.core.BlockPos lookStage;
+
+    private static void lookStand(ServerPlayer p, String cloth, double x, double z, float yaw) {
+        var stand = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(p.serverLevel());
+        var items = new net.minecraft.world.item.Item[] {com.cosmocraft.core.ModRegistries.CLOTH_HELMET.get(), com.cosmocraft.core.ModRegistries.CLOTH_CHESTPLATE.get(),
+                com.cosmocraft.core.ModRegistries.CLOTH_LEGGINGS.get(), com.cosmocraft.core.ModRegistries.CLOTH_BOOTS.get()};
+        var slots = new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+        for (int k = 0; k < 4; k++) {
+            var stack = new net.minecraft.world.item.ItemStack(items[k]);
+            stack.set(com.cosmocraft.core.ModRegistries.ARMOR_ID.get(), cloth);
+            stand.setItemSlot(slots[k], stack);
+        }
+        var tag = new net.minecraft.nbt.CompoundTag();
+        stand.addAdditionalSaveData(tag);
+        tag.putBoolean("ShowArms", true);
+        tag.putBoolean("NoBasePlate", true);
+        stand.readAdditionalSaveData(tag);
+        stand.moveTo(x, lookStage.getY(), z, yaw, 0);
+        stand.setYBodyRot(yaw);
+        stand.addTag("lineup");
+        p.serverLevel().addFreshEntity(stand);
+    }
+
+    private static net.minecraft.world.entity.Mob lookMob(ServerPlayer p, net.minecraft.world.entity.EntityType<?> type, double x, double z, float yaw) {
+        var e = (net.minecraft.world.entity.Mob) type.create(p.serverLevel());
+        e.moveTo(x, lookStage.getY(), z, yaw, 0);
+        e.setYHeadRot(yaw);
+        e.setYBodyRot(yaw);
+        e.setNoAi(true);
+        e.addTag("lineup");
+        p.serverLevel().addFreshEntity(e);
+        return e;
+    }
+
+    /** The first impression: Bronze cloths, enemies, Misty, body animations of the techniques and the Cosmo glow. */
+    private static void firstLookSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> server(p -> {
+            p.server.overworld().setDayTime(6000);
+            var o = p.blockPosition().offset(0, 60, 0);
+            lookStage = o;
+            for (int x = -12; x <= 12; x++) {
+                for (int z = -8; z <= 10; z++) {
+                    p.serverLevel().setBlock(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
+                }
+            }
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+        }));
+        String[] bronze = {"pegasus", "dragon", "cygnus", "andromeda", "phoenix"};
+        float[] yaws = {0, 180};
+        String[] views = {"front", "back"};
+        for (int v = 0; v < 2; v++) {
+            final float yaw = yaws[v];
+            final String view = views[v];
+            add(20, () -> {
+                mc.options.hideGui = true;
+                mc.options.gamma().set(1.0);
+                server(p -> {
+                    var o = lookStage;
+                    p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY() + 1.0, o.getZ() + 8.5, 180, 10);
+                    clearLineup(p);
+                    for (int i = 0; i < bronze.length; i++) {
+                        lookStand(p, bronze[i], o.getX() + 0.5 + (i - 2) * 1.8, o.getZ() + 4.5, yaw);
+                    }
+                });
+            });
+            add(40, () -> shot("bronze_" + view));
+        }
+        // the enemies and Misty
+        add(20, () -> server(p -> {
+            var o = lookStage;
+            clearLineup(p);
+            lookMob(p, com.cosmocraft.core.ModRegistries.RENEGADE_SOLDIER.get(), o.getX() + 0.5 - 3.6, o.getZ() + 4.5, 0);
+            lookMob(p, com.cosmocraft.core.ModRegistries.APPRENTICE_HUNTER.get(), o.getX() + 0.5 - 1.8, o.getZ() + 4.5, 0);
+            lookMob(p, com.cosmocraft.core.ModRegistries.BLACK_KNIGHT.get(), o.getX() + 0.5, o.getZ() + 4.5, 0);
+            lookMob(p, com.cosmocraft.core.ModRegistries.SILVER_SAINT_LIZARD.get(), o.getX() + 0.5 + 1.8, o.getZ() + 4.5, 0);
+            lookMob(p, com.cosmocraft.core.ModRegistries.SILVER_SOLDIER.get(), o.getX() + 0.5 + 3.6, o.getZ() + 4.5, 0);
+        }));
+        add(40, () -> shot("enemies_front"));
+        // body animations and the glow: five Saints strike at once
+        String[] moves = {"pegasus_meteor", "aquarius_aurora_execution", "taurus_bull_stance", "scorpio_scarlet_needle", "sagittarius_golden_arrow"};
+        add(20, () -> server(p -> {
+            var o = lookStage;
+            clearLineup(p);
+            p.teleportTo(p.serverLevel(), o.getX() + 7.5, o.getY() + 0.5, o.getZ() + 5.5, 90, 5);
+            net.minecraft.world.entity.EntityType<?>[] types = {com.cosmocraft.core.ModRegistries.ARENA_FIGHTER.get(), com.cosmocraft.core.ModRegistries.GOLD_AQUARIUS.get(),
+                    com.cosmocraft.core.ModRegistries.GOLD_TAURUS.get(), com.cosmocraft.core.ModRegistries.GOLD_SCORPIO.get(), com.cosmocraft.core.ModRegistries.GOLD_SAGITTARIUS.get()};
+            for (int i = 0; i < types.length; i++) {
+                lookMob(p, types[i], o.getX() + 0.5 + (i - 2) * 2.2, o.getZ() + 3.5, 0);
+            }
+        }));
+        add(30, () -> server(p -> {
+            int i = 0;
+            for (var e : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(20), x -> x.getTags().contains("lineup"))) {
+                String id = moves[Math.min(moves.length - 1, (int) Math.round((e.getX() - lookStage.getX() - 0.5) / 2.2) + 2)];
+                com.cosmocraft.network.VfxSender.of(com.cosmocraft.network.VfxType.OBJECT).entity(e).pos(e.getEyePosition()).dir(e.getLookAngle())
+                        .color(0xFFD54A).duration(40).text(id).send(p.serverLevel());
+                i++;
+            }
+        }));
+        add(5, () -> shot("poses_1"));
+        add(6, () -> shot("poses_2"));
+        add(20, () -> server(p -> {
+            for (var e : p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(20), x -> x.getTags().contains("lineup"))) {
+                com.cosmocraft.network.VfxSender.of(com.cosmocraft.network.VfxType.CHARGE).entity(e).color(0x7FD8FF).duration(30).scale(2f).text("pegasus").send(p.serverLevel());
+            }
+        }));
+        add(18, () -> shot("poses_charge_ultimate"));
+        add(30, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
 
     private static net.minecraft.core.BlockPos clothsStage;
 

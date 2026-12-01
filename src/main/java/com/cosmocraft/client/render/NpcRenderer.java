@@ -31,6 +31,11 @@ public class NpcRenderer<T extends Mob> extends HumanoidMobRenderer<T, PlayerMod
         this.size = size;
     }
 
+    /** Extra layer (the 3D hair of the Saints). */
+    public void addHairLayer(net.minecraft.client.renderer.entity.layers.RenderLayer<T, PlayerModel<T>> layer) {
+        addLayer(layer);
+    }
+
     @Override
     protected void scale(T entity, PoseStack pose, float partialTick) {
         pose.scale(size, size, size);

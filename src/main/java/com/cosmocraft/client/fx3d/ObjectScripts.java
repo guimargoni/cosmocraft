@@ -23,6 +23,8 @@ public final class ObjectScripts {
     private ObjectScripts() {}
 
     public static void play(Payloads.Vfx v) {
+        // the body takes the pose of the technique (players and the Saints that fight them)
+        com.cosmocraft.client.anim.TechniquePoses.strike(v.entityId(), v.text());
         Consumer<Payloads.Vfx> script = SCRIPTS.get(v.text());
         if (script != null && Minecraft.getInstance().level != null) {
             script.accept(v);

@@ -37,6 +37,10 @@ public final class ClientConfig {
             .comment("Dash by tapping sneak twice")
             .define("doubleTapSneakDash", true);
 
+    public static final ModConfigSpec.BooleanValue COSMO_BLOOM = B
+            .comment("Soft glow (bloom) around the Cosmo effects. Turn off on weak computers.")
+            .define("cosmoBloom", true);
+
     public static final ModConfigSpec.BooleanValue SCREEN_FLASH = B
             .comment("Screen flashes, colored vignette and darker world during ultimates")
             .define("screenFlash", true);

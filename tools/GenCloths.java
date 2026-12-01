@@ -432,6 +432,136 @@ public class GenCloths {
         return m;
     }
 
+
+    // ------------------------------------------------------------------ Bronze, Silver and the Black Knights
+
+    /**
+     * The lighter cloths of the Bronze Saints: they cover less than the Gold ones (upper chest, belt, bracers,
+     * knee guards, boots), no faulds and no cape; a tiara instead of a full helmet.
+     */
+    static void bronzeBase(Model m) {
+        m.box(BODY, -4, 18, -2, 8, 6, 4, 0.5, "metal");                       // upper chest
+        m.pairRot(BODY, BODY, -4.0, 19.5, -2.7, 4, 3, 1, 0.1, "metal", 0, 10, 0);
+        m.box(BODY, -3.5, 23.4, -2.5, 7, 1, 5, 0.25, "trim");                 // collar
+        m.box(BODY, -4, 12, -2, 8, 2, 4, 0.6, "trim");                        // belt
+        m.box(BODY, -1.5, 11.5, -2.9, 3, 3, 1, 0.1, "emblem");
+        m.pair(RARM, LARM, -8.2, 12, -2.2, 4, 5, 4, 0.4, "metal");          // bracers
+        m.pair(RARM, LARM, -8.4, 16.4, -2.4, 4, 1, 4, 0.45, "trim");
+        m.pairRot(RLEG, LLEG, -3.6, 4.5, -2.9, 3, 3, 1, 0.2, "metal", -8, 0, 0); // knee guards
+        m.pair(RBOOT, LBOOT, -3.9, 0, -2, 4, 4, 4, 0.45, "metal");           // boots
+        m.pair(RBOOT, LBOOT, -3.9, 0, -3.4, 4, 2, 2, 0.35, "trim");
+        m.pair(RBOOT, LBOOT, -3.9, 3.6, -2, 4, 1, 4, 0.55, "trim");
+    }
+
+    /** The tiara of a Bronze Saint: a band around the forehead with a plate on the front. */
+    static void tiara(Model m) {
+        m.box(HEAD, -4, 29, -4, 8, 2, 8, 0.45, "metal");
+        m.box(HEAD, -1.5, 29, -4.8, 3, 3, 1, 0.15, "trim");
+        m.box(HEAD, -1, 30, -5.2, 2, 1, 1, 0.05, "gem");
+    }
+
+    static Model pegasus() {
+        Model m = new Model("pegasus", new Palette(0xE6EBF2, 0x6FA9D8, 0xD23A3A, 0xFFFFFF), null);
+        bronzeBase(m);
+        tiara(m);
+        // the small wings of Pegasus on the tiara
+        m.chain(HEAD, false, 4.4, 30, -2, 40, new double[][] {{0, 2, 1}, {25, 2, 1}}, "trim");
+        m.chain(HEAD, false, -4.4, 30, -2, 140, new double[][] {{0, 2, 1}, {-25, 2, 1}}, "trim");
+        // the big rounded left shoulder pad with the wing, a small one on the right
+        m.box(LARM, 3.4, 21, -3.4, 6, 4, 7, 0.35, "metal");
+        m.chain(LARM, false, 9.2, 23, 0, 70, new double[][] {{0, 3, 1}, {-30, 2, 1}}, "trim");
+        m.box(RARM, -8.2, 22, -2.6, 4, 2, 5, 0.3, "metal");
+        return m;
+    }
+
+    static Model dragon() {
+        Model m = new Model("dragon", new Palette(0x2FA460, 0x1B6B3E, 0xD8C070, 0xD8F0C0), null);
+        bronzeBase(m);
+        tiara(m);
+        // the head of the dragon over the tiara
+        m.chain(HEAD, true, 0, 31, 0, 120, new double[][] {{0, 2, 2}, {30, 2, 1}}, "trim");
+        m.pair(RARM, LARM, -9.2, 21.5, -3, 5, 3, 6, 0.3, "metal");
+        // the round shield of the Dragon, the hardest of the Bronze cloths, on the left forearm
+        m.box(LARM, 8.4, 11, -4, 1, 8, 8, 0.2, "metal");
+        m.box(LARM, 8.9, 13, -2, 1, 4, 4, 0.1, "trim");
+        m.box(LARM, 9.4, 14, -1, 1, 2, 2, 0.0, "gem");
+        return m;
+    }
+
+    static Model cygnus() {
+        Model m = new Model("cygnus", new Palette(0xF4FAFF, 0x8CCDEB, 0x4FA8E0, 0xFFFFFF), null);
+        bronzeBase(m);
+        tiara(m);
+        // the swan on the tiara: the long neck rising over the forehead
+        m.chain(HEAD, true, 0, 31, -3, 95, new double[][] {{0, 3, 1}, {35, 2, 1}, {50, 2, 1}}, "trim");
+        // shoulder pads like folded wings
+        m.pair(RARM, LARM, -9.2, 21.5, -3, 5, 3, 6, 0.3, "metal");
+        m.pairRot(RARM, LARM, -10.4, 23, -2.5, 3, 1, 5, 0.1, "trim", 0, 0, 30);
+        return m;
+    }
+
+    static Model andromeda() {
+        Model m = new Model("andromeda", new Palette(0xF29AC4, 0xB85D8A, 0xFFF4FA, 0xFFFFFF), null);
+        bronzeBase(m);
+        tiara(m);
+        // round shoulder pads and the chains wound around the forearms
+        m.pair(RARM, LARM, -9.0, 21.5, -3, 5, 3, 6, 0.3, "metal");
+        for (int k = 0; k < 3; k++) {
+            m.pair(RARM, LARM, -8.6, 12.5 + k * 1.6, -2.6, 5, 1, 5, 0.1 + k * 0.02, "spike");
+        }
+        return m;
+    }
+
+    static Model phoenix() {
+        Model m = new Model("phoenix", new Palette(0x2C335C, 0xE0A23A, 0xFF7A1A, 0xFFB040), null);
+        bronzeBase(m);
+        // a real helmet: the crest of the phoenix and flaring side wings
+        m.box(HEAD, -4, 29.5, -4, 8, 3, 8, 0.55, "metal");
+        m.pair(HEAD, HEAD, -4.8, 26, -3, 1, 5, 6, 0.3, "metal");
+        m.box(HEAD, -1, 30, -5.2, 2, 2, 1, 0.05, "gem");
+        m.chain(HEAD, true, 0, 32.5, -2, 80, new double[][] {{0, 3, 1}, {-35, 3, 1}, {-30, 2, 1}}, "trim");
+        m.chain(HEAD, false, 4.6, 29.5, -1, 30, new double[][] {{0, 3, 1}, {30, 2, 1}}, "trim");
+        m.chain(HEAD, false, -4.6, 29.5, -1, 150, new double[][] {{0, 3, 1}, {-30, 2, 1}}, "trim");
+        // spiked shoulder pads and the small wings of the phoenix on the back
+        m.pair(RARM, LARM, -9.4, 21.5, -3, 5, 3, 6, 0.3, "metal");
+        m.pairRot(RARM, LARM, -9.6, 24, -1, 1, 3, 1, 0.1, "spike", 0, 0, 30);
+        m.chain(BODY, false, 1.5, 22, 2.8, 50, new double[][] {{0, 3, 1}, {-25, 3, 1}, {-30, 2, 1}}, "trim");
+        m.chain(BODY, false, -1.5, 22, 2.8, 130, new double[][] {{0, 3, 1}, {25, 3, 1}, {30, 2, 1}}, "trim");
+        return m;
+    }
+
+    static Model blackKnight() {
+        Model m = new Model("black_knight", new Palette(0x2A2236, 0x4B2E7A, 0x9B5CFF, 0x6A5A80), null);
+        bronzeBase(m);
+        // a dark copy of the Phoenix: closed helmet with horns, spiked shoulders
+        m.box(HEAD, -4, 29.5, -4, 8, 3, 8, 0.6, "metal");
+        m.pair(HEAD, HEAD, -4.8, 25, -3.5, 1, 6, 7, 0.35, "metal");
+        m.box(HEAD, -4, 25, 2.5, 8, 5, 2, 0.6, "metal");
+        m.box(HEAD, -1, 30, -5.2, 2, 2, 1, 0.05, "gem");
+        m.chain(HEAD, false, 4.4, 31, -1, 60, new double[][] {{0, 2, 2}, {20, 2, 1}, {20, 2, 1}}, "spike");
+        m.chain(HEAD, false, -4.4, 31, -1, 120, new double[][] {{0, 2, 2}, {-20, 2, 1}, {-20, 2, 1}}, "spike");
+        m.pair(RARM, LARM, -9.6, 21.5, -3.4, 6, 3, 7, 0.35, "metal");
+        for (int k = 0; k < 2; k++) {
+            m.rot(RARM, -9.2, 24.4, -2 + k * 3, 1, 3, 1, 0.1, "spike", 0, 0, 30);
+            m.rot(LARM, 8.2, 24.4, -2 + k * 3, 1, 3, 1, 0.1, "spike", 0, 0, -30);
+        }
+        return m;
+    }
+
+    static Model lizard() {
+        Model m = new Model("lizard", new Palette(0xD8DEE6, 0x8A96A6, 0x6FE0C0, 0xFFFFFF), null);
+        bronzeBase(m);
+        // the Silver cloth of the Lizard: helmet with a long crest of fins, fins on the shoulders
+        m.box(HEAD, -4, 29.5, -4, 8, 2, 8, 0.5, "metal");
+        m.box(HEAD, -4, 26, 2.5, 8, 4, 2, 0.5, "metal");
+        m.box(HEAD, -1, 30, -5.1, 2, 2, 1, 0.05, "gem");
+        m.chain(HEAD, true, 0, 32, -3, 70, new double[][] {{0, 2, 1}, {-30, 3, 1}, {-30, 3, 1}, {-20, 2, 1}}, "trim");
+        m.pair(RARM, LARM, -9.2, 21.5, -3, 5, 3, 6, 0.3, "metal");
+        m.pairRot(RARM, LARM, -10.2, 23.5, -2, 3, 1, 4, 0.1, "trim", 0, 0, 30);
+        m.box(BODY, -4, 14, -2, 8, 4, 4, 0.45, "metal");
+        return m;
+    }
+
     // ------------------------------------------------------------------ writing
 
     static String num(double d) {
@@ -647,7 +777,8 @@ public class GenCloths {
     }
 
     public static void main(String[] args) throws IOException {
-        for (Model m : List.of(aries(), taurus(), gemini(), cancer(), leo(), virgo(), libra(), scorpio(), sagittarius(), capricorn(), aquarius(), pisces())) {
+        for (Model m : List.of(aries(), taurus(), gemini(), cancer(), leo(), virgo(), libra(), scorpio(), sagittarius(), capricorn(), aquarius(), pisces(),
+                pegasus(), dragon(), cygnus(), andromeda(), phoenix(), blackKnight(), lizard())) {
             int[][] uv = pack(m.cubes);
             writeModel(m, uv);
             writeTexture(m, uv);
@@ -660,5 +791,6 @@ public class GenCloths {
         hair("scorpio", 0x34307E);
         hair("aquarius", 0x2C5868);
         hair("pisces", 0x8CCCE6);
+        hair("misty", 0xF0D474);
     }
 }

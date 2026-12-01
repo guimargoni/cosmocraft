@@ -115,6 +115,49 @@ public final class FxObjects {
         buffers.endBatch(FxRenderTypes.SOLID);
         draw(buffers.getBuffer(FxRenderTypes.GLOW), true, cam, partial, mc);
         buffers.endBatch(FxRenderTypes.GLOW);
+        if (com.cosmocraft.core.ClientConfig.COSMO_BLOOM.get()) {
+            bloom(buffers.getBuffer(FxRenderTypes.GLOW), cam, partial, event.getCamera());
+            buffers.endBatch(FxRenderTypes.GLOW);
+        }
+    }
+
+    /**
+     * The built-in bloom: around every glowing object, soft discs facing the camera, brighter in the middle and
+     * fading out, in the color of the Cosmo. Additive, so it only adds light, like the bloom of a shader.
+     */
+    private static void bloom(VertexConsumer vc, Vec3 cam, float partial, net.minecraft.client.Camera camera) {
+        org.joml.Vector3f left = camera.getLeftVector(), up = camera.getUpVector();
+        int rings = 4, sides = 12;
+        for (FxObject o : OBJECTS) {
+            if (!o.glow || o.delay > 0) {
+                continue;
+            }
+            float alpha = o.currentAlpha(partial);
+            float scale = Mth.lerp(partial, o.prevScale, o.scale);
+            if (alpha <= 0.02f || scale <= 0.05f) {
+                continue;
+            }
+            float x = (float) (Mth.lerp(partial, o.prevPos.x, o.pos.x) - cam.x);
+            float y = (float) (Mth.lerp(partial, o.prevPos.y, o.pos.y) - cam.y);
+            float z = (float) (Mth.lerp(partial, o.prevPos.z, o.pos.z) - cam.z);
+            if (x * x + y * y + z * z < 1.0f) {
+                continue;
+            }
+            int r = (o.tint >> 16) & 0xFF, g = (o.tint >> 8) & 0xFF, b = o.tint & 0xFF;
+            float radius = scale * 1.1f + 0.4f;
+            for (int k = 0; k < rings; k++) {
+                float r0 = radius * k / rings, r1 = radius * (k + 1) / rings;
+                int a0 = (int) (255 * alpha * 0.22f * (1 - k / (float) rings)), a1 = (int) (255 * alpha * 0.22f * (1 - (k + 1) / (float) rings));
+                for (int i = 0; i < sides; i++) {
+                    double t0 = i * Math.PI * 2 / sides, t1 = (i + 1) * Math.PI * 2 / sides;
+                    float c0 = (float) Math.cos(t0), s0 = (float) Math.sin(t0), c1 = (float) Math.cos(t1), s1 = (float) Math.sin(t1);
+                    vc.addVertex(x + (left.x() * c0 + up.x() * s0) * r0, y + (left.y() * c0 + up.y() * s0) * r0, z + (left.z() * c0 + up.z() * s0) * r0).setColor(r, g, b, a0);
+                    vc.addVertex(x + (left.x() * c0 + up.x() * s0) * r1, y + (left.y() * c0 + up.y() * s0) * r1, z + (left.z() * c0 + up.z() * s0) * r1).setColor(r, g, b, a1);
+                    vc.addVertex(x + (left.x() * c1 + up.x() * s1) * r1, y + (left.y() * c1 + up.y() * s1) * r1, z + (left.z() * c1 + up.z() * s1) * r1).setColor(r, g, b, a1);
+                    vc.addVertex(x + (left.x() * c1 + up.x() * s1) * r0, y + (left.y() * c1 + up.y() * s1) * r0, z + (left.z() * c1 + up.z() * s1) * r0).setColor(r, g, b, a0);
+                }
+            }
+        }
     }
 
     private static void draw(VertexConsumer vc, boolean glow, Vec3 cam, float partial, Minecraft mc) {

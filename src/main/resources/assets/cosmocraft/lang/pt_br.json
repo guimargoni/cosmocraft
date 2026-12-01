@@ -793,5 +793,6 @@
   "message.cosmocraft.act3_end": "O Santuário foi salvo! Atena está a salvo e os Cavaleiros de Ouro reconhecem a sua coragem.",
   "message.cosmocraft.act3_next": "O mar está inquieto... Poseidon desperta. A próxima saga chega numa próxima atualização.",
   "message.cosmocraft.act3_end_title": "Fim do Ato 3",
-  "message.cosmocraft.hall_cleared": "%s: o Grande Mestre caiu!"
+  "message.cosmocraft.hall_cleared": "%s: o Grande Mestre caiu!",
+  "cosmocraft.configuration.cosmoBloom": "Brilho do Cosmo (bloom)"
 }
