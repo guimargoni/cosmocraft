@@ -951,5 +951,10 @@
   "dialog.cosmocraft.villager.spectator.1": "Vim de longe só para ver a Guerra Galáctica. Que luta!",
   "dialog.cosmocraft.villager.spectator.2": "Dizem que o prêmio do torneio é uma Armadura de Ouro. Será verdade?",
   "dialog.cosmocraft.villager.spectator.3": "Eu aposto em você! Não me faça perder minhas Dracmas.",
-  "dialog.cosmocraft.villager.spectator.4": "Quando eu crescer, quero lutar nessa arena também!"
+  "dialog.cosmocraft.villager.spectator.4": "Quando eu crescer, quero lutar nessa arena também!",
+  "title.cosmocraft.subtitle": "Um mod de fã de Cavaleiros do Zodíaco",
+  "title.cosmocraft.support": "Apoie o mod",
+  "title.cosmocraft.discord": "Discord",
+  "title.cosmocraft.notice": "Servidor oficial com eventos e prêmios, se as doações permitirem.",
+  "cosmocraft.configuration.customTitle": "Tela de título do Cosmocraft"
 }

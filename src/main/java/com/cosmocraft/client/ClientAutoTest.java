@@ -2324,6 +2324,7 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
 
     /** Called every client tick. */
     private static boolean freshWorldStarted = false;
+    private static int titleTicks = 0;
 
     /** A brand new survival world with this seed, in saves/SeedTest (deleted first), like a new player would make. */
     private static void createFreshWorld(Minecraft mc, long seed) {
@@ -2346,6 +2347,16 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
 
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
+        if (ENABLED && "title".equals(System.getProperty("cosmocraft.autotest.only")) && mc.level == null && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
+            titleTicks++;
+            if (titleTicks == 80) {
+                Cosmocraft.LOGGER.info("[AutoTest] title screen {}", mc.screen.getClass().getName());
+                shot("title_screen");
+            } else if (titleTicks == 100) {
+                mc.stop();
+            }
+            return;
+        }
         if (ENABLED && !freshWorldStarted && System.getProperty("cosmocraft.autotest.seed") != null && mc.level == null
                 && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
             freshWorldStarted = true;

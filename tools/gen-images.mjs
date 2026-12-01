@@ -174,6 +174,15 @@ const npcPortraits = [
   ["villager_boy_portrait", "a cheerful village boy with messy brown hair and a green tunic, excited expression, Greek village behind him"],
   ["villager_girl_portrait", "a lively village girl with long blond hair and a pink dress, playful smile, Greek village with white houses behind her"],
 ];
+// Background of the title screen (4.17), wide.
+jobs.push({
+  name: "title_background",
+  prompt: `The Sanctuary of Athena at night seen from afar: a rocky mountain with twelve Greek marble temples linked by long stairs, a giant statue of Athena on the summit, a starry sky full of glowing constellations, the warm lights of a small Greek village at the foot, , wide landscape background art, no characters, no text`,
+  fallback: `A mountain with twelve Greek marble temples linked by long stairs and a giant goddess statue on top, at night under a starry sky with glowing constellations, a small Greek village with warm lights at the foot, 1980s anime background art, wide landscape, no text`,
+  quality: "high",
+  size: "1536x1024",
+});
+
 for (const [name, who] of npcPortraits) {
   jobs.push({
     name,
@@ -207,11 +216,11 @@ async function exists(file) {
   }
 }
 
-async function generate(prompt, quality) {
+async function generate(prompt, quality, size = "1024x1024") {
   const res = await fetch("https://api.openai.com/v1/images/generations", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` },
-    body: JSON.stringify({ model: MODEL, prompt, size: "1024x1024", quality, n: 1 }),
+    body: JSON.stringify({ model: MODEL, prompt, size, quality, n: 1 }),
   });
   const body = await res.json();
   if (!res.ok) {
@@ -228,11 +237,11 @@ async function run(job) {
     return `skip ${job.name}`;
   }
   try {
-    await writeFile(file, await generate(job.prompt, job.quality));
+    await writeFile(file, await generate(job.prompt, job.quality, job.size));
     return `ok ${job.name}`;
   } catch (e) {
     try {
-      await writeFile(file, await generate(job.fallback, job.quality));
+      await writeFile(file, await generate(job.fallback, job.quality, job.size));
       return `ok (fallback) ${job.name} — first try: ${e.message}`;
     } catch (e2) {
       return `FAILED ${job.name}: ${e2.message}`;

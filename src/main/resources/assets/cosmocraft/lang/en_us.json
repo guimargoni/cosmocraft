@@ -951,5 +951,10 @@
   "dialog.cosmocraft.villager.spectator.1": "I came from far away just to see the Galactic War. What a fight!",
   "dialog.cosmocraft.villager.spectator.2": "They say the prize of the tournament is a Gold Cloth. Can it be true?",
   "dialog.cosmocraft.villager.spectator.3": "I am betting on you! Do not make me lose my Drachmas.",
-  "dialog.cosmocraft.villager.spectator.4": "When I grow up, I want to fight in this arena too!"
+  "dialog.cosmocraft.villager.spectator.4": "When I grow up, I want to fight in this arena too!",
+  "title.cosmocraft.subtitle": "A Saint Seiya fan mod",
+  "title.cosmocraft.support": "Support the mod",
+  "title.cosmocraft.discord": "Discord",
+  "title.cosmocraft.notice": "Official server with events and prizes, if donations allow.",
+  "cosmocraft.configuration.customTitle": "Cosmocraft title screen"
 }

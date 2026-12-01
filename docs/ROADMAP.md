@@ -75,7 +75,7 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [ ] 4.13 Ordens com tag no chat e placa de nome; PvP por zonas e duelos
 - [ ] 4.14 Mercado entre jogadores com correio
 - [ ] 4.15 Hub do Santuário (estrutura) com NPCs, áreas e o gacha da região: Estátua de Atena com o Relógio de Fogo
-- [ ] 4.17 Menu principal próprio (tela de título com logo e fundo do Santuário) com links de apoio (Ko-fi/Patreon), Discord e aviso "servidor oficial com eventos e prêmios se as doações permitirem" (ideia do usuário)
+- [x] 4.17 Menu principal próprio (tela de título com logo e fundo do Santuário) com links de apoio (Ko-fi/Patreon), Discord e aviso "servidor oficial com eventos e prêmios se as doações permitirem" (ideia do usuário)
 - [ ] 4.16 Revisão geral, balanceamento e preparação do Lançamento 1 🎮
 
 ## Fase V: Polimento visual (intercalada com as fases 3 e 4; DESIGN: "Efeitos visuais das técnicas")
@@ -161,3 +161,4 @@ Gacha Divino (Templo Divino: Kamui de Atena, Poseidon, Hades, Odin), world bosse
 - 01/12/2026 — Entrada do Santuário com mais vida (`SanctuaryDecor`, também em mundos antigos, flag `sanctuary_v2`): frontão triangular no templo com o escudo dourado de Atena, estandartes brancos e dourados nas colunas, braseiros acesos no arco, oliveiras, canteiros de flores e duas Sentinelas do Santuário no arco, com falas próprias (como os moradores). Autoteste `sanctuary`.
 - 01/12/2026 — V.5: com o Sétimo Sentido desperto, um brilho dourado pulsa nas bordas da tela como batidas de coração, com um clarão dourado ao despertar (`client/SeventhSenseHud`; desliga com a opção de clarões de tela). O cliente deduz o estado pelo tempo de recarga do Sentido (os buffs não vão para o cliente). O flash das supremas já existia (título e clarão).
 - 01/12/2026 — Coliseu com vida (`ColosseumDecor`, também em mundos antigos, flag `colosseum_v2`): público nas arquibancadas (moradores da região com falas de torcida: "Espectador"), estandartes vermelhos e dourados no alto do muro, mastros com bandeira sobre os 4 portões e braseiros nas entradas. Autoteste `colosseum`.
+- 01/12/2026 — 4.17 Tela de título própria (`CosmoTitleScreen`, substitui a do Minecraft; opção `customTitle`): fundo pintado do Santuário à noite (montanha das 12 Casas, estátua de Atena, constelações, Rodório iluminada; gerado com `tools/gen-images.mjs`, 1536x1024), logo COSMOCRAFT dourado com contorno, subtítulo "Um mod de fã de Cavaleiros do Zodíaco", aviso do servidor oficial no topo e os botões "Apoie o mod" e "Discord", que só aparecem quando os links são preenchidos em `config/cosmocraft-client.toml` (`supportUrl`, `discordUrl`) — o usuário precisa informar esses links. Autoteste `title`.

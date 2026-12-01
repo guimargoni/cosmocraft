@@ -63,6 +63,19 @@ public final class ClientConfig {
             .comment("Shortest time the travel loading screen stays, in seconds (time to read the tip)")
             .defineInRange("travelLoadingScreenSeconds", 3.0, 0.0, 15.0);
 
+    public static final ModConfigSpec.BooleanValue CUSTOM_TITLE = B
+            .comment("The Cosmocraft title screen (the Sanctuary at night and the golden logo)")
+            .define("customTitle", true);
+    public static final ModConfigSpec.ConfigValue<String> SUPPORT_URL = B
+            .comment("Link of the \"Support the mod\" button on the title screen (Ko-fi, Patreon...); empty hides it")
+            .define("supportUrl", "");
+    public static final ModConfigSpec.ConfigValue<String> DISCORD_URL = B
+            .comment("Link of the Discord button on the title screen; empty hides it")
+            .define("discordUrl", "");
+    public static final ModConfigSpec.BooleanValue SHOW_SERVER_NOTICE = B
+            .comment("Line about the official server on the title screen")
+            .define("showServerNotice", true);
+
     public static final ModConfigSpec SPEC = B.build();
 
     private ClientConfig() {}
