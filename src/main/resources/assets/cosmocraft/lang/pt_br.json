@@ -823,5 +823,10 @@
   "tip.cosmocraft.armor": "Vista ou guarde a sua armadura a qualquer momento com %s.",
   "tip.cosmocraft.colors": "Cada armadura tem uma cor de Cosmo própria, que aparece em todos os seus golpes.",
   "tip.cosmocraft.technique_menu": "No menu de técnicas (%s) você vê o que cada golpe faz e em que nível ele é liberado.",
-  "tip.cosmocraft.regions": "Quanto mais longe de Rodório, mais fortes os monstros. Suba de nível antes de se aventurar longe."
+  "tip.cosmocraft.regions": "Quanto mais longe de Rodório, mais fortes os monstros. Suba de nível antes de se aventurar longe.",
+  "message.cosmocraft.arena_fight": "Lutem!",
+  "quest.cosmocraft.act1_report": "Para onde foram?",
+  "quest.cosmocraft.act1_report.desc": "Os Cavaleiros Negros fugiram com a Armadura de Ouro de Sagitário. O apresentador viu tudo das arquibancadas.",
+  "quest.cosmocraft.act1_report.0": "Fale com o apresentador do torneio",
+  "dialog.cosmocraft.host.report": "Você está bem? Que desastre! Esses eram os Cavaleiros Negros, renegados que usam armaduras falsas e servem a um líder sem rosto. Enquanto você lutava, os outros fugiram com a Armadura de Ouro de Sagitário! Eu vi da arquibancada: seguiram para o acampamento deles, longe daqui. Siga o rastro, o marcador dourado mostra o caminho. E tome cuidado: o líder é muito mais forte que esses soldados. Fique mais forte antes de ir!"
 }

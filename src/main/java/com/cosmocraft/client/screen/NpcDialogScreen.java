@@ -79,4 +79,10 @@ public class NpcDialogScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
+    @Override
+    public void removed() {
+        // tells the server the player has read the line (the host starts the next fight only then)
+        net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.cosmocraft.network.Payloads.DialogClosed(npc));
+    }
 }

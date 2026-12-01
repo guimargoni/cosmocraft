@@ -53,6 +53,12 @@ public final class Act1 {
     private static final Map<UUID, UUID> FIGHTS = new HashMap<>();
     /** Player -> leader waiting at the camp. */
     private static final Map<UUID, UUID> LEADERS = new HashMap<>();
+    /** Player -> round announced by the host, waiting for the player to close the dialog. */
+    private static final Map<UUID, Integer> PENDING = new HashMap<>();
+    /** Opponent -> seconds left in the "3, 2, 1, Fight!" countdown (it stands still meanwhile). */
+    private static final Map<UUID, Integer> COUNTDOWN = new HashMap<>();
+    /** Tag of the Black Knights of the theft: they stay inside the Colosseum. */
+    private static final String THEFT_TAG = "cosmocraft_theft";
 
     private Act1() {}
 
@@ -125,16 +131,21 @@ public final class Act1 {
 
     /** Talking to the host: story lines and, during the tournament, the next fight. */
     public static void talkToHost(ServerPlayer player, Entity host) {
-        QuestManager.onTalk(player, HOST);
         PlayerData data = PlayerProgress.data(player);
+        // after the theft, the host tells where the Black Knights went (before the chase begins)
+        boolean report = data.quests.isActive(Quests.ACT1_REPORT.id());
+        QuestManager.onTalk(player, HOST);
         String line;
-        if (data.quests.isActive(Quests.ACT1_TOURNAMENT.id())) {
+        if (report) {
+            line = "dialog.cosmocraft.host.report";
+        } else if (data.quests.isActive(Quests.ACT1_TOURNAMENT.id())) {
             if (FIGHTS.containsKey(player.getUUID())) {
                 line = "dialog.cosmocraft.host.fighting";
             } else {
+                // the fight begins when the player closes this dialog (see onDialogClosed)
                 int round = data.quests.progress(Quests.ACT1_TOURNAMENT.id());
                 line = "dialog.cosmocraft.host.round" + (round + 1);
-                startFight(player, round);
+                PENDING.put(player.getUUID(), round);
             }
         } else if (data.quests.isDone(Quests.ACT1_TOURNAMENT.id())) {
             line = "dialog.cosmocraft.host.after";
@@ -142,6 +153,23 @@ public final class Act1 {
             line = "dialog.cosmocraft.host.welcome";
         }
         PacketDistributor.sendToPlayer(player, new Payloads.OpenDialog(host.getId(), HOST, line));
+    }
+
+    /** The player closed a dialog: the round announced by the host starts now. */
+    public static void onDialogClosed(ServerPlayer player, String npc) {
+        if (!HOST.equals(npc)) {
+            return;
+        }
+        Integer round = PENDING.remove(player.getUUID());
+        if (round != null && !FIGHTS.containsKey(player.getUUID())
+                && PlayerProgress.data(player).quests.isActive(Quests.ACT1_TOURNAMENT.id())) {
+            startFight(player, round);
+        }
+    }
+
+    private static void title(ServerPlayer player, Component text, int stay) {
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket(2, stay, 6));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket(text));
     }
 
     private static void startFight(ServerPlayer player, int round) {
@@ -165,9 +193,12 @@ public final class Act1 {
         fighter.moveTo(col.getX() + 0.5, col.getY(), col.getZ() - 6 + 0.5, 0, 0);
         MobLevels.apply(fighter, FIGHT_LEVELS[Math.min(round, FIGHT_LEVELS.length - 1)]);
         fighter.setPersistenceRequired();
+        // still and untouchable during the countdown
+        fighter.setNoAi(true);
+        fighter.setInvulnerable(true);
         level.addFreshEntity(fighter);
-        fighter.setTarget(player);
         FIGHTS.put(player.getUUID(), fighter.getUUID());
+        COUNTDOWN.put(fighter.getUUID(), 3);
         // the player goes to the other side of the ring
         player.teleportTo(level, col.getX() + 0.5, col.getY(), col.getZ() + 6.5, 180, 0);
         VfxSender.of(VfxType.LIGHT_PILLAR).pos(fighter.position()).color(0xFFD54A).duration(30).send(level);
@@ -185,15 +216,34 @@ public final class Act1 {
         if (fight != null) {
             Entity fighter = level.getEntity(fight);
             BlockPos col = anchor(server, COLOSSEUM);
+            Integer count = COUNTDOWN.get(fight);
+            if (count != null && fighter instanceof Mob mob && mob.isAlive()) {
+                // "3, 2, 1, Fight!": the opponent wakes up at the end
+                if (count > 0) {
+                    title(player, Component.literal(String.valueOf(count)).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), 14);
+                    player.serverLevel().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.PLAYERS, 1f, 1f);
+                    COUNTDOWN.put(fight, count - 1);
+                } else {
+                    title(player, Component.translatable("message.cosmocraft.arena_fight").withStyle(ChatFormatting.RED, ChatFormatting.BOLD), 20);
+                    player.serverLevel().playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1f, 1.2f);
+                    COUNTDOWN.remove(fight);
+                    mob.setNoAi(false);
+                    mob.setInvulnerable(false);
+                    mob.setTarget(player);
+                }
+            }
             if (fighter == null || !fighter.isAlive()) {
                 FIGHTS.remove(player.getUUID()); // a win is handled by onFighterDeath
+                COUNTDOWN.remove(fight);
             } else if (!player.isAlive() || col == null || player.position().distanceTo(Vec3.atCenterOf(col)) > Act1Builder.OUTER + 6) {
                 // lost or ran away: the fight is cancelled, talk to the host again
                 fighter.discard();
                 FIGHTS.remove(player.getUUID());
+                COUNTDOWN.remove(fight);
                 player.displayClientMessage(Component.translatable("message.cosmocraft.arena_lost").withStyle(ChatFormatting.RED), false);
             }
         }
+        leashTheftKnights(player);
         PlayerData data = PlayerProgress.data(player);
         if (player.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
             // REACH objectives of any active quest
@@ -222,6 +272,38 @@ public final class Act1 {
                 leader.bossBar().addPlayer(player);
             } else if (!near) {
                 leader.bossBar().removePlayer(player);
+            }
+        }
+    }
+
+    /**
+     * The Black Knights of the theft fight inside the Colosseum: they never chase the player outside its walls
+     * (the statue where the player comes back after dying is right next to it), and go back in if they get out.
+     */
+    private static void leashTheftKnights(ServerPlayer player) {
+        BlockPos col = anchor(player.server, COLOSSEUM);
+        if (col == null || !player.level().dimension().equals(net.minecraft.world.level.Level.OVERWORLD)
+                || player.position().distanceTo(Vec3.atCenterOf(col)) > 160) {
+            return;
+        }
+        if (player.position().distanceTo(Vec3.atCenterOf(col)) < Act1Builder.OUTER + 10) {
+            refillTheft(player, col); // the next knights come in while the player is in the arena
+        }
+        Vec3 center = Vec3.atBottomCenterOf(col);
+        double inside = Act1Builder.OUTER - 3;
+        for (Mob knight : player.serverLevel().getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(col).inflate(Act1Builder.OUTER + 60, 30, Act1Builder.OUTER + 60),
+                e -> e.getTags().contains(THEFT_TAG) && e.isAlive())) {
+            double d = Math.sqrt(knight.distanceToSqr(center.x, knight.getY(), center.z));
+            var target = knight.getTarget();
+            if (target != null && Math.sqrt(target.distanceToSqr(center.x, target.getY(), center.z)) > Act1Builder.OUTER + 1) {
+                knight.setTarget(null); // the player left the arena: they do not follow
+            }
+            if (d > Act1Builder.OUTER + 6) {
+                double a = Math.atan2(knight.getZ() - center.z, knight.getX() - center.x);
+                knight.teleportTo(center.x + Math.cos(a) * 10, col.getY(), center.z + Math.sin(a) * 10);
+                knight.getNavigation().stop();
+            } else if (d > inside && knight.getTarget() == null) {
+                knight.getNavigation().moveTo(center.x, col.getY(), center.z, 1.0);
             }
         }
     }
@@ -301,18 +383,43 @@ public final class Act1 {
         player.sendSystemMessage(Component.translatable("message.cosmocraft.act1_theft").withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
         VfxSender.of(VfxType.ULTIMATE_TITLE).entity(player).color(0x9A3CFF).duration(70).text("message.cosmocraft.act1_theft_title").sendTo(player);
         level.playSound(null, col, ModSounds.ULTIMATE_STING.get(), SoundSource.HOSTILE, 2.0f, 0.6f);
-        for (int i = 0; i < 4; i++) {
+        refillTheft(player, col);
+    }
+
+    /**
+     * Keeps the Black Knights of the theft in the arena: only a few fight at the same time, the next ones come in
+     * as they fall, and lost or missing ones are replaced, so the four needed by the quest are always there.
+     */
+    private static void refillTheft(ServerPlayer player, BlockPos col) {
+        PlayerData data = PlayerProgress.data(player);
+        if (!data.quests.isActive(Quests.ACT1_THEFT.id())) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        int needed = 4 - data.quests.progress(Quests.ACT1_THEFT.id());
+        int alive = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(col).inflate(Act1Builder.OUTER + 10, 30, Act1Builder.OUTER + 10),
+                e -> e.getTags().contains(THEFT_TAG) && e.isAlive()).size();
+        int want = Math.min(CosmoConfig.ACT1_THEFT_AT_ONCE.get(), needed) - alive;
+        for (int i = 0; i < want; i++) {
             Mob knight = ModRegistries.BLACK_KNIGHT.get().create(level);
             if (knight == null) {
                 continue;
             }
-            double a = i * Math.PI / 2;
+            double a = level.random.nextDouble() * Math.PI * 2;
             knight.moveTo(col.getX() + 0.5 + Math.cos(a) * 9, col.getY(), col.getZ() + 0.5 + Math.sin(a) * 9, 0, 0);
-            MobLevels.apply(knight, 8);
+            MobLevels.apply(knight, CosmoConfig.ACT1_THEFT_LEVEL.get());
+            var damage = knight.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            if (damage != null) {
+                damage.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(com.cosmocraft.Cosmocraft.id("act1_theft_damage"),
+                        CosmoConfig.ACT1_THEFT_DAMAGE.get() - 1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
             knight.finalizeSpawn(level, level.getCurrentDifficultyAt(knight.blockPosition()), MobSpawnType.EVENT, null);
+            knight.addTag(THEFT_TAG);
             knight.setPersistenceRequired();
             level.addFreshEntity(knight);
-            knight.setTarget(player);
+            if (player.position().distanceTo(Vec3.atCenterOf(col)) < Act1Builder.OUTER) {
+                knight.setTarget(player);
+            }
             VfxSender.of(VfxType.TELEPORT).pos(knight.position().add(0, 1, 0)).color(0x7A3CFF).send(level);
         }
     }

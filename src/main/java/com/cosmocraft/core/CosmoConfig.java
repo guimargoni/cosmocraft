@@ -95,6 +95,8 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue MOB_DAY_CHANCE;
     public static final ModConfigSpec.DoubleValue MOB_NIGHT_CHANCE;
     public static final ModConfigSpec.IntValue SAFE_ZONE_RADIUS;
+    public static final ModConfigSpec.IntValue ENCOUNTER_INTERVAL, ENCOUNTER_MAX_NEARBY, ENCOUNTER_MIN_DISTANCE, ENCOUNTER_MAX_DISTANCE;
+    public static final ModConfigSpec.DoubleValue ENCOUNTER_DAY_CHANCE, ENCOUNTER_NIGHT_CHANCE;
 
     // ---- Economy ----
     public static final ModConfigSpec.DoubleValue DRACMAS_MOD_MOB;
@@ -127,6 +129,8 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue AURA_DRAIN, AURA_ARMOR, AURA_HEAL, BURST_COST, BURST_RADIUS, BURST_DAMAGE, BURST_ALLY_COSMO;
     public static final ModConfigSpec.IntValue ACT1_COLOSSEUM_X, ACT1_COLOSSEUM_Z, ACT1_CAMP_X, ACT1_CAMP_Z;
     public static final ModConfigSpec.DoubleValue ACT1_LEADER_HEALTH, ACT1_LEADER_DAMAGE;
+    public static final ModConfigSpec.IntValue ACT1_THEFT_LEVEL, ACT1_THEFT_AT_ONCE;
+    public static final ModConfigSpec.DoubleValue ACT1_THEFT_DAMAGE;
     public static final ModConfigSpec.IntValue FEATHER_SECONDS, FEATHER_COOLDOWN_SECONDS;
     public static final ModConfigSpec.IntValue ACT2_OUTPOST_X, ACT2_OUTPOST_Z, ACT2_CLIFF_X, ACT2_CLIFF_Z, ACT2_SOLDIER_LEVEL;
     public static final ModConfigSpec.DoubleValue ACT2_DUEL_HEALTH, ACT2_DUEL_DAMAGE;
@@ -255,6 +259,13 @@ public final class CosmoConfig {
                 .defineInRange("mobDaySpawnChance", 0.25, 0, 1);
         MOB_NIGHT_CHANCE = B.comment("Same, at night").defineInRange("mobNightSpawnChance", 0.6, 0, 1);
         SAFE_ZONE_RADIUS = B.comment("No monster spawns this close to an Athena statue (the hub is safe)").defineInRange("safeZoneRadius", 48, 0, 1000);
+        ENCOUNTER_INTERVAL = B.comment("Encounters: every this many seconds the game may send a small group of Cosmocraft monsters near each player (in the overworld, day and night, never near the Athena statues)")
+                .defineInRange("encounterInterval", 25, 5, 3600);
+        ENCOUNTER_DAY_CHANCE = B.comment("Chance of an encounter at each check during the day").defineInRange("encounterDayChance", 0.45, 0, 1);
+        ENCOUNTER_NIGHT_CHANCE = B.comment("Same, at night").defineInRange("encounterNightChance", 0.7, 0, 1);
+        ENCOUNTER_MAX_NEARBY = B.comment("No encounter while this many Cosmocraft monsters are already around the player").defineInRange("encounterMaxNearby", 4, 0, 100);
+        ENCOUNTER_MIN_DISTANCE = B.comment("Closest distance (blocks) from the player where an encounter appears").defineInRange("encounterMinDistance", 18, 8, 200);
+        ENCOUNTER_MAX_DISTANCE = B.comment("Farthest distance (blocks)").defineInRange("encounterMaxDistance", 30, 8, 200);
         B.pop();
 
         B.comment("Universal movements: level needed and numbers").push("movements");
@@ -341,6 +352,9 @@ public final class CosmoConfig {
         ACT1_CAMP_Z = B.defineInRange("campZ", 600, -30000, 30000);
         ACT1_LEADER_HEALTH = B.comment("Health multiplier of the leader at the camp (1 = dungeon Normal)").defineInRange("leaderHealth", 0.8, 0.1, 100);
         ACT1_LEADER_DAMAGE = B.comment("Damage multiplier of the leader at the camp").defineInRange("leaderDamage", 0.9, 0.1, 100);
+        ACT1_THEFT_LEVEL = B.comment("Level of the Black Knights that attack the Colosseum after the tournament").defineInRange("theftKnightLevel", 4, 1, 100);
+        ACT1_THEFT_AT_ONCE = B.comment("How many of them fight at the same time (the others come in as they fall)").defineInRange("theftKnightsAtOnce", 2, 1, 4);
+        ACT1_THEFT_DAMAGE = B.comment("Damage multiplier of those knights (the Black Knight is built for later fights)").defineInRange("theftKnightDamage", 0.6, 0.05, 10);
         FEATHER_SECONDS = B.comment("Flight time of the Celestial Feather").defineInRange("featherSeconds", 120, 5, 100000);
         FEATHER_COOLDOWN_SECONDS = B.comment("Recharge time after the flight ends").defineInRange("featherCooldownSeconds", 180, 0, 100000);
         B.pop();

@@ -48,6 +48,10 @@ public final class MobSpawns {
         if (isDay && !day || !isDay && !night) {
             return false;
         }
+        if (type == ModRegistries.BLACK_KNIGHT.get()
+                && com.cosmocraft.entity.MobLevels.levelAt(server, net.minecraft.world.phys.Vec3.atCenterOf(pos)) < 6) {
+            return false; // too strong for the first region
+        }
         double chance = isDay ? CosmoConfig.MOB_DAY_CHANCE.get() : CosmoConfig.MOB_NIGHT_CHANCE.get();
         if (random.nextDouble() >= chance) {
             return false;

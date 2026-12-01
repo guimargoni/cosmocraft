@@ -259,6 +259,17 @@ public final class Payloads {
         }
     }
 
+    /** Client -> server: the player closed the dialog of an NPC (the host starts the fight only then). */
+    public record DialogClosed(String npc) implements CustomPacketPayload {
+        public static final Type<DialogClosed> TYPE = typeOf("dialog_closed");
+        public static final StreamCodec<ByteBuf, DialogClosed> CODEC = ByteBufCodecs.STRING_UTF8.map(DialogClosed::new, DialogClosed::npc);
+
+        @Override
+        public Type<DialogClosed> type() {
+            return TYPE;
+        }
+    }
+
     /** "Yes, awaken my Cosmo" in the Grand Master dialog. */
     public record Awaken(int masterId) implements CustomPacketPayload {
         public static final Type<Awaken> TYPE = typeOf("awaken");

@@ -53,6 +53,8 @@ public final class ModNetwork {
         r.playToServer(Payloads.RerollChoice.TYPE, Payloads.RerollChoice.CODEC,
                 (p, c) -> server(c, player -> Roulette.choose(player, p.keepNew())));
 
+        r.playToServer(Payloads.DialogClosed.TYPE, Payloads.DialogClosed.CODEC,
+                (p, c) -> server(c, player -> com.cosmocraft.world.act1.Act1.onDialogClosed(player, p.npc())));
         r.playToServer(Payloads.Travel.TYPE, Payloads.Travel.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.world.FastTravel.travel(player, p.statueId())));
         r.playToServer(Payloads.Guard.TYPE, Payloads.Guard.CODEC,

@@ -69,6 +69,7 @@ public final class CommonEvents {
     static void onServerStopped(ServerStoppedEvent event) {
         ServerScheduler.clear();
         com.cosmocraft.world.TravelLoading.clear();
+        com.cosmocraft.world.Encounters.clear();
     }
 
     @SubscribeEvent
@@ -82,6 +83,7 @@ public final class CommonEvents {
                 com.cosmocraft.world.act1.Act1.tick(player);
                 com.cosmocraft.world.act2.Act2.tick(player);
                 com.cosmocraft.world.PrologueBuilder.tick(player);
+                com.cosmocraft.world.Encounters.tick(player);
             }
             if (player.tickCount % 10 == 0) {
                 ArmorManager.validate(player);
@@ -184,6 +186,7 @@ public final class CommonEvents {
                 // the cloth pieces vanish with the body: put the armor back on after respawning
                 ServerScheduler.later(2, () -> com.cosmocraft.armor.ArmorManager.equip(player));
             }
+            com.cosmocraft.world.TravelLoading.protect(player, 4);
             PlayerProgress.applyModifiers(player);
             player.setHealth(player.getMaxHealth());
             PlayerProgress.sync(player);

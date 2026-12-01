@@ -44,7 +44,11 @@ public final class Quests {
 
     /** Act 1: the Black Knights attack the Colosseum and steal the Sagittarius Gold Cloth. */
     public static final Quest ACT1_THEFT = add(new Quest("act1_theft", 1,
-            List.of(new Objective(Type.KILL, "cosmocraft:black_knight", 4)), 400, 0, "act1_chase"));
+            List.of(new Objective(Type.KILL, "cosmocraft:black_knight", 4)), 400, 0, "act1_report"));
+
+    /** Act 1: the host tells where the Black Knights fled with the cloth (so the chase makes sense). */
+    public static final Quest ACT1_REPORT = add(new Quest("act1_report", 1,
+            List.of(new Objective(Type.TALK, "host", 1)), 100, 0, "act1_chase"));
 
     /** Act 1: follow the trail to the camp and defeat the leader of the Black Knights. */
     public static final Quest ACT1_CHASE = add(new Quest("act1_chase", 1,

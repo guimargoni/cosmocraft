@@ -1,3 +1,5 @@
+
+Detalhes do Ato 1 (ajustados após o teste do usuário em 01/12/2026): cada luta do torneio só começa quando o jogador fecha a fala do apresentador, com contagem "3, 2, 1, Lutem!" (o adversário fica parado e invencível durante a contagem). No roubo, 4 Cavaleiros Negros (nível 4, dano ×0,6, na config) atacam, no máximo 2 ao mesmo tempo, e ficam presos dentro do Coliseu: não perseguem o jogador para fora nem esperam por ele na estátua. Depois, a missão "Para onde foram?" manda falar com o apresentador, que explica quem são os Cavaleiros Negros, para onde fugiram e avisa para ficar mais forte antes de ir. Ao renascer, o jogador fica 4 segundos sem tomar dano.
 # Mod Cavaleiros do Zodíaco — Documento de Design
 
 Versão de 29/11/2026
@@ -389,6 +391,8 @@ Poucos inimigos aparecem de dia também, em grupos pequenos nas rotas entre as q
 | Espectro menor | Noite, depois do midgame | Essência do Inferno |
 
 A taxa de spawn de dia fica baixa e configurável, para não virar incômodo.
+
+**Encontros (01/12/2026):** o spawn natural do Minecraft só cria monstros no escuro, então o mod tem um sistema próprio de encontros. A cada 25 segundos (config), com 45% de chance de dia e 70% à noite, um grupo de 1 a 3 inimigos do mod nasce a 18–30 blocos do jogador. Nunca perto das estátuas de Atena, nunca em dungeons, e só se não houver 4 ou mais por perto. São bandidos e caçadores; Cavaleiros Negros só à noite e nas regiões de nível 6 para cima. O nível segue a região.
 
 **Regiões por arco e nível dos mobs (aprovado pelo usuário em 29/11/2026)**
 

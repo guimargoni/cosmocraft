@@ -33,6 +33,12 @@ public final class TravelLoading {
         PacketDistributor.sendToPlayer(player, new Payloads.TravelLoading(destinationKey, target.dimension().location().toString(), pos.getX(), pos.getZ()));
     }
 
+    /** A few seconds without damage (after respawning, so nothing is already hitting the players as they appear). */
+    public static void protect(ServerPlayer player, int seconds) {
+        int end = player.server.getTickCount() + seconds * 20;
+        PROTECTED.merge(player.getUUID(), end, Math::max);
+    }
+
     /** True while the player is still on the loading screen of a trip (damage is cancelled). */
     public static boolean isProtected(ServerPlayer player) {
         Integer end = PROTECTED.get(player.getUUID());

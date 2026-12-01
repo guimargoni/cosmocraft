@@ -431,7 +431,9 @@ public final class ClientAutoTest {
 
     private static String act1State(ServerPlayer p) {
         var q = PlayerProgress.data(p).quests;
-        return "active=" + q.active() + " done=" + q.done().size();
+        return "active=" + q.active() + " done=" + q.done().size() + " tournament=" + q.progress("act1_tournament")
+                + " fighters=" + p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.ArenaFighter.class, p.getBoundingBox().inflate(80)).stream()
+                        .map(e -> (e.isNoAi() ? "still" : "awake") + (e.isInvulnerable() ? "/invulnerable" : "")).toList();
     }
 
     private static void act1Host(ServerPlayer p) {
@@ -755,6 +757,26 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             Cosmocraft.LOGGER.info("[AutoTest] bandits at the camp after losing them: {}", near.size());
         }));
         add(10, () -> shot("newworld_camp"));
+        // encounters: by day, away from the statues, monsters must show up within a minute or so
+        add(5, () -> server(p -> {
+            p.setInvulnerable(true);
+            p.server.overworld().setDayTime(3000);
+            var rodorio = com.cosmocraft.world.WorldData.get(p.server).statue(com.cosmocraft.world.PrologueSetup.RODORIO).pos().pos();
+            int x = rodorio.getX(), z = rodorio.getZ() + 140;
+            p.serverLevel().getChunk(x >> 4, z >> 4);
+            int y = p.serverLevel().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            p.teleportTo(p.serverLevel(), x + 0.5, y, z + 0.5, 0, 10);
+            Cosmocraft.LOGGER.info("[AutoTest] encounters: waiting at {} safe zone {}", p.blockPosition(), com.cosmocraft.world.MobSpawns.inSafeZone(p.serverLevel(), p.blockPosition()));
+        }));
+        for (int k = 1; k <= 4; k++) {
+            int s = k * 20;
+            add(400, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] encounters after {} s by day: {}", s,
+                    p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(48),
+                            e -> e instanceof net.minecraft.world.entity.monster.Enemy).stream()
+                            .map(e -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath() + "@" + Math.round(e.distanceTo(p))
+                                    + "/lv" + com.cosmocraft.entity.MobLevels.level(e)).toList())));
+        }
+        add(5, () -> shot("newworld_encounter"));
         add(20, () -> {
             Cosmocraft.LOGGER.info("[AutoTest] done");
             mc.stop();
@@ -1696,21 +1718,64 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         add(5, () -> server(p -> {
             var host = com.cosmocraft.world.WorldData.get(p.server).anchor("host").pos();
             p.teleportTo(p.serverLevel(), host.getX() - 2.5, host.getY(), host.getZ() + 0.5, -90, 5);
+            com.cosmocraft.quest.QuestManager.onReach(p, "colosseum", 0);
             Cosmocraft.LOGGER.info("[AutoTest] act1 before host: {}", act1State(p));
         }));
-        add(30, () -> server(ClientAutoTest::act1Host));
+        // the first talk ends the journey (talk to the host) and announces round 1
+        add(160, () -> server(ClientAutoTest::act1Host));
         add(30, () -> shot("act1_host_dialog"));
-        add(5, () -> mc.setScreen(null));
+        add(40, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] act1 dialog still open 2 s later: {} hp {}", act1State(p), p.getHealth())));
         for (int round = 0; round < 3; round++) {
             int r = round;
-            add(10, () -> server(ClientAutoTest::act1Host));
-            add(5, () -> mc.setScreen(null));
-            add(60, () -> { if (r == 0) shot("act1_fight"); });
+            if (r > 0) {
+                add(10, () -> server(ClientAutoTest::act1Host));
+                add(20, () -> {});
+            }
+            add(1, () -> mc.setScreen(null));
+            add(25, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] act1 round {} 1 s after closing the dialog: {} hp {}", r + 1, act1State(p), p.getHealth())));
+            add(85, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] act1 round {} 5 s after closing: {}", r + 1, act1State(p))));
+            add(10, () -> { if (r == 0) shot("act1_fight"); });
             add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.ArenaFighter.class)));
             add(40, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] act1 after round {}: {}", r + 1, act1State(p))));
         }
+        // balance: a level 5 player in his cloth, standing still, against the knights of the theft
+        add(5, () -> server(p -> {
+            PlayerProgress.setLevel(p, 5, false);
+            com.cosmocraft.armor.ArmorManager.equip(p);
+            p.setHealth(p.getMaxHealth());
+            Cosmocraft.LOGGER.info("[AutoTest] act1 theft starts: knights fighting {} player hp {}", p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.BlackKnight.class, p.getBoundingBox().inflate(40)).size(), p.getHealth());
+        }));
         add(40, () -> shot("act1_theft"));
+        add(60, () -> server(p -> {
+            Cosmocraft.LOGGER.info("[AutoTest] act1 theft: player hp after 5 s standing still: {} / {}", p.getHealth(), p.getMaxHealth());
+            p.setInvulnerable(true);
+        }));
+        add(5, () -> server(p -> {
+            // a knight dragged out of the arena must come back in
+            var col = com.cosmocraft.world.WorldData.get(p.server).anchor("colosseum").pos();
+            var knights = p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.BlackKnight.class, p.getBoundingBox().inflate(80));
+            if (!knights.isEmpty()) {
+                knights.get(0).teleportTo(col.getX() + 45, col.getY(), col.getZ());
+            }
+        }));
+        add(45, () -> server(p -> {
+            var col = com.cosmocraft.world.WorldData.get(p.server).anchor("colosseum").pos();
+            double far = p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.BlackKnight.class, p.getBoundingBox().inflate(120)).stream()
+                    .mapToDouble(k -> Math.sqrt(k.distanceToSqr(col.getX(), k.getY(), col.getZ()))).max().orElse(-1);
+            Cosmocraft.LOGGER.info("[AutoTest] act1 farthest theft knight from the arena center: {}", far);
+        }));
         add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.BlackKnight.class)));
+        add(60, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] act1 theft: reinforcements after the first two fell: {} ({})",
+                p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.BlackKnight.class, p.getBoundingBox().inflate(40)).size(), act1State(p))));
+        add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.BlackKnight.class)));
+        add(20, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] act1 before report: {}", act1State(p))));
+        add(5, () -> server(p -> {
+            var host = com.cosmocraft.world.WorldData.get(p.server).anchor("host").pos();
+            p.teleportTo(p.serverLevel(), host.getX() - 2.5, host.getY(), host.getZ() + 0.5, -90, 5);
+        }));
+        add(10, () -> server(ClientAutoTest::act1Host));
+        add(20, () -> shot("act1_report"));
+        add(5, () -> mc.setScreen(null));
         add(30, () -> server(p -> {
             Cosmocraft.LOGGER.info("[AutoTest] act1 after theft: {}", act1State(p));
             var camp = com.cosmocraft.world.WorldData.get(p.server).anchor("black_camp").pos();
