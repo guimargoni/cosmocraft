@@ -78,6 +78,11 @@ neoForge {
             } else {
                 programArguments.addAll '--quickPlaySingleplayer', System.getenv('AUTOTEST_WORLD') ?: 'CosmoTest'
             }
+            if (System.getenv('AUTOTEST_SIZE')) {
+                // bigger window for the promotional screenshots, e.g. 1600x900
+                def size = System.getenv('AUTOTEST_SIZE').split('x')
+                programArguments.addAll '--width', size[0], '--height', size[1]
+            }
         }
 
         server {

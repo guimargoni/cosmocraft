@@ -45,8 +45,11 @@ displayName="${mod_name}" #mandatory
 #authors=""
 
 # The description text for the mod (multi line!) (#mandatory)
+logoFile="cosmocraft_logo.png"
+authors="guimargoni"
+credits='''Saint Seiya (Os Cavaleiros do Zodíaco) © Masami Kurumada / Toei Animation. Cosmocraft is a free fan-made mod, not affiliated with or endorsed by the rights holders. Music, sounds and models made for the mod.'''
 description='''
-Fan-made Saint Seiya inspired RPG mod: gacha armors, Cosmo techniques, a campaign and group dungeons.
+A Saint Seiya fan RPG: awaken your Cosmo, win a cloth at the roulette (Bronze, Silver or Gold), learn five techniques with anime-like effects, and follow a campaign from Rodorio to the Galactic War, the Black Knights, the Silver Saints and the Battle of the 12 Houses, with group dungeons and bosses.
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.

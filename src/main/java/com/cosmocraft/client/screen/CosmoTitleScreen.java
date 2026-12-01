@@ -71,8 +71,8 @@ public class CosmoTitleScreen extends TitleScreen {
     }
 
     /** COSMOCRAFT in gold over the menu, with a dark outline and a soft glow, and the subtitle under it. */
-    static class Logo extends LogoRenderer {
-        Logo() {
+    public static class Logo extends LogoRenderer {
+        public Logo() {
             super(false);
         }
 

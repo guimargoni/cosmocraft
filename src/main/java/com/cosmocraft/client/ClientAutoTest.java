@@ -244,6 +244,10 @@ public final class ClientAutoTest {
             upgradeSteps();
             return;
         }
+        if ("promo".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            promoSteps();
+            return;
+        }
         if ("people".equals(System.getProperty("cosmocraft.autotest.only"))) {
             peopleSteps();
             return;
@@ -837,6 +841,70 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
                     p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new net.minecraft.world.phys.AABB(camp).inflate(30), e -> e.getTags().contains("cosmocraft_stolen_urn")).size());
         }));
         add(20, () -> shot("upgrade_plaza"));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+    /** Promotional screenshots for the release page (no HUD): places at golden hour and at night, and ultimates. */
+    private static void promoSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(10, () -> server(p -> {
+            p.setInvulnerable(true);
+            com.cosmocraft.world.act1.Act1.ensureBuilt(p.server);
+        }));
+        add(900, () -> {});
+        add(5, () -> mc.options.hideGui = true);
+        // anchor, dx, dy, dz, yaw, pitch, time of day, name
+        Object[][] views = {
+                {"rodorio", -30.0, 24.0, 30.0, -135f, 30f, 12300L, "promo_rodorio"},
+                {"rodorio", -8.0, 2.0, 6.0, -130f, 6f, 12000L, "promo_plaza"},
+                {"colosseum", 0.0, 1.0, 6.0, 180f, -10f, 6000L, "promo_colosseum"},
+                {"black_camp", 0.0, 7.0, -46.0, 0f, 8f, 13300L, "promo_fortress_night"},
+                {"sanctuary", 2.0, 2.0, 0.0, -90f, -12f, 12500L, "promo_temple"},
+        };
+        for (Object[] v : views) {
+            add(10, () -> server(p -> {
+                var data = com.cosmocraft.world.WorldData.get(p.server);
+                String a = (String) v[0];
+                var pos = a.equals("rodorio") || a.equals("sanctuary") ? data.statue(a).pos().pos() : data.anchor(a).pos();
+                p.serverLevel().setDayTime((long) v[6]);
+                p.getAbilities().mayfly = true;
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                p.teleportTo(p.serverLevel(), pos.getX() + 0.5 + (double) v[1], pos.getY() + (double) v[2], pos.getZ() + 0.5 + (double) v[3], (float) v[4], (float) v[5]);
+            }));
+            add(120, () -> shot((String) v[7]));
+        }
+        // ultimates seen from behind, at dusk, on a few dummies
+        Object[][] ultimates = {{CosmoArmors.PEGASUS, 0, "promo_pegasus_meteor", 24}, {CosmoArmors.GEMINI, 4, "promo_galaxian_explosion", 30},
+                {CosmoArmors.CROW, 4, "promo_crow_storm", 30}, {CosmoArmors.DRAGON, 0, "promo_rising_dragon", 12}};
+        for (Object[] u : ultimates) {
+            add(5, () -> setupArmor((CosmoArmor) u[0]));
+            add(10, () -> server(p -> {
+                com.cosmocraft.armor.ArmorManager.equip(p);
+                p.getAbilities().flying = false;
+                p.onUpdateAbilities();
+                var col = com.cosmocraft.world.WorldData.get(p.server).anchor("colosseum").pos();
+                p.serverLevel().setDayTime(12800);
+                p.teleportTo(p.serverLevel(), col.getX() + 0.5, col.getY(), col.getZ() - 4.5, 0, 0);
+                PlayerProgress.data(p).setCosmo(PlayerProgress.maxCosmo(PlayerProgress.data(p)));
+                PlayerProgress.data(p).clearCooldowns();
+                for (int i = 0; i < 3; i++) {
+                    Zombie z = EntityType.ZOMBIE.create(p.serverLevel());
+                    com.cosmocraft.entity.MobLevels.mark(z, 1);
+                    z.moveTo(p.getX() + (i - 1) * 2, p.getY(), p.getZ() + 6, 180, 0);
+                    z.setNoAi(true);
+                    p.serverLevel().addFreshEntity(z);
+                }
+            }));
+            add(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+            add(20, () -> server(p -> com.cosmocraft.technique.TechniqueManager.tryUse(p, (int) u[1])));
+            add((int) u[3], () -> shot((String) u[2]));
+            add(80, () -> server(p -> p.serverLevel().getEntitiesOfClass(Zombie.class, p.getBoundingBox().inflate(30)).forEach(z -> z.discard())));
+        }
+        add(5, () -> mc.options.hideGui = false);
         add(20, () -> {
             Cosmocraft.LOGGER.info("[AutoTest] done");
             mc.stop();
@@ -2352,7 +2420,23 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             if (titleTicks == 80) {
                 Cosmocraft.LOGGER.info("[AutoTest] title screen {}", mc.screen.getClass().getName());
                 shot("title_screen");
-            } else if (titleTicks == 100) {
+            } else if (titleTicks == 90) {
+                mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen() {
+                    @Override
+                    protected void init() {}
+
+                    @Override
+                    public void render(net.minecraft.client.gui.GuiGraphics g, int mx, int my, float partial) {
+                        g.fill(0, 0, width, height, 0xFF000000);
+                        net.minecraft.resources.ResourceLocation bg = Cosmocraft.id("textures/gui/title_background.png");
+                        int h = height, w = h * 1024 / 683;
+                        g.blit(bg, (width - w) / 2, 0, w, h, 0, 0, 1024, 683, 1024, 683);
+                        new com.cosmocraft.client.screen.CosmoTitleScreen.Logo().renderLogo(g, width, 1.0f, height * 62 / 100);
+                    }
+                });
+            } else if (titleTicks == 110) {
+                shot("logo_clean");
+            } else if (titleTicks == 130) {
                 mc.stop();
             }
             return;
