@@ -72,6 +72,63 @@ public final class ClientAutoTest {
         Cosmocraft.LOGGER.info("[AutoTest] screenshot {}", name);
     }
 
+    /**
+     * Visual pass of the techniques (V.7): for each of the 5 techniques of one cloth, three zombies in a diagonal, the
+     * technique fired in first person and again in third person (from behind), three pictures each.
+     * AUTOTEST_ONLY=moves AUTOTEST_ARMOR=pegasus [AUTOTEST_SLOTS=0,2] AUTOTEST_SIZE=1280x720
+     */
+    private static void movesSteps(CosmoArmor armor) {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(armor));
+        String slots = System.getProperty("cosmocraft.autotest.slots", "0,1,2,3,4");
+        Vec3[] start = new Vec3[1];
+        int[] when = {2, 6, 14};
+        for (String slotText : slots.split(",")) {
+            int slot = Integer.parseInt(slotText.trim());
+            for (boolean third : new boolean[] {false, true}) {
+                add(10, () -> server(p -> {
+                    p.setInvulnerable(true);
+                    p.serverLevel().setDayTime(6000);
+                    p.serverLevel().getEntitiesOfClass(Zombie.class, p.getBoundingBox().inflate(30)).forEach(z -> z.discard());
+                    p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(30)).forEach(z -> z.discard());
+                    if (start[0] == null) {
+                        start[0] = p.position();
+                    }
+                    p.teleportTo(p.serverLevel(), start[0].x, start[0].y, start[0].z, -50, 5);
+                    p.setDeltaMovement(Vec3.ZERO);
+                    // the fourth technique is often a grab or a close strike: one zombie close in front
+                    double[][] spots = slot == 3 ? new double[][] {{8, 7}, {2.4, 2.0}, {11, 3}} : new double[][] {{8, 7}, {4, 9}, {11, 3}};
+                    for (int i = 0; i < 3; i++) {
+                        Zombie z = EntityType.ZOMBIE.create(p.serverLevel());
+                        com.cosmocraft.entity.MobLevels.mark(z, 1);
+                        z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
+                        z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+                        z.setHealth(500);
+                        z.moveTo(start[0].x + spots[i][0], start[0].y, start[0].z + spots[i][1], 180, 0);
+                        z.setNoAi(true);
+                        p.serverLevel().addFreshEntity(z);
+                    }
+                    PlayerProgress.data(p).setCosmo(PlayerProgress.maxCosmo(PlayerProgress.data(p)));
+                    PlayerProgress.data(p).clearCooldowns();
+                }));
+                add(5, () -> {
+                    mc.options.setCameraType(third ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON);
+                    mc.options.hideGui = true;
+                });
+                add(10, () -> server(p -> com.cosmocraft.technique.TechniqueManager.tryUse(p, slot)));
+                int last = 0;
+                for (int k = 0; k < when.length; k++) {
+                    int at = when[k] + com.cosmocraft.technique.TechniqueRegistry.of(armor, slot).windup();
+                    String name = armor.id() + "_t" + (slot + 1) + (third ? "_3p_" : "_1p_") + (char) ('a' + k);
+                    add(at - last, () -> shot(name));
+                    last = at;
+                }
+                add(60, () -> {});
+            }
+        }
+        add(20, () -> mc.stop());
+    }
+
     private static void setupArmor(CosmoArmor armor) {
         server(p -> {
             PlayerData data = PlayerProgress.data(p);
@@ -251,6 +308,10 @@ public final class ClientAutoTest {
                 add(k, () -> shot("assembly_" + Minecraft.getInstance().level.getGameTime()));
             }
             add(60, () -> Minecraft.getInstance().stop());
+            return;
+        }
+        if ("moves".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            movesSteps(CosmoArmors.get(System.getProperty("cosmocraft.autotest.armor", "pegasus")));
             return;
         }
         if ("chains".equals(System.getProperty("cosmocraft.autotest.only"))) {

@@ -117,52 +117,157 @@ public final class ObjectScripts {
     static {
         // ============================== PEGASUS ==============================
 
-        // Meteoro de Pégaso: a barrage of fists of light punching forward, alternating arms
+        // Meteoro de Pegaso: the constellation flashes ahead, fists punch and a fan of dozens of meteors flies out
         SCRIPTS.put("pegasus_meteor", v -> {
-            Vec3 d = dir(v), s = side(d);
-            for (int i = 0; i < 16; i++) {
-                Vec3 start = hand(v).add(s.scale(i % 2 == 0 ? 0.35 : -0.35)).add(r(0.15), r(0.15), r(0.15));
-                Vec3 aim = d.add(r(0.12), r(0.08), r(0.12)).normalize();
-                FxObjects.glow(Meshes.FIST, start).tint(v.color()).face(aim).vel(aim.scale(1.6)).scale(0.7f).growTo(1.2f, 0.3f)
-                        .life(7).fade(0, 4).delay(i);
+            Vec3 d = dir(v), f = flat(d), s = side(d);
+            constellation(com.cosmocraft.armor.CosmoArmors.PEGASUS.constellation(), pos(v).add(f.scale(11)).add(0, 2.2, 0), f, 7, v.color(), 22, 1, 0.9f);
+            // fists of light: they read from the side; through one's own eyes they would only be boxes in the way
+            for (int i = 0; i < (ownFirstPerson(v.entityId()) ? 0 : 10); i++) {
+                Vec3 start = pos(v).add(d.scale(2.0)).add(s.scale(i % 2 == 0 ? 0.45 : -0.45)).add(r(0.2), -0.3 + r(0.2), r(0.2));
+                Vec3 aim = d.add(r(0.1), r(0.06), r(0.1)).normalize();
+                FxObjects.glow(Meshes.FIST, start).tint(v.color()).face(aim).vel(aim.scale(1.3)).scale(0.55f).growTo(0.95f, 0.3f)
+                        .life(6).fade(1, 3).delay(i * 3 / 2);
+            }
+            // the meteors leave from above the shoulders and dive at the target area: from behind (third person) the
+            // body would hide anything flying at eye height
+            for (int i = 0; i < 42; i++) {
+                Vec3 start = pos(v).add(d.scale(2.5 + R.nextDouble())).add(s.scale(r(2.6))).add(0, 0.5 + R.nextDouble() * 1.3, 0);
+                Vec3 target = pos(v).add(d.scale(11 + r(2))).add(s.scale(r(5.5))).add(0, -1.0 + r(0.7), 0);
+                Vec3 aim = target.subtract(start).normalize();
+                int life = 8;
+                Vec3 vel = target.subtract(start).scale(1.1 / life);
+                FxObject m = FxObjects.glow(Meshes.STREAK, start).tint(i % 4 == 0 ? 0xFFFFFF : v.color()).face(aim)
+                        .vel(vel).scale(0.9f + (float) R.nextDouble() * 0.6f).life(life).fade(1, 3).delay(i / 3);
+                // a round glowing head: seen from behind (third person) a streak alone is only a line
+                FxObject head = FxObjects.glow(Meshes.SPHERE_LOW, start).tint(i % 4 == 0 ? v.color() : 0xFFFFFF).vel(vel).scale(0.42f).life(life).fade(1, 3).delay(i / 3);
+                head.alpha = 0.75f;
+                if (i % 2 == 0) {
+                    m.onDeath(o -> {
+                        starBurst(o.pos, v.color(), 3, 0.45f);
+                        FxObjects.glow(Meshes.SPHERE_LOW, o.pos).tint(0xFFFFFF).scale(0.2f).growTo(0.9f, 0.6f).life(4).fade(0, 3);
+                    });
+                }
             }
         });
-        // Investida de Pégaso: wings of light open on the back during the rush
-        SCRIPTS.put("pegasus_rush", v -> wings(v, 0xFFFFFF, 14, 1.4f));
-        // Cometa de Pégaso: meteors converge into the fist before the comet leaves
+        // Investida de Pegaso: wings open on the back and feathers of light are left in the air (and rush past the eyes)
+        SCRIPTS.put("pegasus_rush", v -> {
+            wings(v, 0xFFFFFF, 18, 0.9f);
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObject driver = FxObjects.glow(Meshes.SPHERE_LOW, e.position()).scale(0).life(12);
+            driver.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null) {
+                    return;
+                }
+                Vec3 at = owner.position().add(0, 1.0, 0);
+                for (int k = 0; k < 2; k++) {
+                    feather(at.add(r(0.8), r(0.7), r(0.8)), k % 2 == 0 ? 0xFFFFFF : Mesh.lighten(v.color(), 0.5f), 26, new Vec3(r(0.05), 0.03, r(0.05)), 0.9f);
+                }
+                Vec3 look = owner.getLookAngle();
+                Vec3 sd = side(look);
+                for (int k = 0; k < 2; k++) {
+                    double sideOff = (k == 0 ? 1 : -1) * (1.2 + R.nextDouble() * 0.8);
+                    Vec3 ahead = owner.getEyePosition().add(look.scale(4 + R.nextDouble() * 2)).add(sd.scale(sideOff)).add(0, r(0.9), 0);
+                    feather(ahead, 0xFFFFFF, 12, look.scale(-0.2), 0.5f);
+                }
+            });
+        });
+        // Cometa de Pegaso: the meteors gather into one sphere ahead of the fist before the comet leaves
         SCRIPTS.put("pegasus_comet", v -> {
-            Vec3 c = hand(v);
-            for (int i = 0; i < 10; i++) {
-                Vec3 from = c.add(r(2.5), r(2), r(2.5));
-                FxObjects.glow(Meshes.STAR, from).tint(v.color()).vel(c.subtract(from).scale(0.18)).spin(0, 0, 25).scale(0.6f)
-                        .growTo(0.15f, 0.15f).life(6).fade(1, 2);
+            Vec3 d = dir(v);
+            Vec3 c = pos(v).add(d.scale(2.4)).add(0, -0.25, 0);
+            for (int i = 0; i < 14; i++) {
+                Vec3 from = c.add(r(3), r(2), r(3));
+                FxObjects.glow(Meshes.STREAK, from).tint(v.color()).face(c.subtract(from)).vel(c.subtract(from).scale(0.25)).scale(0.8f)
+                        .life(4).fade(0, 2);
             }
-            FxObjects.glow(Meshes.SPHERE, c).tint(v.color()).scale(0.2f).growTo(1.4f, 0.4f).life(6).fade(1, 3);
+            FxObjects.glow(Meshes.SPHERE, c).tint(v.color()).scale(0.3f).growTo(1.5f, 0.45f).life(5).fade(1, 3);
+            FxObjects.glow(Meshes.RING_THIN, c.add(d.scale(0.8))).tint(v.color()).face(d).scale(0.3f).growTo(1.3f, 0.4f).life(7).fade(0, 5);
         });
-        // Rolling Crash: two rings of light spin around the pair while they rise
+        // the comet bursts: a ring of light on the ground, one standing, stars flying out
+        SCRIPTS.put("comet_burst", v -> {
+            Vec3 at = pos(v);
+            float radius = Math.max(2, v.scale());
+            FxObjects.glow(Meshes.SPHERE, at).tint(0xFFFFFF).scale(0.5f).growTo(radius * 1.1f, 0.5f).life(7).fade(0, 6);
+            FxObjects.glow(Meshes.RING_THIN, at.add(0, -0.6, 0)).tint(v.color()).rotate(90, 0, 0).scale(0.5f).growTo(radius * 1.8f, 0.3f).life(14).fade(0, 10);
+            FxObjects.glow(Meshes.RING_THIN, at.add(0, -0.4, 0)).tint(0xFFFFFF).rotate(90, 0, 0).scale(0.5f).growTo(radius * 1.2f, 0.4f).life(10).fade(0, 8);
+            FxObjects.glow(Meshes.RING_THIN, at).tint(v.color()).rotate(0, (float) r(180), 0).scale(0.5f).growTo(radius * 1.3f, 0.35f).life(11).fade(0, 8);
+            starBurst(at, v.color(), 14, 0.5f);
+        });
+        // Rolling Crash: a double spiral of light turns around the pair while they rise
         SCRIPTS.put("pegasus_rolling_crash", v -> {
             Entity e = entity(v);
             if (e == null) {
                 return;
             }
+            // around one's own camera the spiral turns wider, so it never covers the screen
+            double spiralRadius = ownFirstPerson(v.entityId()) ? 2.6 : 1.0;
+            for (int k = 0; k < 2; k++) {
+                for (int j = 0; j < 12; j++) {
+                    final double phase = k * Math.PI + j * 0.42;
+                    final double h = 0.1 + j * 0.27;
+                    FxObject bead = FxObjects.glow(j % 3 == 0 ? Meshes.STAR : Meshes.SPHERE_LOW, e.position()).tint(j % 2 == 0 ? 0xFFFFFF : v.color())
+                            .follow(e.getId(), Vec3.ZERO).scale((spiralRadius > 2 ? 0.25f : 0.45f) - j * 0.012f).life(20).fade(2, 6);
+                    bead.onTick(o -> {
+                        double a = phase + o.age * 0.85;
+                        double radius = spiralRadius + 0.25 * Math.sin(o.age * 0.3 + h);
+                        o.offset = new Vec3(Math.cos(a) * radius, h + o.age * 0.05, Math.sin(a) * radius);
+                    });
+                }
+            }
             for (int i = 0; i < 2; i++) {
-                FxObjects.glow(Meshes.PORTAL_RING, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 0.6 + i * 1.0, 0))
+                FxObjects.glow(Meshes.PORTAL_RING, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 0.6 + i * 1.2, 0))
                         .rotate(90, 0, 0).spin(0, 0, 22 + i * 8).scale(1.3f).life(18).fade(2, 6);
             }
         });
-        // Cosmo Ardente: the Pegasus spirit (winged horse) rears behind the knight
+        // the fall of the Rolling Crash: a crater of light, a short pillar and stones thrown up
+        SCRIPTS.put("pegasus_crash_land", v -> {
+            Vec3 at = pos(v);
+            for (int i = 0; i < 3; i++) {
+                FxObjects.glow(Meshes.RING_THIN, at.add(0, 0.1, 0)).tint(i == 1 ? 0xFFFFFF : v.color()).rotate(90, 0, 0).scale(0.4f)
+                        .growTo(3.2f + i * 0.9f, 0.3f).life(16).fade(0, 10).delay(i * 2);
+            }
+            FxObjects.glow(Meshes.STREAK, at).tint(0xFFFFFF).face(new Vec3(0, 1, 0)).scale(1.0f).growTo(3.5f, 0.5f).life(8).fade(0, 6);
+            FxObjects.glow(Meshes.SPHERE, at.add(0, 0.5, 0)).tint(v.color()).scale(0.6f).growTo(2.4f, 0.5f).life(7).fade(0, 6);
+            rocks(at, 12, 0.7);
+            starBurst(at.add(0, 0.6, 0), v.color(), 10, 0.45f);
+        });
+        // Cosmo Ardente: blue flames rise around the knight, wings open and the winged horse rears above, in profile
         SCRIPTS.put("pegasus_burning_cosmo", v -> {
             Entity e = entity(v);
             if (e == null) {
                 return;
             }
-            // the spirit rears above and slightly behind, translucent, so it never hides the knight
-            Vec3 back = flat(dir(v)).scale(-0.8);
-            FxObject horse = FxObjects.glow(Meshes.HORSE, e.position()).tint(v.color()).follow(e.getId(), back.add(0, 2.2, 0))
-                    .face(dir(v)).scale(0.6f).growTo(1.6f, 0.12f).life(50).fade(6, 14);
-            horse.alpha = 0.55f;
-            horse.rotate(-25, 0, 0);
-            wings(v, v.color(), 50, 1.9f);
+            Vec3 f = flat(dir(v));
+            // the spirit appears over the battlefield, in profile, rearing: seen in first and in third person
+            Vec3 spirit = e.position().add(f.scale(6)).add(side(f).scale(1.8)).add(0, 1.8, 0);
+            FxObject horse = FxObjects.glow(Meshes.HORSE, spirit).tint(v.color()).face(side(f).scale(-1)).scale(0.6f).growTo(1.9f, 0.12f).life(60).fade(6, 16);
+            horse.alpha = 0.5f;
+            horse.rotate(-30, 0, 0);
+            // the wing rises from its back, seen from the side
+            FxObject horseWing = FxObjects.glow(Meshes.WING_BACK, spirit.add(0, 2.4, 0)).tint(v.color()).face(f).scale(0.3f).growTo(1.3f, 0.12f)
+                    .life(60).fade(6, 16);
+            horseWing.alpha = 0.45f;
+            horseWing.rotate(0, 0, 55);
+            wings(v, v.color(), 60, 1.0f);
+            FxObject driver = FxObjects.glow(Meshes.SPHERE_LOW, e.position()).scale(0).life(50);
+            driver.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null) {
+                    return;
+                }
+                double min = ownFirstPerson(v.entityId()) ? 1.8 : 0.7;
+                for (int k = 0; k < 2; k++) {
+                    double a = R.nextDouble() * Math.PI * 2, rad = min + R.nextDouble() * 0.6;
+                    FxObject flame = FxObjects.glow(Meshes.FLAME, owner.position().add(Math.cos(a) * rad, R.nextDouble() * 0.4, Math.sin(a) * rad))
+                            .tint(k == 0 ? v.color() : Mesh.lighten(v.color(), 0.5f)).vel(new Vec3(0, 0.12 + R.nextDouble() * 0.06, 0)).drag(0.97)
+                            .scale(0.5f + (float) R.nextDouble() * 0.4f).growTo(0.1f, 0.06f).life(16).fade(2, 8);
+                    flame.alpha = 0.65f;
+                }
+            });
         });
 
         // ============================== DRAGON ==============================
@@ -1076,31 +1181,92 @@ public final class ObjectScripts {
 
     // ------------------------------------------------------------------ shared pieces
 
-    /** Wings of light open on the back of the caster (Pegasus, Phoenix). */
+    /**
+     * Feathered wings open on the back of the caster (Pegasus, Phoenix): they unfold from folded, beat slowly and
+     * sweep a little backwards, so they read from behind (third person) and from the front.
+     */
     private static void wings(Payloads.Vfx v, int color, int life, float size) {
         Entity e = entity(v);
         if (e == null) {
             return;
         }
+        if (ownFirstPerson(v.entityId())) {
+            return; // on one's own back: not seen in first person, and it would only flash in front of the camera
+        }
         for (int s = -1; s <= 1; s += 2) {
-            final int sideSign = s;
-            FxObject wing = FxObjects.glow(Meshes.WING, e.position()).tint(color).scale(0.2f).growTo(size, 0.3f).life(life).fade(2, 8);
+            final float sideSign = s;
+            FxObject wing = FxObjects.glow(Meshes.WING_BACK, e.position()).tint(color).scale(0.3f).growTo(size, 0.25f).life(life).fade(2, 8);
+            wing.alpha = 0.6f;
             wing.onTick(o -> {
                 Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
                 if (owner == null) {
                     return;
                 }
                 Vec3 look = flat(owner.getLookAngle());
-                o.pos = owner.position().add(look.scale(-0.35)).add(0, 1.35, 0);
+                Vec3 right = new Vec3(-look.z, 0, look.x);
+                o.pos = owner.position().add(look.scale(-0.3)).add(right.scale(sideSign * 0.18)).add(0, 1.3, 0);
                 float yaw = (float) Math.atan2(look.x, look.z);
-                float flap = (float) Math.sin(o.age * 0.5) * 0.35f;
-                o.rot.identity().rotateY(yaw).rotateY(sideSign < 0 ? (float) Math.PI : 0)
-                        .rotateZ(sideSign < 0 ? -0.35f - flap : 0.35f + flap).rotateY(sideSign * 0.4f);
-                if (sideSign < 0) {
+                float open = Math.min(1, o.age / 6f);
+                float beat = (float) Math.sin(o.age * 0.45) * 0.18f;
+                // the mesh extends along +X: the left-hand wing (+X in world when facing +Z is the left) and a mirror
+                o.rot.identity().rotateY(yaw);
+                if (sideSign > 0) {
                     o.rot.rotateY((float) Math.PI);
                 }
+                o.rot.rotateY(sideSign > 0 ? -0.25f : 0.25f).rotateZ(-0.9f + open * 1.1f + beat);
             });
         }
+    }
+
+    /**
+     * A constellation drawn in 3D: stars that light up one after another and beams of light between them, on a
+     * vertical plane facing the viewer ({@code normal} points away from them). Used by the techniques and the sky.
+     */
+    public static void constellation(com.cosmocraft.armor.Constellation c, Vec3 center, Vec3 normal, double size, int color, int life,
+                                     int delayPerStar, float starScale) {
+        Vec3 n = flat(normal);
+        Vec3 right = new Vec3(-n.z, 0, n.x);
+        java.util.List<Vec3> points = new java.util.ArrayList<>();
+        int i = 0;
+        for (float[] s : c.stars()) {
+            Vec3 p = center.add(right.scale((s[0] - 0.5) * size)).add(0, (0.5 - s[1]) * size, 0);
+            points.add(p);
+            int delay = i++ * delayPerStar;
+            FxObjects.glow(Meshes.STAR, p).tint(Mesh.lighten(color, 0.6f)).face(n).spin(0, 0, 5).scale(0.1f).growTo(starScale, 0.35f)
+                    .life(Math.max(4, life - delay)).fade(1, 8).delay(delay);
+            FxObject halo = FxObjects.glow(Meshes.SPHERE_LOW, p).tint(color).scale(starScale * 0.55f).life(Math.max(4, life - delay)).fade(2, 8).delay(delay);
+            halo.alpha = 0.45f;
+        }
+        float thick = (float) Math.max(0.03, size * 0.006);
+        int linesAt = (points.size() - 1) * delayPerStar;
+        for (int[] line : c.lines()) {
+            Vec3 a = points.get(line[0]), b = points.get(line[1]);
+            float len = (float) a.distanceTo(b);
+            Mesh beam = Mesh.builder().box(-thick, -thick, 0, thick, thick, len, 0xFFFFFF).build();
+            FxObject o = FxObjects.glow(beam, a).tint(color).face(b.subtract(a)).life(Math.max(4, life - linesAt)).fade(3, 8).delay(linesAt / 2);
+            o.alpha = 0.75f;
+        }
+    }
+
+    /** True when the entity is the player of this client looking through their own eyes. */
+    private static boolean ownFirstPerson(int entityId) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && mc.player.getId() == entityId && mc.options.getCameraType().isFirstPerson();
+    }
+
+    /** Little stars of light flying out from a point (impacts). */
+    private static void starBurst(Vec3 at, int color, int count, float size) {
+        for (int i = 0; i < count; i++) {
+            Vec3 vel = new Vec3(r(1), r(1), r(1)).normalize().scale(0.2 + R.nextDouble() * 0.25);
+            FxObjects.glow(Meshes.STAR, at).tint(i % 2 == 0 ? 0xFFFFFF : color).vel(vel).drag(0.82).spin(0, 0, 20).scale(size)
+                    .growTo(0.05f, 0.12f).life(9).fade(0, 5);
+        }
+    }
+
+    /** A feather of light drifting and turning slowly. */
+    private static void feather(Vec3 at, int color, int life, Vec3 vel, float size) {
+        FxObjects.solid(Meshes.FEATHER, at).tint(color).rotate((float) r(180), (float) r(180), (float) r(180)).vel(vel).drag(0.9).gravity(0.004)
+                .spin((float) r(9), (float) r(9), (float) r(9)).scale(size * (0.8f + (float) R.nextDouble() * 0.5f)).life(life).fade(2, 10);
     }
 
     /** Golden bull charging along dir. */

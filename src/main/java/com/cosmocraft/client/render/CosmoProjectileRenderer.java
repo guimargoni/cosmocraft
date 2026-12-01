@@ -45,9 +45,10 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
 
     private static int trailLength(int style) {
         return switch (style) {
-            case CosmoProjectile.METEOR -> 4;
+            case CosmoProjectile.METEOR -> 6;
             case CosmoProjectile.STAR -> 6;
-            case CosmoProjectile.COMET, CosmoProjectile.GALAXY -> 14;
+            case CosmoProjectile.COMET -> 22;
+            case CosmoProjectile.GALAXY -> 14;
             case CosmoProjectile.DRAGON -> 18;
             case CosmoProjectile.FIRE_BIRD -> 8;
             case CosmoProjectile.LIGHTNING -> 9;
@@ -95,8 +96,8 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
             }
             Vec3 cam = entityRenderDispatcher.camera.getPosition().subtract(origin);
             float width = switch (style) {
-                case CosmoProjectile.METEOR -> 0.42f * size;
-                case CosmoProjectile.COMET -> 0.55f * size;
+                case CosmoProjectile.METEOR -> 0.6f * size;
+                case CosmoProjectile.COMET -> 0.8f * size;
                 case CosmoProjectile.GALAXY -> 0.8f * size;
                 case CosmoProjectile.DRAGON -> 0.6f;
                 case CosmoProjectile.FIRE_BIRD -> 0.4f;

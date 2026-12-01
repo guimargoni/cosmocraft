@@ -154,6 +154,53 @@ public final class Meshes {
         return b.build();
     }
 
+    /**
+     * Feathered wing seen from behind (Pegasus, Phoenix opening their wings on the back): in the XY plane, the arm
+     * rises from the origin outwards along +X and the long feathers hang down, the outer ones the longest.
+     */
+    public static final Mesh WING_BACK = buildBackWing();
+
+    private static Mesh buildBackWing() {
+        Mesh.Builder b = Mesh.builder();
+        // the arm: three bones curving up and out
+        float[][] bones = {{0, 0, 0.55f, 0.35f}, {0.55f, 0.35f, 1.25f, 0.6f}, {1.25f, 0.6f, 1.95f, 0.5f}};
+        for (float[] bone : bones) {
+            float dx = bone[2] - bone[0], dy = bone[3] - bone[1];
+            float len = (float) Math.sqrt(dx * dx + dy * dy);
+            float ang = (float) Math.toDegrees(Math.atan2(dy, dx));
+            b.push().translate(bone[0], bone[1], 0).rotateZ(ang).box(0, -0.09f, -0.05f, len, 0.09f, 0.05f, W).pop();
+        }
+        // covert feathers (short, two rows) and primaries (long, outer)
+        for (int i = 0; i < 9; i++) {
+            float t = i / 8f;
+            float x = 0.15f + t * 1.75f;
+            float y = 0.3f + (float) Math.sin(t * Math.PI * 0.85) * 0.3f;
+            float len = 0.55f + t * 1.15f;
+            float tilt = -8 - t * 26;
+            b.push().translate(x, y, 0.01f).rotateZ(tilt).box(-0.09f, -len, -0.025f, 0.09f, 0, 0.025f, W).pop();
+            b.push().translate(x, y, 0.01f).rotateZ(tilt).translate(0, -len, 0).rotateZ(180).cone(4, 0.09f, 0.22f, LIGHT).pop();
+            if (i < 7) {
+                b.push().translate(x + 0.08f, y + 0.02f, -0.02f).rotateZ(tilt + 4).box(-0.08f, -len * 0.45f, -0.02f, 0.08f, 0, 0.02f, LIGHT).pop();
+            }
+        }
+        return b.build();
+    }
+
+    /** Thin ring of light, radius 1 in the XY plane (shockwaves, craters, bursts). */
+    public static final Mesh RING_THIN = Mesh.builder().ring(1.0f, 1.0f, 0.045f, 32, W).build();
+
+    /** Streak of a meteor of light, along +Z (tail at -Z, point at +Z), about 1.8 long. */
+    public static final Mesh STREAK = Mesh.builder().push().rotateX(90).translate(0, -1.3f, 0).crystal(5, 0.035f, 1.3f, 0.5f, false, W).pop()
+            .push().rotateX(90).translate(0, 0.0f, 0).crystal(5, 0.08f, 0.0f, 0.3f, true, W).pop().build();
+
+    /** One feather of light along +Z (quill at -Z), lying in the XZ plane. */
+    public static final Mesh FEATHER = Mesh.builder()
+            .box(-0.015f, -0.015f, -0.42f, 0.015f, 0.015f, 0.34f, LIGHT)
+            .box(-0.13f, -0.01f, -0.18f, 0.13f, 0.01f, 0.26f, W)
+            .box(-0.08f, -0.01f, 0.26f, 0.08f, 0.01f, 0.38f, W)
+            .box(-0.09f, -0.01f, -0.3f, 0.09f, 0.01f, -0.18f, W)
+            .build();
+
     /** Winged horse of light (Pegasus spirit), facing +Z, about 2 blocks long; wings separate. */
     public static final Mesh HORSE = Mesh.builder()
             .box(-0.35f, 0.9f, -0.8f, 0.35f, 1.45f, 0.6f, W)                           // body

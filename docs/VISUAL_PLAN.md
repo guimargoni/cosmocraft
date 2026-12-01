@@ -19,9 +19,10 @@
 7. **Não mudar o dano** sem medir: o equilíbrio foi feito em 01/12/2026 (`tools/balance-techniques.mjs`, regras no DESIGN). Efeito visual pode crescer à vontade; a área de dano só cresce se o teste continuar no alvo.
 
 ## Como testar cada golpe
-- Autoteste `AUTOTEST_ONLY=chains` (modelo em `ClientAutoTest`): veste uma armadura, coloca 3 zumbis em diagonal, dispara um golpe e fotografa em 3 momentos. A câmera está em primeira pessoa, sem a interface, e a janela vai em `AUTOTEST_SIZE=1280x720`.
-- Para cada armadura, copiar o modo trocando a armadura e os slots.
-- Fotografar também em terceira pessoa (`THIRD_PERSON_BACK`) com os inimigos em diagonal, para a corrente ou o raio não ficar atrás do corpo.
+- Autoteste genérico `AUTOTEST_ONLY=moves AUTOTEST_ARMOR=pegasus AUTOTEST_SIZE=1280x720` (opcional `AUTOTEST_SLOTS=0,2`): para cada golpe, 3 zumbis em diagonal (no T4 um deles fica perto, para golpes de agarrar), dispara em primeira pessoa e de novo em terceira pessoa (de costas), 3 fotos cada (`autotest_<armadura>_t<n>_1p_a.png`...).
+- Folha de contato: `java tools/Montage.java saida.png 3 560 fotos...` junta as fotos numa imagem só para comparar.
+- Lição do Pégaso: em terceira pessoa a câmera fica bem atrás da cabeça, então tudo que voa na altura dos olhos some atrás do corpo. Os golpes de disparo devem sair acima dos ombros ou para os lados, e objetos colados no próprio jogador (asas, espirais, chamas) não podem aparecer na frente da câmera em primeira pessoa (`ownFirstPerson`).
+- Brilho somado: muitos objetos `glow` juntos (cada um com seu bloom) estouram a tela de branco. Para coisas de matéria (penas) usar `solid`.
 - `AUTOTEST_ONLY=promo` (com `AUTOTEST_SIZE=1600x900`) refaz as imagens de divulgação depois.
 
 ## Estado atual e o que fazer, armadura por armadura
@@ -31,11 +32,11 @@ Legenda: ✅ bom, 🔶 melhorar, ❌ refazer.
 ### Bronze
 | Armadura | Golpe | Estado | O que fazer |
 | --- | --- | --- | --- |
-| Pégaso | Meteoro (T1) | 🔶 | Mais meteoros e maiores, em leque, cada um com rastro; a constelação de Pégaso pisca atrás no começo; impactos em cadeia |
-| Pégaso | Investida (T2) | 🔶 | Rastro de penas maior; asas de luz abrindo atrás no arranque |
-| Pégaso | Cometa (T3) | 🔶 | Uma esfera única grande, com cauda longa e explosão em anel |
-| Pégaso | Rolling Crash (T4) | 🔶 | Espiral de luz bem visível girando os dois corpos até o alto e queda com cratera de luz |
-| Pégaso | Cosmo Ardente (T5) | 🔶 | Aura alta em chamas azuis, o cavalo alado de luz atrás do jogador, a constelação no céu |
+| Pégaso | Meteoro (T1) | ✅ | Feito em 02/12: constelação de Pégaso à frente, 42 meteoros saindo acima dos ombros e mergulhando no alvo (aparece nas duas câmeras), clarões nos impactos |
+| Pégaso | Investida (T2) | ✅ | Feito: asas de penas abrindo nas costas, penas ficando no ar e passando pela câmera |
+| Pégaso | Cometa (T3) | ✅ | Feito: meteoros se juntando na esfera, cauda longa, explosão com anéis finos e estrelas |
+| Pégaso | Rolling Crash (T4) | ✅ | Feito: espiral dupla subindo com os dois corpos, cratera de anéis, coluna de luz e pedras na queda |
+| Pégaso | Cosmo Ardente (T5) | ✅ | Feito: chamas azuis subindo, asas nas costas, o cavalo alado empinando sobre o campo e a constelação 3D no céu |
 | Dragão | Cólera do Dragão (T1) | ✅ | Referência de qualidade |
 | Dragão | Escudo (T2) | 🔶 | Escudo redondo 3D grande à frente e faíscas ao bloquear |
 | Dragão | Dragão Voador (T3) | 🔶 | O corpo vira um dragão de luz verde na investida |
@@ -81,6 +82,10 @@ Para cada um, usar a cena do anime como referência:
 | Capricórnio | Excalibur (corte de luz rasgando o chão até longe) |
 | Aquário | Esquife de gelo e Execução Aurora com o vaso |
 | Peixes | Rosas 3D (vermelhas, negras e a branca), o jardim de rosas |
+
+## Feito em 02/12/2026
+- Pégaso completo (T1 a T5). Peças novas reutilizáveis: `Meshes.WING_BACK` (asa de penas vista de costas), `STREAK` (meteoro), `FEATHER`, `RING_THIN`; `ObjectScripts.constellation` (constelação 3D) e `starBurst`.
+- A constelação das supremas no céu agora é 3D (estrelas grandes e feixes), para todas as armaduras.
 
 ## Feito nesta conversa (01/12/2026)
 - Correntes do Andrômeda de metal real (opacas, saindo da mão e voltando) e Onda Relâmpago em zigue-zague.

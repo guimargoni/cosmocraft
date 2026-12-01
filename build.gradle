@@ -72,6 +72,8 @@ neoForge {
             systemProperty 'cosmocraft.autotest', 'true'
             systemProperty 'cosmocraft.autotest.only', System.getenv('AUTOTEST_ONLY') ?: 'all'
             systemProperty 'cosmocraft.autotest.level', System.getenv('AUTOTEST_LEVEL') ?: '10'
+            systemProperty 'cosmocraft.autotest.armor', System.getenv('AUTOTEST_ARMOR') ?: 'pegasus'
+            systemProperty 'cosmocraft.autotest.slots', System.getenv('AUTOTEST_SLOTS') ?: '0,1,2,3,4'
             if (System.getenv('AUTOTEST_SEED')) {
                 // a brand new world with this seed (as a new player would make)
                 systemProperty 'cosmocraft.autotest.seed', System.getenv('AUTOTEST_SEED')

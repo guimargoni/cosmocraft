@@ -330,30 +330,21 @@ public final class VfxManager {
                 Vec3 look = e.getLookAngle();
                 Vec3 flat = new Vec3(look.x, 0, look.z);
                 normal = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
-                center = e.position().add(normal.scale(7)).add(0, 9, 0);
+                center = e.position().add(normal.scale(10)).add(0, 7.5, 0);
+                // the constellation drawn in 3D: big stars lighting one by one and beams between them
+                com.cosmocraft.client.fx3d.ObjectScripts.constellation(armor.constellation(), center, normal, 12, v.color(),
+                        Math.max(30, v.duration()), 2, 1.5f);
             }
             if (t % 3 != 0) {
                 return true;
             }
+            // twinkle around the stars
             Constellation c = armor.constellation();
-            double size = 11;
+            double size = 12;
             Vec3 right = new Vec3(-normal.z, 0, normal.x).normalize();
-            List<Vec3> points = new ArrayList<>();
             for (float[] s : c.stars()) {
                 Vec3 p = center.add(right.scale((s[0] - 0.5) * size)).add(0, (0.5 - s[1]) * size, 0);
-                points.add(p);
-                P.add(P.star(0xFFFFFF, 2.2f), p);
-                P.add(P.glow(v.color(), 3.0f), p);
-            }
-            int linesShown = Math.min(c.lines().size(), 1 + t * c.lines().size() / Math.max(1, v.duration() / 2));
-            for (int li = 0; li < linesShown; li++) {
-                int[] line = c.lines().get(li);
-                Vec3 a = points.get(line[0]);
-                Vec3 b = points.get(line[1]);
-                int steps = n((float) (a.distanceTo(b) / 0.4));
-                for (int i = 1; i < steps; i++) {
-                    P.add(P.glow(v.color(), 1.0f), a.lerp(b, i / (double) steps));
-                }
+                P.add(P.glow(v.color(), 2.0f), p.add(P.onSphere(0.4)));
             }
             return true;
         }
