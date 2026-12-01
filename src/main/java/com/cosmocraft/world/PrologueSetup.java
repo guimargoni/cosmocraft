@@ -62,7 +62,11 @@ public final class PrologueSetup {
         ensureAltar(server);
         PrologueBuilder.ensure(server);
         // the village raised or lowered the ground: the spawn and anyone already here go on top of the new plaza
-        level.setDefaultSpawnPos(ground(level, spawn), 0);
+        // and the new player looks at the plaza: the statue and the guide, not a wall
+        float facing = (float) Math.toDegrees(Math.atan2(-(rodorio.getX() - spawn.getX()), rodorio.getZ() - spawn.getZ()));
+        level.setDefaultSpawnPos(ground(level, spawn), facing);
+        // everyone is born on the plaza itself, not scattered over the roofs around it
+        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_SPAWN_RADIUS).set(0, server);
         for (var player : server.getPlayerList().getPlayers()) {
             unbury(player);
         }

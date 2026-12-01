@@ -68,9 +68,11 @@ public final class PrologueBuilder {
         r = new BlockPos(r.getX(), Act1Builder.ground(level, r.getX(), r.getZ()), r.getZ());
         s = new BlockPos(s.getX(), Act1Builder.ground(level, s.getX(), s.getZ()), s.getZ());
 
-        village(level, r, random);
+        // the road first: the village paves its own main street over the first stretch
         sanctuaryEntrance(level, s);
         road(level, r, s, random);
+        RodorioBuilder.build(level, r, s, random);
+        data.setFlag(RodorioBuilder.FLAG);
         // camp: off the road, a bit before half way
         Vec3 dir = Vec3.atCenterOf(s).subtract(Vec3.atCenterOf(r)).multiply(1, 0, 1).normalize();
         Vec3 side = new Vec3(-dir.z, 0, dir.x);
@@ -81,7 +83,7 @@ public final class PrologueBuilder {
         data.putAnchor(BANDIT_CAMP, GlobalPos.of(level.dimension(), camp));
 
         // the NPCs and statues stand on the new ground
-        relocate(level, data, r, 26);
+        relocate(level, data, r, 44);
         data.setFlag("guide_on_plaza");
         for (GuideEntity guide : level.getEntitiesOfClass(GuideEntity.class, new AABB(r).inflate(30))) {
             guide.teleportTo(r.getX() + 3.5, r.getY(), r.getZ() + 3.5);
@@ -89,6 +91,26 @@ public final class PrologueBuilder {
         }
         relocate(level, data, s, 22);
         Cosmocraft.LOGGER.info("Prologue places built: Rodorio {}, Sanctuary {}, bandit camp {}", r, s, camp);
+    }
+
+    /** Older worlds: the first Rodorio (six small houses) becomes the new village, once. */
+    public static void ensureRodorio(MinecraftServer server) {
+        WorldData data = WorldData.get(server);
+        WorldData.Statue rodorio = data.statue(PrologueSetup.RODORIO), sanctuary = data.statue(PrologueSetup.SANCTUARY);
+        if (data.flag(RodorioBuilder.FLAG) || data.anchor(BANDIT_CAMP) == null || rodorio == null || sanctuary == null) {
+            return;
+        }
+        ServerLevel level = server.overworld();
+        BlockPos r = rodorio.pos().pos();
+        r = new BlockPos(r.getX(), Act1Builder.ground(level, r.getX(), r.getZ()), r.getZ());
+        RodorioBuilder.build(level, r, sanctuary.pos().pos(), level.random);
+        relocate(level, data, r, 44);
+        data.setFlag(RodorioBuilder.FLAG);
+        level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_SPAWN_RADIUS).set(0, server);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            PrologueSetup.unbury(player);
+        }
+        Cosmocraft.LOGGER.info("Rodorio rebuilt as the new village at {}", r);
     }
 
     /** The guide of older villages stood inside the fountain: put him on the plaza, next to the Rodorio statue (once). */
@@ -130,108 +152,6 @@ public final class PrologueBuilder {
                 }
             }
         }
-    }
-
-    // ---------------- Rodorio ----------------
-
-    private static void village(ServerLevel level, BlockPos c, RandomSource random) {
-        Act1Builder.flatten(level, c, 22, 12);
-        // plaza
-        for (int x = -8; x <= 8; x++) {
-            for (int z = -8; z <= 8; z++) {
-                int d2 = x * x + z * z;
-                if (d2 <= 64) {
-                    set(level, c.offset(x, -1, z), d2 > 49 ? Blocks.STONE_BRICKS.defaultBlockState()
-                            : random.nextInt(4) == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState());
-                }
-            }
-        }
-        // fountain next to the statue
-        BlockPos f = c.offset(0, 0, -5);
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) {
-                set(level, f.offset(x, 0, z), x == 0 && z == 0 ? Blocks.CHISELED_STONE_BRICKS.defaultBlockState() : Blocks.WATER.defaultBlockState());
-                set(level, f.offset(x, -1, z), Blocks.STONE_BRICKS.defaultBlockState());
-            }
-        }
-        for (int i = -2; i <= 2; i++) {
-            for (BlockPos p : new BlockPos[] {f.offset(i, 0, -2), f.offset(i, 0, 2), f.offset(-2, 0, i), f.offset(2, 0, i)}) {
-                set(level, p, Blocks.STONE_BRICK_WALL.defaultBlockState());
-            }
-        }
-        set(level, f.above(), Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
-        set(level, f.above(2), Blocks.LANTERN.defaultBlockState());
-        // white houses with orange roofs around the plaza
-        int[][] houses = {{14, 0}, {-14, 1}, {1, 14}, {-1, -14}, {11, 11}, {-11, -10}};
-        for (int[] h : houses) {
-            house(level, c.offset(h[0], 0, h[1]), c, random);
-        }
-        // market stalls
-        stall(level, c.offset(6, 0, -6), Blocks.RED_WOOL.defaultBlockState());
-        stall(level, c.offset(-6, 0, -6), Blocks.BLUE_WOOL.defaultBlockState());
-        // lamp posts
-        for (int[] l : new int[][] {{8, 3}, {-8, -3}, {3, -8}, {-3, 8}}) {
-            BlockPos p = c.offset(l[0], 0, l[1]);
-            set(level, p, Blocks.OAK_FENCE.defaultBlockState());
-            set(level, p.above(), Blocks.OAK_FENCE.defaultBlockState());
-            set(level, p.above(2), Blocks.LANTERN.defaultBlockState());
-        }
-    }
-
-    private static void house(ServerLevel level, BlockPos p, BlockPos center, RandomSource random) {
-        int w = 3;
-        // door on the side facing the plaza
-        int dx = Integer.signum(center.getX() - p.getX()), dz = Integer.signum(center.getZ() - p.getZ());
-        if (Math.abs(center.getX() - p.getX()) > Math.abs(center.getZ() - p.getZ())) {
-            dz = 0;
-        } else {
-            dx = 0;
-        }
-        for (int x = -w; x <= w; x++) {
-            for (int z = -w; z <= w; z++) {
-                set(level, p.offset(x, -1, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
-                boolean wall = Math.abs(x) == w || Math.abs(z) == w;
-                boolean corner = Math.abs(x) == w && Math.abs(z) == w;
-                for (int y = 0; y <= 3; y++) {
-                    BlockState s = Blocks.AIR.defaultBlockState();
-                    if (wall) {
-                        s = corner ? Blocks.STRIPPED_OAK_LOG.defaultBlockState()
-                                : y == 1 && (x == 0 || z == 0) ? Blocks.GLASS_PANE.defaultBlockState()
-                                : Blocks.WHITE_TERRACOTTA.defaultBlockState();
-                    }
-                    set(level, p.offset(x, y, z), s);
-                }
-            }
-        }
-        // door opening
-        set(level, p.offset(dx * w, 0, dz * w), Blocks.AIR.defaultBlockState());
-        set(level, p.offset(dx * w, 1, dz * w), Blocks.AIR.defaultBlockState());
-        // stepped roof
-        for (int y = 4; y <= 6; y++) {
-            int r = w + 1 - (y - 4) * 2 + 1;
-            r = Math.max(0, w + 1 - (y - 4) * 2);
-            for (int x = -r; x <= r; x++) {
-                for (int z = -r; z <= r; z++) {
-                    set(level, p.offset(x, y, z), y == 6 ? Blocks.TERRACOTTA.defaultBlockState() : Blocks.ORANGE_TERRACOTTA.defaultBlockState());
-                }
-            }
-        }
-        set(level, p.offset(0, 2, 0), Blocks.LANTERN.defaultBlockState());
-        set(level, p.offset(-w + 1, 0, -w + 1), Blocks.BARREL.defaultBlockState());
-    }
-
-    private static void stall(ServerLevel level, BlockPos p, BlockState roof) {
-        for (int[] c : new int[][] {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}}) {
-            set(level, p.offset(c[0], 0, c[1]), Blocks.OAK_FENCE.defaultBlockState());
-            set(level, p.offset(c[0], 1, c[1]), Blocks.OAK_FENCE.defaultBlockState());
-        }
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) {
-                set(level, p.offset(x, 2, z), roof);
-            }
-        }
-        set(level, p, Blocks.BARREL.defaultBlockState().setValue(net.minecraft.world.level.block.BarrelBlock.FACING, Direction.UP));
-        set(level, p.offset(1, 0, 0), Blocks.HAY_BLOCK.defaultBlockState());
     }
 
     // ---------------- Sanctuary ----------------

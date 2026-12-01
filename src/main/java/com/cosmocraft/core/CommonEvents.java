@@ -125,6 +125,7 @@ public final class CommonEvents {
         com.cosmocraft.world.PrologueSetup.ensureHousesAltar(player.server);
         com.cosmocraft.world.PrologueBuilder.ensure(player.server);
         com.cosmocraft.world.PrologueBuilder.fixGuide(player.server);
+        com.cosmocraft.world.PrologueBuilder.ensureRodorio(player.server);
         com.cosmocraft.world.act1.Act1.repair(player.server, com.cosmocraft.world.WorldData.get(player.server));
         if (!data.greeted()) {
             data.setGreeted(true);
@@ -138,6 +139,14 @@ public final class CommonEvents {
                 }
             }
             player.sendSystemMessage(Component.translatable("message.cosmocraft.food_pack").withStyle(ChatFormatting.YELLOW));
+            // the first look is at the guide on the plaza
+            var guide = com.cosmocraft.world.WorldData.get(player.server).anchor("guide");
+            if (guide != null && guide.dimension().equals(player.level().dimension()) && guide.pos().distSqr(player.blockPosition()) < 40 * 40) {
+                double gx = guide.pos().getX() + 0.5 - player.getX(), gz = guide.pos().getZ() + 0.5 - player.getZ();
+                float yaw = (float) Math.toDegrees(Math.atan2(-gx, gz));
+                player.teleportTo(player.serverLevel(), player.getX(), player.getY(), player.getZ(), yaw, 0);
+                player.setYHeadRot(yaw);
+            }
             if (!data.hasArmor()) {
                 if (CosmoConfig.SPAWN_MASTER_ON_FIRST_JOIN.get()) {
                     // prologue: guide, Rodorio statue, Sanctuary statue and the Grand Master

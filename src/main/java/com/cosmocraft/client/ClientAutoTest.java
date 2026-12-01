@@ -125,6 +125,10 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("rodorio".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            rodorioSteps();
+            return;
+        }
         if ("fortress".equals(System.getProperty("cosmocraft.autotest.only"))) {
             fortressSteps();
             return;
@@ -641,6 +645,65 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     }
 
     /** A brand new world (AUTOTEST_SEED): the campaign must begin on land, the first NPCs and the quest marker. */
+    /** Rodorio (feedback 01/12: lifeless buildings): the plaza, the street, the houses inside, from the player's eyes. */
+    private static void rodorioSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(10, () -> server(p -> {
+            p.setInvulnerable(true);
+            p.serverLevel().setDayTime(5000);
+            var r = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio").pos().pos();
+            Cosmocraft.LOGGER.info("[AutoTest] rodorio: player born at {} in block {} statue {} flag {}", p.blockPosition(), p.serverLevel().getBlockState(p.blockPosition()),
+                    r, com.cosmocraft.world.WorldData.get(p.server).flag(com.cosmocraft.world.RodorioBuilder.FLAG));
+        }));
+        add(40, () -> shot("rodorio_born"));
+        Object[][] views = {
+                {"rodorio_plaza", -8.0, 2.0, 6.0, -130f, 8f},
+                {"rodorio_fountain", 0.0, 1.0, 3.0, 180f, 10f},
+                {"rodorio_street", 9.0, 1.0, 1.0, -90f, 5f},
+                {"rodorio_market", 23.0, 1.0, 2.0, -60f, 8f},
+                {"rodorio_air", -30.0, 30.0, 30.0, -135f, 35f},
+                {"rodorio_air_east", 50.0, 26.0, -24.0, 60f, 30f},
+                {"rodorio_temple", 0.0, 1.0, -8.0, 180f, -5f},
+                {"rodorio_inn_front", -9.0, 1.0, 0.0, 90f, 5f},
+                {"rodorio_inn_inside", -15.0, 0.0, 0.0, 90f, 10f},
+                {"rodorio_home_inside", 0.0, 0.0, 18.0, 180f, 15f},
+                {"rodorio_smith_inside", 12.0, 0.0, -12.0, 180f, 15f},
+                {"rodorio_garden", -16.0, 3.0, -8.0, 110f, 20f},
+                {"rodorio_pen", -18.0, 2.0, 13.0, 90f, 15f},
+        };
+        for (Object[] v : views) {
+            add(5, () -> server(p -> {
+                var r = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio").pos().pos();
+                double dy = (double) v[2];
+                p.getAbilities().mayfly = true;
+                p.getAbilities().flying = dy > 1.5;
+                p.onUpdateAbilities();
+                p.teleportTo(p.serverLevel(), r.getX() + 0.5 + (double) v[1], r.getY() + dy, r.getZ() + 0.5 + (double) v[3], (float) v[4], (float) v[5]);
+            }));
+            add(50, () -> shot((String) v[0]));
+        }
+        add(5, () -> server(p -> {
+            p.serverLevel().setDayTime(14000);
+            var r = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio").pos().pos();
+            p.teleportTo(p.serverLevel(), r.getX() - 7.5, r.getY() + 2, r.getZ() + 6.5, -130, 8);
+        }));
+        add(80, () -> shot("rodorio_night"));
+        add(5, () -> server(p -> {
+            var r = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio").pos().pos();
+            var box = new net.minecraft.world.phys.AABB(r).inflate(50, 20, 50);
+            Cosmocraft.LOGGER.info("[AutoTest] rodorio: cats {} chickens {} sheep {} goods {} guide {}",
+                    p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Cat.class, box).size(),
+                    p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Chicken.class, box).size(),
+                    p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.animal.Sheep.class, box).size(),
+                    p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, box).size(),
+                    p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.GuideEntity.class, box).stream().map(g -> g.blockPosition().toShortString() + " in " + p.serverLevel().getBlockState(g.blockPosition())).toList());
+        }));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
     /** The fortress of the Black Knights (feedback 01/12): its look from the road, the air and inside, and the fights. */
     private static void fortressSteps() {
         Minecraft mc = Minecraft.getInstance();
