@@ -900,5 +900,8 @@
   "message.cosmocraft.side_reward.side_smith": "Reward: 80 Drachmas and 2 Minor XP Potions.",
   "message.cosmocraft.side_reward.side_baker": "Reward: 40 Drachmas, 12 bread and 2 Healing Herbs.",
   "message.cosmocraft.side_reward.side_tailor": "Reward: 50 Drachmas.",
-  "dialog.cosmocraft.wares": "See wares"
+  "dialog.cosmocraft.wares": "See wares",
+  "screen.cosmocraft.page.album": "Album",
+  "screen.cosmocraft.album.count": "Collection: %s of %s cloths",
+  "screen.cosmocraft.album.unknown": "Cloth not obtained yet"
 }

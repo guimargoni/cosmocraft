@@ -125,6 +125,16 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("album".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+            add(5, () -> setupArmor(CosmoArmors.LEO));
+            add(20, () -> Minecraft.getInstance().setScreen(new com.cosmocraft.client.screen.KnightMenuScreen(com.cosmocraft.client.screen.KnightMenuScreen.Page.ALBUM)));
+            add(80, () -> shot("menu_album"));
+            add(5, () -> Minecraft.getInstance().setScreen(new com.cosmocraft.client.screen.KnightMenuScreen(com.cosmocraft.client.screen.KnightMenuScreen.Page.QUESTS)));
+            add(80, () -> shot("menu_quests"));
+            add(20, () -> Minecraft.getInstance().stop());
+            return;
+        }
         if ("pace".equals(System.getProperty("cosmocraft.autotest.only"))) {
             paceSteps();
             return;

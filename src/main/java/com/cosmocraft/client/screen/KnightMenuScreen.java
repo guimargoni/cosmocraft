@@ -26,13 +26,13 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** Knight Menu (equivalent of the grimoire): Status and Techniques pages. Opens with K and J. */
 public class KnightMenuScreen extends Screen {
-    public enum Page { STATUS, TECHNIQUES, ITEMS, QUESTS, SETTINGS }
+    public enum Page { STATUS, TECHNIQUES, ITEMS, ALBUM, QUESTS, SETTINGS }
 
     private static final long URN_MS = UrnAnimation.DURATION;
     private boolean lidSound = false;
     private static long lastOpen = 0;
 
-    private static final int W = 340;
+    private static final int W = 360;
     private static final int H = 214;
 
     private Page page;
@@ -66,7 +66,7 @@ public class KnightMenuScreen extends Screen {
         for (int i = 0; i < pages.length; i++) {
             Page p = pages[i];
             addRenderableWidget(Button.builder(Component.translatable("screen.cosmocraft.page." + p.name().toLowerCase()), b -> switchPage(p))
-                    .bounds(left + 106 + i * 46, top + 10, 45, 16).build()).active = page != p;
+                    .bounds(left + 106 + i * ((W - 112) / pages.length), top + 10, (W - 112) / pages.length - 1, 16).build()).active = page != p;
         }
 
         if (page == Page.STATUS) {
@@ -157,6 +157,8 @@ public class KnightMenuScreen extends Screen {
             renderStatus(g, data, mouseX, mouseY);
         } else if (page == Page.ITEMS) {
             renderGear(g, data);
+        } else if (page == Page.ALBUM) {
+            renderAlbum(g, data, mouseX, mouseY, time);
         } else if (page == Page.QUESTS) {
             renderQuests(g, data);
         } else if (page == Page.SETTINGS) {
@@ -323,6 +325,41 @@ public class KnightMenuScreen extends Screen {
             b.active = !tracked;
             addRenderableWidget(b);
             i++;
+        }
+    }
+
+    // ---------------- album ----------------
+
+    /** Every armor of the game: the ones the player got in color, the others hidden (DESIGN: album of constellations). */
+    private void renderAlbum(GuiGraphics g, PlayerData data, int mouseX, int mouseY, long time) {
+        int x0 = left + 110, y0 = top + 32, cell = 40, cols = 6;
+        java.util.List<CosmoArmor> all = com.cosmocraft.armor.CosmoArmors.all();
+        CosmoArmor hovered = null;
+        for (int i = 0; i < all.size(); i++) {
+            CosmoArmor a = all.get(i);
+            int cx = x0 + (i % cols) * cell, cy = y0 + (i / cols) * (cell + 2);
+            boolean owned = data.collection().contains(a.id());
+            GuiDraw.portrait(g, a, cx, cy, 34, time);
+            if (!owned) {
+                g.fill(cx, cy, cx + 34, cy + 34, 0xD0060812);
+                g.drawCenteredString(font, "?", cx + 17, cy + 13, 0xFF56607A);
+            }
+            GuiDraw.outline(g, cx - 1, cy - 1, 36, 36, owned ? (a.tier().color() | 0xFF000000) : 0xFF2A3048);
+            if (mouseX >= cx && mouseX < cx + 34 && mouseY >= cy && mouseY < cy + 34) {
+                hovered = a;
+            }
+        }
+        long owned = all.stream().filter(a -> data.collection().contains(a.id())).count();
+        g.drawString(font, Component.translatable("screen.cosmocraft.album.count", owned, all.size()), x0, top + 184, 0xFF9AA6BD, false);
+        if (hovered != null) {
+            boolean has = data.collection().contains(hovered.id());
+            java.util.List<Component> lines = new java.util.ArrayList<>();
+            lines.add(has ? hovered.displayName().copy().withStyle(hovered.tier().formatting(), ChatFormatting.BOLD) : Component.translatable("screen.cosmocraft.album.unknown"));
+            lines.add(Component.translatable(hovered.tier().translationKey()).withStyle(ChatFormatting.GRAY));
+            if (has) {
+                lines.add(hovered.knightName().copy().withStyle(ChatFormatting.DARK_AQUA));
+            }
+            g.renderComponentTooltip(font, lines, mouseX, mouseY);
         }
     }
 
