@@ -73,7 +73,7 @@ public class VillagerNpc extends NpcBase {
         if (isChild()) {
             getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.62);
         }
-        if (role.startsWith("guard")) {
+        if (role.startsWith("guard") || role.startsWith("sentry")) {
             MobGear.costume(this, "sanctuary_guard");
         }
     }
@@ -89,7 +89,8 @@ public class VillagerNpc extends NpcBase {
 
     /** The texture and the dialog name: guards wear the Sanctuary guard look. */
     public String look() {
-        return role().startsWith("guard") ? "guard" : role();
+        String role = role();
+        return role.startsWith("guard") ? "guard" : role.startsWith("sentry") ? "sentry" : role;
     }
 
     @Override

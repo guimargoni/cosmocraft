@@ -941,5 +941,9 @@
   "technique.cosmocraft.crow_black_wing_shaft.desc": "A wing-shaped spear of dark Cosmo that pierces everything in a line",
   "technique.cosmocraft.crow_storm": "Crow Storm",
   "technique.cosmocraft.crow_storm.desc": "Ultimate: a whirlwind of crows blinds and cuts everyone around",
-  "message.cosmocraft.lizard_cloth_offer": "The Lizard cloth left by Misty answers your Cosmo! You may wear it or keep your own."
+  "message.cosmocraft.lizard_cloth_offer": "The Lizard cloth left by Misty answers your Cosmo! You may wear it or keep your own.",
+  "npc.cosmocraft.villager_sentry": "Sanctuary Sentry",
+  "dialog.cosmocraft.villager.sentry.0": "Welcome to the Sanctuary of Athena. Here train the Saints who protect the goddess.",
+  "dialog.cosmocraft.villager.sentry.1": "Behind the temple begins the climb of the 12 Houses. Only the strongest reach the top.",
+  "dialog.cosmocraft.villager.sentry.2": "The Grand Master receives the young ones who awaken their Cosmo. Speak to him in the middle of the plaza."
 }

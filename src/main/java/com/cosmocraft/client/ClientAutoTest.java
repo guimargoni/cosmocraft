@@ -130,6 +130,23 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("sanctuary".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            Object[][] views = {{"sanctuary_arch", -24.0, 2.0, 0.0, -90f, 5f}, {"sanctuary_temple", 2.0, 2.0, 0.0, -90f, -12f}, {"sanctuary_air", -30.0, 22.0, 22.0, -125f, 30f}};
+            for (Object[] v : views) {
+                add(10, () -> server(p -> {
+                    p.setInvulnerable(true);
+                    p.serverLevel().setDayTime(5000);
+                    var s = com.cosmocraft.world.WorldData.get(p.server).statue("sanctuary").pos().pos();
+                    p.getAbilities().mayfly = true;
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    p.teleportTo(p.serverLevel(), s.getX() + 0.5 + (double) v[1], s.getY() + (double) v[2], s.getZ() + 0.5 + (double) v[3], (float) v[4], (float) v[5]);
+                }));
+                add(80, () -> shot((String) v[0]));
+            }
+            add(20, () -> Minecraft.getInstance().stop());
+            return;
+        }
         if ("silver".equals(System.getProperty("cosmocraft.autotest.only"))) {
             for (CosmoArmor a : new CosmoArmor[] {CosmoArmors.LIZARD, CosmoArmors.EAGLE, CosmoArmors.CROW}) {
                 add(5, () -> setupArmor(a));

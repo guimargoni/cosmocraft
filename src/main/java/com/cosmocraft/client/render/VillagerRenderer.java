@@ -30,7 +30,7 @@ public class VillagerRenderer extends NpcRenderer<VillagerNpc> {
     }
 
     public static ResourceLocation texture(String look) {
-        return TEXTURES.computeIfAbsent(look, l -> Cosmocraft.id("textures/entity/" + (l.equals("guard") ? "sanctuary_guide" : "villager_" + l) + ".png"));
+        return TEXTURES.computeIfAbsent(look, l -> Cosmocraft.id("textures/entity/" + (l.equals("guard") || l.equals("sentry") ? "sanctuary_guide" : "villager_" + l) + ".png"));
     }
 
     @Override

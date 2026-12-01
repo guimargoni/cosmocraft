@@ -70,6 +70,8 @@ public final class PrologueBuilder {
 
         // the road first: the village paves its own main street over the first stretch
         sanctuaryEntrance(level, s);
+        SanctuaryDecor.build(level, s, random);
+        data.setFlag(SanctuaryDecor.FLAG);
         road(level, r, s, random);
         RodorioBuilder.build(level, r, s, random);
         data.setFlag(RodorioBuilder.FLAG);

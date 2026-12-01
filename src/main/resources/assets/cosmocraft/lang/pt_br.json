@@ -941,5 +941,9 @@
   "technique.cosmocraft.crow_black_wing_shaft.desc": "Uma lança de Cosmo escuro em forma de asa que atravessa tudo em linha",
   "technique.cosmocraft.crow_storm": "Tempestade de Corvos",
   "technique.cosmocraft.crow_storm.desc": "Suprema: um redemoinho de corvos cega e corta todos em volta",
-  "message.cosmocraft.lizard_cloth_offer": "A armadura de Lagarto, deixada por Misty, responde ao seu Cosmo! Você pode vesti-la ou ficar com a sua."
+  "message.cosmocraft.lizard_cloth_offer": "A armadura de Lagarto, deixada por Misty, responde ao seu Cosmo! Você pode vesti-la ou ficar com a sua.",
+  "npc.cosmocraft.villager_sentry": "Sentinela do Santuário",
+  "dialog.cosmocraft.villager.sentry.0": "Bem-vindo ao Santuário de Atena. Aqui treinam os Cavaleiros que protegem a deusa.",
+  "dialog.cosmocraft.villager.sentry.1": "Atrás do templo começa a subida das 12 Casas. Só os mais fortes chegam ao topo.",
+  "dialog.cosmocraft.villager.sentry.2": "O Grande Mestre recebe os jovens que despertam o Cosmo. Fale com ele no meio da praça."
 }

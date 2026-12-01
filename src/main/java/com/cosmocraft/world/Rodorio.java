@@ -53,8 +53,9 @@ public final class Rodorio {
     };
 
     /** How many small talk lines each look has. */
-    private static final Map<String, Integer> CHAT = Map.of("smith", 3, "baker", 3, "fishmonger", 3, "tailor", 3, "innkeeper", 4,
-            "elder", 6, "priestess", 3, "guard", 3, "boy", 3, "girl", 3);
+    private static final Map<String, Integer> CHAT = Map.ofEntries(Map.entry("smith", 3), Map.entry("baker", 3), Map.entry("fishmonger", 3),
+            Map.entry("tailor", 3), Map.entry("innkeeper", 4), Map.entry("elder", 6), Map.entry("priestess", 3), Map.entry("guard", 3),
+            Map.entry("boy", 3), Map.entry("girl", 3), Map.entry("sentry", 3));
 
     /** Player -> last line heard from each look, so the same line does not come twice in a row (the old man tells his stories in order). */
     private static final Map<UUID, Map<String, Integer>> HEARD = new HashMap<>();
