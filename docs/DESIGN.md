@@ -209,7 +209,7 @@ Os efeitos são o chamariz do mod: cada técnica tem que ser reconhecível num c
 
 | Técnica | Preparação | Execução | Impacto e rastro |
 | --- | --- | --- | --- |
-| Meteoro de Pégaso | Braço recua, 13 pontos de luz da constelação acendem | Dezenas de riscos de luz azul em leque, rápidos | Faíscas em cada acerto, tremor leve e contínuo |
+| Meteoro de Pégaso | Braço recua, 13 pontos de luz da constelação acendem | Um círculo de luz em pé à frente do corpo (dos pés à cabeça); dezenas de socos/riscos de luz azul saem de dentro dele, retos e paralelos, como por um tubo invisível (pedido do usuário em 01/12) | Faíscas em cada acerto, tremor leve e contínuo |
 | Investida de Pégaso | Agacha, aura brilha | Rastro de penas de luz | Onda de choque circular no fim do dash |
 | Cometa de Pégaso | Os riscos se juntam numa esfera na mão | Esfera grande com cauda de cometa | Explosão azul, cratera de partículas, tremor forte |
 | Rolling Crash | Agarra o alvo | Os dois sobem girando num espiral de luz | Queda com onda de poeira e tremor forte |

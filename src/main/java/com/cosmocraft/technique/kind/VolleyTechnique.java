@@ -42,12 +42,8 @@ public abstract class VolleyTechnique extends Technique {
     }
 
     protected void fire(TechniqueContext ctx, int index) {
-        var random = ctx.player().getRandom();
-        Vec3 look = ctx.look();
-        double yaw = Math.toRadians((random.nextDouble() - 0.5) * 2 * spreadDegrees);
-        double pitch = Math.toRadians((random.nextDouble() - 0.5) * 2 * spreadDegrees * 0.6);
-        Vec3 dir = look.yRot((float) yaw).xRot((float) pitch).normalize();
-        Vec3 start = ctx.handPos().add((random.nextDouble() - 0.5) * 0.6, (random.nextDouble() - 0.5) * 0.4, (random.nextDouble() - 0.5) * 0.6);
+        Vec3[] aim = aim(ctx, index);
+        Vec3 start = aim[0], dir = aim[1];
         CosmoProjectile p = CosmoProjectile.create(ctx.level(), ctx.player(), start, dir.scale(speed), style, ctx.color(), size, life,
                 new CosmoProjectile.Behavior() {
                     @Override
@@ -64,6 +60,17 @@ public abstract class VolleyTechnique extends Technique {
                     }
                 });
         ctx.level().addFreshEntity(p);
+    }
+
+    /** Where one projectile leaves from and where it goes: by default from the hand, in a fan of spreadDegrees. */
+    protected Vec3[] aim(TechniqueContext ctx, int index) {
+        var random = ctx.player().getRandom();
+        Vec3 look = ctx.look();
+        double yaw = Math.toRadians((random.nextDouble() - 0.5) * 2 * spreadDegrees);
+        double pitch = Math.toRadians((random.nextDouble() - 0.5) * 2 * spreadDegrees * 0.6);
+        Vec3 dir = look.yRot((float) yaw).xRot((float) pitch).normalize();
+        Vec3 start = ctx.handPos().add((random.nextDouble() - 0.5) * 0.6, (random.nextDouble() - 0.5) * 0.4, (random.nextDouble() - 0.5) * 0.6);
+        return new Vec3[] {start, dir};
     }
 
     /** Extra effect on each target hit. */

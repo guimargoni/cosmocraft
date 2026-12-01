@@ -32,7 +32,7 @@ Legenda: ✅ bom, 🔶 melhorar, ❌ refazer.
 ### Bronze
 | Armadura | Golpe | Estado | O que fazer |
 | --- | --- | --- | --- |
-| Pégaso | Meteoro (T1) | ✅ | Feito em 02/12: constelação de Pégaso à frente, 42 meteoros saindo acima dos ombros e mergulhando no alvo (aparece nas duas câmeras), clarões nos impactos |
+| Pégaso | Meteoro (T1) | ✅ | Refeito a pedido do usuário: círculo de luz em pé à frente do corpo (pés à cabeça), 42 socos de luz saindo de dentro dele, retos e paralelos como um tubo; os projéteis reais saem do mesmo círculo; constelação à frente, clarões nos impactos |
 | Pégaso | Investida (T2) | ✅ | Feito: asas de penas abrindo nas costas, penas ficando no ar e passando pela câmera |
 | Pégaso | Cometa (T3) | ✅ | Feito: meteoros se juntando na esfera, cauda longa, explosão com anéis finos e estrelas |
 | Pégaso | Rolling Crash (T4) | ✅ | Feito: espiral dupla subindo com os dois corpos, cratera de anéis, coluna de luz e pedras na queda |

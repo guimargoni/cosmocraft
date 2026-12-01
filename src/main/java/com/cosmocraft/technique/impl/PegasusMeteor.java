@@ -6,8 +6,12 @@ import com.cosmocraft.technique.TechniqueContext;
 import com.cosmocraft.technique.kind.VolleyTechnique;
 
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.phys.Vec3;
 
-/** Pegasus T1 — Meteoro de Pégaso: dozens of fast blue streaks of light in a fan. */
+/**
+ * Pegasus T1 — Meteoro de Pégaso: dozens of punches of light. They all leave from a standing circle in front of the body
+ * (feet to head) and fly straight ahead, parallel, like through an invisible tube (same circle as the client script).
+ */
 public class PegasusMeteor extends VolleyTechnique {
     public PegasusMeteor() {
         super("pegasus_meteor", 8, false);
@@ -21,6 +25,25 @@ public class PegasusMeteor extends VolleyTechnique {
         style = CosmoProjectile.METEOR;
         impactStrength = 0.7f;
         knockback = 0.12;
+    }
+
+    /** radius of the circle the punches leave from, in blocks (the client script draws the same circle) */
+    private static final double TUBE_RADIUS = 0.9;
+
+    @Override
+    protected Vec3[] aim(TechniqueContext ctx, int index) {
+        var random = ctx.player().getRandom();
+        Vec3 look = ctx.look();
+        Vec3 side = look.cross(new Vec3(0, 1, 0));
+        side = side.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : side.normalize();
+        Vec3 up = side.cross(look).normalize();
+        if (up.y < 0) {
+            up = up.scale(-1);
+        }
+        Vec3 mouth = ctx.player().getEyePosition().add(0, -0.65, 0).add(look.scale(1.3));
+        double a = random.nextDouble() * Math.PI * 2, r = TUBE_RADIUS * Math.sqrt(random.nextDouble());
+        Vec3 start = mouth.add(side.scale(Math.cos(a) * r)).add(up.scale(Math.sin(a) * r));
+        return new Vec3[] {start, look};
     }
 
     @Override

@@ -117,29 +117,46 @@ public final class ObjectScripts {
     static {
         // ============================== PEGASUS ==============================
 
-        // Meteoro de Pegaso: the constellation flashes ahead, fists punch and a fan of dozens of meteors flies out
+        // Meteoro de Pegaso: a standing circle in front of the knight, from the feet to the head; every punch leaves from
+        // a point inside it and flies straight ahead, all parallel, like light running through an invisible tube
         SCRIPTS.put("pegasus_meteor", v -> {
             Vec3 d = dir(v), f = flat(d), s = side(d);
-            constellation(com.cosmocraft.armor.CosmoArmors.PEGASUS.constellation(), pos(v).add(f.scale(11)).add(0, 2.2, 0), f, 7, v.color(), 22, 1, 0.9f);
-            // fists of light: they read from the side; through one's own eyes they would only be boxes in the way
-            for (int i = 0; i < (ownFirstPerson(v.entityId()) ? 0 : 10); i++) {
-                Vec3 start = pos(v).add(d.scale(2.0)).add(s.scale(i % 2 == 0 ? 0.45 : -0.45)).add(r(0.2), -0.3 + r(0.2), r(0.2));
-                Vec3 aim = d.add(r(0.1), r(0.06), r(0.1)).normalize();
-                FxObjects.glow(Meshes.FIST, start).tint(v.color()).face(aim).vel(aim.scale(1.3)).scale(0.55f).growTo(0.95f, 0.3f)
-                        .life(6).fade(1, 3).delay(i * 3 / 2);
+            Vec3 u = s.cross(d).normalize();
+            if (u.y < 0) {
+                u = u.scale(-1);
             }
-            // the meteors leave from above the shoulders and dive at the target area: from behind (third person) the
-            // body would hide anything flying at eye height
+            // the mouth of the tube: from just above the feet to the top of the head, a little ahead (same circle as the server)
+            double radius = 0.9;
+            Vec3 mouth = pos(v).add(0, -0.65, 0).add(d.scale(1.3));
+            constellation(com.cosmocraft.armor.CosmoArmors.PEGASUS.constellation(), pos(v).add(f.scale(13)).add(0, 1.6, 0), f, 7, v.color(), 22, 1, 0.9f);
+            // the circle shows for a moment, so the eye knows where the blows come from
+            FxObject ring = FxObjects.glow(Meshes.RING_THIN, mouth).tint(v.color()).face(d).scale(0.4f).growTo((float) radius, 0.5f).life(18).fade(1, 6);
+            ring.alpha = 0.55f;
+            FxObject inner = FxObjects.glow(Meshes.RING_THIN, mouth.add(d.scale(0.05))).tint(0xFFFFFF).face(d).scale(0.3f).growTo((float) radius * 0.92f, 0.5f).life(14).fade(1, 5);
+            inner.alpha = 0.35f;
+            boolean own = ownFirstPerson(v.entityId());
+            int life = 8;
+            double speed = 1.6;
             for (int i = 0; i < 42; i++) {
-                Vec3 start = pos(v).add(d.scale(2.5 + R.nextDouble())).add(s.scale(r(2.6))).add(0, 0.5 + R.nextDouble() * 1.3, 0);
-                Vec3 target = pos(v).add(d.scale(11 + r(2))).add(s.scale(r(5.5))).add(0, -1.0 + r(0.7), 0);
-                Vec3 aim = target.subtract(start).normalize();
-                int life = 8;
-                Vec3 vel = target.subtract(start).scale(1.1 / life);
-                FxObject m = FxObjects.glow(Meshes.STREAK, start).tint(i % 4 == 0 ? 0xFFFFFF : v.color()).face(aim)
-                        .vel(vel).scale(0.9f + (float) R.nextDouble() * 0.6f).life(life).fade(1, 3).delay(i / 3);
+                // a point evenly spread inside the circle
+                double a = R.nextDouble() * Math.PI * 2, rr = radius * Math.sqrt(R.nextDouble());
+                Vec3 start = mouth.add(s.scale(Math.cos(a) * rr)).add(u.scale(Math.sin(a) * rr));
+                // through one's own eyes the light is born a bit further on, or the first frames are white bars over the screen
+                if (own) {
+                    start = start.add(d.scale(2.2));
+                }
+                int myLife = life + R.nextInt(3) - 1;
+                Vec3 vel = d.scale(speed);
+                // fists of light from the circle (seen from outside; through one's own eyes they would only be boxes in the way)
+                if (!own && i % 4 == 0) {
+                    FxObjects.glow(Meshes.FIST, start).tint(v.color()).face(d).vel(vel.scale(0.8)).scale(0.45f).growTo(0.75f, 0.3f)
+                            .life(5).fade(1, 3).delay(i / 3);
+                }
+                FxObject m = FxObjects.glow(Meshes.STREAK, start).tint(i % 4 == 0 ? 0xFFFFFF : v.color()).face(d)
+                        .vel(vel).scale((own ? 0.7f : 1.2f) + (float) R.nextDouble() * 0.5f).life(myLife).fade(1, 3).delay(i / 3);
                 // a round glowing head: seen from behind (third person) a streak alone is only a line
-                FxObject head = FxObjects.glow(Meshes.SPHERE_LOW, start).tint(i % 4 == 0 ? v.color() : 0xFFFFFF).vel(vel).scale(0.42f).life(life).fade(1, 3).delay(i / 3);
+                FxObject head = FxObjects.glow(Meshes.SPHERE_LOW, start).tint(i % 4 == 0 ? v.color() : 0xFFFFFF).vel(vel).scale(own ? 0.3f : 0.5f)
+                        .life(myLife).fade(1, 3).delay(i / 3);
                 head.alpha = 0.75f;
                 if (i % 2 == 0) {
                     m.onDeath(o -> {
