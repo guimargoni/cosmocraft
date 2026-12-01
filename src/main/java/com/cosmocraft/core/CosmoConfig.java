@@ -91,6 +91,7 @@ public final class CosmoConfig {
     public static final ModConfigSpec.BooleanValue SPAWN_MASTER_ON_FIRST_JOIN;
     public static final ModConfigSpec.IntValue SANCTUARY_DISTANCE;
     public static final ModConfigSpec.IntValue FAST_TRAVEL_COOLDOWN;
+    public static final ModConfigSpec.IntValue TRAVEL_PROTECTION;
     public static final ModConfigSpec.DoubleValue MOB_DAY_CHANCE;
     public static final ModConfigSpec.DoubleValue MOB_NIGHT_CHANCE;
     public static final ModConfigSpec.IntValue SAFE_ZONE_RADIUS;
@@ -249,6 +250,7 @@ public final class CosmoConfig {
                 .define("prologue", true);
         SANCTUARY_DISTANCE = B.comment("Blocks between the spawn and the Sanctuary statue").defineInRange("sanctuaryDistance", 220, 16, 10000);
         FAST_TRAVEL_COOLDOWN = B.comment("Seconds between fast travels").defineInRange("fastTravelCooldown", 20, 0, 3600);
+        TRAVEL_PROTECTION = B.comment("Seconds a player cannot be hurt after a long trip (statue, dungeon), while the loading screen is shown").defineInRange("travelProtection", 6, 0, 60);
         MOB_DAY_CHANCE = B.comment("Chance that a natural spawn attempt of a Cosmocraft monster succeeds during the day (kept low on purpose)")
                 .defineInRange("mobDaySpawnChance", 0.25, 0, 1);
         MOB_NIGHT_CHANCE = B.comment("Same, at night").defineInRange("mobNightSpawnChance", 0.6, 0, 1);

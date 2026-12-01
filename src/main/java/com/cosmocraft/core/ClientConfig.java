@@ -52,6 +52,13 @@ public final class ClientConfig {
             .comment("Arrow at the screen edge when the quest destination is out of view")
             .define("markerEdgeArrow", true);
 
+    public static final ModConfigSpec.BooleanValue TRAVEL_SCREEN = B
+            .comment("Loading screen with tips and a little fight during long trips (statues, dungeons)")
+            .define("travelLoadingScreen", true);
+    public static final ModConfigSpec.DoubleValue TRAVEL_SCREEN_SECONDS = B
+            .comment("Shortest time the travel loading screen stays, in seconds (time to read the tip)")
+            .defineInRange("travelLoadingScreenSeconds", 3.0, 0.0, 15.0);
+
     public static final ModConfigSpec SPEC = B.build();
 
     private ClientConfig() {}

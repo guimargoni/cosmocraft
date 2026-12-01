@@ -68,6 +68,7 @@ public final class CommonEvents {
     @SubscribeEvent
     static void onServerStopped(ServerStoppedEvent event) {
         ServerScheduler.clear();
+        com.cosmocraft.world.TravelLoading.clear();
     }
 
     @SubscribeEvent
@@ -285,6 +286,11 @@ public final class CommonEvents {
     static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
         DamageSource source = event.getSource();
+        if (target instanceof ServerPlayer traveller && com.cosmocraft.world.TravelLoading.isProtected(traveller)
+                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            event.setCanceled(true); // still on the travel loading screen
+            return;
+        }
         boolean cosmo = source.is(ModRegistries.COSMO_DAMAGE);
         if (target instanceof ServerPlayer sensed && PlayerProgress.data(sensed).hasBuff(Buff.SEVENTH_SENSE, target.level().getGameTime())) {
             event.setAmount(event.getAmount() * 0.5f);

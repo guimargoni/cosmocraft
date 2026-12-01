@@ -39,6 +39,10 @@ public final class ClientPayloadHandler {
         Minecraft.getInstance().setScreen(new com.cosmocraft.client.screen.DungeonDeathScreen());
     }
 
+    public static void travelLoading(Payloads.TravelLoading payload) {
+        com.cosmocraft.client.screen.TravelLoadingScreen.open(payload);
+    }
+
     public static void openMap(Payloads.OpenMap payload) {
         Minecraft.getInstance().setScreen(new com.cosmocraft.client.screen.TravelMapScreen(payload.fromStatue()));
     }

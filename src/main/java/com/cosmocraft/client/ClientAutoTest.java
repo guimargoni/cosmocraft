@@ -652,7 +652,16 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             com.cosmocraft.world.FastTravel.travel(p, com.cosmocraft.world.PrologueSetup.SANCTUARY);
             Cosmocraft.LOGGER.info("[AutoTest] travel to the Sanctuary: arrived at {}", p.blockPosition());
         }));
-        add(60, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] 3 s after the trip: {} alive {} onGround {}", p.blockPosition(), p.isAlive(), p.onGround())));
+        add(12, () -> shot("travel_loading_1"));
+        add(14, () -> shot("travel_loading_2"));
+        add(14, () -> shot("travel_loading_3"));
+        add(8, () -> shot("travel_loading_5"));
+        add(10, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] screen 3 s into the trip: {}", mc.screen == null ? "none" : mc.screen.getClass().getSimpleName());
+            shot("travel_loading_4");
+        });
+        add(40, () -> Cosmocraft.LOGGER.info("[AutoTest] screen 5 s into the trip: {}", mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()));
+        add(1, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] 5 s after the trip: {} alive {} onGround {}", p.blockPosition(), p.isAlive(), p.onGround())));
         add(1, () -> shot("newworld_travel"));
         // dying there brings the player back to the statue, on the ground
         add(5, () -> server(p -> p.kill()));

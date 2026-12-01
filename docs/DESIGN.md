@@ -539,6 +539,16 @@ O Black Clover Republic não tem mapa aberto: tudo passa por um menu em forma de
 - Embaixo: as 5 técnicas com cooldown.
 - O Black Clover Republic tem Battlepass e Store no servidor oficial. Num mod de fã de Cavaleiros do Zodíaco, a recomendação é não vender nada por dinheiro real (direitos da obra e regras da Mojang). Um passe de temporada gratuito, com recompensas cosméticas por jogar, mantém o engajamento sem esse risco.
 
+### Tela de carregamento das viagens (pedido do usuário em 30/11/2026)
+
+Nas viagens longas (estátuas de Atena, entrar e sair de dungeons, renascer longe) aparece uma tela própria no lugar do mundo vazio carregando:
+
+- Céu estrelado, "Viajando para <lugar>" em dourado no alto.
+- No meio, dois personagens do mod lutando no estilo Minecraft, sorteados a cada viagem: um Cavaleiro de Bronze (Pégaso, Dragão, Cisne, Andrômeda ou Fênix) contra um inimigo (bandido, Cavaleiro Negro, líder Negro, soldado de Prata, Misty, aprendiz). Correm um até o outro, trocam socos com faíscas e tremor, e um deles carrega o Cosmo e solta um golpe de luz na sua cor.
+- Embaixo, um quadro com uma dica do jogo (sorteada entre 22, com as teclas atuais do jogador) e uma barra de carregamento.
+- A tela fica no mínimo 3 segundos (opção do cliente) e só some quando o destino já está carregado e desenhado, então o jogador nunca cai nem vê o mundo vazio. Enquanto ela aparece (6 segundos, na config), o jogador não toma dano.
+- Opções do cliente: desligar a tela e mudar o tempo mínimo. Respeita a qualidade de partículas e o tremor de tela.
+
 ## Hub: o Santuário
 
 O Santuário é o hub: é onde o jogador nasce e onde ficam todos os serviços, a no máximo 30 segundos de caminhada da praça central. A Escadaria das 12 Casas sobe a montanha ao fundo e aparece de qualquer ponto do hub, lembrando o jogador do objetivo maior.

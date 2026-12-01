@@ -35,6 +35,7 @@ public final class ModNetwork {
             com.cosmocraft.client.FireClockHud.housesCleared = p.houses();
         });
         r.playToClient(Payloads.DungeonDeath.TYPE, Payloads.DungeonDeath.CODEC, (p, c) -> ClientPayloadHandler.dungeonDeath());
+        r.playToClient(Payloads.TravelLoading.TYPE, Payloads.TravelLoading.CODEC, (p, c) -> ClientPayloadHandler.travelLoading(p));
 
         // client -> server
         r.playToServer(Payloads.UseTechnique.TYPE, Payloads.UseTechnique.CODEC,

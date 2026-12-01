@@ -221,6 +221,7 @@ public static final String DUNGEON_ID = "death_queen_island";
     }
 
     public static void sendTo(ServerPlayer player, BlockPos pos, ServerLevel level) {
+        com.cosmocraft.world.TravelLoading.show(player, level, pos, "travel.cosmocraft.dungeon", false);
         player.teleportTo(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 180, 0);
         player.fallDistance = 0;
         VfxSender.of(VfxType.TELEPORT).pos(Vec3.atCenterOf(pos)).color(0xFFE8A0).send(level);
@@ -621,6 +622,7 @@ public static final String DUNGEON_ID = "death_queen_island";
         if (target == null) {
             target = server.overworld();
         }
+        com.cosmocraft.world.TravelLoading.show(player, target, pos, "travel.cosmocraft.home", false);
         player.teleportTo(target, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, player.getYRot(), player.getXRot());
         player.fallDistance = 0;
     }

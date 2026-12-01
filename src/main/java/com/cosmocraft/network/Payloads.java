@@ -219,6 +219,22 @@ public final class Payloads {
         }
     }
 
+    /**
+     * Server -> client: show the travel loading screen (tips and a little fight) until the destination is ready.
+     * {@code destination} = translation key of the place; x/z = where the player lands; {@code dimension} = its id.
+     */
+    public record TravelLoading(String destination, String dimension, int x, int z) implements CustomPacketPayload {
+        public static final Type<TravelLoading> TYPE = typeOf("travel_loading");
+        public static final StreamCodec<ByteBuf, TravelLoading> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, TravelLoading::destination, ByteBufCodecs.STRING_UTF8, TravelLoading::dimension,
+                ByteBufCodecs.VAR_INT, TravelLoading::x, ByteBufCodecs.VAR_INT, TravelLoading::z, TravelLoading::new);
+
+        @Override
+        public Type<TravelLoading> type() {
+            return TYPE;
+        }
+    }
+
     /** Server -> client: the player died in a dungeon, ask whether to stay or give up. */
     public record DungeonDeath() implements CustomPacketPayload {
         public static final DungeonDeath INSTANCE = new DungeonDeath();

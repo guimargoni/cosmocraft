@@ -36,6 +36,11 @@ public final class ClientEvents {
 
     @SubscribeEvent
     static void onScreenOpen(net.neoforged.neoforge.client.event.ScreenEvent.Opening event) {
+        // a trip to another dimension: keep the travel loading screen instead of the vanilla "loading terrain" one
+        var travel = com.cosmocraft.client.screen.TravelLoadingScreen.active();
+        if (travel != null && event.getNewScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
+            event.setNewScreen(travel);
+        }
         if (ClientAutoTest.ENABLED && event.getNewScreen() != null) {
             com.cosmocraft.Cosmocraft.LOGGER.info("[AutoTest] screen {} '{}'", event.getNewScreen().getClass().getName(), event.getNewScreen().getTitle().getString());
             // the one-time "experimental settings" warning of worlds with the dungeon dimension: accept it alone

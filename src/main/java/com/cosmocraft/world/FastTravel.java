@@ -67,6 +67,7 @@ public final class FastTravel {
             return;
         }
         BlockPos land = landing(target, statue.pos().pos());
+        TravelLoading.show(player, target, land, statue.name(), false);
         player.teleportTo(target, land.getX() + 0.5, land.getY(), land.getZ() + 0.5, player.getYRot(), player.getXRot());
         player.fallDistance = 0;
     }
@@ -127,6 +128,7 @@ public final class FastTravel {
         VfxSender.of(VfxType.TELEPORT).pos(from.add(0, 1, 0)).color(0xFFE8A0).send(player.serverLevel());
         // land in front of the statue, on the ground
         BlockPos land = landing(target, statue.pos().pos());
+        TravelLoading.show(player, target, land, statue.name(), true);
         player.teleportTo(target, land.getX() + 0.5, land.getY(), land.getZ() + 0.5, player.getYRot(), player.getXRot());
         player.fallDistance = 0;
         data.setTravelCooldownEnd(target.getGameTime() + CosmoConfig.FAST_TRAVEL_COOLDOWN.get() * 20L);
