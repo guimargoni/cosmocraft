@@ -131,6 +131,16 @@ public final class QuestManager {
                 continue;
             }
             Objective objective = quest.objectives().get(stage);
+            if (type == Type.KILL && objective.type() == Type.REACH && stage + 1 < quest.objectives().size()
+                    && quest.objectives().get(stage + 1).type() == Type.KILL && matches(quest.objectives().get(stage + 1), target)) {
+                // the enemies of "go there and defeat them" met the player on the way: the place counts as reached
+                advance(player, quest);
+                stage = data.quests.stage(id);
+                if (stage >= quest.objectives().size()) {
+                    continue;
+                }
+                objective = quest.objectives().get(stage);
+            }
             if (objective.type() != type || !matches(objective, target)) {
                 continue;
             }

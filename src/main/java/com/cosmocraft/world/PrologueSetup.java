@@ -61,6 +61,11 @@ public final class PrologueSetup {
         data.setPrologueBuilt(true);
         ensureAltar(server);
         PrologueBuilder.ensure(server);
+        // the village raised or lowered the ground: the spawn and anyone already here go on top of the new plaza
+        level.setDefaultSpawnPos(ground(level, spawn), 0);
+        for (var player : server.getPlayerList().getPlayers()) {
+            unbury(player);
+        }
         Cosmocraft.LOGGER.info("Prologue placed: guide {}, Rodorio {}, Sanctuary {}", guidePos, rodorio, sanctuary);
     }
 
@@ -131,6 +136,19 @@ public final class PrologueSetup {
         level.addFreshEntity(altar);
         data.putAnchor("houses_altar", GlobalPos.of(level.dimension(), pos));
         data.setFlag("houses_altar");
+    }
+
+    /** Puts a player who is inside blocks (or below the ground) back on top of the ground. */
+    public static void unbury(net.minecraft.server.level.ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        BlockPos feet = player.blockPosition();
+        BlockPos top = ground(level, feet);
+        boolean stuck = !level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                || !level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty();
+        if (stuck || feet.getY() < top.getY() - 1) {
+            player.teleportTo(level, feet.getX() + 0.5, top.getY(), feet.getZ() + 0.5, player.getYRot(), player.getXRot());
+            player.fallDistance = 0;
+        }
     }
 
     /** Top of the ground at a column (generates the chunk if needed). */

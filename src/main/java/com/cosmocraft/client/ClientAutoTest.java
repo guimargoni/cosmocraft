@@ -638,6 +638,15 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     private static void newWorldSteps() {
         Minecraft mc = Minecraft.getInstance();
         add(100, () -> server(p -> {
+            var feet = p.blockPosition();
+            var lvl = p.serverLevel();
+            boolean buried = !lvl.getBlockState(feet).getCollisionShape(lvl, feet).isEmpty()
+                    || !lvl.getBlockState(feet.above()).getCollisionShape(lvl, feet.above()).isEmpty();
+            int top = lvl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, feet.getX(), feet.getZ());
+            Cosmocraft.LOGGER.info("[AutoTest] first spawn {} buried {} ground {} onGround {}", feet, buried, top, p.onGround());
+        }));
+        add(1, () -> shot("newworld_born"));
+        add(5, () -> server(p -> {
             p.server.overworld().setDayTime(4000);
             var level = p.serverLevel();
             var data = com.cosmocraft.world.WorldData.get(p.server);
@@ -679,6 +688,38 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             }
         }));
         add(60, () -> shot("newworld_marker"));
+        // bandits defeated on the way (before reaching the camp) must count for the training quest
+        add(5, () -> server(p -> {
+            var level = p.serverLevel();
+            for (int i = 0; i < 2; i++) {
+                var bandit = com.cosmocraft.core.ModRegistries.RENEGADE_SOLDIER.get().create(level);
+                bandit.moveTo(p.getX() + 2 + i, p.getY(), p.getZ(), 0, 0);
+                level.addFreshEntity(bandit);
+                bandit.hurt(p.damageSources().playerAttack(p), 10000);
+            }
+            var q = com.cosmocraft.player.PlayerProgress.data(p).quests;
+            Cosmocraft.LOGGER.info("[AutoTest] bandits killed on the road: hunt stage {} progress {}", q.stage("training_hunt"), q.progress("training_hunt"));
+            // a lost bandit far from the camp must be replaced when the player is at the camp
+            var camp = com.cosmocraft.world.WorldData.get(p.server).anchor(com.cosmocraft.world.PrologueBuilder.BANDIT_CAMP);
+            p.setInvulnerable(true);
+            lookAt(p, camp.pos().offset(4, 0, 4), camp.pos());
+        }));
+        add(200, () -> server(p -> {
+            var camp = com.cosmocraft.world.WorldData.get(p.server).anchor(com.cosmocraft.world.PrologueBuilder.BANDIT_CAMP);
+            var near = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(camp.pos()).inflate(20),
+                    e -> e.getType() == com.cosmocraft.core.ModRegistries.RENEGADE_SOLDIER.get());
+            Cosmocraft.LOGGER.info("[AutoTest] bandits at the camp: {}", near.size());
+            for (var b : near) {
+                b.teleportTo(camp.pos().getX() + 300, 120, camp.pos().getZ());
+            }
+        }));
+        add(200, () -> server(p -> {
+            var camp = com.cosmocraft.world.WorldData.get(p.server).anchor(com.cosmocraft.world.PrologueBuilder.BANDIT_CAMP);
+            var near = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(camp.pos()).inflate(20),
+                    e -> e.getType() == com.cosmocraft.core.ModRegistries.RENEGADE_SOLDIER.get());
+            Cosmocraft.LOGGER.info("[AutoTest] bandits at the camp after losing them: {}", near.size());
+        }));
+        add(10, () -> shot("newworld_camp"));
         add(20, () -> {
             Cosmocraft.LOGGER.info("[AutoTest] done");
             mc.stop();

@@ -371,16 +371,29 @@ public final class PrologueBuilder {
         }
         ServerLevel level = player.serverLevel();
         List<UUID> alive = BANDITS.computeIfAbsent(player.getUUID(), k -> new java.util.ArrayList<>());
-        alive.removeIf(id -> level.getEntity(id) == null || !level.getEntity(id).isAlive());
-        if (!alive.isEmpty()) {
-            NEXT_WAVE.put(player.getUUID(), level.getGameTime() + 200);
+        Vec3 center = Vec3.atCenterOf(camp.pos());
+        alive.removeIf(id -> {
+            var e = level.getEntity(id);
+            if (e == null || !e.isAlive()) {
+                return true;
+            }
+            // a bandit that chased the player away and got lost (or stuck) is sent home: a fresh one replaces it
+            if (e.distanceTo(player) > 40 && e.position().distanceTo(center) > 30) {
+                e.discard();
+                return true;
+            }
+            return false;
+        });
+        // the bandits still needed for the quest: the camp always keeps enough of them to finish it
+        int remaining = Math.max(1, BANDITS_NEEDED - data.quests.progress(Quests.HUNT.id()));
+        if (alive.size() >= remaining) {
+            NEXT_WAVE.put(player.getUUID(), level.getGameTime() + 100);
             return;
         }
         if (level.getGameTime() < NEXT_WAVE.getOrDefault(player.getUUID(), 0L)) {
             return; // a short rest before the camp sends more
         }
-        // only the bandits still needed for the quest
-        int missing = Math.max(1, BANDITS_NEEDED - data.quests.progress(Quests.HUNT.id()));
+        int missing = remaining - alive.size();
         for (int i = 0; i < missing; i++) {
             Mob bandit = ModRegistries.RENEGADE_SOLDIER.get().create(level);
             if (bandit == null) {

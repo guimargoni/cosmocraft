@@ -54,6 +54,17 @@ public final class CommonEvents {
         com.cosmocraft.world.dungeon.HousesManager.tick(event.getServer());
     }
 
+    /**
+     * A new world gets its campaign home (Rodorio, the road, the camp) before anyone joins, so the first player is
+     * born on the finished plaza instead of being moved far away and then buried by the building.
+     */
+    @SubscribeEvent
+    static void onServerStarted(net.neoforged.neoforge.event.server.ServerStartedEvent event) {
+        if (CosmoConfig.SPAWN_MASTER_ON_FIRST_JOIN.get()) {
+            com.cosmocraft.world.PrologueSetup.ensure(event.getServer());
+        }
+    }
+
     @SubscribeEvent
     static void onServerStopped(ServerStoppedEvent event) {
         ServerScheduler.clear();
@@ -126,6 +137,7 @@ public final class CommonEvents {
                 if (CosmoConfig.SPAWN_MASTER_ON_FIRST_JOIN.get()) {
                     // prologue: guide, Rodorio statue, Sanctuary statue and the Grand Master
                     com.cosmocraft.world.PrologueSetup.ensure(player.server);
+                    com.cosmocraft.world.PrologueSetup.unbury(player);
                     player.sendSystemMessage(Component.translatable("message.cosmocraft.welcome_guide").withStyle(ChatFormatting.YELLOW));
                     ServerScheduler.later(20, () -> com.cosmocraft.quest.QuestManager.startCampaign(player));
                 } else {
