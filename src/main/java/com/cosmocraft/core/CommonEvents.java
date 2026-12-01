@@ -278,7 +278,7 @@ public final class CommonEvents {
         }
     }
 
-    private static long xpFor(LivingEntity entity) {
+    public static long xpFor(LivingEntity entity) {
         double xp = entity.getMaxHealth() * CosmoConfig.XP_PER_MOB_HEALTH.get();
         if (Cosmocraft.MODID.equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getNamespace())) {
             xp *= CosmoConfig.XP_MOD_MOB_MULTIPLIER.get();

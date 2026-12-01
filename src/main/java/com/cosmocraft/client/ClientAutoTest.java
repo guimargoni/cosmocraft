@@ -125,6 +125,10 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("pace".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            paceSteps();
+            return;
+        }
         if ("upgrade".equals(System.getProperty("cosmocraft.autotest.only"))) {
             upgradeSteps();
             return;
@@ -653,6 +657,42 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     }
 
     /** A brand new world (AUTOTEST_SEED): the campaign must begin on land, the first NPCs and the quest marker. */
+    /** Level pace of Act 1: XP of the monsters by level, XP of the quests, kills needed to reach the level asked. */
+    private static void paceSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(20, () -> server(p -> {
+            StringBuilder sb = new StringBuilder();
+            for (String id : new String[] {"renegade_soldier", "apprentice_hunter", "black_knight"}) {
+                for (int level : new int[] {2, 4, 6, 8, 10, 13}) {
+                    var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(Cosmocraft.id(id));
+                    var m = (net.minecraft.world.entity.Mob) type.create(p.serverLevel());
+                    com.cosmocraft.entity.MobLevels.apply(m, level);
+                    sb.append(id).append(" lv").append(level).append(" hp ").append((int) m.getMaxHealth()).append(" xp ").append(com.cosmocraft.core.CommonEvents.xpFor(m)).append("; ");
+                }
+            }
+            Cosmocraft.LOGGER.info("[AutoTest] pace mobs: {}", sb);
+            long quests = 0;
+            StringBuilder qs = new StringBuilder();
+            for (var q : com.cosmocraft.quest.Quests.all()) {
+                if (q.act() >= 0 && q.act() <= 1) {
+                    quests += q.rewardXp();
+                    qs.append(q.id()).append("=").append(q.rewardXp()).append(" ");
+                }
+            }
+            long need = 0;
+            StringBuilder lv = new StringBuilder();
+            for (int l = 1; l < 13; l++) {
+                need += PlayerProgress.xpForNextLevel(l);
+                lv.append(l + 1).append(":").append(need).append(" ");
+            }
+            Cosmocraft.LOGGER.info("[AutoTest] pace quests act0-1: {} total {} | XP to reach level: {}", qs, quests, lv);
+        }));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
     /** An older world getting the new village, people and fortress (the user's world): nothing doubled, nobody buried. */
     private static void upgradeSteps() {
         Minecraft mc = Minecraft.getInstance();
