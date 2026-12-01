@@ -160,6 +160,28 @@ for (const [id, figure, color] of portraits) {
   });
 }
 jobs.push(masterPrompt);
+
+// Portraits of the people met in the story (dialog boxes): [file name, who].
+const npcPortraits = [
+  ["host_portrait", "a bald stern man in a black butler suit with a white shirt and black tie, announcer of a grand tournament, colosseum in the background"],
+  ["villager_smith_portrait", "a strong tanned blacksmith with short black hair and a black beard, leather apron, forge sparks behind him, ancient Greece"],
+  ["villager_baker_portrait", "a cheerful young baker woman with long auburn hair, white dress with flour, loaves of bread behind her, ancient Greece"],
+  ["villager_fishmonger_portrait", "a friendly middle aged fishmonger with a dark beard and a blue tunic, fishing nets and the sea behind him, ancient Greece"],
+  ["villager_tailor_portrait", "a graceful young seamstress with long black hair, blue dress with a golden brooch, colorful fabrics behind her, ancient Greece"],
+  ["villager_innkeeper_portrait", "a jolly grey haired innkeeper with a grey beard and a red tunic, wooden tavern with barrels behind him, ancient Greece"],
+  ["villager_elder_portrait", "a wise old man with a long white beard and a beige robe, storyteller, starry sky and temple columns behind him, ancient Greece"],
+  ["villager_priestess_portrait", "a serene priestess of Athena with long brown hair, white robe and golden ornaments, sacred flame of a marble temple behind her"],
+  ["villager_boy_portrait", "a cheerful village boy with messy brown hair and a green tunic, excited expression, Greek village behind him"],
+  ["villager_girl_portrait", "a lively village girl with long blond hair and a pink dress, playful smile, Greek village with white houses behind her"],
+];
+for (const [name, who] of npcPortraits) {
+  jobs.push({
+    name,
+    prompt: `Bust portrait of ${who}, ${STYLE}, square composition, no text`,
+    fallback: `Bust portrait of ${who}, 1980s anime cel-shaded style, square composition, no text`,
+    quality: "medium",
+  });
+}
 jobs.push({
   name: "guide_portrait",
   prompt: `Bust portrait of a young Sanctuary foot soldier from Saint Seiya: simple bronze helmet, red cape, leather and bronze armor, friendly expression, Greek temple columns in the background at sunset, ${STYLE}, square composition, no text`,

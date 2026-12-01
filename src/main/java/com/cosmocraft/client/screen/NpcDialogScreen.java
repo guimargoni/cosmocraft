@@ -21,7 +21,7 @@ public class NpcDialogScreen extends Screen {
         super(Component.translatable("npc.cosmocraft." + npc));
         this.npc = npc;
         this.text = Component.translatable(textKey);
-        this.portrait = Cosmocraft.id("textures/gui/" + npc + "_portrait.png");
+        this.portrait = Cosmocraft.id("textures/gui/" + (npc.equals("villager_guard") ? "guide" : npc) + "_portrait.png");
     }
 
     @Override

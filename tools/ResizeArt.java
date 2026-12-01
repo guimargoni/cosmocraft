@@ -33,7 +33,7 @@ public class ResizeArt {
             if (name.startsWith("portrait_")) {
                 target = GUI.resolve("portrait/" + name.substring("portrait_".length()) + ".png");
                 size = 256;
-            } else if (name.equals("master_portrait") || name.equals("guide_portrait")) {
+            } else if (name.endsWith("_portrait")) {
                 target = GUI.resolve(name + ".png");
                 size = 256;
             } else if (name.startsWith("technique_")) {
