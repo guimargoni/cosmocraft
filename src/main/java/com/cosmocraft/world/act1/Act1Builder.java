@@ -55,8 +55,23 @@ public final class Act1Builder {
         return best;
     }
 
-    /** Flattens a disc around center to center's height: fills below, clears above. */
+    /** Flattens a disc around center to center height, with a gentle slope back to the land around it. */
     public static void flatten(ServerLevel level, BlockPos center, int radius, int clear) {
+        flatten(level, center, radius, clear, true);
+    }
+
+    /**
+     * Flattens a disc around center to center height: fills below, clears above. With blend, a ring of 8 blocks
+     * around it slopes gently back to the natural ground (no wall of dirt nor pit at the edge: user feedback).
+     */
+    public static void flatten(ServerLevel level, BlockPos center, int radius, int clear, boolean blend) {
+        flattenDisc(level, center, radius, clear);
+        if (blend) {
+            blendEdge(level, center, radius, 8);
+        }
+    }
+
+    private static void flattenDisc(ServerLevel level, BlockPos center, int radius, int clear) {
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {
                 if (x * x + z * z > radius * radius) {
@@ -71,6 +86,46 @@ public final class Act1Builder {
                 level.setBlock(center.offset(x, -1, z), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
                 for (int y = 0; y <= clear; y++) {
                     level.setBlock(center.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+    }
+
+    /**
+     * The ring around a flattened disc slopes from the height of the disc to the natural ground: cuts the hills,
+     * fills the holes (smoothstep), so roads and paths can walk out of every place of the story.
+     */
+    public static void blendEdge(ServerLevel level, BlockPos center, int radius, int width) {
+        int cy = center.getY();
+        int outer = radius + width;
+        for (int x = -outer; x <= outer; x++) {
+            for (int z = -outer; z <= outer; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d <= radius + 0.5 || d > outer) {
+                    continue;
+                }
+                int wx = center.getX() + x, wz = center.getZ() + z;
+                int natural = ground(level, wx, wz);
+                double t = (d - radius) / width;
+                t = t * t * (3 - 2 * t);
+                int target = (int) Math.round(cy + (natural - cy) * t);
+                if (target == natural || Math.abs(natural - cy) > 40) {
+                    continue;
+                }
+                if (natural > target) {
+                    for (int y = target; y <= natural + 2; y++) {
+                        BlockPos p = new BlockPos(wx, y, wz);
+                        BlockState s = level.getBlockState(p);
+                        if (!s.is(net.minecraft.tags.BlockTags.LOGS) && !s.is(net.minecraft.tags.BlockTags.LEAVES)) {
+                            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+                        }
+                    }
+                    level.setBlock(new BlockPos(wx, target - 1, wz), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                } else {
+                    for (int y = natural; y < target; y++) {
+                        level.setBlock(new BlockPos(wx, y, wz), y == target - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState(), 2);
+                    }
+                    level.setBlock(new BlockPos(wx, natural - 1, wz), Blocks.DIRT.defaultBlockState(), 2);
                 }
             }
         }

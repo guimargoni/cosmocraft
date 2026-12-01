@@ -78,6 +78,7 @@ public final class Act1 {
         Act1Builder.colosseum(level, col, level.random);
         data.setFlag("colosseum_gates");
         data.setFlag("colosseum_statue_side");
+        data.setFlag("colosseum_blended");
         BlockPos statue = col.offset(Act1Builder.OUTER + 5, 0, 7);
         statue = new BlockPos(statue.getX(), Act1Builder.ground(level, statue.getX(), statue.getZ()), statue.getZ());
         PrologueSetup.statue(level, data, COLOSSEUM, "statue.cosmocraft.colosseum", statue);
@@ -101,6 +102,21 @@ public final class Act1 {
     /** Fixes of places built by older versions (once per world). */
     public static void repair(MinecraftServer server, WorldData data) {
         BlockPos col = anchor(server, COLOSSEUM);
+        if (col != null && !data.flag("colosseum_blended")) {
+            // older worlds: the wall of earth around the Colosseum becomes a slope; its statue stands on the new ground
+            ServerLevel level = server.overworld();
+            Act1Builder.blendEdge(level, col, Act1Builder.OUTER + 4, 8);
+            WorldData.Statue st = data.statue(COLOSSEUM);
+            if (st != null) {
+                BlockPos at = st.pos().pos();
+                BlockPos to = new BlockPos(at.getX(), Act1Builder.ground(level, at.getX(), at.getZ()), at.getZ());
+                for (var e : level.getEntitiesOfClass(com.cosmocraft.entity.AthenaStatueEntity.class, new net.minecraft.world.phys.AABB(at).inflate(3, 12, 3))) {
+                    e.teleportTo(to.getX() + 0.5, to.getY(), to.getZ() + 0.5);
+                }
+                data.putStatue(new WorldData.Statue(st.id(), st.name(), GlobalPos.of(level.dimension(), to)));
+            }
+            data.setFlag("colosseum_blended");
+        }
         BlockPos oldCamp = anchor(server, CAMP);
         if (oldCamp != null && !data.flag("camp_fortress")) {
             // older worlds: the camp of tents becomes the fortress of the Black Knights

@@ -129,7 +129,7 @@ public final class Act2 {
 
     /** The cliff of the duel: a ring of broken white columns around a cracked marble floor. */
     private static void cliff(ServerLevel level, BlockPos c, RandomSource random) {
-        Act1Builder.flatten(level, c, 13, 14);
+        Act1Builder.flatten(level, c, 13, 14, false); // the duel cliff keeps its drop
         for (int x = -12; x <= 12; x++) {
             for (int z = -12; z <= 12; z++) {
                 int d2 = x * x + z * z;

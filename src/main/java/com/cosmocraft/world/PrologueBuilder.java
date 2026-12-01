@@ -73,6 +73,8 @@ public final class PrologueBuilder {
         road(level, r, s, random);
         RodorioBuilder.build(level, r, s, random);
         data.setFlag(RodorioBuilder.FLAG);
+        road(level, r, s, random, 43, 62); // the stretch over the slope around the village
+        data.setFlag("edges_blended");
         // camp: off the road, a bit before half way
         Vec3 dir = Vec3.atCenterOf(s).subtract(Vec3.atCenterOf(r)).multiply(1, 0, 1).normalize();
         Vec3 side = new Vec3(-dir.z, 0, dir.x);
@@ -93,6 +95,26 @@ public final class PrologueBuilder {
         Cosmocraft.LOGGER.info("Prologue places built: Rodorio {}, Sanctuary {}, bandit camp {}", r, s, camp);
     }
 
+    /** Older worlds: the walls of dirt at the edge of the Sanctuary and of the bandit camp become gentle slopes, once. */
+    public static void ensureBlendedEdges(MinecraftServer server) {
+        WorldData data = WorldData.get(server);
+        WorldData.Statue rodorio = data.statue(PrologueSetup.RODORIO), sanctuary = data.statue(PrologueSetup.SANCTUARY);
+        GlobalPos camp = data.anchor(BANDIT_CAMP);
+        if (data.flag("edges_blended") || rodorio == null || sanctuary == null || camp == null) {
+            return;
+        }
+        ServerLevel level = server.overworld();
+        BlockPos s = sanctuary.pos().pos();
+        s = new BlockPos(s.getX(), Act1Builder.ground(level, s.getX(), s.getZ()), s.getZ());
+        Act1Builder.blendEdge(level, s, 18, 8);
+        Act1Builder.blendEdge(level, camp.pos(), 9, 8);
+        BlockPos r = rodorio.pos().pos();
+        double length = Math.sqrt(Math.pow(s.getX() - r.getX(), 2) + Math.pow(s.getZ() - r.getZ(), 2));
+        road(level, r, s, level.random, length - 30, length);
+        data.setFlag("edges_blended");
+        Cosmocraft.LOGGER.info("Edges of the Sanctuary and the bandit camp blended");
+    }
+
     /** Older worlds: the first Rodorio (six small houses) becomes the new village, once. */
     public static void ensureRodorio(MinecraftServer server) {
         WorldData data = WorldData.get(server);
@@ -104,6 +126,7 @@ public final class PrologueBuilder {
         BlockPos r = rodorio.pos().pos();
         r = new BlockPos(r.getX(), Act1Builder.ground(level, r.getX(), r.getZ()), r.getZ());
         RodorioBuilder.build(level, r, sanctuary.pos().pos(), level.random);
+        road(level, r, sanctuary.pos().pos(), level.random, 43, 62);
         relocate(level, data, r, 44);
         data.setFlag(RodorioBuilder.FLAG);
         level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_SPAWN_RADIUS).set(0, server);
@@ -216,13 +239,18 @@ public final class PrologueBuilder {
     // ---------------- road ----------------
 
     private static void road(ServerLevel level, BlockPos from, BlockPos to, RandomSource random) {
+        road(level, from, to, random, 9, Double.MAX_VALUE);
+    }
+
+    /** The road between two places, only between tMin and tMax blocks from the start (to repave a stretch). */
+    private static void road(ServerLevel level, BlockPos from, BlockPos to, RandomSource random, double tMin, double tMax) {
         Vec3 a = Vec3.atCenterOf(from), b = Vec3.atCenterOf(to);
         Vec3 dir = b.subtract(a).multiply(1, 0, 1);
         double length = dir.length();
         dir = dir.normalize();
         Vec3 side = new Vec3(-dir.z, 0, dir.x);
         int lamp = 0;
-        for (double t = 9; t < length - 13; t += 1) {
+        for (double t = tMin; t < Math.min(tMax, length - 13); t += 1) {
             double wave = Math.sin(t / 23.0) * 4;
             Vec3 p = a.add(dir.scale(t)).add(side.scale(wave));
             for (int w = -1; w <= 1; w++) {
