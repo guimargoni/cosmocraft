@@ -13,6 +13,8 @@ import net.minecraft.world.phys.Vec3;
 public class FxObject {
     public final Mesh mesh;
     public final boolean glow;
+    /** Drawn opaque with depth (metal: the chains), instead of translucent. */
+    public boolean opaque = false;
     public int tint = 0xFFFFFF;
 
     public Vec3 pos;

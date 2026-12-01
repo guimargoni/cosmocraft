@@ -47,6 +47,13 @@ public final class FxObjects {
         return add(new FxObject(mesh, false, pos));
     }
 
+    /** Opaque matter with depth (metal chains). */
+    public static FxObject metal(Mesh mesh, Vec3 pos) {
+        FxObject o = new FxObject(mesh, false, pos);
+        o.opaque = true;
+        return add(o);
+    }
+
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.isPaused()) {
@@ -111,9 +118,11 @@ public final class FxObjects {
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         Vec3 cam = event.getCamera().getPosition();
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        draw(buffers.getBuffer(FxRenderTypes.SOLID), false, cam, partial, mc);
+        draw(buffers.getBuffer(FxRenderTypes.OPAQUE), false, true, cam, partial, mc);
+        buffers.endBatch(FxRenderTypes.OPAQUE);
+        draw(buffers.getBuffer(FxRenderTypes.SOLID), false, false, cam, partial, mc);
         buffers.endBatch(FxRenderTypes.SOLID);
-        draw(buffers.getBuffer(FxRenderTypes.GLOW), true, cam, partial, mc);
+        draw(buffers.getBuffer(FxRenderTypes.GLOW), true, false, cam, partial, mc);
         buffers.endBatch(FxRenderTypes.GLOW);
         if (com.cosmocraft.core.ClientConfig.COSMO_BLOOM.get()) {
             bloom(buffers.getBuffer(FxRenderTypes.GLOW), cam, partial, event.getCamera());
@@ -160,14 +169,14 @@ public final class FxObjects {
         }
     }
 
-    private static void draw(VertexConsumer vc, boolean glow, Vec3 cam, float partial, Minecraft mc) {
+    private static void draw(VertexConsumer vc, boolean glow, boolean opaque, Vec3 cam, float partial, Minecraft mc) {
         Matrix4f m = new Matrix4f();
         Quaternionf q = new Quaternionf();
         for (FxObject o : OBJECTS) {
-            if (o.glow != glow || o.delay > 0) {
+            if (o.glow != glow || o.opaque != opaque || o.delay > 0) {
                 continue;
             }
-            float alpha = o.currentAlpha(partial);
+            float alpha = opaque ? 1 : o.currentAlpha(partial);
             if (alpha <= 0.01f) {
                 continue;
             }

@@ -23,11 +23,10 @@ public class AndromedaChainNet extends Technique {
         Fx.shockwave(ctx, ctx.player().position(), (float) RADIUS);
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.CHAIN.get(), 1.4f, 0.7f);
         for (LivingEntity target : Combat.inRadius(ctx, ctx.player().position(), RADIUS)) {
-            Fx.chain(ctx, ctx.player().position().add(0, 1, 0), target.position().add(0, 1, 0));
             Fx.root(ctx, target, DURATION, "chains");
             Fx.object(ctx, "chain_bind", target, target.position(), ctx.look(), DURATION, 1.0f);
-            Vec3 from = ctx.player().position().add(0, 1, 0);
-            Fx.object(ctx, "chain_line", null, from, target.position().add(0, 1, 0).subtract(from), 14, (float) from.distanceTo(target.position().add(0, 1, 0)));
+            Vec3 from = ctx.handPos(), to = target.position().add(0, target.getBbHeight() * 0.5, 0);
+            Fx.object(ctx, "chain_strike", ctx.player(), to, to.subtract(from), 24, (float) from.distanceTo(to));
             Combat.hit(ctx, target, ctx.damage(), ctx.player().position(), 0, 0, 0.8f);
             Combat.lock(target, DURATION);
         }

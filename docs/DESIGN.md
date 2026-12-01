@@ -181,6 +181,8 @@ Cada armadura tem 5 técnicas: a T1 vem liberada, as T2 a T4 custam pontos e a T
 
 As técnicas das armaduras de Prata e Ouro seguem o mesmo molde e entram junto com cada armadura.
 
+**Regras de equilíbrio (pedido do usuário, 01/12/2026):** medido no teste automático (dano de cada golpe num alvo, com a armadura vestida). Golpe básico: dano por segundo contando a recarga de cerca de 18 no Bronze, 22 na Prata e 27 no Ouro. Suprema: cerca de 110 no Bronze, 135 na Prata e 165 no Ouro. Cada tipo de armadura dá mais força (bônus de dano: Prata +25%, Ouro +50%, além de mais vida, defesa e Cosmo), para o sorteio ter propósito sem deixar o Bronze inútil. Um golpe pode bater menos que o de outro Cavaleiro do mesmo tipo se tiver algo a mais (lentidão, congelar, prender, recarga menor, alcance). Antes desse ajuste o golpe básico do Pégaso e do Cisne causava 7 vezes mais dano que o do Andrômeda, do Dragão e da Fênix. Ferramenta: `tools/balance-techniques.mjs`.
+
 ## Efeitos visuais das técnicas
 
 Os efeitos são o chamariz do mod: cada técnica tem que ser reconhecível num clipe de 3 segundos. Toda técnica segue as mesmas 4 camadas, e cada armadura tem uma cor de Cosmo própria.

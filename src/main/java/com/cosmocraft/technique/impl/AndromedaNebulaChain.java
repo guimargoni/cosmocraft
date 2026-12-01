@@ -24,13 +24,20 @@ public class AndromedaNebulaChain extends Technique {
         LivingEntity target = Combat.firstInSight(ctx, RANGE, 1.0);
         Vec3 from = ctx.handPos();
         Vec3 to = target != null ? target.position().add(0, target.getBbHeight() * 0.6, 0) : Combat.lookPoint(ctx, RANGE);
-        Fx.chain(ctx, from, to);
-        Fx.object(ctx, "chain_line", null, from, to.subtract(from), 12, (float) from.distanceTo(to));
+        // a real chain flies from the hand to the target (client), the blow lands when its tip arrives
+        Fx.object(ctx, "chain_strike", ctx.player(), to, to.subtract(from), 18, (float) from.distanceTo(to));
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.CHAIN.get(), 1.2f, 1.0f);
         if (target != null) {
-            // strike and pull a little towards the player
-            Combat.hit(ctx, target, ctx.damage(), to.add(to.subtract(from).normalize()), -0.6, 0.15, 1.2f);
-            Fx.sound(ctx, to, SoundEvents.ANVIL_LAND, 0.4f, 1.8f);
+            int arrive = Math.max(2, Math.min(7, (int) (from.distanceTo(to) / 2.2)));
+            com.cosmocraft.core.ServerScheduler.later(arrive, () -> {
+                if (!target.isAlive()) {
+                    return;
+                }
+                // strike and pull a little towards the player; the chain coils around the target for a moment
+                Combat.hit(ctx, target, ctx.damage(), to.add(to.subtract(from).normalize()), -0.6, 0.15, 1.2f);
+                Fx.object(ctx, "chain_bind", target, target.position(), ctx.look(), 12, 1.0f);
+                Fx.sound(ctx, to, SoundEvents.ANVIL_LAND, 0.4f, 1.8f);
+            });
         }
     }
 }

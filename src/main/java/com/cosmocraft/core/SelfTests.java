@@ -40,7 +40,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class SelfTests {
     private static final String TEMPLATE = "empty";
-    private static final int GAP = 70;
+    private static final int GAP = 110;
 
     private SelfTests() {}
 
@@ -106,57 +106,102 @@ public final class SelfTests {
         });
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void pegasus(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.PEGASUS);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void dragon(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.DRAGON);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void cygnus(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.CYGNUS);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void andromeda(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.ANDROMEDA);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void phoenix(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.PHOENIX);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    public static void cancer(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.CANCER);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    public static void leo(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.LEO);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    public static void virgo(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.VIRGO);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    public static void libra(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.LIBRA);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    public static void scorpio(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.SCORPIO);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    public static void sagittarius(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.SAGITTARIUS);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    public static void capricorn(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.CAPRICORN);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    public static void aquarius(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.AQUARIUS);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
+    public static void pisces(GameTestHelper helper) {
+        armorTest(helper, CosmoArmors.PISCES);
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void lizard(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.LIZARD);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void eagle(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.EAGLE);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void crow(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.CROW);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void aries(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.ARIES);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void taurus(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.TAURUS);
     }
 
-    @GameTest(template = TEMPLATE, timeoutTicks = 500)
+    @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void gemini(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.GEMINI);
     }

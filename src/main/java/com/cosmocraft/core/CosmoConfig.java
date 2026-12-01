@@ -223,8 +223,8 @@ public final class CosmoConfig {
 
         B.comment("Bonus given by the equipped armor, by tier").push("armorTiers");
         tier(ArmorTier.BRONZE, 4, 3, 1, 20, 0.02, 0.0);
-        tier(ArmorTier.SILVER, 8, 6, 2.5, 60, 0.04, 0.15);
-        tier(ArmorTier.GOLD, 14, 10, 5, 140, 0.07, 0.35);
+        tier(ArmorTier.SILVER, 8, 6, 2.5, 60, 0.04, 0.25);
+        tier(ArmorTier.GOLD, 14, 10, 5, 140, 0.07, 0.5);
         B.pop();
 
         B.comment("Techniques").push("techniques");

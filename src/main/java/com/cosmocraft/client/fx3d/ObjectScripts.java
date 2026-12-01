@@ -291,7 +291,10 @@ public final class ObjectScripts {
         // ============================== ANDROMEDA ==============================
 
         // Corrente Nebulosa: real chain links stretch to the target with the triangle tip
-        SCRIPTS.put("andromeda_nebula_chain", v -> chainLine(hand(v), dir(v), 10, v.color(), 10));
+        SCRIPTS.put("andromeda_nebula_chain", v -> {}); // the chain is sent by the technique itself ("chain_strike"), towards its target
+        // named: a real chain from the hand of the entity to pos (zigzag: the Thunder Wave)
+        SCRIPTS.put("chain_strike", v -> chainStrike(v.entityId(), pos(v).subtract(dir(v).scale(v.scale())), pos(v), v.color(), Math.max(14, v.duration()), false));
+        SCRIPTS.put("chain_zigzag", v -> chainStrike(v.entityId(), pos(v).subtract(dir(v).scale(v.scale())), pos(v), v.color(), Math.max(14, v.duration()), true));
         // named: chain from pos along dir with length = scale
         SCRIPTS.put("chain_line", v -> chainLine(pos(v), dir(v), v.scale(), v.color(), Math.max(8, v.duration())));
         // Defesa Circular: the chain spins around the knight
@@ -302,7 +305,7 @@ public final class ObjectScripts {
             }
             for (int i = 0; i < 26; i++) {
                 final double phase = i * 0.42;
-                FxObject link = FxObjects.glow(Meshes.CHAIN_LINK, e.position()).tint(v.color()).scale(0.9f).life(120).fade(4, 10);
+                FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, e.position()).tint(metal(v.color())).scale(1.1f).life(120).fade(4, 10);
                 final boolean turned = i % 2 == 0;
                 link.onTick(o -> {
                     Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
@@ -332,7 +335,7 @@ public final class ObjectScripts {
                     final double phase = i * Math.PI * 2 / 10;
                     final double y = 0.3 + ring * target.getBbHeight() * 0.45;
                     final double radius = target.getBbWidth() * 0.8 + 0.2;
-                    FxObject link = FxObjects.glow(Meshes.CHAIN_LINK, target.position()).tint(v.color()).scale(0.7f).life(Math.max(10, v.duration())).fade(2, 6);
+                    FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, target.position()).tint(metal(v.color())).scale(1.0f).life(Math.max(10, v.duration())).fade(2, 6);
                     link.onTick(o -> {
                         Entity t = Minecraft.getInstance().level.getEntity(v.entityId());
                         if (t == null) {
@@ -1121,6 +1124,92 @@ public final class ObjectScripts {
     }
 
     /** Chain of links from start along dir, appearing link by link. */
+
+    // ---------------- real chains (Andromeda) ----------------
+
+    /** Metal of the chains: the Cosmo color mixed with silver, drawn solid (lit), so it reads as metal, not light. */
+    private static int metal(int color) {
+        int r = ((color >> 16) & 0xFF) * 35 / 100 + 0xD8 * 65 / 100, g = ((color >> 8) & 0xFF) * 35 / 100 + 0xD4 * 65 / 100, b = (color & 0xFF) * 35 / 100 + 0xE0 * 65 / 100;
+        return (r << 16) | (g << 8) | b;
+    }
+
+    /** The right hand of a knight (where the chain leaves from), or null. */
+    private static Vec3 handOf(int entityId) {
+        Entity e = entityId >= 0 ? Minecraft.getInstance().level.getEntity(entityId) : null;
+        if (e == null) {
+            return null;
+        }
+        Vec3 look = e.getLookAngle();
+        Vec3 right = new Vec3(-look.z, 0, look.x).normalize();
+        return e.getEyePosition().add(look.scale(0.5)).add(right.scale(0.35)).add(0, -0.45, 0);
+    }
+
+    /**
+     * A real chain: it leaves the hand link by link (a slight curve while it flies), reaches the end point with the
+     * triangle tip, holds a moment and is pulled back into the hand. With zigzag it runs like lightning.
+     */
+    static void chainStrike(int ownerId, Vec3 fixedStart, Vec3 end, int color, int life, boolean zigzag) {
+        Vec3 start0 = handOf(ownerId) != null ? handOf(ownerId) : fixedStart;
+        double length = start0.distanceTo(end);
+        int links = Math.max(4, (int) (length / 0.36));
+        int extend = Math.max(3, Math.min(8, (int) (length / 2.2))), retract = 6;
+        int tint = metal(color);
+        // where the point s (0 = hand, 1 = end) of the chain is, with the curve and the zigzag
+        java.util.function.Function<Float, Vec3> startNow = age -> {
+            Vec3 h = handOf(ownerId);
+            return h != null ? h : fixedStart;
+        };
+        for (int i = 0; i <= links; i++) {
+            final int index = i;
+            final boolean tip = i == links;
+            FxObject link = FxObjects.metal(tip ? Meshes.CHAIN_TIP : Meshes.CHAIN_LINK, start0).tint(tint).scale(0).life(life).fade(0, 3);
+            link.onTick(o -> {
+                Vec3 start = startNow.apply((float) o.age);
+                float f = o.age < extend ? o.age / (float) extend : o.age > life - retract ? Math.max(0, (life - o.age) / (float) retract) : 1;
+                int shown = Math.round(links * f);
+                if (index > shown || f <= 0) {
+                    o.scale = 0;
+                    o.pos = start;
+                    return;
+                }
+                double s = tip ? shown / (double) links : index / (double) links;
+                Vec3 p = point(start, end, s, f, o.age, zigzag);
+                Vec3 next = point(start, end, Math.min(1, s + 1.0 / links), f, o.age, zigzag);
+                o.pos = p;
+                o.scale = tip ? 1.3f : 1.0f;
+                o.face(next.subtract(p).lengthSqr() > 1.0E-6 ? next.subtract(p) : end.subtract(start));
+                if (!tip) {
+                    o.rot.rotateY((float) Math.PI / 2);
+                    if (index % 2 == 0) {
+                        o.rot.rotateZ((float) Math.PI / 2);
+                    }
+                    o.rot.rotateX((float) Math.PI / 2);
+                }
+                o.prevRot.set(o.rot);
+                if (tip && o.age == extend) {
+                    for (int k = 0; k < 6; k++) {
+                        FxObjects.glow(Meshes.STAR, end).tint(color).scale(0.25f).vel(new Vec3(r(0.3), r(0.3), r(0.3))).drag(0.8).life(10).fade(0, 6);
+                    }
+                }
+            });
+        }
+    }
+
+    /** A point of the chain: straight line from the hand, a sag while it flies, the zigzag of the Thunder Wave. */
+    private static Vec3 point(Vec3 start, Vec3 end, double s, float reach, int age, boolean zigzag) {
+        Vec3 d = end.subtract(start);
+        Vec3 p = start.add(d.scale(s * reach));
+        double bend = Math.sin(Math.PI * s) * (1 - reach) * 0.6 + Math.sin(age * 0.7 + s * 9) * 0.04;
+        p = p.add(0, bend, 0);
+        if (zigzag) {
+            Vec3 dir = d.normalize();
+            Vec3 side = new Vec3(-dir.z, 0, dir.x).normalize();
+            double tri = Math.abs(((s * 7) % 1.0) - 0.5) * 4 - 1; // -1..1 triangle wave
+            p = p.add(side.scale(tri * 0.9 * Math.sin(Math.PI * s)));
+        }
+        return p;
+    }
+
     private static void chainLine(Vec3 start, Vec3 dir, float length, int color, int life) {
         Vec3 d = dir.normalize();
         int links = Math.max(3, (int) (length / 0.42));

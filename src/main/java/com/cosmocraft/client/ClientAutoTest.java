@@ -244,6 +244,35 @@ public final class ClientAutoTest {
             upgradeSteps();
             return;
         }
+        if ("chains".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            add(5, () -> setupArmor(CosmoArmors.ANDROMEDA));
+            Object[][] moves = {{0, "chain_a", 3}, {0, "chain_b", 6}, {0, "chain_c", 12}, {2, "thunder_a", 4}, {2, "thunder_b", 9}, {3, "net_a", 8}, {3, "net_b", 20}};
+            for (Object[] m : moves) {
+                add(10, () -> server(p -> {
+                    p.setInvulnerable(true);
+                    p.serverLevel().setDayTime(6000);
+                    com.cosmocraft.armor.ArmorManager.equip(p);
+                    p.serverLevel().getEntitiesOfClass(Zombie.class, p.getBoundingBox().inflate(30)).forEach(z -> z.discard());
+                    p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), -50, 5);
+                    double[][] spots = {{8, 7}, {4, 9}, {11, 3}};
+                    for (int i = 0; i < 3; i++) {
+                        Zombie z = EntityType.ZOMBIE.create(p.serverLevel());
+                        com.cosmocraft.entity.MobLevels.mark(z, 1);
+                        z.moveTo(p.getX() + spots[i][0], p.getY(), p.getZ() + spots[i][1], 180, 0);
+                        z.setNoAi(true);
+                        p.serverLevel().addFreshEntity(z);
+                    }
+                    PlayerProgress.data(p).setCosmo(PlayerProgress.maxCosmo(PlayerProgress.data(p)));
+                    PlayerProgress.data(p).clearCooldowns();
+                }));
+                add(5, () -> { Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); Minecraft.getInstance().options.hideGui = true; });
+                add(10, () -> server(p -> com.cosmocraft.technique.TechniqueManager.tryUse(p, (int) m[0])));
+                add((int) m[2], () -> shot((String) m[1]));
+                add(40, () -> {});
+            }
+            add(20, () -> Minecraft.getInstance().stop());
+            return;
+        }
         if ("promo".equals(System.getProperty("cosmocraft.autotest.only"))) {
             promoSteps();
             return;
