@@ -70,6 +70,7 @@ public final class CommonEvents {
         ServerScheduler.clear();
         com.cosmocraft.world.TravelLoading.clear();
         com.cosmocraft.world.Encounters.clear();
+        com.cosmocraft.world.act1.Act1.clear();
     }
 
     @SubscribeEvent

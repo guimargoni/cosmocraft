@@ -125,6 +125,10 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("fortress".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            fortressSteps();
+            return;
+        }
         if ("newworld".equals(System.getProperty("cosmocraft.autotest.only"))) {
             newWorldSteps();
             return;
@@ -637,6 +641,135 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     }
 
     /** A brand new world (AUTOTEST_SEED): the campaign must begin on land, the first NPCs and the quest marker. */
+    /** The fortress of the Black Knights (feedback 01/12): its look from the road, the air and inside, and the fights. */
+    private static void fortressSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        int playerLevel = Integer.getInteger("cosmocraft.autotest.level", 10);
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            com.cosmocraft.world.act1.Act1.ensureBuilt(p.server);
+            PlayerProgress.setLevel(p, playerLevel, false);
+            com.cosmocraft.quest.QuestManager.start(p, com.cosmocraft.quest.Quests.ACT1_CHASE);
+            PlayerProgress.sync(p);
+            p.setInvulnerable(true);
+            p.serverLevel().setDayTime(6000);
+        }));
+        add(10, () -> server(p -> fortressView(p, 0, 30, -70, 0, 20)));
+        add(400, () -> {});
+        add(20, () -> server(p -> fortressView(p, 0, 7, -46, 0, 8)));
+        add(100, () -> shot("fortress_road"));
+        add(5, () -> server(p -> fortressView(p, 0, 1, -30, 0, -4)));
+        add(60, () -> shot("fortress_gate"));
+        add(1, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] fortress at the gate: leaders {} stage {}", p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.BlackLeader.class, p.getBoundingBox().inflate(80)).stream().map(l -> l.blockPosition().toShortString()).toList(), PlayerProgress.data(p).quests.stage("act1_chase"))));
+        // balance: the player in his cloth, standing still in front of the gate, against the two guards
+        add(5, () -> server(p -> {
+            com.cosmocraft.armor.ArmorManager.equip(p);
+            fortressView(p, 0, 0, -24, 0, 0);
+            p.setInvulnerable(false);
+            p.setHealth(p.getMaxHealth());
+            var guards = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(40), m -> m.getTags().contains("cosmocraft_camp_guard"));
+            guards.forEach(g -> g.setTarget(p));
+            Cosmocraft.LOGGER.info("[AutoTest] fortress guards: {} hp {} level {} | player level {} hp {} armor {}", guards.size(),
+                    guards.isEmpty() ? 0 : guards.get(0).getMaxHealth(), guards.isEmpty() ? 0 : guards.get(0).getData(com.cosmocraft.core.ModRegistries.MOB_LEVEL),
+                    PlayerProgress.data(p).level(), p.getMaxHealth(), p.getAttributeValue(Attributes.ARMOR));
+        }));
+        add(30, () -> shot("fortress_guards_fight"));
+        add(70, () -> server(p -> {
+            Cosmocraft.LOGGER.info("[AutoTest] fortress guards: player hp after 5 s standing still: {} / {}", p.getHealth(), p.getMaxHealth());
+            p.setInvulnerable(true);
+        }));
+        // the leader and his escort, inside by the altar
+        add(5, () -> server(p -> {
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(60), m -> m.getTags().contains("cosmocraft_camp_guard"))
+                    .forEach(e -> e.hurt(p.damageSources().playerAttack(p), 100000));
+            fortressView(p, 0, 0, -10, 0, 0);
+        }));
+        add(40, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] fortress inside: quests {} stage {}", PlayerProgress.data(p).quests.active(), PlayerProgress.data(p).quests.stage("act1_chase"))));
+        add(40, () -> shot("fortress_leader_arrives"));
+        add(5, () -> server(p -> fortressView(p, 0, 0, 4, 0, 0)));
+        add(5, () -> server(p -> {
+            p.setInvulnerable(false);
+            p.setHealth(p.getMaxHealth());
+            var leaders = p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.BlackLeader.class, p.getBoundingBox().inflate(30));
+            var knights = p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.BlackKnight.class, p.getBoundingBox().inflate(30));
+            leaders.forEach(l -> l.setTarget(p));
+            knights.forEach(k -> k.setTarget(p));
+            Cosmocraft.LOGGER.info("[AutoTest] fortress leader: {} hp {} escorts {} escort hp {} level {}", leaders.size(), leaders.isEmpty() ? 0 : leaders.get(0).getMaxHealth(),
+                    knights.size(), knights.isEmpty() ? 0 : knights.get(0).getMaxHealth(), knights.isEmpty() ? 0 : knights.get(0).getData(com.cosmocraft.core.ModRegistries.MOB_LEVEL));
+        }));
+        add(30, () -> shot("fortress_leader_fight"));
+        add(70, () -> server(p -> {
+            Cosmocraft.LOGGER.info("[AutoTest] fortress leader: player hp after 5 s standing still: {} / {}", p.getHealth(), p.getMaxHealth());
+            p.setInvulnerable(true);
+        }));
+        // the monsters met around the fortress (region level), one at a time
+        for (String mob : new String[] {"renegade_soldier", "apprentice_hunter"}) {
+            add(5, () -> server(p -> {
+                act1KillAll(p, com.cosmocraft.entity.BlackLeader.class);
+                act1KillAll(p, com.cosmocraft.entity.BlackKnight.class);
+                fortressView(p, 0, 0, -40, 0, 0);
+                var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(Cosmocraft.id(mob));
+                var m = (net.minecraft.world.entity.Mob) type.create(p.serverLevel());
+                m.moveTo(p.getX(), p.getY(), p.getZ() + 3, 180, 0);
+                p.serverLevel().addFreshEntity(m);
+                m.setTarget(p);
+            }));
+            add(10, () -> server(p -> {
+                p.setInvulnerable(false);
+                p.setHealth(p.getMaxHealth());
+                var m = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(8), e -> e instanceof net.minecraft.world.entity.monster.Enemy);
+                Cosmocraft.LOGGER.info("[AutoTest] fortress area {}: {}", mob, m.stream().map(e -> e.getType().toShortString() + " lv" + e.getData(com.cosmocraft.core.ModRegistries.MOB_LEVEL) + " hp" + e.getMaxHealth()).toList());
+            }));
+            add(100, () -> server(p -> {
+                Cosmocraft.LOGGER.info("[AutoTest] fortress area {}: player hp after 5 s standing still: {} / {}", mob, p.getHealth(), p.getMaxHealth());
+                p.setInvulnerable(true);
+                p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(10), e -> e instanceof net.minecraft.world.entity.monster.Enemy).forEach(e -> e.discard());
+            }));
+        }
+        // the rest of the look, with nobody around
+        add(5, () -> server(p -> {
+            act1KillAll(p, com.cosmocraft.entity.BlackLeader.class);
+            act1KillAll(p, com.cosmocraft.entity.BlackKnight.class);
+            fortressView(p, 0, 0, -9, 0, 0);
+        }));
+        add(60, () -> shot("fortress_altar"));
+        add(5, () -> server(p -> fortressView(p, 34, 30, -34, 45, 35)));
+        add(60, () -> shot("fortress_air"));
+        add(5, () -> server(p -> fortressView(p, -34, 26, 30, -135, 32)));
+        add(60, () -> shot("fortress_air_back"));
+        add(5, () -> server(p -> fortressView(p, -3, 0, 0, 90, 5)));
+        add(40, () -> shot("fortress_barracks"));
+        add(5, () -> server(p -> fortressView(p, 4, 0, -2, -90, 5)));
+        add(40, () -> shot("fortress_forge"));
+        add(5, () -> server(p -> fortressView(p, 5, 1, -9, -110, 10)));
+        add(40, () -> shot("fortress_cage"));
+        add(5, () -> server(p -> {
+            p.serverLevel().setDayTime(14500);
+            fortressView(p, 0, 7, -46, 0, 8);
+        }));
+        add(80, () -> shot("fortress_night"));
+        add(5, () -> server(p -> {
+            var camp = com.cosmocraft.world.WorldData.get(p.server).anchor("black_camp").pos();
+            var urns = p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new net.minecraft.world.phys.AABB(camp).inflate(30));
+            Cosmocraft.LOGGER.info("[AutoTest] fortress: urn displays {} camp {} spawn {} distance {} region level at camp {}", urns.size(), camp, p.serverLevel().getSharedSpawnPos(),
+                    (int) Math.sqrt(camp.distSqr(p.serverLevel().getSharedSpawnPos())), com.cosmocraft.entity.MobLevels.levelAt(p.serverLevel(), net.minecraft.world.phys.Vec3.atCenterOf(camp)));
+        }));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+    private static void fortressView(ServerPlayer p, double dx, double dy, double dz, float yaw, float pitch) {
+        p.getAbilities().mayfly = true;
+        p.getAbilities().flying = dy > 2;
+        p.onUpdateAbilities();
+        var camp = com.cosmocraft.world.WorldData.get(p.server).anchor("black_camp").pos();
+        p.setHealth(p.getMaxHealth());
+        p.fallDistance = 0;
+        p.teleportTo(p.serverLevel(), camp.getX() + 0.5 + dx, camp.getY() + dy, camp.getZ() + 0.5 + dz, yaw, pitch);
+    }
+
     private static void newWorldSteps() {
         Minecraft mc = Minecraft.getInstance();
         add(100, () -> server(p -> {

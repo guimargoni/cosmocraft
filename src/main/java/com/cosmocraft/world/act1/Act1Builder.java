@@ -155,33 +155,6 @@ public final class Act1Builder {
         }
     }
 
-    /** The Black Knights' camp: dark tents, a campfire and stakes. center = ground level. */
-    public static void camp(ServerLevel level, BlockPos c, RandomSource random) {
-        flatten(level, c, 14, 10);
-        for (int x = -14; x <= 14; x++) {
-            for (int z = -14; z <= 14; z++) {
-                if (x * x + z * z <= 196 && random.nextInt(3) == 0) {
-                    set(level, c.offset(x, -1, z), random.nextBoolean() ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.PODZOL.defaultBlockState());
-                }
-            }
-        }
-        set(level, c, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
-        int[][] tents = {{7, 0}, {-7, 2}, {1, 8}, {-2, -8}};
-        for (int[] t : tents) {
-            tent(level, c.offset(t[0], 0, t[1]));
-        }
-        // stakes around the camp
-        for (int i = 0; i < 20; i++) {
-            double a = i * Math.PI * 2 / 20;
-            BlockPos p = c.offset((int) Math.round(Math.cos(a) * 12), 0, (int) Math.round(Math.sin(a) * 12));
-            set(level, p, Blocks.DARK_OAK_FENCE.defaultBlockState());
-            if (i % 4 == 0) {
-                set(level, p.above(), Blocks.DARK_OAK_FENCE.defaultBlockState());
-                set(level, p.above(2), Blocks.SOUL_LANTERN.defaultBlockState());
-            }
-        }
-    }
-
     public static void tent(ServerLevel level, BlockPos p) {
         for (int y = 0; y <= 2; y++) {
             int r = 2 - y;

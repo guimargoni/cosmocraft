@@ -71,6 +71,7 @@ neoForge {
             client()
             systemProperty 'cosmocraft.autotest', 'true'
             systemProperty 'cosmocraft.autotest.only', System.getenv('AUTOTEST_ONLY') ?: 'all'
+            systemProperty 'cosmocraft.autotest.level', System.getenv('AUTOTEST_LEVEL') ?: '10'
             if (System.getenv('AUTOTEST_SEED')) {
                 // a brand new world with this seed (as a new player would make)
                 systemProperty 'cosmocraft.autotest.seed', System.getenv('AUTOTEST_SEED')

@@ -131,6 +131,8 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue ACT1_LEADER_HEALTH, ACT1_LEADER_DAMAGE;
     public static final ModConfigSpec.IntValue ACT1_THEFT_LEVEL, ACT1_THEFT_AT_ONCE;
     public static final ModConfigSpec.DoubleValue ACT1_THEFT_DAMAGE;
+    public static final ModConfigSpec.IntValue ACT1_CAMP_GUARDS, ACT1_CAMP_GUARD_LEVEL, ACT1_LEADER_ESCORTS, ACT1_ESCORT_LEVEL;
+    public static final ModConfigSpec.DoubleValue ACT1_CAMP_DAMAGE;
     public static final ModConfigSpec.IntValue FEATHER_SECONDS, FEATHER_COOLDOWN_SECONDS;
     public static final ModConfigSpec.IntValue ACT2_OUTPOST_X, ACT2_OUTPOST_Z, ACT2_CLIFF_X, ACT2_CLIFF_Z, ACT2_SOLDIER_LEVEL;
     public static final ModConfigSpec.DoubleValue ACT2_DUEL_HEALTH, ACT2_DUEL_DAMAGE;
@@ -198,7 +200,7 @@ public final class CosmoConfig {
 
         B.comment("Monster levels by region (rings around the spawn, one per arc)").push("mobLevels");
         MOB_REGIONS = B.comment("minDistance,maxDistance,minLevel,maxLevel - beyond the last ring monsters have the highest level")
-                .defineListAllowEmpty("regions", java.util.List.of("0,350,1,8", "350,800,6,15", "800,1400,15,28", "1400,2400,28,50"),
+                .defineListAllowEmpty("regions", java.util.List.of("0,350,1,8", "350,940,6,15", "940,1400,15,28", "1400,2400,28,50"),
                         () -> "0,100,1,5", o -> o instanceof String s && s.split(",").length == 4);
         MOB_LEVEL_OTHER_DIMENSIONS = B.comment("Level of monsters in the Nether, the End and other dimensions").defineInRange("otherDimensions", 25, 1, 1000);
         MOB_HEALTH_PER_LEVEL = B.comment("Extra health per level above 1 (0.08 = +8%)").defineInRange("healthPerLevel", 0.08, 0, 10);
@@ -355,6 +357,11 @@ public final class CosmoConfig {
         ACT1_THEFT_LEVEL = B.comment("Level of the Black Knights that attack the Colosseum after the tournament").defineInRange("theftKnightLevel", 4, 1, 100);
         ACT1_THEFT_AT_ONCE = B.comment("How many of them fight at the same time (the others come in as they fall)").defineInRange("theftKnightsAtOnce", 2, 1, 4);
         ACT1_THEFT_DAMAGE = B.comment("Damage multiplier of those knights (the Black Knight is built for later fights)").defineInRange("theftKnightDamage", 0.6, 0.05, 10);
+        ACT1_CAMP_GUARDS = B.comment("Black Knights guarding the gate of their fortress").defineInRange("campGuards", 2, 0, 6);
+        ACT1_CAMP_GUARD_LEVEL = B.comment("Level of the gate guards").defineInRange("campGuardLevel", 10, 1, 100);
+        ACT1_LEADER_ESCORTS = B.comment("Black Knights fighting beside the leader").defineInRange("leaderEscorts", 2, 0, 4);
+        ACT1_ESCORT_LEVEL = B.comment("Level of the leader's escorts").defineInRange("leaderEscortLevel", 10, 1, 100);
+        ACT1_CAMP_DAMAGE = B.comment("Damage multiplier of the Black Knights at the fortress (guards and escorts)").defineInRange("campKnightDamage", 0.5, 0.05, 10);
         FEATHER_SECONDS = B.comment("Flight time of the Celestial Feather").defineInRange("featherSeconds", 120, 5, 100000);
         FEATHER_COOLDOWN_SECONDS = B.comment("Recharge time after the flight ends").defineInRange("featherCooldownSeconds", 180, 0, 100000);
         B.pop();

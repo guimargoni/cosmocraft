@@ -91,8 +91,9 @@ public final class Act1 {
         data.putAnchor(COLOSSEUM, GlobalPos.of(level.dimension(), col));
 
         BlockPos camp = spawn.offset(CosmoConfig.ACT1_CAMP_X.get(), 0, CosmoConfig.ACT1_CAMP_Z.get());
-        camp = Act1Builder.findFlat(level, camp, 48, 12);
-        Act1Builder.camp(level, camp, level.random);
+        camp = Act1Builder.findFlat(level, camp, 48, BlackFortress.WALL);
+        BlackFortress.build(level, camp, level.random);
+        data.setFlag("camp_fortress");
         data.putAnchor(CAMP, GlobalPos.of(level.dimension(), camp));
         Cosmocraft.LOGGER.info("Act 1 built: Colosseum {}, camp {}", col, camp);
     }
@@ -100,6 +101,13 @@ public final class Act1 {
     /** Fixes of places built by older versions (once per world). */
     public static void repair(MinecraftServer server, WorldData data) {
         BlockPos col = anchor(server, COLOSSEUM);
+        BlockPos oldCamp = anchor(server, CAMP);
+        if (oldCamp != null && !data.flag("camp_fortress")) {
+            // older worlds: the camp of tents becomes the fortress of the Black Knights
+            BlackFortress.build(server.overworld(), oldCamp, server.overworld().random);
+            data.setFlag("camp_fortress");
+            Cosmocraft.LOGGER.info("Black Knight camp rebuilt as a fortress at {}", oldCamp);
+        }
         if (col != null && !data.flag("colosseum_gates")) {
             Act1Builder.carveGates(server.overworld(), col);
             data.setFlag("colosseum_gates");
@@ -260,10 +268,17 @@ public final class Act1 {
                 }
             }
             BlockPos camp = anchor(server, CAMP);
-            if (camp != null && data.quests.isActive(Quests.ACT1_CHASE.id()) && data.quests.stage(Quests.ACT1_CHASE.id()) == 1
-                    && player.position().distanceTo(Vec3.atCenterOf(camp)) < 40) {
-                spawnLeader(player, camp);
+            if (camp != null && data.quests.isActive(Quests.ACT1_CHASE.id())) {
+                Vec3 diff = player.position().subtract(Vec3.atBottomCenterOf(camp));
+                double flat = Math.sqrt(diff.x * diff.x + diff.z * diff.z);
+                if (flat < 56) {
+                    spawnGuards(player, camp); // the gate guards come out first
+                }
+                if (data.quests.stage(Quests.ACT1_CHASE.id()) == 1 && flat < BlackFortress.WALL - 2) {
+                    spawnLeader(player, camp); // the leader waits for the player inside, by the altar
+                }
             }
+            leashGuards(player, camp);
         }
         UUID leaderId = LEADERS.get(player.getUUID());
         if (leaderId != null && level.getEntity(leaderId) instanceof BlackLeader leader && leader.isAlive()) {
@@ -327,6 +342,67 @@ public final class Act1 {
         QuestManager.onArenaWin(player);
     }
 
+    /** The Black Knight is built for later fights: in Act 1 its blows are softened (config). */
+    private static void scaleDamage(Mob knight, String id, double multiplier) {
+        var damage = knight.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        if (damage != null) {
+            damage.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(Cosmocraft.id(id), multiplier - 1,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    /** Tag of the guards of the Black Knight fortress. */
+    private static final String GUARD_TAG = "cosmocraft_camp_guard";
+    /** Players for whom the gate guards already came out (they come once per visit of the server). */
+    private static final java.util.Set<UUID> GUARDED = new java.util.HashSet<>();
+
+    /** Two Black Knights stand at the gate and come at the player on the way in. */
+    private static void spawnGuards(ServerPlayer player, BlockPos camp) {
+        if (!GUARDED.add(player.getUUID())) {
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        int alive = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(camp).inflate(48, 20, 48),
+                e -> e.getTags().contains(GUARD_TAG) && e.isAlive()).size();
+        for (int i = alive; i < CosmoConfig.ACT1_CAMP_GUARDS.get(); i++) {
+            Mob knight = ModRegistries.BLACK_KNIGHT.get().create(level);
+            if (knight == null) {
+                continue;
+            }
+            int side = i % 2 == 0 ? -1 : 1;
+            knight.moveTo(camp.getX() + 0.5 + side * 3, camp.getY(), camp.getZ() + 0.5 - BlackFortress.WALL - 3 - (i / 2) * 2, 180, 0);
+            knight.setYHeadRot(180);
+            MobLevels.apply(knight, CosmoConfig.ACT1_CAMP_GUARD_LEVEL.get());
+            scaleDamage(knight, "act1_camp_damage", CosmoConfig.ACT1_CAMP_DAMAGE.get());
+            knight.finalizeSpawn(level, level.getCurrentDifficultyAt(knight.blockPosition()), MobSpawnType.EVENT, null);
+            knight.addTag(GUARD_TAG);
+            knight.setPersistenceRequired();
+            level.addFreshEntity(knight);
+        }
+    }
+
+    /** The guards keep to the fortress: they do not chase the player across the land. */
+    private static void leashGuards(ServerPlayer player, BlockPos camp) {
+        if (camp == null || player.position().distanceTo(Vec3.atCenterOf(camp)) > 160) {
+            return;
+        }
+        Vec3 gate = new Vec3(camp.getX() + 0.5, camp.getY(), camp.getZ() + 0.5 - BlackFortress.WALL - 3);
+        for (Mob knight : player.serverLevel().getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(camp).inflate(100, 30, 100),
+                e -> e.getTags().contains(GUARD_TAG) && e.isAlive())) {
+            var target = knight.getTarget();
+            if (target != null && target.position().distanceTo(gate) > 36) {
+                knight.setTarget(null);
+            }
+            double d = knight.position().distanceTo(gate);
+            if (d > 48) {
+                knight.teleportTo(gate.x, gate.y, gate.z);
+                knight.getNavigation().stop();
+            } else if (d > 6 && knight.getTarget() == null) {
+                knight.getNavigation().moveTo(gate.x, gate.y, gate.z, 1.0);
+            }
+        }
+    }
+
     private static void spawnLeader(ServerPlayer player, BlockPos camp) {
         UUID existing = LEADERS.get(player.getUUID());
         if (existing != null && player.serverLevel().getEntity(existing) != null) {
@@ -338,7 +414,8 @@ public final class Act1 {
             return;
         }
         MobLevels.mark(leader, 1);
-        leader.moveTo(camp.getX() + 0.5, camp.getY(), camp.getZ() + 3.5, 0, 0);
+        leader.moveTo(camp.getX() + 0.5, camp.getY(), camp.getZ() + 7.5, 180, 0);
+        leader.setYHeadRot(180);
         leader.scaleForPlayers(1);
         leader.scaleHealth(CosmoConfig.ACT1_LEADER_HEALTH.get());
         leader.setDamageScale(CosmoConfig.ACT1_LEADER_DAMAGE.get().floatValue());
@@ -347,11 +424,12 @@ public final class Act1 {
         leader.setPersistenceRequired();
         level.addFreshEntity(leader);
         LEADERS.put(player.getUUID(), leader.getUUID());
-        for (int i = 0; i < 2; i++) {
+        for (int i = 0; i < CosmoConfig.ACT1_LEADER_ESCORTS.get(); i++) {
             Mob knight = ModRegistries.BLACK_KNIGHT.get().create(level);
             if (knight != null) {
-                knight.moveTo(camp.getX() + (i == 0 ? -4 : 4) + 0.5, camp.getY(), camp.getZ() + 0.5, 0, 0);
-                MobLevels.apply(knight, 10);
+                knight.moveTo(camp.getX() + (i % 2 == 0 ? -3 : 3) + 0.5, camp.getY(), camp.getZ() + 6.5, 180, 0);
+                MobLevels.apply(knight, CosmoConfig.ACT1_ESCORT_LEVEL.get());
+                scaleDamage(knight, "act1_camp_damage", CosmoConfig.ACT1_CAMP_DAMAGE.get());
                 knight.finalizeSpawn(level, level.getCurrentDifficultyAt(knight.blockPosition()), MobSpawnType.EVENT, null);
                 level.addFreshEntity(knight);
                 knight.setTarget(player);
@@ -408,11 +486,7 @@ public final class Act1 {
             double a = level.random.nextDouble() * Math.PI * 2;
             knight.moveTo(col.getX() + 0.5 + Math.cos(a) * 9, col.getY(), col.getZ() + 0.5 + Math.sin(a) * 9, 0, 0);
             MobLevels.apply(knight, CosmoConfig.ACT1_THEFT_LEVEL.get());
-            var damage = knight.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
-            if (damage != null) {
-                damage.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(com.cosmocraft.Cosmocraft.id("act1_theft_damage"),
-                        CosmoConfig.ACT1_THEFT_DAMAGE.get() - 1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-            }
+            scaleDamage(knight, "act1_theft_damage", CosmoConfig.ACT1_THEFT_DAMAGE.get());
             knight.finalizeSpawn(level, level.getCurrentDifficultyAt(knight.blockPosition()), MobSpawnType.EVENT, null);
             knight.addTag(THEFT_TAG);
             knight.setPersistenceRequired();
@@ -438,6 +512,14 @@ public final class Act1 {
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }
+    }
+
+    public static void clear() {
+        GUARDED.clear();
+        LEADERS.clear();
+        FIGHTS.clear();
+        PENDING.clear();
+        COUNTDOWN.clear();
     }
 
     /** The leader of the camp died. */
