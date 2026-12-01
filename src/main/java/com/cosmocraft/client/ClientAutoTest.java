@@ -757,6 +757,9 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             }));
             add(50, () -> shot((String) v[0]));
         }
+        add(5, () -> server(p -> p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.VillagerNpc.class, p.getBoundingBox().inflate(80), v -> v.role().equals("baker")).stream().findFirst()
+                .ifPresent(v -> p.teleportTo(p.serverLevel(), v.getX() + 4, v.getY() + 1, v.getZ() + 4, 135, 10))));
+        add(40, () -> shot("people_quest_marks"));
         // talking: the smith offers his quest, the old man tells his stories in order
         add(5, () -> server(p -> peopleTalk(p, "smith")));
         add(30, () -> shot("people_smith_offer"));
@@ -787,6 +790,11 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         // the tailor's errand: tailor -> innkeeper -> tailor
         add(5, () -> server(p -> peopleTalk(p, "tailor")));
         add(5, () -> mc.setScreen(null));
+        add(5, () -> server(p -> {
+            var r = com.cosmocraft.world.WorldData.get(p.server).statue("rodorio").pos().pos();
+            p.teleportTo(p.serverLevel(), r.getX() + 4.5, r.getY(), r.getZ() + 0.5, 90, 0);
+        }));
+        add(40, () -> shot("people_side_marker"));
         add(5, () -> server(p -> peopleTalk(p, "innkeeper")));
         add(30, () -> shot("people_innkeeper_delivery"));
         add(5, () -> mc.setScreen(null));

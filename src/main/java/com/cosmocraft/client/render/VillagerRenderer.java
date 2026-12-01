@@ -56,7 +56,7 @@ public class VillagerRenderer extends NpcRenderer<VillagerNpc> {
         pose.pushPose();
         pose.translate(0, entity.getBbHeight() * (entity.isChild() ? 0.7f : 1f) + 0.75f + bob, 0);
         pose.mulPose(entityRenderDispatcher.cameraOrientation());
-        pose.scale(-0.05f, -0.05f, 0.05f);
+        pose.scale(0.08f, -0.08f, 0.08f);
         Font font = mc.font;
         float x = -font.width(mark) / 2f;
         int color = mark.equals("!") ? 0xFFFFD54A : 0xFFE8F0FF;
