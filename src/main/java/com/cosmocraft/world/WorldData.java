@@ -93,6 +93,11 @@ public class WorldData extends SavedData {
         setDirty();
     }
 
+    public void clearFlag(String name) {
+        flags.remove(name);
+        setDirty();
+    }
+
     // ---------------- save ----------------
 
     private static CompoundTag writePos(GlobalPos pos) {

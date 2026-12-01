@@ -125,6 +125,10 @@ public final class ClientAutoTest {
             markerSteps();
             return;
         }
+        if ("upgrade".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            upgradeSteps();
+            return;
+        }
         if ("people".equals(System.getProperty("cosmocraft.autotest.only"))) {
             peopleSteps();
             return;
@@ -649,6 +653,45 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     }
 
     /** A brand new world (AUTOTEST_SEED): the campaign must begin on land, the first NPCs and the quest marker. */
+    /** An older world getting the new village, people and fortress (the user's world): nothing doubled, nobody buried. */
+    private static void upgradeSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(10, () -> server(p -> {
+            com.cosmocraft.world.act1.Act1.ensureBuilt(p.server);
+            var data = com.cosmocraft.world.WorldData.get(p.server);
+            for (String f : new String[] {com.cosmocraft.world.RodorioBuilder.FLAG, com.cosmocraft.world.Rodorio.FLAG, "camp_fortress"}) {
+                data.clearFlag(f);
+            }
+            var r = data.statue("rodorio").pos().pos();
+            p.teleportTo(p.serverLevel(), r.getX() + 0.5, r.getY(), r.getZ() + 2.5, 180, 0);
+        }));
+        add(900, () -> {});
+        add(20, () -> server(p -> {
+            long t = System.currentTimeMillis();
+            com.cosmocraft.world.PrologueBuilder.ensureRodorio(p.server);
+            com.cosmocraft.world.Rodorio.ensurePeople(p.server);
+            com.cosmocraft.world.act1.Act1.repair(p.server, com.cosmocraft.world.WorldData.get(p.server));
+            Cosmocraft.LOGGER.info("[AutoTest] upgrade took {} ms", System.currentTimeMillis() - t);
+        }));
+        add(600, () -> server(p -> {
+            var data = com.cosmocraft.world.WorldData.get(p.server);
+            var r = data.statue("rodorio").pos().pos();
+            var box = new net.minecraft.world.phys.AABB(r).inflate(80, 30, 80);
+            var camp = data.anchor("black_camp").pos();
+            Cosmocraft.LOGGER.info("[AutoTest] upgrade: villagers {} statues near {} guides {} player {} in {} urns {}",
+                    p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.VillagerNpc.class, box).size(),
+                    p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.AthenaStatueEntity.class, box).stream().map(e -> e.blockPosition().toShortString()).toList(),
+                    p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.GuideEntity.class, box).stream().map(e -> e.blockPosition().toShortString() + " " + p.serverLevel().getBlockState(e.blockPosition())).toList(),
+                    p.blockPosition().toShortString(), p.serverLevel().getBlockState(p.blockPosition()),
+                    p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Display.ItemDisplay.class, new net.minecraft.world.phys.AABB(camp).inflate(30), e -> e.getTags().contains("cosmocraft_stolen_urn")).size());
+        }));
+        add(20, () -> shot("upgrade_plaza"));
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
     /** The people of Rodorio (feedback 01/12: few NPCs): where they are by day and night, their lines, the side quests. */
     private static void peopleSteps() {
         Minecraft mc = Minecraft.getInstance();
