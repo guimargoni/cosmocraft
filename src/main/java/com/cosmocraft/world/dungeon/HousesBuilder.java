@@ -303,6 +303,41 @@ public final class HousesBuilder {
                 }
                 set(level, o, 0, y0 + 5, c.getZ() - 10, Blocks.GOLD_BLOCK.defaultBlockState());
             }
+            case 9 -> {
+                // Capricorn: deep cuts of Excalibur across the floor
+                for (int k = -1; k <= 1; k++) {
+                    for (int t = -9; t <= 9; t++) {
+                        int x = t, z = c.getZ() + k * 4 + t / 3;
+                        set(level, o, x, c.getY() - 1, z, Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+                    }
+                }
+            }
+            case 10 -> {
+                // Aquarius: a frozen floor and pillars of ice
+                for (int x = -9; x <= 9; x++) {
+                    for (int z = -9; z <= 9; z++) {
+                        if ((x * 7 + z * 13) % 5 != 0) {
+                            set(level, o, x, c.getY() - 1, c.getZ() + z, (x + z) % 3 == 0 ? Blocks.BLUE_ICE.defaultBlockState() : Blocks.PACKED_ICE.defaultBlockState());
+                        }
+                    }
+                }
+                for (int[] p : new int[][] {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
+                    for (int y = 0; y < 5; y++) {
+                        set(level, o, p[0], c.getY() + y, c.getZ() + p[1], Blocks.PACKED_ICE.defaultBlockState());
+                    }
+                }
+            }
+            case 11 -> {
+                // Pisces: the garden of poisonous roses
+                for (int n = 0; n < 34; n++) {
+                    int x = random.nextInt(19) - 9, z = random.nextInt(19) - 9;
+                    if (Math.abs(x) < 3 && Math.abs(z) < 3) {
+                        continue;
+                    }
+                    set(level, o, x, c.getY() - 1, c.getZ() + z, Blocks.MOSS_BLOCK.defaultBlockState());
+                    set(level, o, x, c.getY(), c.getZ() + z, random.nextInt(3) == 0 ? Blocks.WITHER_ROSE.defaultBlockState() : Blocks.POPPY.defaultBlockState());
+                }
+            }
             default -> {
             }
         }

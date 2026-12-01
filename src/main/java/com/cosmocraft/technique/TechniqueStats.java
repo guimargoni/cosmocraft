@@ -87,6 +87,24 @@ public final class TechniqueStats {
         put("sagittarius_arrow_rain", 45, 14, 6);
         put("sagittarius_arrow_of_justice", 100, 60, 50);
 
+        put("capricorn_excalibur", 25, 4, 15);
+        put("capricorn_jumping_stone", 20, 6, 10);
+        put("capricorn_sacred_sword", 25, 6, 14);
+        put("capricorn_cross_cut", 40, 10, 13);
+        put("capricorn_holy_excalibur", 100, 60, 52);
+
+        put("aquarius_diamond_dust", 25, 4, 12);
+        put("aquarius_freezing_coffin", 35, 14, 12);
+        put("aquarius_cold_tornado", 40, 12, 8);
+        put("aquarius_ice_ring", 40, 14, 8);
+        put("aquarius_aurora_execution", 100, 60, 52);
+
+        put("pisces_royal_demon_rose", 25, 4, 4);
+        put("pisces_rose_thorns", 30, 18, 0);
+        put("pisces_piranha_rose", 35, 9, 3);
+        put("pisces_rose_garden", 45, 14, 6);
+        put("pisces_bloody_rose", 100, 60, 48);
+
         put("taurus_great_horn", 25, 4, 12);
         put("taurus_bull_stance", 25, 14, 0);
         put("taurus_bull_charge", 25, 7, 12);

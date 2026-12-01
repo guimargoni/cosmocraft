@@ -742,4 +742,273 @@ public final class GoldSaints {
         @Override
         protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean recentlyHit) {}
     }
+
+    // ============================== CAPRICORN ==============================
+
+    /**
+     * Shura of Capricorn, the most loyal: Excalibur is announced by a line of red marks across the whole arena and
+     * then cuts along it; step off the line. Below half health he cuts two lines in an X. Up close, the Jumping Stone
+     * throws the attacker into the air.
+     */
+    public static class Shura extends GoldSaintBoss {
+        private static final int BLADE = 0xE8F4FF;
+        private static final double RANGE = 22;
+        private int excalibur = 60, charging = 0, stone = 120;
+        private Vec3 from;
+        private final java.util.List<Vec3> lines = new java.util.ArrayList<>();
+
+        public Shura(EntityType<? extends Monster> type, Level level) {
+            super(type, level, "capricorn", "entity.cosmocraft.gold_capricorn");
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        @Override
+        protected void fight(ServerLevel level, LivingEntity target) {
+            if (charging > 0) {
+                charging--;
+                getNavigation().stop();
+                if (charging % 5 == 0) {
+                    for (Vec3 d : lines) {
+                        for (int k = 2; k <= RANGE; k += 2) {
+                            VfxSender.of(VfxType.SHOCKWAVE).pos(from.add(d.scale(k))).color(0xFF5050).scale(0.6f).send(level);
+                        }
+                    }
+                }
+                if (charging == 0) {
+                    cut(level);
+                }
+                return;
+            }
+            if (target == null) {
+                return;
+            }
+            if (--excalibur <= 0) {
+                excalibur = 110 + random.nextInt(40);
+                from = position();
+                lines.clear();
+                Vec3 to = target.position().subtract(from).multiply(1, 0, 1).normalize();
+                if (getHealth() < getMaxHealth() * 0.5f) {
+                    for (int k = -1; k <= 1; k += 2) {
+                        double a = Math.toRadians(k * 30);
+                        lines.add(new Vec3(to.x * Math.cos(a) - to.z * Math.sin(a), 0, to.x * Math.sin(a) + to.z * Math.cos(a)));
+                    }
+                } else {
+                    lines.add(to);
+                }
+                charging = 24;
+                VfxSender.of(VfxType.CHARGE).entity(this).color(BLADE).duration(24).scale(1.2f).text("capricorn").send(level);
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.CHARGE.get(), SoundSource.HOSTILE, 1.4f, 1.5f);
+                tell(this, "message.cosmocraft.shura_excalibur", ChatFormatting.RED);
+            } else if (--stone <= 0 && distanceTo(target) < 3.5) {
+                stone = 140 + random.nextInt(40);
+                swing(InteractionHand.MAIN_HAND);
+                MobCombat.hit(this, target, 6, position(), 0.2, 1.8f, BLADE);
+                target.setDeltaMovement(target.getDeltaMovement().add(0, 1.3, 0));
+                target.hurtMarked = true;
+                tell(this, "message.cosmocraft.shura_jumping_stone", ChatFormatting.GOLD);
+            }
+        }
+
+        private void cut(ServerLevel level) {
+            swing(InteractionHand.MAIN_HAND);
+            level.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 2f, 0.5f);
+            for (Vec3 d : lines) {
+                MobCombat.object(this, "capricorn_excalibur", BLADE, 10);
+                VfxSender.of(VfxType.BEAM).pos(from.add(0, 1.2, 0)).dir(d.scale(RANGE)).color(BLADE).scale(0.6f).duration(8).text("horn").send(level);
+            }
+            for (Player p : level.getEntitiesOfClass(Player.class, new AABB(from, from).inflate(RANGE))) {
+                Vec3 to = p.position().subtract(from).multiply(1, 0, 1);
+                for (Vec3 d : lines) {
+                    double along = to.dot(d);
+                    if (along > 0 && along < RANGE && to.subtract(d.scale(along)).length() < 1.0 && MobCombat.canHit(this, p)) {
+                        MobCombat.hit(this, p, 14, from, 1.0, 2.6f, BLADE);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    // ============================== AQUARIUS ==============================
+
+    /**
+     * Camus of Aquarius, the master of ice: the floor of his House freezes whoever stands still (frost builds up
+     * every second without moving; at the third, an ice coffin holds the player). The Diamond Dust freezes the front;
+     * the Aurora Execution is announced by the jar over his hands: get out of the line.
+     */
+    public static class Camus extends GoldSaintBoss {
+        private static final int ICE = 0x9FE8FF;
+        private int dust = 80, aurora = 200, charging = 0;
+        private Vec3 auroraDir;
+        private final java.util.Map<java.util.UUID, Vec3> lastPos = new java.util.HashMap<>();
+        private final java.util.Map<java.util.UUID, Integer> frost = new java.util.HashMap<>();
+
+        public Camus(EntityType<? extends Monster> type, Level level) {
+            super(type, level, "aquarius", "entity.cosmocraft.gold_aquarius");
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        @Override
+        protected void fight(ServerLevel level, LivingEntity target) {
+            // the frozen floor: standing still freezes
+            if (tickCount % 20 == 0) {
+                for (ServerPlayer p : bossBar().getPlayers()) {
+                    if (!p.isAlive() || p.isCreative()) {
+                        continue;
+                    }
+                    Vec3 last = lastPos.put(p.getUUID(), p.position());
+                    boolean still = last != null && last.distanceTo(p.position()) < 1.0;
+                    int f = still ? frost.getOrDefault(p.getUUID(), 0) + 1 : 0;
+                    frost.put(p.getUUID(), f);
+                    if (f > 0) {
+                        p.setTicksFrozen(Math.min(p.getTicksRequiredToFreeze() + 40, p.getTicksFrozen() + 60));
+                        p.displayClientMessage(Component.translatable("message.cosmocraft.camus_frost", f).withStyle(ChatFormatting.AQUA), true);
+                    }
+                    if (f >= 3) {
+                        frost.put(p.getUUID(), 0);
+                        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 50, 10));
+                        VfxSender.of(VfxType.ICE_PRISON).entity(p).pos(p.position()).color(ICE).duration(50).send(level);
+                        p.invulnerableTime = 0;
+                        p.hurt(damageSources().freeze(), p.getMaxHealth() * 0.08f);
+                        p.sendSystemMessage(Component.translatable("message.cosmocraft.camus_frozen").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+                        level.playSound(null, p.getX(), p.getY(), p.getZ(), ModSounds.ICE.get(), SoundSource.HOSTILE, 1.5f, 0.6f);
+                    }
+                }
+            }
+            if (charging > 0) {
+                charging--;
+                getNavigation().stop();
+                if (charging % 5 == 0) {
+                    for (int k = 2; k <= 18; k += 2) {
+                        VfxSender.of(VfxType.SHOCKWAVE).pos(position().add(auroraDir.scale(k))).color(0xFF5050).scale(1.2f).send(level);
+                    }
+                }
+                if (charging == 0) {
+                    MobCombat.object(this, "aquarius_aurora_execution", ICE, 20);
+                    VfxSender.of(VfxType.BEAM).pos(getEyePosition().add(0, 0.6, 0)).dir(auroraDir.scale(18)).color(ICE).scale(2.4f).duration(14).text("execution").send(level);
+                    level.playSound(null, getX(), getY(), getZ(), ModSounds.BEAM_BIG.get(), SoundSource.HOSTILE, 2f, 0.8f);
+                    for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(18))) {
+                        Vec3 to = p.position().subtract(position()).multiply(1, 0, 1);
+                        double along = to.dot(auroraDir);
+                        if (along > 0 && along < 18 && to.subtract(auroraDir.scale(along)).length() < 2.0 && MobCombat.canHit(this, p)) {
+                            MobCombat.hit(this, p, 16, position(), 1.6, 3.0f, ICE);
+                            p.setTicksFrozen(p.getTicksRequiredToFreeze() + 80);
+                        }
+                    }
+                }
+                return;
+            }
+            if (target == null) {
+                return;
+            }
+            if (--aurora <= 0) {
+                aurora = 240 + random.nextInt(60);
+                auroraDir = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+                charging = 34;
+                VfxSender.of(VfxType.CHARGE).entity(this).color(ICE).duration(34).scale(1.6f).text("aquarius").send(level);
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.CHARGE_ULTIMATE.get(), SoundSource.HOSTILE, 1.5f, 1.2f);
+                tell(this, "message.cosmocraft.camus_aurora", ChatFormatting.RED);
+            } else if (--dust <= 0 && distanceTo(target) < 10 && hasLineOfSight(target)) {
+                dust = 90 + random.nextInt(30);
+                MobCombat.object(this, "aquarius_diamond_dust", ICE, 14);
+                Vec3 look = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+                for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(10))) {
+                    Vec3 to = p.position().subtract(position()).multiply(1, 0, 1);
+                    if (to.length() < 10 && to.normalize().dot(look) > 0.8 && MobCombat.canHit(this, p)) {
+                        MobCombat.hit(this, p, 8, position(), 0.8, 1.8f, ICE);
+                        p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 2));
+                    }
+                }
+                level.playSound(null, getX(), getY(), getZ(), ModSounds.ICE.get(), SoundSource.HOSTILE, 1.4f, 1.2f);
+            }
+        }
+    }
+
+    // ============================== PISCES ==============================
+
+    /**
+     * Aphrodite of Pisces, the most beautiful: four bushes of bloody roses around the arena protect and heal him
+     * (he barely feels hits while one stands); the floor is a garden of poisonous roses. The Royal Demon Roses fly in
+     * fans; below a quarter of health, the Bloody Rose sticks in the heart of a player and drinks its life.
+     */
+    public static class Aphrodite extends GoldSaintBoss {
+        public static final int ROSE = 0xD01830;
+        private int roses = 50, bloody = 0;
+        public boolean wantsCrystals = true;
+        public boolean gardenUp = true;
+
+        public Aphrodite(EntityType<? extends Monster> type, Level level) {
+            super(type, level, "pisces", "entity.cosmocraft.gold_pisces");
+        }
+
+        @Override
+        protected boolean helmet() {
+            return false;
+        }
+
+        /** The House: every rose bush is destroyed. */
+        public void breakGarden() {
+            gardenUp = false;
+            if (level() instanceof ServerLevel level) {
+                VfxSender.of(VfxType.EXPLOSION).pos(getEyePosition()).color(ROSE).scale(2f).send(level);
+                tell(this, "message.cosmocraft.aphrodite_garden_broken", ChatFormatting.GOLD);
+            }
+        }
+
+        @Override
+        protected void fight(ServerLevel level, LivingEntity target) {
+            if (gardenUp && tickCount % 40 == 0 && getHealth() < getMaxHealth()) {
+                heal(getMaxHealth() * 0.01f);
+                VfxSender.of(VfxType.AURA).entity(this).color(ROSE).duration(30).send(level);
+            }
+            // the poison of the roses on the floor
+            if (tickCount % 20 == 0) {
+                for (ServerPlayer p : bossBar().getPlayers()) {
+                    var below = level.getBlockState(p.blockPosition());
+                    if (p.isAlive() && !p.isCreative() && (below.is(net.minecraft.world.level.block.Blocks.WITHER_ROSE) || below.is(net.minecraft.world.level.block.Blocks.POPPY))) {
+                        p.invulnerableTime = 0;
+                        p.hurt(damageSources().magic(), p.getMaxHealth() * 0.02f);
+                        p.displayClientMessage(Component.translatable("message.cosmocraft.aphrodite_poison").withStyle(ChatFormatting.DARK_RED), true);
+                    }
+                }
+            }
+            if (target == null) {
+                return;
+            }
+            if (--roses <= 0 && hasLineOfSight(target)) {
+                roses = 60 + random.nextInt(25);
+                MobCombat.object(this, "pisces_royal_demon_rose", ROSE, 16);
+                for (int i = 0; i < 4; i++) {
+                    MobCombat.shoot(this, target, CosmoProjectile.STAR, ROSE, 0.4f, 1.3, 3.0f, 0.3);
+                }
+                target.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 1));
+                level.playSound(null, getX(), getY(), getZ(), SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.HOSTILE, 1.4f, 1.3f);
+            }
+            if (getHealth() < getMaxHealth() * 0.25f && --bloody <= 0 && hasLineOfSight(target) && target instanceof ServerPlayer p) {
+                bloody = 260;
+                VfxSender.of(VfxType.OBJECT).entity(p).pos(p.position()).color(0xFFFFFF).duration(80).text("bloody_rose").send(level);
+                p.sendSystemMessage(Component.translatable("message.cosmocraft.aphrodite_bloody_rose").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+                p.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 2));
+            }
+        }
+
+        @Override
+        public boolean hurt(DamageSource source, float amount) {
+            if (!level().isClientSide && gardenUp) {
+                if (tickCount % 20 == 0) {
+                    tell(this, "message.cosmocraft.aphrodite_protected", ChatFormatting.LIGHT_PURPLE);
+                }
+                return super.hurt(source, amount * 0.2f);
+            }
+            return super.hurt(source, amount);
+        }
+    }
 }

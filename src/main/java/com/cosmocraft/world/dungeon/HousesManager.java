@@ -53,7 +53,7 @@ public final class HousesManager {
     private static final String[] HOUSE_KEYS = {"aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius",
             "capricorn", "aquarius", "pisces", "grand_master"};
     /** Houses playable in this version (the climb ends after the last one). */
-    public static final int AVAILABLE = 9;
+    public static final int AVAILABLE = 12;
 
     static final class Run {
         final int id;
@@ -369,6 +369,18 @@ public final class HousesManager {
         }
         run.bosses.removeIf(id -> run.deadBosses.contains(id) || (level.getEntity(id) != null && !level.getEntity(id).isAlive()));
         for (UUID id : run.bosses) {
+            if (level.getEntity(id) instanceof GoldSaints.Aphrodite aphrodite) {
+                if (aphrodite.wantsCrystals) {
+                    aphrodite.wantsCrystals = false;
+                    spawnCrystals(level, run, new BlockPos[] {new BlockPos(-8, 0, -8), new BlockPos(8, 0, -8), new BlockPos(-8, 0, 6), new BlockPos(8, 0, 6)},
+                            GoldSaints.Aphrodite.ROSE);
+                } else if (aphrodite.gardenUp && !run.marks.isEmpty()) {
+                    run.marks.removeIf(m -> level.getEntity(m) == null || !level.getEntity(m).isAlive());
+                    if (run.marks.isEmpty()) {
+                        aphrodite.breakGarden();
+                    }
+                }
+            }
             if (level.getEntity(id) instanceof GoldSaints.Aiolia aiolia) {
                 if (aiolia.wantsCrystals) {
                     aiolia.wantsCrystals = false;
@@ -422,6 +434,9 @@ public final class HousesManager {
                 case 3 -> ModRegistries.GOLD_CANCER.get().create(level);
                 case 4 -> ModRegistries.GOLD_LEO.get().create(level);
                 case 7 -> ModRegistries.GOLD_SCORPIO.get().create(level);
+                case 9 -> ModRegistries.GOLD_CAPRICORN.get().create(level);
+                case 10 -> ModRegistries.GOLD_AQUARIUS.get().create(level);
+                case 11 -> ModRegistries.GOLD_PISCES.get().create(level);
                 default -> ModRegistries.GOLD_VIRGO.get().create(level);
             };
             if (boss instanceof GoldSaints.DeathMask deathMask) {
@@ -465,8 +480,14 @@ public final class HousesManager {
 
     /** Leo: three dark crystals of the Demon Emperor Fist; Aiolia is free when all are broken. */
     private static void spawnMarks(ServerLevel level, Run run, GoldSaints.Aiolia aiolia) {
+        spawnCrystals(level, run, new BlockPos[] {new BlockPos(-7, 0, -3), new BlockPos(7, 0, -3), new BlockPos(0, 0, 7)}, 0x9A3CFF);
+    }
+
+    /** Crystals to break around the arena (Leo: the Demon Fist; Pisces: the bloody rose bushes). */
+    private static void spawnCrystals(ServerLevel level, Run run, BlockPos[] positions, int color) {
+        run.marks.clear();
         BlockPos center = run.at(HousesBuilder.HOUSES[run.house]);
-        for (BlockPos rel : new BlockPos[] {new BlockPos(-7, 0, -3), new BlockPos(7, 0, -3), new BlockPos(0, 0, 7)}) {
+        for (BlockPos rel : positions) {
             var crystal = ModRegistries.RUINS_PIECE.get().create(level);
             BlockPos p = center.offset(rel);
             crystal.setKind(com.cosmocraft.entity.RuinsPiece.CRYSTAL);
@@ -474,7 +495,7 @@ public final class HousesManager {
             crystal.moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0, 0);
             level.addFreshEntity(crystal);
             run.marks.add(crystal.getUUID());
-            VfxSender.of(VfxType.LIGHT_PILLAR).pos(crystal.position()).color(0x9A3CFF).duration(30).send(level);
+            VfxSender.of(VfxType.LIGHT_PILLAR).pos(crystal.position()).color(color).duration(30).send(level);
         }
     }
 

@@ -868,6 +868,142 @@ public final class ObjectScripts {
             FxObjects.glow(Meshes.WING, hand(v).add(0, 1.4, 0)).tint(v.color()).face(d).scale(0.6f).growTo(2.4f, 0.2f).life(16).fade(2, 8).alpha = 0.5f;
         });
 
+        // ============================== CAPRICORN ==============================
+
+        // Excalibur: the arm becomes a blade of light and cuts the air
+        SCRIPTS.put("capricorn_excalibur", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.SWORD, hand(v)).tint(0xE8F4FF).face(d).spin(0, 0, 0).scale(2.4f).life(8).fade(0, 4);
+        });
+        SCRIPTS.put("capricorn_jumping_stone", v -> {});
+        SCRIPTS.put("jumping_stone", v -> {
+            Entity target = entity(v);
+            if (target != null) {
+                rocks(target.position(), 6, 0.6);
+            }
+        });
+        SCRIPTS.put("capricorn_sacred_sword", v -> {
+            Entity e = entity(v);
+            if (e != null) {
+                FxObjects.glow(Meshes.SWORD, e.position()).tint(0xE8F4FF).follow(e.getId(), flat(dir(v)).scale(1.0).add(0, 1.0, 0)).face(flat(dir(v)))
+                        .scale(2.0f).life(10).fade(1, 4);
+            }
+        });
+        SCRIPTS.put("capricorn_cross_cut", v -> {
+            Vec3 d = dir(v);
+            for (int k = -1; k <= 1; k += 2) {
+                FxObject blade = FxObjects.glow(Meshes.SWORD, hand(v).add(d.scale(2))).tint(0xE8F4FF).face(d).rotate(0, 0, k * 45f).scale(2.6f).life(10).fade(0, 5);
+                blade.spin(0, 0, k * 10);
+            }
+        });
+        SCRIPTS.put("capricorn_holy_excalibur", v -> {
+            Vec3 d = dir(v);
+            FxObjects.glow(Meshes.SWORD, hand(v).add(0, 1.5, 0)).tint(0xFFF6D0).face(d).scale(1f).growTo(7f, 0.35f).life(16).fade(1, 6);
+        });
+
+        // ============================== AQUARIUS ==============================
+
+        // Pó de Diamante: a cloud of ice crystals leaves the fist
+        SCRIPTS.put("aquarius_diamond_dust", v -> {
+            Vec3 d = dir(v);
+            for (int i = 0; i < 14; i++) {
+                FxObjects.solid(Meshes.SHARD, hand(v)).tint(0xE6FAFF).vel(d.scale(1.2).add(r(0.3), r(0.3), r(0.3))).spin((float) r(30), (float) r(30), (float) r(30))
+                        .scale(1.4f).life(12).fade(0, 4).delay(i % 5);
+            }
+        });
+        SCRIPTS.put("aquarius_freezing_coffin", v -> {});
+        SCRIPTS.put("aquarius_cold_tornado", v -> {
+            Entity e = entity(v);
+            Vec3 c = e != null ? e.position() : pos(v);
+            for (int i = 0; i < 18; i++) {
+                final double phase = i * Math.PI * 2 / 18, h = (i % 6) * 0.5;
+                FxObject shard = FxObjects.solid(Meshes.SHARD, c).tint(0xE6FAFF).scale(1.5f).life(30).fade(2, 8);
+                shard.onTick(o -> {
+                    double a = phase + o.age * 0.35;
+                    o.pos = c.add(Math.cos(a) * (1.5 + h), h + o.age * 0.05, Math.sin(a) * (1.5 + h));
+                });
+            }
+        });
+        SCRIPTS.put("aquarius_ice_ring", v -> {});
+        SCRIPTS.put("ice_ring", v -> {
+            Vec3 c = pos(v).add(0, 0.1, 0);
+            FxObjects.glow(Meshes.PORTAL_RING, c).tint(0x9FE8FF).rotate(90, 0, 0).scale(v.scale() * 1.4f).growTo(v.scale(), 0.3f).life(v.duration()).fade(2, 10);
+            for (int i = 0; i < 16; i++) {
+                double a = i * Math.PI * 2 / 16;
+                FxObjects.solid(Meshes.CRYSTAL, c.add(Math.cos(a) * v.scale(), 0, Math.sin(a) * v.scale())).tint(0xCFF4FF).scale(0.2f).growTo(1.3f, 0.3f)
+                        .life(v.duration()).fade(2, 10).delay(i % 4);
+            }
+        });
+        // Execução Aurora: the jar of Aquarius over the joined hands
+        SCRIPTS.put("aquarius_aurora_execution", v -> {
+            Vec3 at = hand(v).add(0, 1.6, 0);
+            FxObjects.glow(Meshes.SPHERE, at).tint(0xCFF4FF).scale(0.3f).growTo(1.6f, 0.1f).life(26).fade(2, 6);
+            FxObjects.glow(Meshes.PORTAL_RING, at).tint(0x7FFFD4).face(dir(v)).spin(0, 0, 10).scale(0.5f).growTo(2.4f, 0.1f).life(26).fade(2, 6);
+        });
+
+        // ============================== PISCES ==============================
+
+        // Rosas Diabólicas Reais: red roses fly from the fingers
+        SCRIPTS.put("pisces_royal_demon_rose", v -> {
+            Vec3 d = dir(v);
+            for (int i = 0; i < 6; i++) {
+                FxObjects.solid(Meshes.ROSE, hand(v)).tint(0xD01830).face(d.add(r(0.15), r(0.15), r(0.15))).vel(d.scale(1.4).add(r(0.15), r(0.1), r(0.15)))
+                        .scale(1.2f).life(14).fade(0, 4).delay(i * 2);
+            }
+        });
+        // Espinhos da Rosa: petals whirl around the Saint
+        SCRIPTS.put("pisces_rose_thorns", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            for (int i = 0; i < 10; i++) {
+                final double phase = i * Math.PI * 2 / 10;
+                FxObject rose = FxObjects.solid(Meshes.ROSE, e.position()).tint(0xD01830).scale(0.9f).life(160).fade(6, 16);
+                rose.onTick(o -> {
+                    double a = phase + o.age * 0.08;
+                    o.pos = e.position().add(Math.cos(a) * 1.6, 0.6 + (Math.sin(o.age * 0.1 + phase) + 1) * 0.6, Math.sin(a) * 1.6);
+                    o.face(new Vec3(-Math.sin(a), 0, Math.cos(a)));
+                });
+            }
+        });
+        // Rosas Piranhas: black roses fly fast
+        SCRIPTS.put("pisces_piranha_rose", v -> {
+            Vec3 d = dir(v);
+            for (int i = 0; i < 8; i++) {
+                FxObjects.solid(Meshes.ROSE, hand(v)).tint(0x1A1A22).face(d).vel(d.scale(2.2).add(r(0.1), r(0.1), r(0.1))).spin(0, 0, 30).scale(1.1f).life(10).fade(0, 3)
+                        .delay(i);
+            }
+        });
+        SCRIPTS.put("pisces_rose_garden", v -> {});
+        // Jardim de Rosas (named at the point): roses bloom on the ground
+        SCRIPTS.put("rose_garden", v -> {
+            Vec3 c = pos(v);
+            for (int i = 0; i < 26; i++) {
+                Vec3 at = c.add(r(v.scale()), 0.05, r(v.scale()));
+                FxObjects.solid(Meshes.ROSE, at).tint(i % 5 == 0 ? 0x1A1A22 : 0xD01830).face(new Vec3(0, 1, 0.01)).scale(0.2f).growTo(1.3f, 0.2f)
+                        .life(v.duration()).fade(4, 14).delay(i % 8);
+            }
+        });
+        SCRIPTS.put("pisces_bloody_rose", v -> {
+            Vec3 d = dir(v);
+            FxObjects.solid(Meshes.ROSE, hand(v)).tint(0xFFFFFF).face(d).vel(d.scale(2.6)).scale(1.6f).life(8).fade(0, 3);
+        });
+        // Rosa Sangrenta (named on the target): a white rose stuck in the chest slowly turns red
+        SCRIPTS.put("bloody_rose", v -> {
+            Entity target = entity(v);
+            if (target == null) {
+                return;
+            }
+            FxObject rose = FxObjects.solid(Meshes.ROSE, target.position()).tint(0xFFFFFF).follow(target.getId(), new Vec3(0, target.getBbHeight() * 0.65, 0))
+                    .face(dir(v).scale(-1)).scale(1.4f).life(Math.max(20, v.duration())).fade(2, 8);
+            rose.onTick(o -> {
+                float t = Math.min(1, o.age / (float) Math.max(20, v.duration()));
+                int g = (int) (255 * (1 - t)), r = 255;
+                o.tint((r << 16) | (g << 8) | g);
+            });
+        });
+
         // ============================== GEMINI ==============================
 
         // Satã Imperial (named on the target): a ghost fist enters the head, an evil mark appears

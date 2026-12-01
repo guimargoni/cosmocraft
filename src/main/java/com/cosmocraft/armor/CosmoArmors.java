@@ -143,6 +143,35 @@ public final class CosmoArmors {
             List.of("sagittarius_golden_arrow", "sagittarius_wings", "sagittarius_atomic_thunderbolt", "sagittarius_arrow_rain", "sagittarius_arrow_of_justice"),
             "aiolos"));
 
+    // Capricorn: the sea-goat (Algedi, Dabih, Nashira, Deneb Algedi)
+    public static final CosmoArmor CAPRICORN = register(new CosmoArmor("capricorn", ArmorTier.GOLD, 0xE8F4FF, 0xFFD54A,
+            Constellation.builder()
+                    .star(0.12f, 0.20f).star(0.20f, 0.32f).star(0.42f, 0.78f).star(0.58f, 0.80f).star(0.86f, 0.30f).star(0.70f, 0.40f).star(0.48f, 0.42f)
+                    .path(0, 1, 2, 3, 4, 5, 6, 1)
+                    .build(),
+            List.of("capricorn_excalibur", "capricorn_jumping_stone", "capricorn_sacred_sword", "capricorn_cross_cut", "capricorn_holy_excalibur"),
+            "shura"));
+
+    // Aquarius: the water bearer and the jar with the flowing stream
+    public static final CosmoArmor AQUARIUS = register(new CosmoArmor("aquarius", ArmorTier.GOLD, 0x9FE8FF, 0xFFD54A,
+            Constellation.builder()
+                    .star(0.20f, 0.20f).star(0.38f, 0.28f).star(0.52f, 0.22f).star(0.60f, 0.36f).star(0.48f, 0.50f).star(0.62f, 0.66f)
+                    .star(0.40f, 0.78f).star(0.80f, 0.74f).star(0.90f, 0.88f)
+                    .path(0, 1, 2, 3, 4, 5, 6).path(5, 7, 8)
+                    .build(),
+            List.of("aquarius_diamond_dust", "aquarius_freezing_coffin", "aquarius_cold_tornado", "aquarius_ice_ring", "aquarius_aurora_execution"),
+            "camus"));
+
+    // Pisces: two fishes tied by a long cord (the circlet and the knot of Alrescha)
+    public static final CosmoArmor PISCES = register(new CosmoArmor("pisces", ArmorTier.GOLD, 0xFF6FA0, 0xFFD54A,
+            Constellation.builder()
+                    .star(0.10f, 0.62f).star(0.16f, 0.52f).star(0.24f, 0.58f).star(0.20f, 0.68f).star(0.46f, 0.74f).star(0.72f, 0.86f)
+                    .star(0.78f, 0.60f).star(0.74f, 0.36f).star(0.68f, 0.14f)
+                    .path(0, 1, 2, 3, 0).path(2, 4, 5, 6, 7, 8)
+                    .build(),
+            List.of("pisces_royal_demon_rose", "pisces_rose_thorns", "pisces_piranha_rose", "pisces_rose_garden", "pisces_bloody_rose"),
+            "aphrodite"));
+
     private CosmoArmors() {}
 
     private static CosmoArmor register(CosmoArmor armor) {

@@ -177,6 +177,12 @@ public final class ModRegistries {
             () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Milo::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_scorpio"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.AiolosSpirit>> GOLD_SAGITTARIUS = ENTITIES.register("gold_sagittarius",
             () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.AiolosSpirit::new, MobCategory.MISC).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_sagittarius"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.Shura>> GOLD_CAPRICORN = ENTITIES.register("gold_capricorn",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Shura::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_capricorn"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.Camus>> GOLD_AQUARIUS = ENTITIES.register("gold_aquarius",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Camus::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_aquarius"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.GoldSaints.Aphrodite>> GOLD_PISCES = ENTITIES.register("gold_pisces",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.GoldSaints.Aphrodite::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.2f).clientTrackingRange(12).build("gold_pisces"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.DungeonAltarEntity>> DUNGEON_ALTAR = ENTITIES.register("dungeon_altar",
             () -> EntityType.Builder.of(com.cosmocraft.entity.DungeonAltarEntity::new, MobCategory.MISC).sized(1.4f, 1.6f).clientTrackingRange(16).build("dungeon_altar"));
 

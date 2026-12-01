@@ -384,6 +384,54 @@ public class GenCloths {
         }
     }
 
+    static final String[] CAPRICORN_SIGN = {"#..#.....", "#..#.....", ".#.#.....", ".#.#.##..", "..##.#.#.", "..#..#.#.", "..#...##.", "..#....#.", ".......#."};
+    static final String[] AQUARIUS_SIGN = {".........", ".#..#..#.", "#.##.##.#", ".........", ".#..#..#.", "#.##.##.#", ".........", ".........", "........."};
+    static final String[] PISCES_SIGN = {"#.......#", ".#.....#.", "..#...#..", "#########", "..#...#..", ".#.....#.", "#.......#", ".........", "........."};
+
+    static Model capricorn() {
+        Model m = new Model("capricorn", new Palette(0xF0C850, 0xA87C1C, 0x7FD0FF, 0xF2F2F6), CAPRICORN_SIGN);
+        goldBase(m, 0);
+        helm(m);
+        // the horns of the goat sweeping back over the head
+        double[][] goat = {{0, 3, 2}, {-25, 3, 2}, {-30, 3, 1}, {-25, 2, 1}};
+        m.chain(HEAD, true, -3, 31.5, -2, 70, goat, "horn");
+        m.chain(HEAD, true, 3, 31.5, -2, 70, goat, "horn");
+        // shoulder pads sharp as blades
+        shoulders(m, 6, 3, 7, 25);
+        m.pairRot(RARM, LARM, -10.8, 22.5, -3.5, 3, 1, 7, 0.1, "spike", 0, 0, 20);
+        // the arm is Excalibur: a bright blade along the right forearm
+        m.box(RARM, -8.9, 11, -0.5, 1, 7, 1, 0.1, "spike");
+        return m;
+    }
+
+    static Model aquarius() {
+        Model m = new Model("aquarius", new Palette(0xF4CE56, 0xAE8420, 0x6FE0FF, 0xE8FAFF), AQUARIUS_SIGN);
+        goldBase(m, 0);
+        helm(m);
+        // a jar-shaped crest and fins on the sides of the helmet
+        m.box(HEAD, -1.5, 32, -2, 3, 2, 3, 0.2, "trim");
+        m.chain(HEAD, false, 4.6, 29, -1, 70, new double[][] {{0, 3, 1}, {25, 2, 1}}, "horn");
+        m.chain(HEAD, false, -4.6, 29, -1, 110, new double[][] {{0, 3, 1}, {-25, 2, 1}}, "horn");
+        // wide round shoulder pads, like the jar that pours the water of the sky
+        shoulders(m, 7, 4, 8, 20);
+        m.pair(RARM, LARM, -10.4, 22, -2, 1, 2, 4, 0.2, "gem");
+        return m;
+    }
+
+    static Model pisces() {
+        Model m = new Model("pisces", new Palette(0xF6D060, 0xB48A24, 0xFF6FA0, 0xF6E7B0), PISCES_SIGN);
+        goldBase(m, 0);
+        helm(m);
+        // fins of the fish over the helmet
+        m.chain(HEAD, true, 0, 32, -3, 80, new double[][] {{0, 3, 1}, {-40, 3, 1}, {-30, 3, 1}}, "horn");
+        m.pairRot(HEAD, HEAD, -6.4, 28, -1.5, 2, 4, 1, 0.1, "trim", 0, 0, 25);
+        // shoulder pads with fins, and a rose on the chest
+        shoulders(m, 6, 3, 7, 25);
+        m.pairRot(RARM, LARM, -10.5, 23, -2.5, 3, 1, 5, 0.1, "trim", 0, 0, 35);
+        m.box(BODY, 1.5, 21, -3.3, 2, 2, 1, 0.1, "gem");
+        return m;
+    }
+
     // ------------------------------------------------------------------ writing
 
     static String num(double d) {
@@ -599,7 +647,7 @@ public class GenCloths {
     }
 
     public static void main(String[] args) throws IOException {
-        for (Model m : List.of(aries(), taurus(), gemini(), cancer(), leo(), virgo(), libra(), scorpio(), sagittarius())) {
+        for (Model m : List.of(aries(), taurus(), gemini(), cancer(), leo(), virgo(), libra(), scorpio(), sagittarius(), capricorn(), aquarius(), pisces())) {
             int[][] uv = pack(m.cubes);
             writeModel(m, uv);
             writeTexture(m, uv);
@@ -610,5 +658,7 @@ public class GenCloths {
         hair("gemini_dark", 0xCFCFD8);
         hair("virgo", 0xF2D46C);
         hair("scorpio", 0x34307E);
+        hair("aquarius", 0x2C5868);
+        hair("pisces", 0x8CCCE6);
     }
 }

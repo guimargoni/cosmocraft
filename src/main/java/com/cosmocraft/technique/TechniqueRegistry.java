@@ -93,6 +93,24 @@ public final class TechniqueRegistry {
         reg("sagittarius_arrow_rain", SagittariusArrowRain::new);
         reg("sagittarius_arrow_of_justice", SagittariusArrowOfJustice::new);
 
+        reg("capricorn_excalibur", CapricornExcalibur::new);
+        reg("capricorn_jumping_stone", CapricornJumpingStone::new);
+        reg("capricorn_sacred_sword", CapricornSacredSword::new);
+        reg("capricorn_cross_cut", CapricornCrossCut::new);
+        reg("capricorn_holy_excalibur", CapricornHolyExcalibur::new);
+
+        reg("aquarius_diamond_dust", AquariusDiamondDust::new);
+        reg("aquarius_freezing_coffin", AquariusFreezingCoffin::new);
+        reg("aquarius_cold_tornado", AquariusColdTornado::new);
+        reg("aquarius_ice_ring", AquariusIceRing::new);
+        reg("aquarius_aurora_execution", AquariusAuroraExecution::new);
+
+        reg("pisces_royal_demon_rose", PiscesRoyalDemonRose::new);
+        reg("pisces_rose_thorns", PiscesRoseThorns::new);
+        reg("pisces_piranha_rose", PiscesPiranhaRose::new);
+        reg("pisces_rose_garden", PiscesRoseGarden::new);
+        reg("pisces_bloody_rose", PiscesBloodyRose::new);
+
         reg("taurus_great_horn", TaurusGreatHorn::new);
         reg("taurus_bull_stance", TaurusBullStance::new);
         reg("taurus_bull_charge", TaurusBullCharge::new);

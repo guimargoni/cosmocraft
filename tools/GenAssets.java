@@ -144,6 +144,9 @@ public class GenAssets {
             new Palette("libra", 0xF2CB52, 0xA8801E, 0x5BD08A),
             new Palette("scorpio", 0xF3C84E, 0xB0801C, 0xE0283A),
             new Palette("sagittarius", 0xF6D25A, 0xB98A22, 0xFFFFFF),
+            new Palette("capricorn", 0xF0C850, 0xA87C1C, 0x7FD0FF),
+            new Palette("aquarius", 0xF4CE56, 0xAE8420, 0x6FE0FF),
+            new Palette("pisces", 0xF6D060, 0xB48A24, 0xFF6FA0),
             new Palette("black_knight", 0x2A2236, 0x4B2E7A, 0x9B5CFF));
 
     static void writeArmorTextures(int[][] uv) throws IOException {
@@ -453,6 +456,9 @@ public class GenAssets {
             set(s, 11, 10, 0xD02030);
             set(s, 12, 10, 0xD02030);
         }
+        if (mark == 6) {                             // beauty mark under the left eye (Aphrodite)
+            set(s, 14, 13, 0x5A2A3A);
+        }
         if (mark == 5) {                             // red headband (Aiolos)
             fill(s, 0, 9, 32, 10, 0xC02828);
         }
@@ -578,6 +584,12 @@ public class GenAssets {
         // Milo of Scorpio: long voluminous wavy indigo hair, blue eyes
         saintSkin("scorpio", 0xEEC6A2, 0x34307E, 0x3A6AB8, Hair.WILD_LONG, false, 0, 0x2A1E30);
         // Aiolos of Sagittarius: short brown hair with the red headband, blue-green eyes
+        // Shura of Capricorn: tanned, short black-green hair, stern
+        saintSkin("capricorn", 0xD6A078, 0x1E2A22, 0x2A2A2A, Hair.SHORT, false, 4, 0x26262E);
+        // Camus of Aquarius: pale, long dark teal hair, blue eyes
+        saintSkin("aquarius", 0xF0D4C0, 0x2C5868, 0x3A78B8, Hair.LONG, false, 0, 0x22303E);
+        // Aphrodite of Pisces: very pale, long light blue wavy hair, blue eyes, a beauty mark
+        saintSkin("pisces", 0xF8E0D2, 0x8CCCE6, 0x3A8AD0, Hair.WILD_LONG, false, 6, 0x2E2A3E);
         saintSkin("sagittarius", 0xE6B892, 0x7A4A24, 0x3A8A8A, Hair.SHORT, false, 5, suit);
     }
 

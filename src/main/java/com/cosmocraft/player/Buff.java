@@ -24,6 +24,8 @@ public enum Buff {
     SAGITTARIUS_WINGS,
     /** Libra: the weapons of the Libra cloth lent after the Ice Coffin melts. */
     LIBRA_WEAPONS,
+    /** Pisces T2: attackers are pierced by the thorns of the roses. */
+    ROSE_THORNS,
     /** Seventh Sense: double damage, half damage taken, no cooldowns. */
     SEVENTH_SENSE
 }

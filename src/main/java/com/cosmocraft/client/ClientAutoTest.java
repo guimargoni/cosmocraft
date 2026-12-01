@@ -129,6 +129,10 @@ public final class ClientAutoTest {
             modelsSteps();
             return;
         }
+        if ("houses4".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            houses4Steps();
+            return;
+        }
         if ("houses3".equals(System.getProperty("cosmocraft.autotest.only"))) {
             houses3Steps();
             return;
@@ -709,6 +713,111 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             });
             add(40, () -> shot("models_" + view));
         }
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+
+    /** Houses 10 to 12 (4.11e): Shura and Excalibur, Camus and the frozen floor, Aphrodite and the rose garden. */
+    private static void houses4Steps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerProgress.setLevel(p, 50, false);
+            PlayerProgress.data(p).setHousesProgress(9);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            p.setHealth(1000);
+            var party = java.util.List.of(p);
+            com.cosmocraft.world.dungeon.HousesManager.start(party, p.server.getLevel(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION),
+                    com.cosmocraft.world.dungeon.DungeonDifficulty.NORMAL, com.cosmocraft.world.dungeon.HousesManager.resumeHouse(party));
+        }));
+        add(40, () -> server(p -> housesLog(p, "start")));
+        // the looks of Shura, Camus and Aphrodite on a photo stage
+        add(5, () -> server(p -> {
+            var o = com.cosmocraft.world.dungeon.HousesManager.debugOrigin(p).offset(0, 120, 300);
+            for (int x = -6; x <= 6; x++) {
+                for (int z = -6; z <= 6; z++) {
+                    p.serverLevel().setBlock(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
+                }
+            }
+            p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY(), o.getZ() + 4.5, 180, 8);
+        }));
+        add(10, () -> {
+            mc.options.hideGui = true;
+            mc.options.gamma().set(1.0);
+            server(p -> {
+                int i = 0;
+                for (var type : new net.minecraft.world.entity.EntityType<?>[] {com.cosmocraft.core.ModRegistries.GOLD_CAPRICORN.get(),
+                        com.cosmocraft.core.ModRegistries.GOLD_AQUARIUS.get(), com.cosmocraft.core.ModRegistries.GOLD_PISCES.get()}) {
+                    var e = (com.cosmocraft.entity.GoldSaintBoss) type.create(p.serverLevel());
+                    e.moveTo(p.getX() + (i++ - 1) * 1.6, p.getY(), p.getZ() - 2.8, 0, 0);
+                    e.setYHeadRot(0);
+                    e.setYBodyRot(0);
+                    e.setNoAi(true);
+                    e.addTag("lineup");
+                    p.serverLevel().addFreshEntity(e);
+                }
+            });
+        });
+        add(30, () -> shot("saints_close_4"));
+        add(5, () -> {
+            server(ClientAutoTest::clearLineup);
+            mc.options.hideGui = false;
+        });
+        // ---- Capricorn
+        add(5, () -> server(p -> housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[9].offset(0, 0, 8), 180, 10)));
+        add(50, () -> {
+            server(p -> housesLog(p, "capricorn"));
+            shot("houses_capricorn");
+        });
+        add(160, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] capricorn health {}", p.getHealth())));
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(40, () -> server(p -> housesLog(p, "after capricorn")));
+        // ---- Aquarius: stand still on the frozen floor
+        add(5, () -> server(p -> {
+            p.setHealth(p.getMaxHealth());
+            housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[10].offset(0, 0, 8), 180, 10);
+        }));
+        add(50, () -> server(p -> housesLog(p, "aquarius")));
+        add(90, () -> {
+            server(p -> Cosmocraft.LOGGER.info("[AutoTest] aquarius frozen ticks {} health {}", p.getTicksFrozen(), p.getHealth()));
+            shot("houses_aquarius");
+        });
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(40, () -> server(p -> housesLog(p, "after aquarius")));
+        // ---- Pisces: the rose bushes
+        add(5, () -> server(p -> {
+            p.setHealth(p.getMaxHealth());
+            housesGo(p, com.cosmocraft.world.dungeon.HousesBuilder.HOUSES[11].offset(0, 0, 8), 180, 15);
+        }));
+        add(50, () -> {
+            server(p -> {
+                housesLog(p, "pisces");
+                Cosmocraft.LOGGER.info("[AutoTest] pisces bushes {}", p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.RuinsPiece.class, p.getBoundingBox().inflate(30)).size());
+            });
+            shot("houses_pisces");
+        });
+        add(5, () -> server(p -> housesBossTo(p, 0.5f)));
+        add(5, () -> server(p -> {
+            for (int hit = 0; hit < 3; hit++) {
+                for (var c : p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.RuinsPiece.class, p.getBoundingBox().inflate(30))) {
+                    c.invulnerableTime = 0;
+                    c.hurt(p.damageSources().playerAttack(p), 5);
+                }
+            }
+        }));
+        add(20, () -> server(p -> {
+            if (housesBoss(p) instanceof com.cosmocraft.entity.GoldSaints.Aphrodite a) {
+                Cosmocraft.LOGGER.info("[AutoTest] aphrodite gardenUp={}", a.gardenUp);
+            }
+        }));
+        add(5, () -> server(p -> act1KillAll(p, net.minecraft.world.entity.monster.Monster.class)));
+        add(60, () -> {
+            server(p -> Cosmocraft.LOGGER.info("[AutoTest] end: {} progress={}", com.cosmocraft.world.dungeon.HousesManager.debug(p), PlayerProgress.data(p).housesProgress()));
+            shot("houses4_end");
+        });
         add(20, () -> {
             Cosmocraft.LOGGER.info("[AutoTest] done");
             mc.stop();

@@ -288,4 +288,20 @@ public final class Meshes {
 
     /** Scarlet needle of Scorpio: a thin red sting along +Z. */
     public static final Mesh NEEDLE = Mesh.builder().push().rotateX(90).cone(5, 0.05f, 0.7f, W).pop().build();
+
+    // ------------------------------------------------------------------ Capricorn, Aquarius, Pisces
+
+    /** A rose along +Z: the bloom in front, the stem behind (tinted: red, black or white). */
+    public static final Mesh ROSE = buildRose();
+
+    private static Mesh buildRose() {
+        Mesh.Builder b = Mesh.builder();
+        for (int i = 0; i < 5; i++) {
+            b.push().rotateZ(i * 72).translate(0.08f, 0, 0.5f).box(-0.07f, -0.07f, -0.08f, 0.1f, 0.12f, 0.08f, W).pop();
+        }
+        b.box(-0.07f, -0.07f, 0.42f, 0.07f, 0.07f, 0.62f, LIGHT);
+        b.box(-0.025f, -0.025f, -0.5f, 0.025f, 0.025f, 0.42f, 0x2E7A38);
+        b.push().translate(0, 0.03f, 0.05f).rotateZ(45).box(-0.12f, -0.01f, -0.04f, 0.0f, 0.01f, 0.04f, 0x2E7A38).pop();
+        return b.build();
+    }
 }

@@ -302,6 +302,10 @@ public final class CommonEvents {
             if (data.hasBuff(Buff.BULL_STANCE, now)) {
                 amount *= 0.5f;
             }
+            if (data.hasBuff(Buff.ROSE_THORNS, now) && source.getEntity() instanceof LivingEntity thorned && thorned != player) {
+                thorned.hurt(player.damageSources().thorns(player), event.getAmount() * 0.4f);
+                thorned.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON, 60, 1));
+            }
             if (data.hasBuff(Buff.KHAN, now)) {
                 amount *= 0.3f;
             }
