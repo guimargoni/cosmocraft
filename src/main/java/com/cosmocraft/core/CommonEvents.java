@@ -74,6 +74,7 @@ public final class CommonEvents {
     static void onPlayerTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             CosmoTicker.tick(player);
+            com.cosmocraft.world.FastTravel.rescueFromVoid(player);
             com.cosmocraft.player.CelestialFeatherItem.tick(player);
             com.cosmocraft.cosmo.CosmoModes.tick(player);
             if (player.tickCount % 20 == 0) {

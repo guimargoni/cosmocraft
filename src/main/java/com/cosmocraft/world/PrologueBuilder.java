@@ -331,6 +331,7 @@ public final class PrologueBuilder {
             if (++lamp % 22 == 0) {
                 int s = (lamp / 22) % 2 == 0 ? 3 : -3;
                 int x = (int) Math.floor(p.x + side.x * s), z = (int) Math.floor(p.z + side.z * s);
+                level.getChunk(x >> 4, z >> 4);
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 BlockPos post = new BlockPos(x, y, z);
                 set(level, post, Blocks.SPRUCE_FENCE.defaultBlockState());

@@ -646,6 +646,22 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             Cosmocraft.LOGGER.info("[AutoTest] first spawn {} buried {} ground {} onGround {}", feet, buried, top, p.onGround());
         }));
         add(1, () -> shot("newworld_born"));
+        // the first trip through the statue: the Sanctuary is far away (its chunks are not loaded)
+        add(5, () -> server(p -> {
+            com.cosmocraft.world.FastTravel.activate(p, com.cosmocraft.world.PrologueSetup.SANCTUARY);
+            com.cosmocraft.world.FastTravel.travel(p, com.cosmocraft.world.PrologueSetup.SANCTUARY);
+            Cosmocraft.LOGGER.info("[AutoTest] travel to the Sanctuary: arrived at {}", p.blockPosition());
+        }));
+        add(60, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] 3 s after the trip: {} alive {} onGround {}", p.blockPosition(), p.isAlive(), p.onGround())));
+        add(1, () -> shot("newworld_travel"));
+        // dying there brings the player back to the statue, on the ground
+        add(5, () -> server(p -> p.kill()));
+        add(20, () -> { if (mc.player.isDeadOrDying()) mc.player.respawn(); });
+        add(60, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] 3 s after respawning: {} alive {} onGround {}", p.blockPosition(), p.isAlive(), p.onGround())));
+        add(5, () -> server(p -> {
+            p.teleportTo(p.getX(), -100, p.getZ());
+        }));
+        add(20, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] after falling into the void: {} alive {}", p.blockPosition(), p.isAlive())));
         add(5, () -> server(p -> {
             p.server.overworld().setDayTime(4000);
             var level = p.serverLevel();

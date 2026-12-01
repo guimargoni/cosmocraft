@@ -66,9 +66,43 @@ public final class FastTravel {
         if (target == null) {
             return;
         }
-        BlockPos base = statue.pos().pos();
-        int y = target.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX() + 2, base.getZ());
-        player.teleportTo(target, base.getX() + 2.5, y, base.getZ() + 0.5, player.getYRot(), player.getXRot());
+        BlockPos land = landing(target, statue.pos().pos());
+        player.teleportTo(target, land.getX() + 0.5, land.getY(), land.getZ() + 0.5, player.getYRot(), player.getXRot());
+        player.fallDistance = 0;
+    }
+
+    /**
+     * Where a player arrives at a statue: on the ground two blocks in front of it. The chunk is loaded first (an
+     * unloaded chunk reports the bottom of the world as its ground, which dropped players into the void).
+     */
+    public static BlockPos landing(ServerLevel level, BlockPos base) {
+        int x = base.getX() + 2, z = base.getZ();
+        level.getChunk(x >> 4, z >> 4);
+        int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (y <= level.getMinBuildHeight() + 1 || Math.abs(y - base.getY()) > 12) {
+            y = base.getY(); // the ground looks wrong: stand at the statue's own height
+        }
+        return new BlockPos(x, y, z);
+    }
+
+    /** Safety net: a player who falls below the world (overworld) is put back at the last statue or the spawn. */
+    public static void rescueFromVoid(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        if (level.dimension() != net.minecraft.world.level.Level.OVERWORLD || player.getY() > level.getMinBuildHeight() - 6
+                || player.isSpectator()) {
+            return;
+        }
+        WorldData.Statue statue = WorldData.get(player.server).statue(PlayerProgress.data(player).lastStatue());
+        BlockPos land;
+        if (statue != null && statue.pos().dimension() == level.dimension()) {
+            land = landing(level, statue.pos().pos());
+        } else {
+            BlockPos spawn = level.getSharedSpawnPos();
+            level.getChunk(spawn.getX() >> 4, spawn.getZ() >> 4);
+            land = new BlockPos(spawn.getX(), level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn.getX(), spawn.getZ()), spawn.getZ());
+        }
+        player.teleportTo(level, land.getX() + 0.5, land.getY(), land.getZ() + 0.5, player.getYRot(), player.getXRot());
+        player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0;
     }
 
@@ -91,10 +125,9 @@ public final class FastTravel {
         }
         Vec3 from = player.position();
         VfxSender.of(VfxType.TELEPORT).pos(from.add(0, 1, 0)).color(0xFFE8A0).send(player.serverLevel());
-        BlockPos base = statue.pos().pos();
         // land in front of the statue, on the ground
-        int y = target.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, base.getX() + 2, base.getZ());
-        player.teleportTo(target, base.getX() + 2.5, y, base.getZ() + 0.5, player.getYRot(), player.getXRot());
+        BlockPos land = landing(target, statue.pos().pos());
+        player.teleportTo(target, land.getX() + 0.5, land.getY(), land.getZ() + 0.5, player.getYRot(), player.getXRot());
         player.fallDistance = 0;
         data.setTravelCooldownEnd(target.getGameTime() + CosmoConfig.FAST_TRAVEL_COOLDOWN.get() * 20L);
         data.setLastStatue(id);
