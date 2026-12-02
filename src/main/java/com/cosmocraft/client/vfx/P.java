@@ -137,6 +137,14 @@ public final class P {
         }
     }
 
+    /** Like add, but kept even close to the camera (the aura flames around the own body), only not inside the eye. */
+    public static void addNear(ParticleOptions options, Vec3 pos, Vec3 velocity) {
+        ClientLevel level = level();
+        if (level != null && Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceToSqr(pos) >= 0.5 * 0.5) {
+            level.addParticle(options, true, pos.x, pos.y, pos.z, velocity.x, velocity.y, velocity.z);
+        }
+    }
+
     public static double r(double amplitude) {
         return (R.nextDouble() - 0.5) * 2 * amplitude;
     }

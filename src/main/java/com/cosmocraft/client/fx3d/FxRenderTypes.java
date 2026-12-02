@@ -44,5 +44,25 @@ public final class FxRenderTypes {
                     .setWriteMaskState(RenderStateShard.COLOR_DEPTH_WRITE)
                     .createCompositeState(false));
 
+
+    private static final java.util.Map<net.minecraft.resources.ResourceLocation, RenderType> GLOW_SKINS = new java.util.HashMap<>();
+
+    /**
+     * Additive light painted with a texture over a model (the halo of the Cosmo, the light on the ground), like vanilla
+     * energySwirl but without writing depth: the flames inside the halo still show through it.
+     */
+    public static RenderType glowSkin(net.minecraft.resources.ResourceLocation texture) {
+        return GLOW_SKINS.computeIfAbsent(texture, t -> RenderType.create("cosmocraft_glow_skin", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS,
+                1536, false, true, RenderType.CompositeState.builder()
+                        .setShaderState(RenderStateShard.RENDERTYPE_ENERGY_SWIRL_SHADER)
+                        .setTextureState(new RenderStateShard.TextureStateShard(t, false, false))
+                        .setTransparencyState(RenderStateShard.ADDITIVE_TRANSPARENCY)
+                        .setCullState(RenderStateShard.CULL)
+                        .setLightmapState(RenderStateShard.LIGHTMAP)
+                        .setOverlayState(RenderStateShard.OVERLAY)
+                        .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                        .createCompositeState(false)));
+    }
+
     private FxRenderTypes() {}
 }

@@ -52,7 +52,7 @@ public class CosmoParticle extends TextureSheetParticle {
         super(level, x, y, z);
         this.behavior = behavior;
         this.sprites = sprites;
-        this.peakAlpha = behavior == Behavior.SMOKE ? 0.55f : behavior == Behavior.WISP ? 0.75f : 1f;
+        this.peakAlpha = behavior == Behavior.SMOKE ? 0.55f : behavior == Behavior.WISP ? 0.6f : 1f;
         this.xd = vx;
         this.yd = vy;
         this.zd = vz;
@@ -70,7 +70,7 @@ public class CosmoParticle extends TextureSheetParticle {
             case RING -> 10;
             case FLAME -> 12 + random.nextInt(8);
             case STAR -> 16 + random.nextInt(10);
-            case WISP, SMOKE -> 14 + random.nextInt(10);
+            case WISP, SMOKE -> 9 + random.nextInt(6);
             default -> 10 + random.nextInt(10);
         };
         this.lifetime = options.lifetime() > 0 ? options.lifetime() : defaultLife;
@@ -107,8 +107,8 @@ public class CosmoParticle extends TextureSheetParticle {
             case WISP, SMOKE -> {
                 // the tongue swells as it rises, flickers through its frames and fades at the top
                 setSpriteFromAge(sprites);
-                quadSize = baseSize * (0.7f + life * 0.7f);
-                float in = Math.min(1, life / 0.2f), out = life < 0.5f ? 1 : (1 - life) / 0.5f;
+                quadSize = baseSize * (0.85f + life * 0.35f);
+                float in = Math.min(1, life / 0.15f), out = life < 0.45f ? 1 : (1 - life) / 0.55f;
                 alpha = peakAlpha * in * out;
             }
             case RING -> {

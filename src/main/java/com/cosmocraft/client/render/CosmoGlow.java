@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Entity;
  * player of this client has the Aura mode on. The armor renderer uses it for the aura around the body and the neon
  * lines of the cloth. Purely visual: nothing here changes the game.
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = com.cosmocraft.Cosmocraft.MODID, value = net.neoforged.api.distmarker.Dist.CLIENT)
 public final class CosmoGlow {
     private record Flare(int color, float strength, long start, long end) {}
 
@@ -93,31 +94,88 @@ public final class CosmoGlow {
                 }
             }
             int c = color(e, fallback);
-            int dark = com.cosmocraft.client.vfx.P.darken(c, 0.3f);
-            int light = com.cosmocraft.client.vfx.P.lighten(c, 0.45f);
+            int hot = com.cosmocraft.client.vfx.P.lighten(c, 0.35f);
+            var cam = mc.gameRenderer.getMainCamera().getPosition();
+            double toCam = Math.atan2(cam.z - e.getZ(), cam.x - e.getX());
             double h = e.getBbHeight(), w = e.getBbWidth() * 0.5;
             var move = e.getDeltaMovement();
-            int count = com.cosmocraft.client.vfx.P.n(2 + s * 5, own);
+            // sharp tongues of flame rising from all over the body, a white-hot one inside some of them
+            int count = com.cosmocraft.client.vfx.P.n(2 + s * 3, own);
             for (int i = 0; i < count; i++) {
-                double a = r.nextDouble() * Math.PI * 2;
-                double y = Math.pow(r.nextDouble(), 0.85) * h;
-                if (eyes && y > h * 0.5) {
+                // around the sides and behind the body, not over its front: the cloth stays seen inside its fire
+                double a = toCam + Math.PI * (0.35 + r.nextDouble() * 1.3);
+                double y = (0.05 + 0.95 * Math.sqrt(r.nextDouble())) * h; // more on the chest and shoulders
+                if (eyes && y > h * 0.45) {
                     continue; // through your own eyes only the lower flames, or they cover the screen
                 }
-                double radius = (w + 0.1 + r.nextDouble() * 0.3 * (1 + s * 0.5)) * (1 - 0.25 * y / h);
-                boolean smoke = r.nextFloat() < 0.35f;
-                double out = smoke ? 0.12 : 0;
-                var at = e.position().add(Math.cos(a) * (radius + out), y, Math.sin(a) * (radius + out));
-                var vel = new net.minecraft.world.phys.Vec3(Math.cos(a) * 0.01 + move.x, 0.03 + r.nextDouble() * 0.05 * (0.5 + s), Math.sin(a) * 0.01 + move.z);
-                float size = (float) ((smoke ? 7 : 5.5) + r.nextDouble() * 3) * (0.7f + 0.4f * s);
-                var opt = smoke ? com.cosmocraft.client.vfx.P.smoke(dark, size) : com.cosmocraft.client.vfx.P.wisp(r.nextFloat() < 0.4f ? light : c, size);
-                com.cosmocraft.client.vfx.P.add(opt, at, vel);
+                double radius = w * (0.75 + r.nextDouble() * 0.45);
+                var at = e.position().add(Math.cos(a) * radius, y, Math.sin(a) * radius);
+                var vel = new net.minecraft.world.phys.Vec3(Math.cos(a) * 0.006 + move.x, 0.07 + r.nextDouble() * 0.06, Math.sin(a) * 0.006 + move.z);
+                float size = (float) (3.5 + r.nextDouble() * 3.5) * (0.75f + 0.35f * s);
+                com.cosmocraft.client.vfx.P.addNear(com.cosmocraft.client.vfx.P.wisp(c, size), at, vel);
+                if (r.nextFloat() < 0.2f) {
+                    com.cosmocraft.client.vfx.P.addNear(com.cosmocraft.client.vfx.P.wisp(hot, size * 0.6f), at.add(0, -0.05, 0), vel);
+                }
             }
-            if (s > 0.5f && !eyes && r.nextFloat() < s) {
-                // the crown of flame over the head
-                var top = e.position().add((r.nextDouble() - 0.5) * w, h * 0.95, (r.nextDouble() - 0.5) * w);
-                com.cosmocraft.client.vfx.P.add(com.cosmocraft.client.vfx.P.wisp(c, 8 + r.nextFloat() * 4), top, new net.minecraft.world.phys.Vec3(move.x, 0.08 + r.nextDouble() * 0.05, move.z));
+            if (!eyes) {
+                // the tall flames over the head and the shoulders, as the anime draws a burning Cosmo
+                var look = net.minecraft.world.phys.Vec3.directionFromRotation(0, e.getYRot());
+                var right = new net.minecraft.world.phys.Vec3(-look.z, 0, look.x);
+                for (int i = 0; i < com.cosmocraft.client.vfx.P.n(1 + s * 1.5f, own); i++) {
+                    double side = (r.nextDouble() - 0.5) * w * 2.4;
+                    var top = e.position().add(right.scale(side)).add(0, h * (0.78 + 0.2 * (1 - Math.abs(side) / (w * 1.2))), 0);
+                    float size = (float) (5 + r.nextDouble() * 4) * (0.8f + 0.3f * s);
+                    com.cosmocraft.client.vfx.P.addNear(com.cosmocraft.client.vfx.P.wisp(c, size), top, new net.minecraft.world.phys.Vec3(move.x, 0.1 + r.nextDouble() * 0.06, move.z));
+                }
             }
+        }
+    }
+
+    // ---- the pool of light on the ground under a burning Cosmo ----
+
+    private static final net.minecraft.resources.ResourceLocation DISC = com.cosmocraft.Cosmocraft.id("textures/misc/glow_disc.png");
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void onRender(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+        if (event.getStage() != net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || FLARES.isEmpty() && (mc.player == null || !com.cosmocraft.client.ClientData.get().auraOn())) {
+            return;
+        }
+        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+        var cam = event.getCamera().getPosition();
+        var buffers = mc.renderBuffers().bufferSource();
+        var type = com.cosmocraft.client.fx3d.FxRenderTypes.glowSkin(DISC);
+        var vc = buffers.getBuffer(type);
+        java.util.Set<Integer> ids = new java.util.HashSet<>(FLARES.keySet());
+        if (mc.player != null) {
+            ids.add(mc.player.getId());
+        }
+        boolean any = false;
+        for (int id : ids) {
+            Entity e = mc.level.getEntity(id);
+            float s = strength(e, partial);
+            if (e == null || s < 0.03f) {
+                continue;
+            }
+            int c = color(e, 0xFFD54A);
+            float k = s * (0.75f + 0.1f * (float) Math.sin((mc.level.getGameTime() + partial) * 0.4f));
+            int r = (int) (((c >> 16) & 0xFF) * k), g = (int) (((c >> 8) & 0xFF) * k), b = (int) ((c & 0xFF) * k);
+            float x = (float) (net.minecraft.util.Mth.lerp(partial, e.xo, e.getX()) - cam.x);
+            float y = (float) (net.minecraft.util.Mth.lerp(partial, e.yo, e.getY()) - cam.y + 0.03);
+            float z = (float) (net.minecraft.util.Mth.lerp(partial, e.zo, e.getZ()) - cam.z);
+            float rad = e.getBbWidth() * 1.8f + 0.6f * s;
+            int color = 0xFF000000 | (r << 16) | (g << 8) | b;
+            float[][] corners = {{-rad, -rad, 0, 0}, {-rad, rad, 0, 1}, {rad, rad, 1, 1}, {rad, -rad, 1, 0}};
+            for (float[] q : corners) {
+                vc.addVertex(x + q[0], y, z + q[1], color, q[2], q[3], net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xF000F0, 0, 1, 0);
+            }
+            any = true;
+        }
+        if (any) {
+            buffers.endBatch(type);
         }
     }
 

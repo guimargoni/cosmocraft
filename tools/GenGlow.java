@@ -52,34 +52,58 @@ public class GenGlow {
             }
         }
         // (cosmo_aura.png: the old shell of the aura, replaced by the flame particles)
-        // the tongues of the Cosmo aura (particle cosmo_wisp_0..5): soft turbulent flame-smoke, wide at the base,
-        // torn into wisps at the top, brighter in the middle; white so the particle tints it
+        // the tongues of the Cosmo aura (particle cosmo_wisp_0..5), as the anime draws them: sharp pointed flames
+        // rising from a common base, one to three tongues per frame, crisp edges and a hot core (user reference
+        // 02/12/2026); white so the particle tints it
         String pdir = "src/main/resources/assets/cosmocraft/textures/particle/";
+        Random fr = new Random(42);
         for (int frame = 0; frame < 6; frame++) {
             int m = 64;
+            int forks = 1 + frame % 3;
+            double[] cx = new double[forks], top = new double[forks], wid = new double[forks], bend = new double[forks];
+            for (int k = 0; k < forks; k++) {
+                cx[k] = forks == 1 ? 0 : (k / (double) (forks - 1) - 0.5) * 0.55 + (fr.nextDouble() - 0.5) * 0.1;
+                top[k] = 0.72 + fr.nextDouble() * 0.26 - (forks > 1 && k != forks / 2 ? 0.25 : 0);
+                wid[k] = (forks == 1 ? 0.42 : 0.28) * (0.85 + fr.nextDouble() * 0.3);
+                bend[k] = (fr.nextDouble() - 0.5) * 0.5;
+            }
             BufferedImage wisp = new BufferedImage(m, m, BufferedImage.TYPE_INT_ARGB);
-            long seed = 100 + frame * 31;
             for (int x = 0; x < m; x++) {
                 for (int y = 0; y < m; y++) {
                     double u = (x + 0.5) / m * 2 - 1, v = 1 - (y + 0.5) / m * 2; // -1..1, v up
-                    // teardrop: the flame narrows upwards and sways
-                    double sway = 0.18 * Math.sin(v * 2.4 + frame * 1.05);
-                    double width = 0.62 * (1 - (v + 1) / 2 * 0.65);
-                    double du = (u - sway * (v + 1) / 2) / Math.max(0.05, width);
-                    double dv = v < -0.55 ? (v + 0.55) / 0.45 : 0;
-                    double shape = Math.max(0, 1 - du * du - dv * dv);
-                    shape *= Math.min(1, (1 - v) / 0.35); // fades at the very top
-                    double nz = fbm(u * 2.2, v * 2.2 - frame * 0.35, seed);
-                    double a = Math.max(0, shape * (0.55 + 0.9 * nz) - 0.25);
-                    a = Math.min(1, a * 1.6);
-                    double core = Math.max(0, 1 - Math.abs(du) * 1.4) * (0.6 + 0.4 * nz);
-                    int lum = (int) Math.min(255, 150 + 105 * core);
-                    int alpha = (int) (Math.pow(a, 1.3) * 255);
+                    double best = 0, core = 0;
+                    for (int k = 0; k < forks; k++) {
+                        double h = (v + 1) / (top[k] + 1); // 0 at the bottom, 1 at the tip
+                        if (h < 0 || h > 1) {
+                            continue;
+                        }
+                        double center = cx[k] * (0.4 + 0.6 * h) + bend[k] * h * h;
+                        double half = wid[k] * Math.pow(1 - h, 1.35) * (h < 0.15 ? 0.6 + h / 0.15 * 0.4 : 1);
+                        double d = Math.abs(u - center) / Math.max(0.01, half);
+                        double edge = Math.max(0, Math.min(1, (1 - d) * 6)); // crisp edge
+                        best = Math.max(best, edge);
+                        core = Math.max(core, Math.max(0, 1 - d * 1.6) * (1 - h * 0.6));
+                    }
+                    int alpha = (int) (best * Math.min(1, (v + 1) / 0.45) * 255);
+                    int lum = (int) (175 + 80 * core);
                     wisp.setRGB(x, y, (alpha << 24) | (lum << 16) | (lum << 8) | lum);
                 }
             }
             ImageIO.write(wisp, "png", new File(pdir + "cosmo_wisp_" + frame + ".png"));
         }
+        // the pool of light on the ground under a burning Cosmo: soft radial glow
+        BufferedImage disc = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+        for (int x = 0; x < 64; x++) {
+            for (int y = 0; y < 64; y++) {
+                double dx = (x + 0.5) / 32 - 1, dy = (y + 0.5) / 32 - 1;
+                double d = Math.sqrt(dx * dx + dy * dy);
+                double k = Math.max(0, 1 - d);
+                k = k * k * (0.6 + 0.4 * k);
+                int v = (int) (k * 255);
+                disc.setRGB(x, y, 0xFF000000 | (v << 16) | (v << 8) | v);
+            }
+        }
+        ImageIO.write(disc, "png", new File(DIR + "glow_disc.png"));
         System.out.println("ok");
     }
 
