@@ -1614,8 +1614,7 @@ public final class ObjectScripts {
         SCRIPTS.put("pisces_royal_demon_rose", v -> {
             Vec3 d = dir(v);
             for (int i = 0; i < 6; i++) {
-                FxObjects.solid(Meshes.ROSE, hand(v)).tint(0xD01830).face(d.add(r(0.15), r(0.15), r(0.15))).vel(d.scale(1.4).add(r(0.15), r(0.1), r(0.15)))
-                        .scale(1.2f).life(14).fade(0, 4).delay(i * 2);
+                flyingRose(v, d.add(r(0.12), r(0.1), r(0.12)).normalize(), 0xC8102A, 1.4, 1.2f, 14, i * 2);
             }
         });
         // Espinhos da Rosa: petals whirl around the Saint
@@ -1638,8 +1637,7 @@ public final class ObjectScripts {
         SCRIPTS.put("pisces_piranha_rose", v -> {
             Vec3 d = dir(v);
             for (int i = 0; i < 8; i++) {
-                FxObjects.solid(Meshes.ROSE, hand(v)).tint(0x1A1A22).face(d).vel(d.scale(2.2).add(r(0.1), r(0.1), r(0.1))).spin(0, 0, 30).scale(1.1f).life(10).fade(0, 3)
-                        .delay(i);
+                flyingRose(v, d.add(r(0.08), r(0.08), r(0.08)).normalize(), 0x22202A, 2.2, 1.1f, 10, i).spin(0, 0, 30);
             }
         });
         SCRIPTS.put("pisces_rose_garden", v -> {});
@@ -1648,14 +1646,26 @@ public final class ObjectScripts {
             Vec3 c = pos(v);
             for (int i = 0; i < 26; i++) {
                 Vec3 at = c.add(r(v.scale()), 0.05, r(v.scale()));
-                FxObjects.solid(Meshes.ROSE, at).tint(i % 5 == 0 ? 0x1A1A22 : 0xD01830).face(new Vec3(0, 1, 0.01)).scale(0.2f).growTo(1.3f, 0.2f)
+                FxObjects.solid(Meshes.ROSE, at.add(0, 0.5, 0)).tint(i % 5 == 0 ? 0x22202A : 0xC8102A).face(new Vec3(r(0.25), 1, r(0.25))).scale(0.2f).growTo(1.4f, 0.2f)
                         .life(v.duration()).fade(4, 14).delay(i % 8);
             }
+            // petals whirl over the garden, and the sweet poison hangs in a pink haze
+            for (int i = 0; i < 24; i++) {
+                final double phase = R.nextDouble() * Math.PI * 2, radius = 0.5 + R.nextDouble() * v.scale(), y = 0.3 + R.nextDouble() * 2.2;
+                FxObject petal = FxObjects.solid(Meshes.PETAL, c).tint(i % 6 == 0 ? 0x22202A : 0xD81838).scale(1.4f).spin((float) r(20), (float) r(20), (float) r(20))
+                        .life(v.duration()).fade(6, 14).delay(i % 10);
+                petal.onTick(o -> {
+                    double a = phase + o.age * 0.07;
+                    o.pos = c.add(Math.cos(a) * radius, y + Math.sin(o.age * 0.12 + phase) * 0.25, Math.sin(a) * radius);
+                });
+            }
+            for (int i = 0; i < 5; i++) {
+                FxObject haze = FxObjects.solid(Meshes.SPHERE_LOW, c.add(r(v.scale() * 0.6), 0.6, r(v.scale() * 0.6))).tint(0xFF8FB0).scale(v.scale() * 0.7f)
+                        .life(v.duration()).fade(10, 20);
+                haze.alpha = 0.12f;
+            }
         });
-        SCRIPTS.put("pisces_bloody_rose", v -> {
-            Vec3 d = dir(v);
-            FxObjects.solid(Meshes.ROSE, hand(v)).tint(0xFFFFFF).face(d).vel(d.scale(2.6)).scale(1.6f).life(8).fade(0, 3);
-        });
+        SCRIPTS.put("pisces_bloody_rose", v -> flyingRose(v, dir(v), 0xFFFFFF, 2.6, 1.6f, 8, 0));
         // Rosa Sangrenta (named on the target): a white rose stuck in the chest slowly turns red
         SCRIPTS.put("bloody_rose", v -> {
             Entity target = entity(v);
@@ -2202,6 +2212,22 @@ public final class ObjectScripts {
         FxObject o = FxObjects.glow(line, target.position().add(a)).tint(0xFFFFFF).follow(target.getId(), a).face(b.subtract(a)).scale(1).life(life).fade(2, 10);
         o.alpha = 0.7f;
         return o;
+    }
+
+    /**
+     * A rose thrown from the fingers: it leaves from in front of the hand (further out in first person, so it never fills
+     * the screen) and sheds a few petals on the way.
+     */
+    private static FxObject flyingRose(Payloads.Vfx v, Vec3 d, int color, double speed, float size, int life, int delay) {
+        Vec3 start = hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 1.6 : 0.3)).add(side(d).scale(0.2));
+        FxObject rose = FxObjects.solid(Meshes.ROSE, start).tint(color).face(d).vel(d.scale(speed)).scale(size).life(life).fade(0, 4).delay(delay);
+        int petalColor = color == 0xFFFFFF ? 0xF6F0F0 : color;
+        for (int k = 0; k < 3; k++) {
+            Vec3 at = start.add(d.scale(speed * (2 + k * 3)));
+            FxObjects.solid(Meshes.PETAL, at).tint(petalColor).vel(new Vec3(r(0.04), -0.01, r(0.04))).gravity(0.004).drag(0.94)
+                    .spin((float) r(18), (float) r(18), (float) r(18)).scale(1.3f).life(30).fade(0, 12).delay(delay + 2 + k * 3);
+        }
+        return rose;
     }
 
     /** Turns a chain link so it lies along the chain (every other link twisted, like a real chain). */

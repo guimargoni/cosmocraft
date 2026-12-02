@@ -423,12 +423,53 @@ public final class Meshes {
 
     private static Mesh buildRose() {
         Mesh.Builder b = Mesh.builder();
-        for (int i = 0; i < 5; i++) {
-            b.push().rotateZ(i * 72).translate(0.08f, 0, 0.5f).box(-0.07f, -0.07f, -0.08f, 0.1f, 0.12f, 0.08f, W).pop();
+        int green = 0x2E7A38, dark = 0xC8C8C8;
+        // the bud in the middle, tightly closed
+        b.push().translate(0, 0, 0.47f).rotateX(90).crystal(6, 0.055f, 0.1f, 0.06f, false, dark).pop();
+        // three rings of cupped petals, each petal two curved quads, opening wider outwards
+        float[][] rings = {{5, 0.04f, 0.13f, 0.08f, 0.47f, 0.17f, 0}, {6, 0.06f, 0.2f, 0.11f, 0.44f, 0.15f, 30}, {7, 0.08f, 0.27f, 0.13f, 0.42f, 0.1f, 12}};
+        for (float[] ring : rings) {
+            int n = (int) ring[0];
+            float r0 = ring[1], r1 = ring[2], half = ring[3] / 2, z0 = ring[4], rise = ring[5];
+            for (int i = 0; i < n; i++) {
+                double a = Math.toRadians(ring[6] + i * 360.0 / n);
+                org.joml.Vector3f radial = new org.joml.Vector3f((float) Math.cos(a), (float) Math.sin(a), 0);
+                org.joml.Vector3f tangent = new org.joml.Vector3f((float) -Math.sin(a), (float) Math.cos(a), 0);
+                float rm = (r0 + r1) / 2;
+                // base, middle (widest) and the rim curling a little outwards
+                org.joml.Vector3f base = new org.joml.Vector3f(radial).mul(r0).add(0, 0, z0);
+                org.joml.Vector3f mid = new org.joml.Vector3f(radial).mul(rm).add(0, 0, z0 + rise * 0.75f);
+                org.joml.Vector3f rim = new org.joml.Vector3f(radial).mul(r1).add(0, 0, z0 + rise);
+                org.joml.Vector3f bl = new org.joml.Vector3f(tangent).mul(-half * 0.4f).add(base), br = new org.joml.Vector3f(tangent).mul(half * 0.4f).add(base);
+                org.joml.Vector3f ml = new org.joml.Vector3f(tangent).mul(-half).add(mid), mr = new org.joml.Vector3f(tangent).mul(half).add(mid);
+                org.joml.Vector3f tl = new org.joml.Vector3f(tangent).mul(-half * 0.8f).add(rim), tr = new org.joml.Vector3f(tangent).mul(half * 0.8f).add(rim);
+                b.quad(bl, br, mr, ml, W);
+                b.quad(ml, mr, tr, tl, W);
+            }
         }
-        b.box(-0.07f, -0.07f, 0.42f, 0.07f, 0.07f, 0.62f, LIGHT);
-        b.box(-0.025f, -0.025f, -0.5f, 0.025f, 0.025f, 0.42f, 0x2E7A38);
-        b.push().translate(0, 0.03f, 0.05f).rotateZ(45).box(-0.12f, -0.01f, -0.04f, 0.0f, 0.01f, 0.04f, 0x2E7A38).pop();
+        // green sepals under the bloom
+        for (int i = 0; i < 5; i++) {
+            double a = Math.toRadians(36 + i * 72);
+            org.joml.Vector3f radial = new org.joml.Vector3f((float) Math.cos(a), (float) Math.sin(a), 0);
+            org.joml.Vector3f tangent = new org.joml.Vector3f((float) -Math.sin(a), (float) Math.cos(a), 0);
+            org.joml.Vector3f base = new org.joml.Vector3f(radial).mul(0.03f).add(0, 0, 0.41f);
+            org.joml.Vector3f tip = new org.joml.Vector3f(radial).mul(0.14f).add(0, 0, 0.36f);
+            b.quad(new org.joml.Vector3f(tangent).mul(-0.025f).add(base), new org.joml.Vector3f(tangent).mul(0.025f).add(base), tip, new org.joml.Vector3f(tip), green);
+        }
+        // the stem with thorns and one leaf
+        b.box(-0.018f, -0.018f, -0.5f, 0.018f, 0.018f, 0.42f, green);
+        for (int i = 0; i < 3; i++) {
+            float z = -0.35f + i * 0.25f;
+            b.push().translate(0, 0, z).rotateZ(i * 130).translate(0.018f, 0, 0).rotateY(70).cone(3, 0.012f, 0.05f, 0x5A3A22).pop();
+        }
+        b.push().translate(0, 0, -0.05f).rotateZ(40).quad(new org.joml.Vector3f(0.015f, 0, 0), new org.joml.Vector3f(0.09f, 0.0f, 0.07f),
+                new org.joml.Vector3f(0.16f, 0, 0.02f), new org.joml.Vector3f(0.09f, 0.0f, -0.04f), green).pop();
         return b.build();
     }
+
+    /** A single rose petal, slightly cupped, lying in the XZ plane. */
+    public static final Mesh PETAL = Mesh.builder()
+            .quad(new org.joml.Vector3f(-0.03f, 0, -0.06f), new org.joml.Vector3f(0.03f, 0, -0.06f), new org.joml.Vector3f(0.07f, 0.015f, 0.02f), new org.joml.Vector3f(-0.07f, 0.015f, 0.02f), W)
+            .quad(new org.joml.Vector3f(-0.07f, 0.015f, 0.02f), new org.joml.Vector3f(0.07f, 0.015f, 0.02f), new org.joml.Vector3f(0.04f, 0.03f, 0.08f), new org.joml.Vector3f(-0.04f, 0.03f, 0.08f), W)
+            .build();
 }

@@ -83,7 +83,7 @@ Para cada um, usar a cena do anime como referência:
 | Sagitário | Flecha dourada 3D grande; chuva de flechas |
 | Capricórnio | ✅ Excalibur feita em 02/12: lâmina de luz no braço erguido que cai num golpe, crescente de luz e o chão rachando em linha reta até o alcance, com lâminas de luz e pedras saindo da fenda; na Excalibur Sagrada a fenda é gigante e atravessa o campo |
 | Aquário | Esquife de gelo e Execução Aurora com o vaso |
-| Peixes | Rosas 3D (vermelhas, negras e a branca), o jardim de rosas |
+| Peixes | ✅ Rosas feitas em 02/12: modelo novo de rosa (três camadas de pétalas em concha, botão, sépalas, caule com espinhos e folha), rosas soltando pétalas no voo e saindo mais à frente em primeira pessoa; Jardim de Rosas com rosas maiores, pétalas girando no ar e névoa rosa fraca do veneno |
 
 ## Feito em 02/12/2026
 - Pégaso completo (T1 a T5). Peças novas reutilizáveis: `Meshes.WING_BACK` (asa de penas vista de costas), `STREAK` (meteoro), `FEATHER`, `RING_THIN`; `ObjectScripts.constellation` (constelação 3D) e `starBurst`.
