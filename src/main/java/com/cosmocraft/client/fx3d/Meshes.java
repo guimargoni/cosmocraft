@@ -254,6 +254,34 @@ public final class Meshes {
     /** Small flame tongue along +Y. */
     public static final Mesh FLAME = Mesh.builder().crystal(4, 0.14f, 0.2f, 0.45f, false, W).build();
 
+    /**
+     * A blocky tongue of fire along +Y, like Minecraft fire in 3D: a wide dark-red base, orange in the middle, yellow
+     * licks at the top, a little off-center so it does not look like a pyramid (draw with a white tint).
+     */
+    public static final Mesh FIRE = buildFire();
+
+    private static Mesh buildFire() {
+        Mesh.Builder b = Mesh.builder();
+        float c = 0.09f; // half size of one block of flame
+        int[] colors = {0xD8200A, 0xFF4A10, 0xFF7A1A, 0xFFA22A, 0xFFD040, 0xFFF0A0};
+        // {x, z, level} of each block; levels go up by 1.6 c
+        float[][] cells = {
+                {0, 0, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {1, 1, 0}, {-1, -1, 0},
+                {0, 0, 1}, {1, 0, 1}, {-1, 0, 1}, {0, 1, 1}, {0, -1, 1}, {-1, 1, 1},
+                {0, 0, 2}, {0.5f, 0, 2}, {-0.5f, 0.5f, 2}, {0, -0.6f, 2},
+                {0.2f, 0, 3}, {-0.5f, 0.3f, 3},
+                {0.3f, 0.1f, 4}, {-0.6f, 0.4f, 4.3f},
+                {0.4f, 0.1f, 5},
+        };
+        for (float[] cell : cells) {
+            float x = cell[0] * c * 1.6f, z = cell[1] * c * 1.6f, y = cell[2] * c * 1.6f;
+            float shrink = 1 - cell[2] * 0.11f;
+            int color = colors[Math.min(colors.length - 1, Math.round(cell[2]))];
+            b.cube(x, y + c, z, c * shrink, c * 1.1f, c * shrink, color);
+        }
+        return b.build();
+    }
+
     /** Big golden fist seen from above, punching down (-Y): Titan's Nova. */
     public static final Mesh GIANT_FIST = Mesh.builder().rotateX(90).box(-0.28f, -0.22f, -0.30f, 0.28f, 0.22f, 0.10f, W)
             .box(-0.30f, -0.16f, 0.10f, 0.30f, 0.20f, 0.30f, LIGHT)

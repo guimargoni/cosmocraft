@@ -115,7 +115,17 @@ public final class ClientAutoTest {
                     mc.options.setCameraType(third ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON);
                     mc.options.hideGui = true;
                 });
-                add(10, () -> server(p -> com.cosmocraft.technique.TechniqueManager.tryUse(p, slot)));
+                // passive techniques (Phoenix rebirth) cannot be cast: their object script is played as the game would
+                add(10, () -> server(p -> {
+                    var technique = com.cosmocraft.technique.TechniqueRegistry.of(armor, slot);
+                    if (technique.isPassive()) {
+                        com.cosmocraft.network.VfxSender.of(com.cosmocraft.network.VfxType.REVIVE).entity(p).color(armor.color()).duration(40).send(p.serverLevel());
+                        com.cosmocraft.network.VfxSender.of(com.cosmocraft.network.VfxType.OBJECT).entity(p).pos(p.getEyePosition()).dir(p.getLookAngle())
+                                .color(armor.color()).duration(40).text(technique.id()).send(p.serverLevel());
+                    } else {
+                        com.cosmocraft.technique.TechniqueManager.tryUse(p, slot);
+                    }
+                }));
                 int last = 0;
                 // long charges (ultimates) also get a picture of the preparation, just before the strike
                 int windup = com.cosmocraft.technique.TechniqueRegistry.of(armor, slot).windup();

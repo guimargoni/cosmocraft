@@ -100,7 +100,7 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
                 case CosmoProjectile.COMET -> 0.8f * size;
                 case CosmoProjectile.GALAXY -> 0.8f * size;
                 case CosmoProjectile.DRAGON -> 0.6f;
-                case CosmoProjectile.FIRE_BIRD -> 0.4f;
+                case CosmoProjectile.FIRE_BIRD -> 0.12f; // the 3D bird has its own tail of fire
                 case CosmoProjectile.LIGHTNING -> 0.12f;
                 case CosmoProjectile.ICE_SHARD -> 0.05f;
                 default -> 0.12f;
@@ -119,18 +119,19 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
             case CosmoProjectile.METEOR -> 1.5f * size;
             case CosmoProjectile.ICE_SHARD, CosmoProjectile.STAR -> 0.6f;
             case CosmoProjectile.LIGHTNING -> 0.55f;
+            case CosmoProjectile.FIRE_BIRD -> 0.45f * size;
             default -> 1.6f * size;
         };
         FxDraw.billboard(pose, glow, camera, core * 2.2f * pulse, 0, color, 0.8f * fade);
         FxDraw.billboard(pose, glow, camera, core * pulse, 0, 0xFFFFFF, 1.0f * fade);
         if (style == CosmoProjectile.COMET || style == CosmoProjectile.GALAXY || style == CosmoProjectile.STAR
-                || style == CosmoProjectile.FIRE_BIRD || style == CosmoProjectile.DRAGON) {
+                || style == CosmoProjectile.DRAGON) {
             VertexConsumer flare = buffers.getBuffer(FxDraw.glowType(FxDraw.FLARE));
             float spin = time * (style == CosmoProjectile.GALAXY ? 0.12f : 0.06f);
             FxDraw.billboard(pose, flare, camera, core * 3.2f, spin, color, 0.75f * fade);
             FxDraw.billboard(pose, flare, camera, core * 2.0f, -spin * 1.3f, 0xFFFFFF, 0.5f * fade);
         }
-        if (style == CosmoProjectile.FIRE_BIRD) {
+        if (false) { // the bird is a 3D object now (ObjectScripts.firebird)
             Vec3 vel = p.getDeltaMovement();
             Vec3 fwd = vel.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : vel.normalize();
             Vec3 side = fwd.cross(new Vec3(0, 1, 0));
@@ -181,12 +182,7 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
                 }
             }
             case CosmoProjectile.FIRE_BIRD -> {
-                com.cosmocraft.client.fx3d.Meshes.BIRD_BODY.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), at.apply(center, size * 1.2f), p.color(), 0.95f * fade);
-                float flap = (float) Math.sin(time * 0.7f) * 0.6f;
-                for (int s = -1; s <= 1; s += 2) {
-                    org.joml.Matrix4f m = at.apply(center, size * 1.2f).rotateZ(s > 0 ? flap : (float) Math.PI - flap);
-                    com.cosmocraft.client.fx3d.Meshes.WING.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), m, 0xFFC040, 0.95f * fade);
-                }
+                // drawn as a 3D object riding the projectile (ObjectScripts.firebird, started in ProjectileVisuals)
             }
             case CosmoProjectile.STAR -> {
                 org.joml.Matrix4f m = at.apply(center, 0.7f).rotateZ(time * 0.5f);

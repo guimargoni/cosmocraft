@@ -714,56 +714,141 @@ public final class ObjectScripts {
 
         // ============================== PHOENIX ==============================
 
-        // Ave Fênix: drawn by the projectile renderer (bird with flapping wings); wings open behind the knight
-        SCRIPTS.put("phoenix_phoenix_wing", v -> wings(v, v.color(), 16, 1.8f));
-        // Investida Flamejante: flames stay on the path
-        SCRIPTS.put("phoenix_flaming_rush", v -> {
-            Vec3 start = pos(v).add(0, -1.4, 0);
-            Vec3 d = flat(dir(v));
-            for (int i = 0; i < 12; i++) {
-                Vec3 at = start.add(d.scale(i * 0.8)).add(r(0.4), 0, r(0.4));
-                FxObjects.glow(Meshes.FLAME, at).tint(i % 2 == 0 ? v.color() : 0xFFD040).scale(0.6f).growTo(1.5f, 0.2f).spin(0, 12, 0)
-                        .life(50).fade(2, 15).delay(i / 2);
+        // Ave Fênix: the wings open on the back and fire bursts from the fists; the bird itself is a 3D phoenix that rides the
+        // projectile (ProjectileVisuals -> firebird)
+        SCRIPTS.put("phoenix_phoenix_wing", v -> {
+            wings(v, Mesh.lighten(v.color(), 0.2f), 18, 1.0f, true);
+            Vec3 d = dir(v);
+            Vec3 at = hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 2.0 : 0.6));
+            for (int i = 0; i < 8; i++) {
+                Vec3 vel = d.scale(0.25).add(r(0.15), 0.05 + R.nextDouble() * 0.12, r(0.15));
+                fire(at.add(r(0.3), r(0.3), r(0.3)), 0.6f + (float) R.nextDouble() * 0.4f, 10, vel);
             }
         });
-        // Golpe Fantasma: a ghost fist leaves the finger and hits the head of the target
+        // Investida Flamejante: a wall of fire grows behind the knight all along the dash and keeps burning
+        SCRIPTS.put("phoenix_flaming_rush", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObject driver = FxObjects.glow(Meshes.SPHERE_LOW, e.position()).scale(0).life(9);
+            driver.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null) {
+                    return;
+                }
+                Vec3 look = flat(owner.getLookAngle()), sd = side(look);
+                Vec3 feet = ground(owner.position().subtract(look.scale(0.8)));
+                for (int k = -1; k <= 1; k++) {
+                    Vec3 at = feet.add(sd.scale(k * 0.45 + r(0.15))).add(look.scale(r(0.3)));
+                    FxObject flame = fire(at, 1.0f + (float) R.nextDouble() * 0.6f, 55 + R.nextInt(15), Vec3.ZERO);
+                    final float base = flame.scaleTarget;
+                    final double ph = R.nextDouble() * 6;
+                    flame.onTick(f -> f.scale = base * (0.85f + 0.2f * (float) Math.sin(f.age * 0.7 + ph)));
+                }
+                fire(owner.position().add(0, 1.0, 0).add(r(0.4), r(0.5), r(0.4)), 0.5f, 8, new Vec3(0, 0.08, 0));
+            });
+            FxObject burst = FxObjects.glow(Meshes.RING_THIN, ground(e.position())).tint(v.color()).rotate(90, 0, 0).scale(0.4f).growTo(2.2f, 0.35f).life(10).fade(0, 7);
+            burst.alpha = 0.7f;
+        });
+        // Golpe Fantasma: a thin violet needle of light leaves the finger (and a ghost fist, seen from outside)
         SCRIPTS.put("phoenix_phantom_fist", v -> {
             Vec3 d = dir(v);
-            FxObjects.glow(Meshes.FIST, hand(v)).tint(0xB37BFF).face(d).vel(d.scale(1.8)).scale(0.5f).growTo(0.9f, 0.3f).life(10).fade(0, 4);
+            boolean own = ownFirstPerson(v.entityId());
+            Vec3 start = hand(v).add(d.scale(own ? 1.5 : 0.2));
+            FxObjects.glow(Meshes.STREAK, start).tint(0xC08CFF).face(d).vel(d.scale(2.6)).scale(0.9f).life(8).fade(0, 3);
+            if (!own) {
+                FxObject fist = FxObjects.glow(Meshes.FIST, hand(v)).tint(0xB37BFF).face(d).vel(d.scale(1.8)).scale(0.5f).growTo(0.9f, 0.3f).life(10).fade(0, 4);
+                fist.alpha = 0.55f;
+            }
         });
+        // the mark of the phantom on the target: a spark on the forehead, then pale ghost faces turning around its head
         SCRIPTS.put("phantom_mark", v -> {
             Entity target = entity(v);
             if (target == null) {
                 return;
             }
-            FxObjects.glow(Meshes.PORTAL_RING, target.position()).tint(0xB37BFF).follow(target.getId(), new Vec3(0, target.getBbHeight() + 0.3, 0))
-                    .rotate(90, 0, 0).spin(0, 0, 14).scale(0.35f).life(100).fade(4, 10);
+            double head = target.getBbHeight() * 0.88;
+            starBurst(target.position().add(0, head, 0), 0xC08CFF, 8, 0.3f);
+            FxObjects.glow(Meshes.SPHERE_LOW, target.position().add(0, head, 0)).tint(0xFFFFFF).scale(0.2f).growTo(0.8f, 0.6f).life(5).fade(0, 4);
+            FxObject ring = FxObjects.glow(Meshes.RING_THIN, target.position()).tint(0xB37BFF).follow(target.getId(), new Vec3(0, target.getBbHeight() + 0.25, 0))
+                    .rotate(90, 0, 0).scale(0.45f).life(100).fade(4, 10);
+            ring.alpha = 0.7f;
+            for (int i = 0; i < 3; i++) {
+                final double phase = i * Math.PI * 2 / 3;
+                FxObject face = FxObjects.solid(Meshes.SOUL_FACE, target.position()).tint(i == 1 ? 0xE6D8FF : 0xB59BE0).follow(target.getId(), Vec3.ZERO)
+                        .scale(0.8f).life(100).fade(8, 12).delay(4 + i * 3);
+                face.alpha = 0.55f;
+                face.onTick(o -> {
+                    double a = phase + o.age * 0.09;
+                    double radius = 0.85;
+                    o.offset = new Vec3(Math.cos(a) * radius, head + 0.15 + Math.sin(o.age * 0.15 + phase) * 0.15, Math.sin(a) * radius);
+                    // they look at the victim
+                    o.face(new Vec3(-Math.cos(a), 0, -Math.sin(a)));
+                });
+            }
         });
-        // Chamas da Fênix: tongues of fire circle the knight
+        // Chamas da Fênix: a crown of fire turns around the knight, the wings of fire stay open on the back, embers rise; a ring
+        // of fire on the ground marks how far it burns
         SCRIPTS.put("phoenix_phoenix_flames", v -> {
             Entity e = entity(v);
             if (e == null) {
                 return;
             }
+            int life = 160;
+            boolean own = ownFirstPerson(v.entityId());
+            double radius = own ? 2.4 : 1.5;
+            wings(v, Mesh.lighten(v.color(), 0.2f), life, 1.0f, true);
+            FxObject area = FxObjects.glow(Meshes.RING_THIN, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 0.05, 0)).rotate(90, 0, 0)
+                    .scale(1f).growTo(3.5f, 0.25f).life(life).fade(3, 12);
+            area.alpha = 0.55f;
             for (int i = 0; i < 12; i++) {
                 final double phase = i * Math.PI * 2 / 12;
-                FxObject flame = FxObjects.glow(Meshes.FLAME, e.position()).tint(i % 2 == 0 ? v.color() : 0xFFD040).scale(1.3f).life(160).fade(4, 12);
+                FxObject flame = fire(e.position(), own ? 0.7f : 0.9f, life, Vec3.ZERO).follow(e.getId(), Vec3.ZERO);
                 flame.onTick(o -> {
-                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
-                    if (owner == null) {
-                        return;
-                    }
-                    double a = phase + o.age * 0.12;
-                    o.pos = owner.position().add(Math.cos(a) * 1.8, 0.05, Math.sin(a) * 1.8);
-                    o.scale = 1.1f + 0.35f * (float) Math.sin(o.age * 0.6 + phase * 3);
+                    double a = phase + o.age * 0.1;
+                    o.offset = new Vec3(Math.cos(a) * radius, 0.02, Math.sin(a) * radius);
+                    o.scale = (own ? 0.7f : 0.95f) * (0.8f + 0.3f * (float) Math.sin(o.age * 0.6 + phase * 3));
                 });
             }
+            FxObject driver = FxObjects.glow(Meshes.SPHERE_LOW, e.position()).scale(0).life(life);
+            driver.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null || o.age % 2 != 0) {
+                    return;
+                }
+                double a = R.nextDouble() * Math.PI * 2, rad = radius * (0.6 + R.nextDouble() * 0.6);
+                FxObject ember = FxObjects.glow(Meshes.SPHERE_LOW, owner.position().add(Math.cos(a) * rad, 0.3 + R.nextDouble(), Math.sin(a) * rad))
+                        .tint(R.nextBoolean() ? 0xFFD040 : v.color()).vel(new Vec3(r(0.02), 0.09, r(0.02))).scale(0.09f).life(22).fade(2, 10);
+                ember.alpha = 0.8f;
+            });
         });
-        // Renascer das Cinzas: a giant phoenix rises from the knight
+        // Renascer das Cinzas: a pillar of fire, a burst of burning feathers, a ring of fire on the ground and the phoenix rising to
+        // the sky from the knight
         SCRIPTS.put("phoenix_rebirth", v -> {
             Entity e = entity(v);
             Vec3 at = e != null ? e.position() : pos(v);
-            bird(at.add(0, 0.5, 0), new Vec3(0, 1, 0.01), v.color(), 40, 2.6f, new Vec3(0, 0.12, 0));
+            boolean own = e != null && ownFirstPerson(e.getId());
+            FxObject ring = FxObjects.glow(Meshes.RING_THIN, ground(at)).tint(v.color()).rotate(90, 0, 0).scale(0.5f).growTo(5f, 0.3f).life(22).fade(0, 12);
+            ring.alpha = 0.8f;
+            Vec3 look0 = e != null ? flat(e.getLookAngle()) : new Vec3(0, 0, 1);
+            for (int i = 0; i < 16; i++) {
+                double a = i * Math.PI * 2 / 16;
+                // through one's own eyes the fire burns further away and not right in front of the camera
+                if (own && new Vec3(Math.cos(a), 0, Math.sin(a)).dot(look0) > 0.3) {
+                    continue;
+                }
+                double rad = own ? 3.2 : 0.7 + R.nextDouble() * 0.5;
+                fire(at.add(Math.cos(a) * rad, 0, Math.sin(a) * rad), (own ? 0.8f : 1.1f) + (float) R.nextDouble() * 0.5f, 18 + R.nextInt(8), new Vec3(0, 0.1, 0));
+            }
+            for (int i = 0; i < (own ? 14 : 28); i++) {
+                Vec3 vel = new Vec3(r(1), 0.3 + R.nextDouble() * 0.8, r(1)).normalize().scale(0.25 + R.nextDouble() * 0.2);
+                feather(at.add(own ? look0.scale(3) : Vec3.ZERO).add(0, 1.0, 0).add(r(0.4), r(0.4), r(0.4)), i % 3 == 0 ? 0xFFD040 : v.color(), 30 + R.nextInt(10), vel, 0.7f);
+            }
+            Vec3 f = e != null ? flat(e.getLookAngle()) : new Vec3(0, 0, 1);
+            // the phoenix rises in front of the knight, where the eye can follow it up to the sky
+            Vec3 birdStart = at.add(f.scale(own ? 6 : 2.0)).add(0, own ? 1.6 : 1.2, 0);
+            firebird(-1, birdStart, new Vec3(f.x * 0.25, 1, f.z * 0.25), v.color(), 40, 1.6f, new Vec3(f.x * 0.04, 0.2, f.z * 0.04), 4);
         });
 
         // ============================== ARIES ==============================
@@ -1426,6 +1511,11 @@ public final class ObjectScripts {
      * sweep a little backwards, so they read from behind (third person) and from the front.
      */
     private static void wings(Payloads.Vfx v, int color, int life, float size) {
+        wings(v, color, life, size, false);
+    }
+
+    /** Wings opening on the back; solid = coloured matter (fire) instead of additive light. */
+    private static void wings(Payloads.Vfx v, int color, int life, float size, boolean solid) {
         Entity e = entity(v);
         if (e == null) {
             return;
@@ -1435,8 +1525,9 @@ public final class ObjectScripts {
         }
         for (int s = -1; s <= 1; s += 2) {
             final float sideSign = s;
-            FxObject wing = FxObjects.glow(Meshes.WING_BACK, e.position()).tint(color).scale(0.3f).growTo(size, 0.25f).life(life).fade(2, 8);
-            wing.alpha = 0.6f;
+            FxObject wing = (solid ? FxObjects.solid(Meshes.WING_BACK, e.position()) : FxObjects.glow(Meshes.WING_BACK, e.position())).tint(color)
+                    .scale(0.3f).growTo(size, 0.25f).life(life).fade(2, 8);
+            wing.alpha = solid ? 0.75f : 0.6f;
             wing.onTick(o -> {
                 Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
                 if (owner == null) {
@@ -1517,6 +1608,87 @@ public final class ObjectScripts {
         FxObject patch = FxObjects.solid(Meshes.FROST_PATCH, at).tint(0xE6FAFF).rotate(0, (float) r(180), 0).scale(size * 0.3f).growTo(size, 0.35f)
                 .life(life).fade(1, 15).delay(delay);
         patch.alpha = 0.8f;
+    }
+
+    /** A tongue of fire (red outside, yellow inside) at a point, rising with vel; returns it so it can be animated. */
+    private static FxObject fire(Vec3 at, float size, int life, Vec3 vel) {
+        FxObject flame = FxObjects.solid(Meshes.FIRE, at).tint(0xFFFFFF).rotate(0, (float) r(180), 0).vel(vel).scale(size * 0.3f).growTo(size, 0.4f)
+                .spin(0, (float) r(6), 0).life(life).fade(2, Math.min(10, life / 2));
+        flame.alpha = 0.85f;
+        return flame;
+    }
+
+    /**
+     * A 3D bird of fire (the Phoenix, and any bird-shaped projectile in its own color): body, two feathered wings beating and
+     * tail flames. With followId it rides that entity (a projectile) and faces where it flies; otherwise it flies with vel.
+     */
+    public static void firebird(int followId, Vec3 at, Vec3 dir, int color, int life, float size, Vec3 vel) {
+        firebird(followId, at, dir, color, life, size, vel, 0);
+    }
+
+    public static void firebird(int followId, Vec3 at, Vec3 dir, int color, int life, float size, Vec3 vel, int delay) {
+        float lum = (((color >> 16) & 0xFF) * 0.3f + ((color >> 8) & 0xFF) * 0.59f + (color & 0xFF) * 0.11f) / 255f;
+        boolean dark = lum < 0.35f;
+        FxObject body = FxObjects.solid(Meshes.BIRD_BODY, at).tint(dark ? color : Mesh.lighten(color, 0.15f)).face(dir).scale(size * 1.0f)
+                .life(life).fade(2, 6).delay(delay);
+        body.alpha = 0.9f;
+        if (followId >= 0) {
+            Entity target = Minecraft.getInstance().level.getEntity(followId);
+            double h = target != null ? target.getBbHeight() * 0.5 : 0;
+            body.follow(followId, new Vec3(0, h, 0));
+            body.onTick(o -> {
+                Entity t = Minecraft.getInstance().level.getEntity(followId);
+                if (t != null && t.getDeltaMovement().lengthSqr() > 1.0E-4) {
+                    o.face(t.getDeltaMovement());
+                }
+            });
+        } else {
+            body.vel(vel);
+        }
+        int wingColor = dark ? color : Mesh.lighten(color, 0.25f);
+        if (!dark) {
+            FxObject heart = FxObjects.glow(Meshes.SPHERE_LOW, at).tint(0xFFD040).scale(size * 0.3f).life(life).fade(2, 6).delay(delay);
+            heart.alpha = 0.5f;
+            if (followId >= 0) {
+                heart.follow(followId, Vec3.ZERO);
+            }
+            heart.onTick(o -> {
+                o.pos = body.pos;
+                o.prevPos = body.prevPos;
+            });
+        }
+        for (int s = -1; s <= 1; s += 2) {
+            final int sideSign = s;
+            FxObject wing = FxObjects.solid(Meshes.WING_BACK, at).tint(wingColor).scale(size * 0.95f).life(life).fade(2, 6).delay(delay);
+            wing.alpha = 0.85f;
+            if (followId >= 0) {
+                wing.follow(followId, Vec3.ZERO); // only so that it goes away with the projectile
+            }
+            wing.onTick(o -> {
+                o.pos = body.pos;
+                o.prevPos = body.prevPos;
+                float flap = (float) Math.sin(o.age * 0.75) * 0.65f;
+                // the arm goes out sideways, the feathers trail back: rotateX(90) turns the hanging feathers backwards
+                o.rot.set(body.rot).rotateZ(sideSign > 0 ? flap : (float) Math.PI - flap).rotateX((float) Math.toRadians(90));
+                o.prevRot.set(o.rot);
+            });
+        }
+        // tail of fire
+        FxObject tail = FxObjects.glow(Meshes.SPHERE_LOW, at).scale(0).life(life).delay(delay);
+        if (followId >= 0) {
+            tail.follow(followId, Vec3.ZERO);
+        }
+        tail.onTick(o -> {
+            org.joml.Vector3f b = new org.joml.Vector3f(0, 0, -1).rotate(body.rot);
+            Vec3 back = new Vec3(b.x(), b.y(), b.z());
+            for (int k = 0; k < 2; k++) {
+                FxObject f = fire(body.pos.add(back.scale(size * (0.6 + R.nextDouble() * 0.6))).add(r(0.2 * size), r(0.2 * size), r(0.2 * size)),
+                        size * (0.35f + (float) R.nextDouble() * 0.2f), 8, back.scale(0.05));
+                if (dark) {
+                    f.tint(color);
+                }
+            }
+        });
     }
 
     /** True when the entity is the player of this client looking through their own eyes. */

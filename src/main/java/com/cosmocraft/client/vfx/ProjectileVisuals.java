@@ -10,6 +10,9 @@ import net.minecraft.world.phys.Vec3;
 public final class ProjectileVisuals {
     private ProjectileVisuals() {}
 
+    /** Bird-shaped projectiles that already got their 3D bird. */
+    private static final java.util.Set<Integer> BIRDS = new java.util.HashSet<>();
+
     public static void tick(CosmoProjectile p) {
         com.cosmocraft.client.render.CosmoProjectileRenderer.recordTrail(p);
         var player = Minecraft.getInstance().player;
@@ -75,14 +78,17 @@ public final class ProjectileVisuals {
                 P.add(P.spark(0xFFFFFF, 0.8f), pos, P.onSphere(0.2));
             }
             case CosmoProjectile.FIRE_BIRD -> {
-                double flap = Math.sin(t * 0.9) * 0.6;
-                Vec3 side = new Vec3(-back.z, 0, back.x).normalize();
-                for (int i = 0; i < P.n(5, own); i++) {
-                    double w = (i + 1) * 0.35 * size;
-                    P.add(P.flame(color, 1.1f), pos.add(side.scale(w)).add(0, flap * w * 0.5, 0), Vec3.ZERO);
-                    P.add(P.flame(color, 1.1f), pos.add(side.scale(-w)).add(0, flap * w * 0.5, 0), Vec3.ZERO);
+                // the bird itself is a 3D object riding the projectile (wings beating, tail of fire)
+                if (BIRDS.add(p.getId())) {
+                    if (BIRDS.size() > 256) {
+                        BIRDS.clear();
+                        BIRDS.add(p.getId());
+                    }
+                    // through one's own eyes it shows a moment later, once it is away from the camera
+                    boolean ownEyes = own && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+                    com.cosmocraft.client.fx3d.ObjectScripts.firebird(p.getId(), pos, vel, color, 200, Math.max(0.6f, size), Vec3.ZERO, ownEyes ? 4 : 0);
                 }
-                P.add(P.glow(color, 2.4f), pos);
+                P.add(P.glow(color, 1.2f), pos);
                 P.add(P.glow(0xFFE070, 1.6f), pos.add(back.scale(0.4)));
                 for (int i = 0; i < P.n(3, own); i++) {
                     P.add(ParticleTypes.SMALL_FLAME, pos.subtract(back.scale(0.5 + i * 0.5)).add(P.onSphere(0.2)));

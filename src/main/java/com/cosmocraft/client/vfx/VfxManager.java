@@ -1070,8 +1070,8 @@ public final class VfxManager {
                     P.add(P.glow(v.color(), 2.0f), base.add(0, 1, 0).add(off.scale(2)));
                 }
                 shakeAt(base, 0.7f, 20);
-            } else {
-                // fire bird rising
+            } else if (false) {
+                // fire bird rising (now a 3D bird: ObjectScripts "phoenix_rebirth")
                 double y = (t - 16) * 0.25;
                 for (int side = -1; side <= 1; side += 2) {
                     for (int k = 0; k < n(5); k++) {
