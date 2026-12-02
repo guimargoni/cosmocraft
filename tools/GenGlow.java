@@ -78,6 +78,37 @@ public class GenGlow {
             }
             ImageIO.write(wisp, "png", new File(pdir + "cosmo_wisp_" + frame + ".png"));
         }
+        // the big glow of the Cosmo around the body (textures/misc/aura_cloud_0..7.png), as in the anime: narrow at the
+        // feet, broad at the shoulders, rounded over the head, its inside mottled like clouds and wisps rising through
+        // it; 8 frames that loop (the clouds rise), brightness premultiplied, alpha full
+        int cw = 128, ch = 192, frames = 8;
+        for (int f = 0; f < frames; f++) {
+            double t = f / (double) frames, wl = t;
+            BufferedImage cloud = new BufferedImage(cw, ch, BufferedImage.TYPE_INT_ARGB);
+            for (int x = 0; x < cw; x++) {
+                for (int y = 0; y < ch; y++) {
+                    double u = (x + 0.5) / cw * 2 - 1, v = 1 - (y + 0.5) / ch * 2;
+                    double nn = (1 - wl) * fbm(u * 2.2, (v - t) * 1.6 + 10, 7) + wl * fbm(u * 2.2, (v - t + 1) * 1.6 + 10, 7);
+                    double m = (1 - wl) * fbm(u * 4.5, (v - t) * 3 + 30, 21) + wl * fbm(u * 4.5, (v - t + 1) * 3 + 30, 21);
+                    double st = (1 - wl) * fbm(u * 7, (v - t) * 1.2 + 50, 11) + wl * fbm(u * 7, (v - t + 1) * 1.2 + 50, 11);
+                    double sh = Math.max(0, Math.min(1, (v + 0.7) / 0.9));
+                    sh = sh * sh * (3 - 2 * sh);
+                    double wid = 0.45 + 0.3 * sh;
+                    double dx = u / wid, dy = v / 0.92;
+                    // strong shapes, or the clouds melt into a smooth egg at the size of a body
+                    double e1 = Math.max(-1, Math.min(1, (nn - 0.5) * 2.6));
+                    double e2 = Math.max(-1, Math.min(1, (st - 0.5) * 2.8));
+                    double d = Math.sqrt(dx * dx + dy * dy) + e1 * 0.22 - e2 * 0.3 * Math.max(0, v + 0.2); // wisps rising on top
+                    double body = Math.max(0, Math.min(1, 1 - d));
+                    body = Math.pow(body, 0.7);
+                    double mc = Math.max(0, Math.min(1, (m - 0.42) * 3.5));
+                    body *= 0.3 + 0.7 * mc; // cloudy inside, patches of light and of shade
+                    int lum = (int) (255 * Math.min(1, body * 1.8));
+                    cloud.setRGB(x, y, 0xFF000000 | (lum << 16) | (lum << 8) | lum);
+                }
+            }
+            ImageIO.write(cloud, "png", new File(DIR + "aura_cloud_" + f + ".png"));
+        }
         // the pool of light on the ground under a burning Cosmo: soft radial glow
         BufferedImage disc = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
         for (int x = 0; x < 64; x++) {

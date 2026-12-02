@@ -100,7 +100,7 @@ public final class CosmoGlow {
             double h = e.getBbHeight(), w = e.getBbWidth() * 0.5;
             var move = e.getDeltaMovement();
             // soft clouds of light hugging the body and rising slowly, a paler one closer in now and then
-            int count = com.cosmocraft.client.vfx.P.n(2 + s * 3, own);
+            int count = com.cosmocraft.client.vfx.P.n(0.6f + s * 0.9f, own);
             for (int i = 0; i < count; i++) {
                 // around the sides and behind the body, not over its front: the cloth stays seen inside its fire
                 double a = toCam + Math.PI * (0.35 + r.nextDouble() * 1.3);
@@ -121,7 +121,7 @@ public final class CosmoGlow {
                 // the aura is taller over the head and the shoulders, as the anime draws a burning Cosmo
                 var look = net.minecraft.world.phys.Vec3.directionFromRotation(0, e.getYRot());
                 var right = new net.minecraft.world.phys.Vec3(-look.z, 0, look.x);
-                for (int i = 0; i < com.cosmocraft.client.vfx.P.n(1 + s * 1.5f, own); i++) {
+                for (int i = 0; i < com.cosmocraft.client.vfx.P.n(0.3f + s * 0.5f, own); i++) {
                     double side = (r.nextDouble() - 0.5) * w * 2.4;
                     var top = e.position().add(right.scale(side)).add(0, h * (0.7 + 0.15 * (1 - Math.abs(side) / (w * 1.2))), 0);
                     float size = (float) (7 + r.nextDouble() * 4) * (0.8f + 0.3f * s);
@@ -154,6 +154,7 @@ public final class CosmoGlow {
             ids.add(mc.player.getId());
         }
         boolean any = false;
+        java.util.List<float[]> clouds = new java.util.ArrayList<>();
         for (int id : ids) {
             Entity e = mc.level.getEntity(id);
             float s = strength(e, partial);
@@ -183,22 +184,43 @@ public final class CosmoGlow {
                 float h = e.getBbHeight();
                 float bx = x + dx * 0.35f, bz = z + dz * 0.35f;
                 int pale = 0xFFFFFF & com.cosmocraft.client.vfx.P.lighten(c, 0.35f);
-                float[][] layers = {{e.getBbWidth() * 1.9f + 0.4f * s, h * 0.95f, 0.26f, 0}, {e.getBbWidth() * 1.2f + 0.2f * s, h * 0.75f, 0.24f, 1}};
+                float[][] layers = {{e.getBbWidth() * 2.3f + 0.4f * s, h * 1.1f, 1.0f, 0}, {e.getBbWidth() * 1.25f + 0.2f * s, h * 0.78f, 0.5f, 1}};
                 for (float[] L : layers) {
-                    int base = L[3] > 0 ? pale : c;
-                    float kk = k * L[2];
-                    int cr = (int) (((base >> 16) & 0xFF) * kk), cg = (int) (((base >> 8) & 0xFF) * kk), cb = (int) ((base & 0xFF) * kk);
-                    int col = 0xFF000000 | (cr << 16) | (cg << 8) | cb;
-                    float hw = L[0], hh = L[1];
-                    float cy = y + h * 0.55f;
-                    quad(vc, col, bx - lx * hw, cy - hh, bz - lz * hw, bx + lx * hw, cy - hh, bz + lz * hw, bx + lx * hw, cy + hh, bz + lz * hw, bx - lx * hw,
-                            cy + hh, bz - lz * hw);
+                    int base = L[3] > 0 ? pale : c & 0xFFFFFF;
+                    clouds.add(new float[] {bx, y + h * 0.58f, bz, lx, lz, L[0], L[1], k * L[2], base, L[3] * 3.7f + e.getId() * 1.3f});
                 }
             }
             any = true;
         }
         if (any) {
             buffers.endBatch(type);
+        }
+        // the clouds: two frames of the rising loop at a time, cross-faded
+        float time = (mc.level.getGameTime() + partial) / 3f;
+        for (float[] q : clouds) {
+            float f = time + q[9];
+            int a = (int) Math.floor(f);
+            float w = f - a;
+            for (int j = 0; j < 2; j++) {
+                int frame = Math.floorMod(a + j, CLOUDS.length);
+                float kk = Math.min(1, q[7] * (j == 0 ? 1 - w : w));
+                int base = (int) q[8];
+                int cr = (int) (((base >> 16) & 0xFF) * kk), cg = (int) (((base >> 8) & 0xFF) * kk), cb = (int) ((base & 0xFF) * kk);
+                int col = 0xFF000000 | (cr << 16) | (cg << 8) | cb;
+                var ct = com.cosmocraft.client.fx3d.FxRenderTypes.glowSkin(CLOUDS[frame]);
+                var cv = buffers.getBuffer(ct);
+                float bx = q[0], cy = q[1], bz = q[2], lx = q[3], lz = q[4], hw = q[5], hh = q[6];
+                quad(cv, col, bx - lx * hw, cy - hh, bz - lz * hw, bx + lx * hw, cy - hh, bz + lz * hw, bx + lx * hw, cy + hh, bz + lz * hw, bx - lx * hw,
+                        cy + hh, bz - lz * hw);
+                buffers.endBatch(ct);
+            }
+        }
+    }
+
+    private static final net.minecraft.resources.ResourceLocation[] CLOUDS = new net.minecraft.resources.ResourceLocation[8];
+    static {
+        for (int i = 0; i < CLOUDS.length; i++) {
+            CLOUDS[i] = com.cosmocraft.Cosmocraft.id("textures/misc/aura_cloud_" + i + ".png");
         }
     }
 

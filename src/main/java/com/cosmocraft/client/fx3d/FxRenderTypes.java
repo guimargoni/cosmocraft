@@ -56,6 +56,7 @@ public final class FxRenderTypes {
                 1536, false, true, RenderType.CompositeState.builder()
                         .setShaderState(RenderStateShard.RENDERTYPE_ENERGY_SWIRL_SHADER)
                         .setTextureState(new RenderStateShard.TextureStateShard(t, false, false))
+                        .setTexturingState(new RenderStateShard.TexturingStateShard("cosmocraft_plain_uv", () -> com.mojang.blaze3d.systems.RenderSystem.setTextureMatrix(new org.joml.Matrix4f()), com.mojang.blaze3d.systems.RenderSystem::resetTextureMatrix))
                         .setTransparencyState(RenderStateShard.ADDITIVE_TRANSPARENCY)
                         .setCullState(RenderStateShard.CULL)
                         .setLightmapState(RenderStateShard.LIGHTMAP)
