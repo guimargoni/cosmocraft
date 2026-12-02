@@ -578,6 +578,10 @@ public final class ClientAutoTest {
             peopleSteps();
             return;
         }
+        if ("faces".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            facesSteps();
+            return;
+        }
         if ("rodorio".equals(System.getProperty("cosmocraft.autotest.only"))) {
             rodorioSteps();
             return;
@@ -1267,6 +1271,51 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     }
 
     /** The people of Rodorio (feedback 01/12: few NPCs): where they are by day and night, their lines, the side quests. */
+    /** The faces of the characters, close up: rows of people standing still in front of the camera. AUTOTEST_ONLY=faces */
+    private static void facesSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        String[][] rows = {{"hub_oracle", "girl", "elder", "priestess", "smith"}, {"gold_virgo", "gold_aries", "grand_master", "gold_cancer", "gold_scorpio"},
+                {"sanctuary_guide", "renegade_soldier", "apprentice_hunter", "tournament_host", "hub_gatekeeper"}};
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        for (int r = 0; r < rows.length; r++) {
+            final String[] row = rows[r];
+            final int ri = r;
+            add(10, () -> server(p -> {
+                p.setInvulnerable(true);
+                p.serverLevel().setDayTime(6000);
+                p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(10), m -> m.getTags().contains("faces"))
+                        .forEach(net.minecraft.world.entity.Entity::discard);
+                for (int i = 0; i < row.length; i++) {
+                    String id = row[i];
+                    net.minecraft.world.entity.Mob m;
+                    var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(Cosmocraft.id(id));
+                    if (type.isPresent()) {
+                        m = (net.minecraft.world.entity.Mob) type.get().create(p.serverLevel());
+                    } else {
+                        var v = com.cosmocraft.core.ModRegistries.VILLAGER.get().create(p.serverLevel());
+                        v.setup(id, p.blockPosition(), p.blockPosition(), 0, false);
+                        m = v;
+                    }
+                    if (m == null) {
+                        continue;
+                    }
+                    m.addTag("faces");
+                    m.setNoAi(true);
+                    m.setInvulnerable(true);
+                    m.moveTo(p.getX() + ((row.length - 1) / 2.0 - i) * 1.1, p.getY(), p.getZ() + 2.9, 180, 0);
+                    m.setYHeadRot(180);
+                    m.yBodyRot = 180;
+                    p.serverLevel().addFreshEntity(m);
+                }
+                p.teleportTo(p.serverLevel(), p.getX(), p.getY(), p.getZ(), 0, 4);
+            }));
+            add(40, () -> mc.options.hideGui = true);
+            add(5, () -> shot("faces_" + ri));
+        }
+        add(5, () -> mc.options.hideGui = false);
+        add(20, () -> mc.stop());
+    }
+
     private static void peopleSteps() {
         Minecraft mc = Minecraft.getInstance();
         add(5, () -> setupArmor(CosmoArmors.PEGASUS));

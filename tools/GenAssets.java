@@ -326,7 +326,7 @@ public class GenAssets {
         fill(s, 0, 30, 16, 32, goldDark);
         box(s, 16, 48, 4, 12, 4, robeDark);
         fill(s, 16, 62, 32, 64, goldDark);
-        ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/grand_master.png")));
+        writeSkin(s, new Face(skin, gold, 0xE02020, Look.MASK, false, 0, false, false, -1, false), ASSETS.resolve("textures/entity/grand_master.png"));
     }
 
     /** Sanctuary guard: bronze helmet, red cape and leather tunic. */
@@ -354,7 +354,7 @@ public class GenAssets {
         fill(s, 0, 26, 16, 32, leather);         // boots
         box(s, 16, 48, 4, 12, 4, tunic);
         fill(s, 16, 58, 32, 64, leather);
-        ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/sanctuary_guide.png")));
+        writeSkin(s, new Face(skin, bronze, 0x4A3020, Look.HELMET, false, 0, false, false, -1, false), ASSETS.resolve("textures/entity/sanctuary_guide.png"));
     }
 
     /** Generic humanoid skin: head color, face details, tunic, sleeves, pants, boots and an accent. */
@@ -415,7 +415,7 @@ public class GenAssets {
             fill(s, 11, 14, 13, 15, shade(skin, 0.55));
         }
         if (hood) {
-            fill(s, 32, 0, 64, 16, 0x00000000);
+            clear(s, 32, 0, 64, 16); // (fill always paints opaque: the face was hidden under black)
             fill(s, 40, 0, 48, 8, hair);            // hood on the hat layer
             fill(s, 32, 8, 40, 16, hair);
             fill(s, 48, 8, 64, 16, hair);
@@ -469,7 +469,7 @@ public class GenAssets {
         }
         fill(s, 0, 31, 16, 32, shade(boots, 0.6));
         fill(s, 16, 63, 32, 64, shade(boots, 0.6));
-        ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/" + name + ".png")));
+        writeSkin(s, humanFace(name, skin, hair, hood), ASSETS.resolve("textures/entity/" + name + ".png"));
     }
 
     static final java.util.Set<String> BEARD = java.util.Set.of("villager_smith", "villager_innkeeper", "villager_elder", "villager_fishmonger");
@@ -496,6 +496,434 @@ public class GenAssets {
         humanoid("villager_hub_broker", 0xE0B494, 0x8A8A8A, 0x6A2A4A, 0xE8E0D0, 0x3A2A30, 0x2A1E14, 0xFFD54A, false);
         humanoid("villager_hub_trainer", 0xB8804E, 0x1A1410, 0xC0C0C8, 0xB8804E, 0x7A5A3A, 0x3A2A1A, 0xE04A4A, false);
         humanoid("villager_hub_arena_master", 0xC08A64, 0x5A3A1A, 0x9A2A2A, 0x9A2A2A, 0xC8A050, 0x4A2A14, 0xFFD54A, false);
+    }
+
+    // ------------------------------------------------------------------ HD skins (256x256): anime faces
+
+    /**
+     * Scale of the skins: 4 = 256x256, so the face is 32x32 pixels instead of 8x8. The body keeps its look (each old
+     * pixel becomes a 4x4 block); the head gets hair with strands and the face is drawn smooth, in the style of the
+     * anime: eyes with iris, shine and lashes, brows, nose, mouth, a fringe of locks. The model reads its UVs from 0 to
+     * 1, so the renderers do not change.
+     */
+    static final int K = 4;
+
+    enum Look { SHORT, SPIKY, CURLY, LONG, VERY_LONG, WILD_LONG, BALD, HOOD, MASK, HELMET }
+
+    /**
+     * A face. hair is also the color of the hood (HOOD) or of the metal (MASK, HELMET). mark: 1 the two dots of Mu,
+     * 2 the bindi of Shaka, 3 a cruel grin, 4 stern, 5 red headband, 6 beauty mark, 7 lost left eye with a scar,
+     * 8 scar over the right eye. beard: its color, or -1.
+     */
+    record Face(int skin, int hair, int eyes, Look look, boolean closed, int mark, boolean female, boolean young, int beard, boolean old) {}
+
+    static final java.util.Set<String> YOUNG = java.util.Set.of("pegasus", "dragon", "cygnus", "andromeda", "phoenix");
+    static final java.util.Set<String> FEMALE = java.util.Set.of("villager_baker", "villager_tailor", "villager_priestess", "villager_girl");
+    static final java.util.Set<String> OLD = java.util.Set.of("villager_elder", "villager_innkeeper", "villager_hub_broker", "villager_hub_oracle");
+    static final java.util.Set<String> STERN = java.util.Set.of("villager_hub_trainer", "villager_hub_gatekeeper", "villager_hub_forgemaster",
+            "black_knight", "renegade_soldier", "tournament_host", "villager_smith");
+
+    /** The face of a person of Rodorio, of the Sanctuary or an enemy, from the colors of the skin. */
+    static Face humanFace(String name, int skin, int hair, boolean hood) {
+        int[] eyes = {0x5A3A22, 0x3A6A3A, 0x3A5A8A, 0x6A5A3A, 0x4A4A55};
+        int eye = eyes[Math.floorMod(name.hashCode(), eyes.length)];
+        if (name.equals("black_knight")) {
+            eye = 0x9A4AFF;
+        } else if (name.equals("villager_hub_oracle")) {
+            eye = 0xD89A30;
+        }
+        Look look = hood ? Look.HOOD : LONG_HAIR.contains(name) ? Look.LONG : name.equals("tournament_host") ? Look.BALD : Look.SHORT;
+        int beard = name.equals("villager_elder") ? 0xE8E8E8 : BEARD.contains(name) || name.equals("renegade_soldier") ? shade(hair, 0.9) : -1;
+        int mark = name.equals("renegade_soldier") ? 8 : STERN.contains(name) ? 4 : 0;
+        boolean young = name.equals("villager_boy") || name.equals("villager_girl");
+        return new Face(skin, hair, eye, look, false, mark, FEMALE.contains(name), young, beard, OLD.contains(name));
+    }
+
+    static void writeSkin(BufferedImage s, Face f, Path path) throws IOException {
+        int n = 64 * K;
+        BufferedImage hd = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < n; y++) {
+            for (int x = 0; x < n; x++) {
+                hd.setRGB(x, y, s.getRGB(x / K, y / K));
+            }
+        }
+        // the rest of the head (top, sides, back, both layers): hair with strands
+        for (int y = 0; y < 16 * K; y++) {
+            for (int x = 0; x < 64 * K; x++) {
+                boolean front = y >= 8 * K && (x >= 8 * K && x < 16 * K || x >= 40 * K && x < 48 * K);
+                int c = s.getRGB(x / K, y / K);
+                if (front || (c >>> 24) < 128 || !isHair(c & 0xFFFFFF, f)) {
+                    continue;
+                }
+                double k = 0.92 + 0.14 * hash(x, 7) - (hash(x / 2, 11) < 0.2 ? 0.16 : 0) + (y % (8 * K) < 2 ? 0.06 : 0);
+                hd.setRGB(x, y, 0xFF000000 | shade(c & 0xFFFFFF, k));
+            }
+        }
+        // the face, drawn smooth (4x4 samples per pixel), and the hat layer in front of it
+        int ss = 4, w = 8 * K;
+        for (int fy = 0; fy < w; fy++) {
+            for (int fx = 0; fx < w; fx++) {
+                int r = 0, g = 0, b = 0;
+                for (int i = 0; i < ss; i++) {
+                    for (int j = 0; j < ss; j++) {
+                        int c = face(f, (fx + (i + 0.5) / ss) * 32.0 / w, (fy + (j + 0.5) / ss) * 32.0 / w);
+                        r += (c >> 16) & 0xFF;
+                        g += (c >> 8) & 0xFF;
+                        b += c & 0xFF;
+                    }
+                }
+                int q = ss * ss;
+                hd.setRGB(8 * K + fx, 8 * K + fy, 0xFF000000 | (r / q << 16) | (g / q << 8) | (b / q));
+                int hx = 40 * K + fx, hy = 8 * K + fy;
+                if (f.look() == Look.HOOD) {
+                    hd.setRGB(hx, hy, hoodRim(f, (fx + 0.5) * 32.0 / w, (fy + 0.5) * 32.0 / w));
+                } else if (f.look() != Look.MASK && f.look() != Look.HELMET) {
+                    hd.setRGB(hx, hy, 0); // the fringe is drawn on the face itself
+                }
+            }
+        }
+        ImageIO.write(hd, "png", file(path));
+    }
+
+    static boolean isHair(int c, Face f) {
+        if (f.look() == Look.MASK || f.look() == Look.HELMET || f.look() == Look.BALD) {
+            return false;
+        }
+        for (double k : new double[] {0.6, 0.7, 0.72, 0.8, 0.85, 0.9, 1.0, 1.1, 1.18}) {
+            int h = shade(f.hair(), k);
+            if (Math.abs(((c >> 16) & 0xFF) - ((h >> 16) & 0xFF)) + Math.abs(((c >> 8) & 0xFF) - ((h >> 8) & 0xFF)) + Math.abs((c & 0xFF) - (h & 0xFF)) < 14) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Color of the face at (u, v), both 0..32 from the top left. */
+    static int face(Face f, double u, double v) {
+        if (f.look() == Look.MASK) {
+            return mask(f, u, v);
+        }
+        int skin = f.skin();
+        // ---- the fringe: bottom edge b(u), hair on the sides
+        double b = -1;
+        boolean side = false;
+        double[] at;
+        switch (f.look()) {
+            case SHORT -> {
+                b = 6.5 + locks(u, new double[] {3, 8.5, 14, 19.5, 25, 29.5}, 2.8, 3.4, 1);
+                side = (u < 1.6 || u > 30.4) && v < 17;
+            }
+            case SPIKY -> {
+                b = 3.8 + locks(u, new double[] {2.5, 7.5, 12.5, 17, 22, 27.5}, 2.4, 5.4, 2);
+                side = (u < 1.4 || u > 30.6) && v < 15;
+            }
+            case CURLY -> {
+                b = 6.6 + 2.4 * Math.abs(Math.sin(u * Math.PI / 5.2));
+                side = (u < 2 || u > 30) && v < 17;
+            }
+            case LONG, VERY_LONG -> {
+                b = 4 + 7 * Math.min(1, Math.abs(u - 15.5) / 9) + locks(u, new double[] {11, 20}, 2, 2.2, 3);
+                side = u < 2.8 || u > 29.2;
+            }
+            case WILD_LONG -> {
+                b = 5.5 + locks(u, new double[] {1.5, 6, 10.5, 14.5, 19, 23.5, 28}, 2.3, 5.5, 4);
+                side = u < 3 || u > 29;
+            }
+            case HOOD -> {
+                b = 5 + 0.02 * sq(u - 15.5);
+                side = u < 3.2 || u > 28.8;
+            }
+            default -> { }
+        }
+        if (f.look() == Look.HELMET) {
+            double band = (u < 2.6 || u > 29.4) ? 20 : 7.8;
+            if (v < band) {
+                double k = 1.25 - 0.45 * v / band;
+                if (Math.abs(v - 6.9) < 0.9 && band < 10) {
+                    k = 0.62;            // the rim
+                }
+                if (Math.abs(u - 15.5) < 0.9 && v < 6) {
+                    k += 0.25;           // the ridge
+                }
+                if ((u < 3.2 && u > 2.6) || (u > 28.8 && u < 29.4)) {
+                    k = 0.6;             // the edges of the cheek guards
+                }
+                return shade(f.hair(), k);
+            }
+        }
+        if (b >= 0 && (v < b || side)) {
+            int hair = f.hair();
+            if (f.look() == Look.HOOD) {
+                return shade(hair, 0.62 + 0.1 * Math.sin(u * 1.1)); // the inside of the hood, in shadow
+            }
+            double k = 0.95;
+            if (hash((int) Math.floor(u * 1.3 + v * 0.12), 3) < 0.22) {
+                k -= 0.14; // strands
+            }
+            if (v > 1.8 && v < 3.4 && hash((int) (u * 1.5), 5) > 0.35) {
+                k = 1.28; // the shine ring of anime hair
+            }
+            if (!side) {
+                double de = b - v;
+                if (de < 0.7) {
+                    return shade(hair, 0.5); // the line under the locks
+                }
+                k *= 0.82 + 0.18 * Math.min(1, de / 3);
+            } else {
+                double inner = u < 16 ? (u < 1.6 ? 1.6 : u < 2 ? 2 : u < 2.8 ? 2.8 : 3.2) - u : u - (u > 30.4 ? 30.4 : u > 30 ? 30 : u > 29.2 ? 29.2 : 28.8);
+                if (Math.abs(inner) < 0.6) {
+                    k *= 0.65;
+                }
+                k += hash((int) (u * 2), 9) * 0.12 - 0.06;
+            }
+            return shade(hair, k);
+        }
+        // ---- skin, a little darker on the sides and the jaw
+        double cx = (u - 16) / 16;
+        int c = shade(skin, 1.02 - 0.12 * cx * cx - (v > 25 ? 0.08 * (v - 25) / 7 : 0));
+        if (f.look() == Look.HOOD && (u < 6 || u > 26 || v < 9)) {
+            c = shade(c, 0.86);
+        }
+        if (f.female() || f.young()) {
+            for (int s = -1; s <= 1; s += 2) {
+                double e = sq((u - (15.5 + s * 7.5)) / 3.0) + sq((v - 22.6) / 1.3);
+                if (e < 1) {
+                    c = mix(c, 0xF08A8A, 0.2 * (1 - e));
+                }
+            }
+        }
+        // nose: a soft shadow on one side, a lit tip
+        if (sq((u - 16.9) / 0.7) + sq((v - 22.2) / 1.6) < 1) {
+            c = shade(skin, 0.8);
+        }
+        if (sq((u - 15.9) / 0.9) + sq((v - 23.6) / 0.5) < 1) {
+            c = shade(skin, 0.87);
+        }
+        if (f.old()) {
+            for (int s = -1; s <= 1; s += 2) {
+                double x0 = 15.5 + s * 4.2 + s * (v - 23) * 0.25;
+                if (v > 23 && v < 27.5 && Math.abs(u - x0) < 0.3) {
+                    c = shade(skin, 0.78);
+                }
+                double ox = 15.5 + s * 10.8;
+                if (Math.abs(u - ox) < 1.2 && (Math.abs(v - 17.6 - (u - ox) * 0.4 * s) < 0.22 || Math.abs(v - 19.2 + (u - ox) * 0.3 * s) < 0.22)) {
+                    c = shade(skin, 0.8);
+                }
+            }
+        }
+        // beard
+        if (f.beard() >= 0) {
+            double d = Math.abs(u - 15.5);
+            boolean beard = d > 9.4 && v > 20.5 || v > 24.4 && v < 25.8 && d < 4.2 || v > 27.4 && d < 9 || d > 6 && v > 23.6;
+            if (beard) {
+                c = shade(f.beard(), 0.84 + 0.22 * hash((int) (u * 2), (int) (v / 3)));
+            }
+        }
+        // mouth
+        if (f.mark() == 3) {
+            double y1 = 25.7 - 0.12 * (u - 15.5), y2 = y1 + 2.2 * (1 - sq((u - 15.5) / 4.8));
+            if (Math.abs(u - 15.5) < 4.8 && v > y1 - 0.35 && v < y2) {
+                c = v < y1 + 0.2 ? shade(skin, 0.45) : v < y1 + 1.0 ? 0xF2F0E8 : 0x5A1A1A;
+            }
+        } else {
+            double half = f.female() ? 1.7 : f.young() ? 2.0 : 2.4;
+            double y0 = 26.5 + (f.female() || f.young() ? -0.09 : f.mark() == 4 ? 0.07 : 0) * sq(u - 15.5);
+            if (Math.abs(u - 15.5) < half && Math.abs(v - y0) < 0.4) {
+                c = shade(skin, 0.55);
+            }
+            if (f.female() && Math.abs(u - 15.5) < 1.2 && v > 27.1 && v < 27.8) {
+                c = mix(c, 0xD07070, 0.35);
+            }
+        }
+        // eyes and brows
+        for (int s = -1; s <= 1; s += 2) {
+            int e = eye(f, s, u, v, skin);
+            if (e >= 0) {
+                c = e;
+            }
+            if (f.mark() != 1) {
+                double bx = 15.5 + s * 6.4, dx = (u - bx) / 4.1, inward = -s * (u - bx);
+                if (Math.abs(dx) < 1) {
+                    double yb = 14.2 - 0.7 * (1 - dx * dx) + (f.mark() == 4 ? 0.3 : -0.04) * inward;
+                    double th = (f.female() ? 0.38 : 0.58) * (inward > 0 ? 1 : 1 - 0.5 * Math.abs(dx));
+                    if (Math.abs(v - yb) < th) {
+                        c = shade(f.look() == Look.BALD ? skin : f.hair(), 0.45);
+                    }
+                }
+            }
+        }
+        // marks
+        if (f.mark() == 1 && (sq(u - 12.2) + sq(v - 12.8) < 0.9 || sq(u - 18.8) + sq(v - 12.8) < 0.9)) {
+            c = 0xB03A7A;
+        }
+        if (f.mark() == 2 && sq(u - 15.5) + sq(v - 12.6) < 1.1) {
+            c = sq(u - 15.3) + sq(v - 12.4) < 0.15 ? 0xF06070 : 0xD02030;
+        }
+        if (f.mark() == 6 && sq(u - 23.3) + sq(v - 22.2) < 0.22) {
+            c = 0x5A2A3A;
+        }
+        if (f.mark() == 7 && Math.abs(u - (22.2 + (v - 18) * 0.12)) < 0.35 && v > 12.5 && v < 24.5) {
+            c = 0x8A3A34;
+        }
+        if (f.mark() == 8 && distSeg(u, v, 6, 12, 12.5, 22.5) < 0.3) {
+            c = 0x8A3A34;
+        }
+        // the shadow of the fringe on the forehead
+        if (b >= 0 && v - b < 1.4) {
+            c = shade(c, 0.86);
+        }
+        if (f.mark() == 5 && v > 7.6 && v < 10.2) {
+            c = Math.abs(v - 7.8) < 0.35 || Math.abs(v - 10) < 0.35 ? 0x8A1A1A : 0xC02828; // the headband of Aiolos
+        }
+        return c;
+    }
+
+    /** An eye (s = -1 on the left of the picture, +1 on the right), or -1 where there is none. */
+    static int eye(Face f, int s, double u, double v, int skin) {
+        boolean big = f.female() || f.young();
+        double ex = 15.5 + s * 6.3, ey = 18.4;
+        double rx = big ? 3.3 : 3.1, ry = big ? 2.6 : 2.05;
+        double inward = -s * (u - ex);
+        double eyc = ey + (f.mark() == 4 ? 0.2 : 0.06) * inward;
+        double dx = (u - ex) / rx, dy = (v - eyc) / ry, e = Math.sqrt(dx * dx + dy * dy);
+        int lash = mix(0x150E12, shade(f.hair(), 0.3), 0.15);
+        if (f.closed() || f.mark() == 7 && s > 0) {
+            double yc = eyc + 0.6 - 0.9 * (1 - dx * dx);
+            if (Math.abs(dx) < 1.05 && Math.abs(v - yc) < 0.55 + 0.25 * Math.max(0, s * dx)) {
+                return lash;
+            }
+            return -1;
+        }
+        if (e < 1) {
+            double ix = ex - s * 0.15, iy = eyc + 0.25, ri = big ? 2.35 : 2.05;
+            double d = Math.hypot(u - ix, (v - iy) / 1.12);
+            int c;
+            if (d < ri) {
+                double t = Math.max(0, Math.min(1, (v - (iy - ri)) / (2 * ri)));
+                c = mix(shade(f.eyes(), 0.35), shade(f.eyes(), 1.5), t * t);
+                if (d > ri * 0.8) {
+                    c = shade(f.eyes(), 0.3);
+                }
+                if (d < ri * 0.42) {
+                    c = mix(c, 0x100810, 0.85);
+                }
+                if (Math.hypot(u - (ix - 0.75), v - (iy - 0.75)) < 0.62) {
+                    c = 0xFFFFFF;
+                } else if (Math.hypot(u - (ix + 0.7), v - (iy + 0.8)) < 0.33) {
+                    c = mix(c, 0xFFFFFF, 0.8);
+                }
+            } else {
+                c = 0xF6F1EE;
+            }
+            if (v < eyc - ry * 0.5) {
+                c = shade(c, 0.85); // the shadow of the upper lid
+            }
+            return c;
+        }
+        double out = (e - 1) * ry;
+        if (v < eyc + 0.2 && out < (big ? 1.0 : 0.8) * (1 + 0.45 * Math.max(0, s * (u - ex) / rx))) {
+            return lash;
+        }
+        if (big && v < eyc - ry * 0.1 && s * (u - ex) > rx * 0.55 && out < 1.25) {
+            return lash; // the flick at the outer corner
+        }
+        if (v > eyc + ry * 0.4 && out < 0.35 && s * (u - ex) > -rx * 0.2) {
+            return shade(skin, 0.62);
+        }
+        return -1;
+    }
+
+    /** The hat layer in front of a hooded face: the rim of the hood, open in the middle. */
+    static int hoodRim(Face f, double u, double v) {
+        boolean rim = v < 3.2 || u < 2.4 || u > 29.6;
+        if (!rim) {
+            return 0;
+        }
+        double k = 0.92 + 0.1 * Math.sin(u * 1.3 + v * 0.2);
+        boolean edge = v >= 2.4 && v < 3.2 && u >= 2.4 && u <= 29.6 || u >= 1.6 && u < 2.4 && v >= 2.4 || u > 29.6 && u <= 30.4 && v >= 2.4;
+        if (edge) {
+            k = 0.68;
+        }
+        return 0xFF000000 | shade(f.hair(), k);
+    }
+
+    /** The mask of the Grand Master: polished dark metal shaped like a calm face, red light behind the eye slits. */
+    static int mask(Face f, double u, double v) {
+        if (v < 5) {
+            if (sq(u - 15.5) + sq(v - 2.6) < 2.0) {
+                return sq(u - 15.1) + sq(v - 2.2) < 0.3 ? 0xFF8080 : 0xB01828; // the red gem
+            }
+            return shade(f.hair(), Math.abs(v - 4.5) < 0.5 ? 0.62 : 1.2 - 0.06 * v);
+        }
+        int metal = 0x30364A;
+        double cx = (u - 15.5) / 15.5;
+        double k = 1.05 - 0.35 * cx * cx - (v > 28 ? (v - 28) * 0.06 : 0);
+        for (int s = -1; s <= 1; s += 2) {
+            double dx = (u - (15.5 + s * 6.3)) / 3.8;
+            if (Math.abs(dx) < 1 && Math.abs(v - (14.6 - 0.9 * (1 - dx * dx))) < 0.55) {
+                k += 0.3; // the brow ridges
+            }
+        }
+        if (Math.abs(u - 15.5) < 0.6 + (v - 15) * 0.06 && v > 15 && v < 23) {
+            k += 0.35; // the nose ridge
+        }
+        if (Math.abs(u - 16.6) < 0.5 && v > 16 && v < 23.5) {
+            k -= 0.2;
+        }
+        for (int s = -1; s <= 1; s += 2) {
+            double e = sq((u - (15.5 + s * 6.3)) / 2.8) + sq((v - 17.8) / 0.95);
+            if (e < 1) {
+                return e < 0.3 ? 0xFF4A30 : e < 0.6 ? 0xA01810 : 0x0A0A10;
+            }
+            if (sq((u - (15.5 + s * 8)) / 3) + sq((v - 22.5) / 1.6) < 1) {
+                k += 0.12; // the cheeks
+            }
+        }
+        if (Math.abs(u - 15.5) < 2.6 && Math.abs(v - 26.4) < 0.35) {
+            return 0x0E0E14;
+        }
+        return shade(metal, k);
+    }
+
+    /** Pointed locks: the depth of the lock under u (0 between locks). */
+    static double locks(double u, double[] at, double half, double depth, int seed) {
+        double m = 0;
+        for (int i = 0; i < at.length; i++) {
+            double d = depth * (0.75 + 0.25 * hash(i, seed));
+            m = Math.max(m, d * Math.max(0, 1 - Math.abs(u - at[i]) / half));
+        }
+        return m;
+    }
+
+    static double distSeg(double px, double py, double ax, double ay, double bx, double by) {
+        double vx = bx - ax, vy = by - ay;
+        double t = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy)));
+        return Math.hypot(px - ax - t * vx, py - ay - t * vy);
+    }
+
+    static double sq(double x) {
+        return x * x;
+    }
+
+    static int mix(int a, int b, double t) {
+        int r = (int) (((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
+        int g = (int) (((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t);
+        int bl = (int) ((a & 0xFF) * (1 - t) + (b & 0xFF) * t);
+        return (r << 16) | (g << 8) | bl;
+    }
+
+    static double hash(int a, int b) {
+        long n = a * 374761393L + b * 668265263L;
+        n = (n ^ (n >> 13)) * 1274126177L;
+        return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0;
+    }
+
+    static void clear(BufferedImage img, int x0, int y0, int x1, int y1) {
+        for (int x = x0; x < x1; x++) {
+            for (int y = y0; y < y1; y++) {
+                img.setRGB(x, y, 0);
+            }
+        }
     }
 
     // ------------------------------------------------------------------ Saint skins (64x64), faithful to the anime
@@ -681,7 +1109,8 @@ public class GenAssets {
             fill(s, 16, 36, 20, 36 + Math.min(rows, 6), hair);
             fill(s, 28, 36, 32, 36 + Math.min(rows, 6), hair);
         }
-        ImageIO.write(s, "png", file(ASSETS.resolve("textures/entity/saint_" + name + ".png")));
+        writeSkin(s, new Face(skin, hair, eyes, Look.valueOf(style.name()), closedEyes, mark, false, YOUNG.contains(name), -1, false),
+                ASSETS.resolve("textures/entity/saint_" + name + ".png"));
     }
 
     static void writeSaintSkins() throws IOException {
@@ -1305,6 +1734,15 @@ public class GenAssets {
 
     public static void main(String[] args) throws IOException {
         if (args.length > 0 && args[0].equals("villagers")) {
+            writeVillagers();
+            return;
+        }
+        if (args.length > 0 && args[0].equals("skins")) {
+            writeMasterSkin();
+            writeGuideSkin();
+            writeEnemies();
+            writeSaintSkins();
+            writeBronzeSkins();
             writeVillagers();
             return;
         }
