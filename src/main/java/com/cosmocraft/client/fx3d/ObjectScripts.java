@@ -1205,7 +1205,9 @@ public final class ObjectScripts {
             Vec3 ground = pos(v).add(0, -1.6, 0);
             FxObject fist = FxObjects.glow(Meshes.GIANT_FIST, ground.add(0, 9, 0)).tint(v.color()).vel(new Vec3(0, -1.6, 0)).scale(4.5f)
                     .life(6).fade(1, 1);
-            fist.onDeath(o -> rocks(ground, 14, 0.9));
+            // through your own eyes the rocks burst a little ahead, or one of them fills the screen
+            Vec3 burst = ownFirstPerson(v.entityId()) ? ground.add(flat(dir(v)).scale(2.5)) : ground;
+            fist.onDeath(o -> rocks(burst, 14, 0.9));
         });
         // Grande Chifre Supremo: three bulls stampede
         SCRIPTS.put("taurus_supreme_great_horn", v -> {

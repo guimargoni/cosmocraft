@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0-beta.2 — Rumo ao 1.0
+
+### Novo
+- **Chefe de mundo:** o General Marina Isaak de Kraken aparece a cada 30 minutos (configurável).
+- **Ordens:** grupos de jogadores com tag no chat e placa de nome; PvP por zonas e duelos.
+- **Mercado entre jogadores** com correio.
+- **Hub do Santuário:** áreas com o Oráculo (roleta e Pedra do Destino), Forja, Loja, Mercado, treino com bonecos, arena, placares de nível e PvP e a estátua colossal de Atena.
+
+### Golpes mais fiéis ao anime
+- Pégaso, Dragão, Cisne, Andrômeda e Fênix completos; Excalibur, Agulha Escarlate (constelação de Escorpião no corpo), Explosão Galáctica (galáxia em espiral), Outra Dimensão (rasgo no espaço), rosas de Peixes.
+- Prata: lâminas de vento e tornado do Lagarto, águia de luz, garras e chute da Águia, penas, corvos e asa negra do Corvo.
+- Primeira pessoa: os golpes não cobrem mais a tela de branco nem com formas gigantes no rosto.
+
 ## 1.0.0-beta.1 — Lançamento 1 (beta)
 
 Primeira versão pública: do Prólogo à Batalha das 12 Casas.

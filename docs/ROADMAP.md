@@ -85,7 +85,7 @@ Legenda: 🎮 = parar aqui e pedir para o usuário testar no jogo antes de segui
 - [x] V.4 Modelo próprio por armadura (asas do Pégaso, escudo do Dragão, chifres de Áries e Touro, elmo de Gêmeos...) e cena de montagem da armadura (01/12/2026)
 - [x] V.6 Arte própria dos mobs e NPCs (skins dos soldados, caçadores, lutadores, anfitrião; modelos com capa/elmo) — pedido do usuário: "estão muito feios"
 - [x] V.5 Shaders de tela: tingimento dourado do Sétimo Sentido e flash das supremas
-- [ ] V.7 Passe visual de todos os golpes: mais amplos, chamativos e fiéis ao anime (lista golpe por golpe em `docs/VISUAL_PLAN.md`; Andrômeda T1/T3, Pégaso e Cisne completos já feitos)
+- [x] V.7 Passe visual de todos os golpes: mais amplos, chamativos e fiéis ao anime (lista golpe por golpe em `docs/VISUAL_PLAN.md`; Andrômeda T1/T3, Pégaso e Cisne completos já feitos)
 
 ## Fase 5: Região do Mar (Poseidon, com Asgard extra)
 Planejar em detalhe ao terminar a fase 4: região 50–75, gacha das Escamas (Pilar Central) e dos Robes (Yggdrasil), 3 dungeons + raide dos 7 Pilares, Generais Marinas com mecânicas.
@@ -185,3 +185,4 @@ Gacha Divino (Templo Divino: Kamui de Atena, Poseidon, Hades, Odin), world bosse
 - 02/12/2026 — V.7 Prata (parte 2): Marble Tripper (círculo de vento no chão e coluna de lâminas), Marble Tornado (tornado de lâminas com pedras), garras da Águia em X, Eagle Toe Flash (águia de luz no corpo, tamanho reduzido para não cobrir a tela) e Black Wing Shaft (asa negra gigante com penas). Helper `windColumn`.
 - 02/12/2026 — V.7 Ouro em primeira pessoa: fotos de todos os golpes de Ouro mostraram telas brancas e formas gigantes no rosto. Bloom esmaece quando a câmera está dentro dele; touros, leão, sol, chamas, trovões e vaso de Aquário saem à frente da câmera; asas de Sagitário escondidas pelos próprios olhos; projétil LIGHTNING (Leão, Sagitário) sem elos de corrente. Novo helper `ObjectScripts.bolt` (raio quebrado): leque de raios no Plasma do Leão e raios rosados na Onda Relâmpago do Andrômeda.
 - 02/12/2026 — V.7 Outra Dimensão (Gêmeos T3): `dimension_portal` refeito como rasgo no espaço (malha de contorno quebrado gerada na hora, borda roxa, rachaduras com `bolt`, estrelas e espiral no vazio, cacos puxados para dentro, fechamento com clarão).
+- 02/12/2026 — V.7 encerrada para o 1.0 (o que ainda pode melhorar fica anotado em `docs/VISUAL_PLAN.md`). Nova Titânica: pedras saem à frente em primeira pessoa. Versão `1.0.0-beta.2` e seção nova no `CHANGELOG.md`. Build ok, GameTests 41/41. Próximo: 4.16, teste do usuário.
