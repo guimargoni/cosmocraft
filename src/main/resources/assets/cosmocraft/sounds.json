@@ -327,5 +327,29 @@
         "stream": true
       }
     ]
+  },
+  "cloth_lock": {
+    "subtitle": "subtitles.cosmocraft.cloth_lock",
+    "sounds": [
+      {
+        "name": "cosmocraft:cloth_lock"
+      }
+    ]
+  },
+  "cosmo_aura": {
+    "subtitle": "subtitles.cosmocraft.cosmo_aura",
+    "sounds": [
+      {
+        "name": "cosmocraft:cosmo_aura"
+      }
+    ]
+  },
+  "urn_land": {
+    "subtitle": "subtitles.cosmocraft.urn_land",
+    "sounds": [
+      {
+        "name": "cosmocraft:urn_land"
+      }
+    ]
   }
 }

@@ -1132,5 +1132,8 @@
   "dialog.cosmocraft.villager.hub_trainer.2": "Watch the dummy's health bar when you hit it. That way you see which move hits hardest.",
   "dialog.cosmocraft.villager.hub_arena_master.0": "Want to prove your strength? Challenge someone with /duel and their name. Nobody dies in a duel.",
   "dialog.cosmocraft.villager.hub_arena_master.1": "Outside, fighting other players only counts for those who turned on /pvp. In the Sanctuary, nobody fights.",
-  "dialog.cosmocraft.villager.hub_arena_master.2": "The best duelists are on the plaza board. Does your name deserve to be there?"
+  "dialog.cosmocraft.villager.hub_arena_master.2": "The best duelists are on the plaza board. Does your name deserve to be there?",
+  "subtitles.cosmocraft.cloth_lock": "Cloth locks on",
+  "subtitles.cosmocraft.cosmo_aura": "Cosmo burns",
+  "subtitles.cosmocraft.urn_land": "Pandora box lands"
 }

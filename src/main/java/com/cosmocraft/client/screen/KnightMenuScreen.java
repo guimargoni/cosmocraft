@@ -30,6 +30,7 @@ public class KnightMenuScreen extends Screen {
 
     private static final long URN_MS = UrnAnimation.DURATION;
     private boolean lidSound = false;
+    private boolean landSound = false;
     private static long lastOpen = 0;
 
     private static final int W = 360;
@@ -256,6 +257,10 @@ public class KnightMenuScreen extends Screen {
     private void renderUrn(GuiGraphics g, float t) {
         CosmoArmor armor = ClientData.get().armor();
         int color = armor != null ? armor.color() : 0xFFE08A;
+        if (t > 0.22f && !landSound) {
+            landSound = true;
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(com.cosmocraft.core.ModSounds.URN_LAND.get(), 1.0f, 0.9f));
+        }
         if (t > 0.55f && !lidSound) {
             lidSound = true;
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(com.cosmocraft.core.ModSounds.ARMOR_ASSEMBLE.get(), 1.0f, 1.2f));

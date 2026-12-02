@@ -71,7 +71,7 @@ public class ClothAssemblyScreen extends Screen {
         ticks++;
         for (int i = 0; i < 4; i++) {
             if (ticks == ARRIVE[i]) {
-                sound(ModSounds.ARMOR_ASSEMBLE.get(), 0.9f + i * 0.12f);
+                sound(ModSounds.CLOTH_LOCK.get(), 0.9f + i * 0.08f);
             }
         }
         if (ticks == ARRIVE[3] + 4) {

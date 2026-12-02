@@ -228,6 +228,27 @@ function pad(sec, freqs, cutoff = 1800) {
   return lowpass(lowpass(out, cutoff), cutoff * 1.5);
 }
 
+/**
+ * A piece of cloth locking on the body, in the spirit of the anime (our own synthesis, no recorded audio): a sharp
+ * click, a bright metal "shing" of inharmonic partials that rings and shimmers, and a short heavy clunk under it.
+ */
+function clothLock(pitch = 1) {
+  const sec = 0.9;
+  const out = buf(sec);
+  // the click of the plates meeting
+  mix(out, mul(highpass(whiteNoise(0.012), 4000), envExp(0.012, 0.0005, 0.003)), 0, 1.0);
+  // the ring of the metal: partials of a struck plate, the high ones die first
+  const base = 1350 * pitch;
+  [[1, 0.5, 0.22], [2.76, 0.35, 0.14], [5.4, 0.22, 0.08], [8.93, 0.12, 0.05], [1.5, 0.25, 0.3]].forEach(([r, g, d]) => {
+    mix(out, mul(osc(sec, (t) => base * r * (1 + 0.004 * Math.sin(t * 38))), envExp(sec, 0.001, d)), 0.002, g);
+  });
+  // the "shhh" of the metal sliding into place just before
+  mix(out, mul(bandpass(whiteNoise(0.09), (t) => 5000 + 3000 * t / 0.09, 2), envPts(0.09, [[0, 0], [0.07, 1], [0.09, 0]])), 0, 0.35);
+  // the clunk of the weight
+  mix(out, boom(0.25, 170 * pitch, 80 * pitch, 0.05), 0.003, 0.55);
+  return out;
+}
+
 // ---------------------------------------------------------------- the sounds
 
 const sounds = {
@@ -379,13 +400,38 @@ const sounds = {
 
   // Armor, progression, world
   armor_assemble() {
-    const sec = 1.8;
+    // the whole cloth closing on the body: four pieces lock on one after the other, higher each time, then the cloth
+    // shines (a bright chord and sparkles)
+    const sec = 2.0;
     const out = buf(sec);
-    [0, 0.18, 0.33, 0.46, 0.56].forEach((at, k) => mix(out, bell(0.5, 300 + k * 70, 1.414, 6, 0.07), at, 0.7));
-    mix(out, mul(osc(1.0, (t) => 300 * Math.pow(4, t)), envPts(1.0, [[0, 0], [0.8, 0.3], [1.0, 0]])), 0, 0.5);
-    [523.3, 659.3, 784, 1046.5].forEach((f, k) => mix(out, bell(1.0, f, 3.5, 1.2, 0.25), 0.65 + k * 0.06, 0.35));
-    mix(out, sparkle(1.0, 30, 3000, 9000, 0.15), 0.7);
-    return reverb(out, 0.35, 0.85, 1.2);
+    [0, 0.16, 0.3, 0.42].forEach((at, k) => mix(out, clothLock(0.85 + k * 0.1), at, 0.8));
+    mix(out, mul(bandpass(whiteNoise(0.6), (t) => 600 + 4000 * t / 0.6, 1.5), envPts(0.6, [[0, 0], [0.5, 0.5], [0.6, 0]])), 0, 0.4);
+    [784, 987.8, 1174.7, 1568].forEach((f, k) => mix(out, bell(1.2, f, 3.5, 1.2, 0.35), 0.56 + k * 0.03, 0.3));
+    mix(out, sparkle(1.2, 35, 3500, 9500, 0.14), 0.56);
+    return reverb(out, 0.38, 0.86, 1.4);
+  },
+  cloth_lock() {
+    return reverb(clothLock(1), 0.3, 0.84, 0.9);
+  },
+  cosmo_aura() {
+    // the Cosmo lit around the body: a deep "vwoom" rising, air streaming up, a soft shining choir over it
+    const sec = 1.6;
+    const out = buf(sec);
+    const hum = mul(drive(osc(sec, (t) => 55 + 30 * Math.min(1, t / 0.5), "saw"), 1.5), envPts(sec, [[0, 0], [0.25, 1], [0.9, 0.7], [sec, 0]]));
+    mix(out, lowpass(lowpass(hum, 260), 300), 0, 0.9);
+    mix(out, mul(bandpass(whiteNoise(sec), (t) => 300 + 2600 * Math.min(1, t / 0.7), 1.1), envPts(sec, [[0, 0], [0.5, 1], [sec, 0]])), 0, 0.8);
+    mix(out, mul(pad(sec, [329.6, 493.9, 659.3, 987.8], 2600), envPts(sec, [[0, 0], [0.45, 0.8], [sec, 0]])), 0, 0.55);
+    mix(out, sparkle(sec, 14, 3500, 8000, 0.1), 0.2);
+    return reverb(out, 0.4, 0.86, 1.2);
+  },
+  urn_land() {
+    // the Pandora box hits the ground: a heavy thud and a low metal ring
+    const sec = 1.2;
+    const out = buf(sec);
+    mix(out, boom(0.7, 120, 40, 0.18), 0, 1.0);
+    mix(out, mul(lowpass(whiteNoise(0.15), 900), envExp(0.15, 0.001, 0.04)), 0, 0.6);
+    [[220, 0.4, 0.4], [607, 0.25, 0.25], [1188, 0.15, 0.15]].forEach(([f, g, d]) => mix(out, mul(osc(sec, () => f), envExp(sec, 0.002, d)), 0.005, g));
+    return reverb(out, 0.35, 0.85, 1.0);
   },
   armor_remove() {
     const sec = 0.9;

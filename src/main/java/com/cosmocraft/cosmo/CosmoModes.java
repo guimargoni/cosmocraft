@@ -53,7 +53,7 @@ public final class CosmoModes {
         if (on) {
             VfxSender.of(VfxType.AURA).entity(player).color(color(data)).duration(60).scale(1.2f).send(level);
             VfxSender.of(VfxType.SHOCKWAVE).pos(player.position()).color(color(data)).scale(3).send(level);
-            level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.CHARGE.get(), SoundSource.PLAYERS, 1.0f, 0.8f);
+            level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.COSMO_AURA.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
             player.displayClientMessage(Component.translatable("message.cosmocraft.aura_on").withStyle(ChatFormatting.GOLD), true);
         } else {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 0.6f, 1.4f);

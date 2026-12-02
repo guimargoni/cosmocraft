@@ -19,6 +19,9 @@ public final class ModSounds {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> ARMOR_ASSEMBLE = register("armor_assemble");
     public static final DeferredHolder<SoundEvent, SoundEvent> ARMOR_REMOVE = register("armor_remove");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CLOTH_LOCK = register("cloth_lock");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COSMO_AURA = register("cosmo_aura");
+    public static final DeferredHolder<SoundEvent, SoundEvent> URN_LAND = register("urn_land");
     public static final DeferredHolder<SoundEvent, SoundEvent> BEAM = register("beam");
     public static final DeferredHolder<SoundEvent, SoundEvent> BEAM_BIG = register("beam_big");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHAIN = register("chain");

@@ -1132,5 +1132,8 @@
   "dialog.cosmocraft.villager.hub_trainer.2": "Repare na barra de vida do boneco quando você acerta. Assim você vê qual golpe é mais forte.",
   "dialog.cosmocraft.villager.hub_arena_master.0": "Quer provar sua força? Desafie alguém com /duelo e o nome dele. Ninguém morre num duelo.",
   "dialog.cosmocraft.villager.hub_arena_master.1": "Fora daqui, o combate entre jogadores só vale para quem ligou o /pvp. No Santuário, ninguém briga.",
-  "dialog.cosmocraft.villager.hub_arena_master.2": "Os melhores duelistas ficam no quadro da praça. Seu nome merece estar lá?"
+  "dialog.cosmocraft.villager.hub_arena_master.2": "Os melhores duelistas ficam no quadro da praça. Seu nome merece estar lá?",
+  "subtitles.cosmocraft.cloth_lock": "Armadura encaixa",
+  "subtitles.cosmocraft.cosmo_aura": "Cosmo queima",
+  "subtitles.cosmocraft.urn_land": "Caixa de Pandora cai"
 }
