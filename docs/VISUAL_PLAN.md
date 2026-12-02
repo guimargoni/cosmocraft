@@ -63,9 +63,9 @@ Legenda: ✅ bom, 🔶 melhorar, ❌ refazer.
 ### Prata
 | Armadura | O que fazer |
 | --- | --- |
-| Lagarto | ✅ Lâmina de Vento: crescente branco de vento voando deitado (02/12). Falta: Marble Tripper com círculo no chão e coluna de vento; tornado com detritos |
-| Águia | ✅ Meteoro da Águia termina numa águia de luz (asas brancas, rastro de estrelas), não mais a ave de fogo da Fênix (02/12). Falta: garras como cortes em X; Eagle Toe Flash com rastro de águia |
-| Corvo | ✅ Penas negras 3D voando girando e bando de corvos negros 3D com asas batendo e penas caindo (02/12). Falta: Black Wing Shaft como asa negra gigante |
+| Lagarto | ✅ Lâmina de Vento: crescente branco de vento voando deitado (02/12).; Marble Tripper com círculo no chão e coluna de lâminas de vento subindo; Marble Tornado com tornado de lâminas e pedras girando |
+| Águia | ✅ Meteoro da Águia termina numa águia de luz (asas brancas, rastro de estrelas), não mais a ave de fogo da Fênix (02/12).; garras como cortes de luz em X; Eagle Toe Flash com águia de luz no corpo |
+| Corvo | ✅ Penas negras 3D voando girando e bando de corvos negros 3D com asas batendo e penas caindo (02/12).; Black Wing Shaft como asa negra gigante soltando penas |
 
 ### Ouro (12)
 Para cada um, usar a cena do anime como referência:

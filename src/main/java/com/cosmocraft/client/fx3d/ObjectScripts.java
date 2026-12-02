@@ -911,6 +911,67 @@ public final class ObjectScripts {
             }
         });
 
+        // ============================== SILVER ==============================
+
+        // Marble Tripper: a circle of wind marks the ground in front, then a column of wind blades spirals up out of it
+        SCRIPTS.put("lizard_marble_tripper", v -> {
+            Entity e = entity(v);
+            Vec3 feet = e != null ? e.position() : pos(v).add(0, -1.6, 0);
+            Vec3 c = feet.add(flat(dir(v)).scale(4)).add(0, 0.08, 0);
+            FxObject circle = FxObjects.solid(Meshes.RING_THIN, c).tint(0xF0F8FF).rotate(90, 0, 0).scale(1f).growTo(10f, 0.3f).life(24).fade(2, 10);
+            circle.alpha = 0.6f;
+            windColumn(c, 3.0, 7, 26, 4);
+            rocks(c, 6, 0.5);
+        });
+        // Marble Tornado: a great tornado of wind blades around Misty, with stones and dust turning in it
+        SCRIPTS.put("lizard_marble_tornado", v -> {
+            Entity e = entity(v);
+            Vec3 c = e != null ? e.position() : pos(v).add(0, -1.6, 0);
+            windColumn(c, 6.5, 11, 60, 0);
+            for (int i = 0; i < 12; i++) {
+                final double phase = R.nextDouble() * Math.PI * 2, y = R.nextDouble() * 8, radius = 2.5 + y * 0.5;
+                FxObject stone = FxObjects.solid(Meshes.STONE_CHUNK, c).scale(0.4f + (float) R.nextDouble() * 0.4f).spin((float) r(20), (float) r(20), (float) r(20))
+                        .life(60).fade(4, 10);
+                stone.onTick(o -> {
+                    double a = phase + o.age * 0.28;
+                    o.pos = c.add(Math.cos(a) * radius, y + Math.sin(o.age * 0.1) * 0.5, Math.sin(a) * radius);
+                });
+            }
+        });
+        // Eagle Claw: the claws cut the air in an X of light
+        SCRIPTS.put("eagle_claw", v -> {
+            Vec3 d = dir(v);
+            Vec3 at = hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 1.8 : 0.8));
+            for (int k = -1; k <= 1; k += 2) {
+                FxObject cut = FxObjects.glow(Meshes.CRESCENT, at).tint(0xFFF0C0).face(d).scale(0.8f).growTo(2.2f, 0.5f).vel(d.scale(0.8)).life(10).fade(0, 6);
+                cut.rot.rotateZ((float) Math.toRadians(90 + k * 45));
+                cut.prevRot.set(cut.rot);
+                cut.alpha = 0.85f;
+            }
+        });
+        // Eagle Toe Flash: the body becomes an eagle of light for the kick
+        SCRIPTS.put("eagle_toe_flash", v -> {
+            if (v.entityId() >= 0 && !ownFirstPerson(v.entityId())) {
+                Entity e = entity(v);
+                bird(v.entityId(), e != null ? e.position() : pos(v), dir(v), 0xFFF0C0, 10, 1.0f, Vec3.ZERO, 0, true);
+            }
+        });
+        // Black Wing Shaft: a giant black wing sweeps along the line, black feathers burst from it
+        SCRIPTS.put("crow_black_wing_shaft", v -> {
+            Vec3 d = dir(v);
+            Vec3 start = hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 1.5 : 0.5));
+            FxObject wing = FxObjects.solid(Meshes.WING_BACK, start).tint(0x1A1622).scale(1.5f).growTo(5.5f, 0.35f).vel(d.scale(0.9)).drag(0.9).life(16).fade(0, 8);
+            wing.face(d);
+            wing.rot.rotateX((float) Math.toRadians(90));
+            wing.prevRot.set(wing.rot);
+            wing.alpha = 0.9f;
+            for (int i = 0; i < 22; i++) {
+                double t = 1 + R.nextDouble() * 12;
+                FxObjects.solid(Meshes.FEATHER, start.add(d.scale(t)).add(r(0.8), r(0.8), r(0.8))).tint(0x1E1A26).scale(1.4f).vel(new Vec3(r(0.12), 0.05 + R.nextDouble() * 0.08, r(0.12)))
+                        .gravity(0.006).drag(0.92).spin((float) r(20), (float) r(20), (float) r(20)).life(30).fade(0, 12).delay((int) (t / 3));
+            }
+        });
+
         // ============================== PHOENIX ==============================
 
         // Ave Fênix: the wings open on the back and fire bursts from the fists; the bird itself is a 3D phoenix that rides the
@@ -2072,6 +2133,24 @@ public final class ObjectScripts {
                         .spin((float) r(15), (float) r(15), (float) r(15)).life(24).fade(0, 10);
             }
         });
+    }
+
+    /** A spiral column of white wind blades turning and rising (Lizard). */
+    private static void windColumn(Vec3 c, double radius, double height, int life, int delay) {
+        int blades = (int) (height * 2.2);
+        for (int i = 0; i < blades; i++) {
+            final double phase = i * 2.4, y0 = i / (double) blades * height, rr = radius * (0.45 + 0.55 * y0 / height);
+            FxObject blade = FxObjects.glow(Meshes.CRESCENT, c).tint(0xF0F8FF).scale((float) rr * 0.55f).life(life).fade(3, 10).delay(delay + i / 3);
+            blade.alpha = 0.55f;
+            blade.onTick(o -> {
+                double a = phase + o.age * 0.32;
+                double y = y0 + Math.min(1, o.age / 10.0) * 0.6;
+                o.pos = c.add(Math.cos(a) * rr, y, Math.sin(a) * rr);
+                o.face(new Vec3(-Math.sin(a), 0.15, Math.cos(a)));
+                o.rot.rotateZ((float) Math.PI / 2);
+                o.prevRot.set(o.rot);
+            });
+        }
     }
 
     /** True when the entity is the player of this client looking through their own eyes. */
