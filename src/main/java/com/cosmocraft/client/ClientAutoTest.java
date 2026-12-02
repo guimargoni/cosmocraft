@@ -337,6 +337,61 @@ public final class ClientAutoTest {
             add(20, () -> Minecraft.getInstance().stop());
             return;
         }
+        if ("hub".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            // each view: name, eye offset from the statue, and the point looked at (offsets too)
+            double[][] at = {{-55, 50, 0, 0, 0, 0}, {0, 75, 1, 0, 0, 0}, {8, 4, -8, 23, 6, -23}, {10, 4, 8, 26, 1, 20}, {3, 4, 12, 10, 1, 31},
+                    {-2, 4, 12, -9, 1, 32}, {-10, 4, 7, -27, 4, 19}, {-10, 4, -7, -27, 2, -19}, {-2, 4, -12, -6, 2, -32}, {2, 6, 0, 40, 18, 0},
+                    {0, 3, -7, 0, 4, -16}, {-30, 30, -30, 23, 6, -23}};
+            String[] names = {"hub_air", "hub_top", "hub_master", "hub_arena", "hub_training", "hub_market", "hub_dungeons", "hub_forge", "hub_orders",
+                    "hub_stairs", "hub_boards", "hub_master_air"};
+            add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+            add(5, () -> server(p -> com.cosmocraft.world.SanctuaryHub.rebuild(p.server)));
+            for (int i = 0; i < at.length; i++) {
+                final double[] v = at[i];
+                final String name = names[i];
+                add(10, () -> server(p -> {
+                    p.setInvulnerable(true);
+                    p.serverLevel().setDayTime(5000);
+                    var s = com.cosmocraft.world.WorldData.get(p.server).statue("sanctuary").pos().pos();
+                    p.getAbilities().mayfly = true;
+                    p.getAbilities().flying = true;
+                    p.onUpdateAbilities();
+                    double dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
+                    float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+                    float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+                    p.teleportTo(p.serverLevel(), s.getX() + 0.5 + v[0], s.getY() + v[1], s.getZ() + 0.5 + v[2], yaw, pitch);
+                }));
+                add(90, () -> shot(name));
+            }
+            // the Oracle spins the roulette for a Destiny Stone
+            add(5, () -> server(p -> {
+                var oracles = p.serverLevel().getEntitiesOfClass(com.cosmocraft.entity.VillagerNpc.class, p.getBoundingBox().inflate(80),
+                        npc -> npc.role().equals("hub_oracle"));
+                if (oracles.isEmpty()) {
+                    Cosmocraft.LOGGER.warn("[AutoTest] hub: no oracle");
+                    return;
+                }
+                var o = oracles.get(0);
+                p.getAbilities().flying = false;
+                p.onUpdateAbilities();
+                p.teleportTo(p.serverLevel(), o.getX() - 3, o.getY(), o.getZ() + 3, 0, 0);
+                p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, o.getEyePosition());
+                p.getInventory().add(new net.minecraft.world.item.ItemStack(com.cosmocraft.core.ModRegistries.DESTINY_STONE.get()));
+                Cosmocraft.LOGGER.info("[AutoTest] hub: oracle at {}", o.blockPosition());
+                com.cosmocraft.world.Rodorio.talk(p, o);
+            }));
+            add(40, () -> shot("hub_oracle_dialog"));
+            add(5, () -> {
+                if (mc.screen != null) {
+                    mc.screen.onClose();
+                }
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.cosmocraft.network.Payloads.HubAction("reroll"));
+            });
+            add(30, () -> shot("hub_oracle_spin"));
+            add(120, () -> shot("hub_oracle_result"));
+            add(20, () -> mc.stop());
+            return;
+        }
         if ("market".equals(System.getProperty("cosmocraft.autotest.only"))) {
             add(5, () -> setupArmor(CosmoArmors.PEGASUS));
             add(5, () -> server(p -> {

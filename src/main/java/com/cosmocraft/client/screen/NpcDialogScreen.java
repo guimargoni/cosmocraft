@@ -37,6 +37,21 @@ public class NpcDialogScreen extends Screen {
             case "villager_priestess" -> com.cosmocraft.economy.ShopCatalog.Category.CONSUMABLES;
             default -> null;
         };
+        // the people of the hub: one button each for what they do
+        Button.OnPress hub = switch (npc) {
+            case "villager_hub_oracle" -> b -> {
+                net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.cosmocraft.network.Payloads.HubAction("reroll"));
+                onClose();
+            };
+            case "villager_hub_forgemaster" -> b -> minecraft.setScreen(new CraftScreen());
+            case "villager_hub_merchant" -> b -> minecraft.setScreen(new ShopScreen());
+            case "villager_hub_broker" -> b -> minecraft.setScreen(new MarketScreen());
+            default -> null;
+        };
+        if (hub != null) {
+            addRenderableWidget(Button.builder(Component.translatable("dialog.cosmocraft." + npc.substring("villager_hub_".length()) + ".button"), hub)
+                    .bounds(x + boxW - 216, y + 66, 100, 18).build());
+        }
         if (wares != null) {
             // the merchants of Rodorio open the Shop on what they sell
             addRenderableWidget(Button.builder(Component.translatable("dialog.cosmocraft.wares"), b -> minecraft.setScreen(new ShopScreen(wares)))

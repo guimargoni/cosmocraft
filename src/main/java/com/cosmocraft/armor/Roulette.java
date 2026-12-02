@@ -155,6 +155,7 @@ public final class Roulette {
                 player.getDisplayName(), armor.displayName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
         PacketDistributor.sendToPlayersInDimension(player.serverLevel(),
                 VfxSender.of(VfxType.LIGHT_PILLAR).pos(where.position()).color(0xFFD54A).duration(100).build());
+        com.cosmocraft.world.SanctuaryHub.goldBeam(player.server); // the colossus of the hub shines for everyone
         for (ServerPlayer other : player.server.getPlayerList().getPlayers()) {
             other.playNotifySound(com.cosmocraft.core.ModSounds.GOLD_FANFARE.get(), SoundSource.MASTER, 0.9f, 1.0f);
         }

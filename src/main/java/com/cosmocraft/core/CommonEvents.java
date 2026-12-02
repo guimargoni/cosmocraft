@@ -133,6 +133,7 @@ public final class CommonEvents {
         com.cosmocraft.world.PrologueBuilder.ensureRodorio(player.server);
         com.cosmocraft.world.PrologueBuilder.ensureBlendedEdges(player.server);
         com.cosmocraft.world.SanctuaryDecor.ensure(player.server);
+        com.cosmocraft.world.SanctuaryHub.ensure(player.server);
         com.cosmocraft.world.Rodorio.ensurePeople(player.server);
         com.cosmocraft.world.act1.Act1.repair(player.server, com.cosmocraft.world.WorldData.get(player.server));
         if (!data.greeted()) {

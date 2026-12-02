@@ -149,6 +149,7 @@ public final class Orders {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             Order order = data.of(p.getUUID());
             PlayerData pd = PlayerProgress.data(p);
+            data.noteLevel(p.getUUID(), p.getGameProfile().getName(), pd.level());
             CompoundTag t = new CompoundTag();
             t.putUUID("id", p.getUUID());
             t.putString("order", order != null ? order.name : "");

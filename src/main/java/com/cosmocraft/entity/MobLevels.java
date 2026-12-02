@@ -128,7 +128,8 @@ public final class MobLevels {
     }
 
     private static boolean leveled(Entity entity) {
-        return entity instanceof Mob && entity instanceof Enemy && !(entity instanceof NpcBase) && !(entity instanceof KrakenBoss); // the world boss has its own numbers
+        return entity instanceof Mob && entity instanceof Enemy && !(entity instanceof NpcBase) && !(entity instanceof KrakenBoss)
+                && !entity.getTags().contains(com.cosmocraft.world.SanctuaryHub.DUMMY_TAG); // the world boss has its own numbers
     }
 
     @SubscribeEvent

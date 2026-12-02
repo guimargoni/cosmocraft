@@ -56,6 +56,9 @@ public class OrderData extends SavedData {
     private final Map<String, Order> orders = new LinkedHashMap<>();
     private final Map<UUID, String> memberOf = new HashMap<>();
     private final Map<UUID, Integer> pvpPoints = new HashMap<>();
+    /** Name and level of every player seen, for the level board of the hub. */
+    public record LevelEntry(String name, int level) {}
+    private final Map<UUID, LevelEntry> levels = new HashMap<>();
 
     public static OrderData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(OrderData::new, OrderData::load, null), NAME);
@@ -110,6 +113,22 @@ public class OrderData extends SavedData {
         setDirty();
     }
 
+    public Map<UUID, LevelEntry> levels() {
+        return levels;
+    }
+
+    public void noteLevel(UUID player, String name, int level) {
+        LevelEntry old = levels.get(player);
+        if (old == null || old.level() != level || !old.name().equals(name)) {
+            levels.put(player, new LevelEntry(name, level));
+            setDirty();
+        }
+    }
+
+    public Map<UUID, Integer> pvpRanking() {
+        return pvpPoints;
+    }
+
     public int pvpPoints(UUID player) {
         return pvpPoints.getOrDefault(player, 0);
     }
@@ -141,6 +160,14 @@ public class OrderData extends SavedData {
         CompoundTag points = new CompoundTag();
         pvpPoints.forEach((id, p) -> points.putInt(id.toString(), p));
         tag.put("pvpPoints", points);
+        CompoundTag lv = new CompoundTag();
+        levels.forEach((id, e) -> {
+            CompoundTag t = new CompoundTag();
+            t.putString("name", e.name());
+            t.putInt("level", e.level());
+            lv.put(id.toString(), t);
+        });
+        tag.put("levels", lv);
         return tag;
     }
 
@@ -168,6 +195,15 @@ public class OrderData extends SavedData {
         for (String key : points.getAllKeys()) {
             try {
                 data.pvpPoints.put(UUID.fromString(key), points.getInt(key));
+            } catch (IllegalArgumentException ignored) {
+                // a broken entry is skipped
+            }
+        }
+        CompoundTag lv = tag.getCompound("levels");
+        for (String key : lv.getAllKeys()) {
+            try {
+                CompoundTag t = lv.getCompound(key);
+                data.levels.put(UUID.fromString(key), new LevelEntry(t.getString("name"), t.getInt("level")));
             } catch (IllegalArgumentException ignored) {
                 // a broken entry is skipped
             }

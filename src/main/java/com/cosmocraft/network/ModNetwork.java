@@ -57,6 +57,8 @@ public final class ModNetwork {
 
         r.playToServer(Payloads.DialogClosed.TYPE, Payloads.DialogClosed.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.world.act1.Act1.onDialogClosed(player, p.npc())));
+        r.playToServer(Payloads.HubAction.TYPE, Payloads.HubAction.CODEC,
+                (p, c) -> server(c, player -> com.cosmocraft.world.SanctuaryHub.action(player, p.action())));
         r.playToServer(Payloads.MarketQuery.TYPE, Payloads.MarketQuery.CODEC,
                 (p, c) -> server(c, com.cosmocraft.economy.Market::send));
         r.playToServer(Payloads.MarketAction.TYPE, Payloads.MarketAction.CODEC,

@@ -86,6 +86,10 @@ public final class ModCommands {
                     }
                     return 1;
                 }))
+                .then(Commands.literal("hub").executes(ctx -> {
+                    com.cosmocraft.world.SanctuaryHub.rebuild(ctx.getSource().getServer());
+                    return 1;
+                }))
                 .then(Commands.literal("master").executes(ctx -> {
                     CommonEvents.spawnMasterNear(ctx.getSource().getPlayerOrException());
                     return 1;

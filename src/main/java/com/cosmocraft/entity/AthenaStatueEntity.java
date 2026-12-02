@@ -48,7 +48,9 @@ public class AthenaStatueEntity extends NpcBase {
         if (hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.PASS;
         }
-        if (player instanceof ServerPlayer serverPlayer) {
+        if (player instanceof ServerPlayer serverPlayer && statueId().equals(com.cosmocraft.world.SanctuaryHub.COLOSSUS)) {
+            com.cosmocraft.world.SanctuaryHub.colossusClicked(serverPlayer);
+        } else if (player instanceof ServerPlayer serverPlayer) {
             FastTravel.interact(serverPlayer, this);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);

@@ -67,6 +67,17 @@ public class AthenaStatueRenderer extends EntityRenderer<AthenaStatueEntity> {
             .box(-0.28f, -0.03f, -0.06f, 0.28f, 0.03f, -0.04f, GOLD_DARK)
             .build();
 
+    private static final float COLOSSUS_SCALE = 5f;
+
+    @Override
+    public boolean shouldRender(AthenaStatueEntity statue, net.minecraft.client.renderer.culling.Frustum frustum, double x, double y, double z) {
+        if (statue.statueId().equals(com.cosmocraft.world.SanctuaryHub.COLOSSUS)) {
+            return statue.distanceToSqr(x, y, z) < 220 * 220
+                    && frustum.isVisible(statue.getBoundingBox().inflate(5, 0, 5).expandTowards(0, 16, 0));
+        }
+        return super.shouldRender(statue, frustum, x, y, z);
+    }
+
     public AthenaStatueRenderer(EntityRendererProvider.Context context) {
         super(context);
         shadowRadius = 0.9f;
@@ -84,8 +95,12 @@ public class AthenaStatueRenderer extends EntityRenderer<AthenaStatueEntity> {
     @Override
     public void render(AthenaStatueEntity statue, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         float time = statue.tickCount + partial;
-        boolean active = active(statue);
+        boolean colossus = statue.statueId().equals(com.cosmocraft.world.SanctuaryHub.COLOSSUS);
+        boolean active = colossus || active(statue);
         pose.pushPose();
+        if (colossus) {
+            pose.scale(COLOSSUS_SCALE, COLOSSUS_SCALE, COLOSSUS_SCALE);
+        }
         pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-Mth.lerp(partial, statue.yBodyRotO, statue.yBodyRot)));
         Matrix4f m = pose.last().pose();
         int tint = active ? 0xFFFFFF : 0xB8B8B8;

@@ -487,6 +487,15 @@ public class GenAssets {
         humanoid("villager_priestess", 0xF6DCC6, 0x6A4026, 0xF8F6F0, 0xF8F6F0, 0xF0ECE0, 0xC8A050, 0xFFD54A, false); // white robe of Athena
         humanoid("villager_boy", 0xE8B890, 0x5A3418, 0x5AA040, 0xE8B890, 0x6A4A2A, 0x5A3A22, 0xE8E0C0, false);
         humanoid("villager_girl", 0xF0CCAE, 0xE0B050, 0xE06A8A, 0xE06A8A, 0xE06A8A, 0x8A5A3A, 0xFFFFFF, false);
+        // the people of the Sanctuary hub
+        humanoid("villager_hub_oracle", 0xF2D6C0, 0xEDE6D6, 0xF8F4EA, 0xF8F4EA, 0xF0E8D8, 0xC8A050, 0xFFB030, true);   // hooded white robe, gold
+        humanoid("villager_hub_herald", 0xD8A884, 0x3A2A1A, 0x2A4A9A, 0x2A4A9A, 0xE8E0D0, 0x4A3A2A, 0xFFD54A, false);  // blue tabard
+        humanoid("villager_hub_forgemaster", 0xA8704A, 0x2A2A2A, 0x3A2E26, 0xA8704A, 0x2A2420, 0x1A1410, 0xFF7A2A, false); // soot and embers
+        humanoid("villager_hub_gatekeeper", 0xC89474, 0x101014, 0x2A2236, 0x2A2236, 0x1E1A26, 0x14101A, 0xB070FF, false); // dark with violet
+        humanoid("villager_hub_merchant", 0xF0C8A8, 0x7A3A1E, 0x3A8A4A, 0x3A8A4A, 0xC8B080, 0x6A4A2A, 0xFFD54A, false);
+        humanoid("villager_hub_broker", 0xE0B494, 0x8A8A8A, 0x6A2A4A, 0xE8E0D0, 0x3A2A30, 0x2A1E14, 0xFFD54A, false);
+        humanoid("villager_hub_trainer", 0xB8804E, 0x1A1410, 0xC0C0C8, 0xB8804E, 0x7A5A3A, 0x3A2A1A, 0xE04A4A, false);
+        humanoid("villager_hub_arena_master", 0xC08A64, 0x5A3A1A, 0x9A2A2A, 0x9A2A2A, 0xC8A050, 0x4A2A14, 0xFFD54A, false);
     }
 
     // ------------------------------------------------------------------ Saint skins (64x64), faithful to the anime

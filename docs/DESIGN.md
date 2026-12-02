@@ -585,6 +585,8 @@ A Praça de Atena fica no centro, com caminhos diretos para as outras 8 áreas.
 - **NPCs com ícone acima da cabeça:** ponto de exclamação dourado para missão de história, prateado para secundária, saco de moedas para lojas, bigorna para a forja.
 - **Quadros vivos:** placares de ranking da Arena, das Ordens e do nível mais alto atualizados em tempo real na praça. Mostram para os novatos o que dá para conquistar.
 - **Anúncios no céu:** quando um world boss surge ou alguém tira uma armadura de Ouro na roleta, aparece uma mensagem no chat e um feixe de luz sobe no Templo do Mestre.
+- **Roleta do Templo:** a estátua de Atena gigante do Templo do Relógio de Fogo fica no meio das 12 chamas. O Oráculo, aos pés dela, gira a roleta com uma Pedra do Destino (o mesmo reroll da pedra). Clicar na estátua também chama o Oráculo.
+- **Bonecos de treino** no Campo de Treino: aguentam qualquer golpe e nunca caem.
 - **Desempenho:** o hub é construído para ficar leve com muitos jogadores. Se lotar, o servidor pode abrir uma segunda cópia do hub.
 - **Outros hubs menores** em cada região (Asgard, Santuário Submarino) seguem o mesmo padrão: estátua de viagem, loja e quadro de missões.
 

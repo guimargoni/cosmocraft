@@ -307,6 +307,17 @@ public final class Payloads {
     }
 
     /** Client -> server: the player closed the dialog of an NPC (the host starts the fight only then). */
+    /** A button of the hub people: "reroll" at the Oracle of the Fire Clock. */
+    public record HubAction(String action) implements CustomPacketPayload {
+        public static final Type<HubAction> TYPE = typeOf("hub_action");
+        public static final StreamCodec<ByteBuf, HubAction> CODEC = ByteBufCodecs.STRING_UTF8.map(HubAction::new, HubAction::action);
+
+        @Override
+        public Type<HubAction> type() {
+            return TYPE;
+        }
+    }
+
     public record DialogClosed(String npc) implements CustomPacketPayload {
         public static final Type<DialogClosed> TYPE = typeOf("dialog_closed");
         public static final StreamCodec<ByteBuf, DialogClosed> CODEC = ByteBufCodecs.STRING_UTF8.map(DialogClosed::new, DialogClosed::npc);
