@@ -587,6 +587,10 @@ public final class ClientAutoTest {
             clothsSteps();
             return;
         }
+        if ("shine".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            shineSteps();
+            return;
+        }
         if ("models".equals(System.getProperty("cosmocraft.autotest.only"))) {
             modelsSteps();
             return;
@@ -1837,6 +1841,102 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             });
             add(40, () -> shot("cloths" + group + "_" + view));
         }
+        }
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+    /**
+     * The look of the metal and the burning Cosmo up close: Pegasus and Leo on stands, at rest (two moments of the
+     * shine), with the Cosmo flaring (half and full) and the same at night. AUTOTEST_ONLY=shine
+     */
+    private static void shineSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        String[] ids = {"pegasus", "leo"};
+        int[] colors = {0x4FA8FF, 0xFFC830};
+        java.util.List<Integer> stands = new java.util.ArrayList<>();
+        add(5, () -> server(p -> {
+            p.server.overworld().setDayTime(6000);
+            var o = p.blockPosition().offset(0, 60, 0);
+            for (int x = -6; x <= 6; x++) {
+                for (int z = -4; z <= 8; z++) {
+                    p.serverLevel().setBlock(o.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SMOOTH_QUARTZ.defaultBlockState(), 2);
+                }
+            }
+            clothsStage = o;
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY() + 0.2, o.getZ() + 7.0, 180, 6);
+            mc.execute(() -> {
+                mc.options.hideGui = true;
+                mc.options.gamma().set(1.0);
+            });
+            clearLineup(p);
+            for (int i = 0; i < 2; i++) {
+                var stand = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(p.serverLevel());
+                var items = new net.minecraft.world.item.Item[] {com.cosmocraft.core.ModRegistries.CLOTH_HELMET.get(), com.cosmocraft.core.ModRegistries.CLOTH_CHESTPLATE.get(),
+                        com.cosmocraft.core.ModRegistries.CLOTH_LEGGINGS.get(), com.cosmocraft.core.ModRegistries.CLOTH_BOOTS.get()};
+                var slots = new net.minecraft.world.entity.EquipmentSlot[] {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                        net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+                for (int k = 0; k < 4; k++) {
+                    var stack = new net.minecraft.world.item.ItemStack(items[k]);
+                    stack.set(com.cosmocraft.core.ModRegistries.ARMOR_ID.get(), ids[i]);
+                    stand.setItemSlot(slots[k], stack);
+                }
+                var tag = new net.minecraft.nbt.CompoundTag();
+                stand.addAdditionalSaveData(tag);
+                tag.putBoolean("ShowArms", true);
+                tag.putBoolean("NoBasePlate", true);
+                stand.readAdditionalSaveData(tag);
+                stand.moveTo(o.getX() + 0.5 + (i - 0.5) * 1.5, o.getY(), o.getZ() + 4.5, 0, 0);
+                stand.setYBodyRot(0);
+                stand.setYHeadRot(0);
+                stand.addTag("lineup");
+                p.serverLevel().addFreshEntity(stand);
+            }
+        }));
+        add(30, () -> {
+            mc.options.hideGui = true;
+            mc.options.gamma().set(1.0);
+            stands.clear();
+            for (var e : mc.level.entitiesForRendering()) {
+                if (e instanceof net.minecraft.world.entity.decoration.ArmorStand stand) {
+                    String id = stand.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).get(com.cosmocraft.core.ModRegistries.ARMOR_ID.get());
+                    stands.add(e.getId());
+                    stands.add("leo".equals(id) ? colors[1] : colors[0]);
+                }
+            }
+            server(p -> {
+                var o = clothsStage;
+                p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY() - 0.1, o.getZ() + 6.9, 180, 4);
+            });
+        });
+        add(10, () -> shot("shine_rest_a"));
+        add(9, () -> shot("shine_rest_b"));
+        add(17, () -> shot("shine_rest_c"));
+        for (int night = 0; night < 2; night++) {
+            final String when = night == 0 ? "day" : "night";
+            if (night == 1) {
+                add(5, () -> server(p -> p.server.overworld().setDayTime(18000)));
+                add(30, () -> shot("shine_night_rest"));
+            }
+            add(2, () -> {
+                for (int i = 0; i + 1 < stands.size(); i += 2) {
+                    com.cosmocraft.client.render.CosmoGlow.flare(stands.get(i), stands.get(i + 1), 0.6f, 40);
+                }
+            });
+            add(12, () -> shot("shine_" + when + "_half"));
+            add(2, () -> {
+                for (int i = 0; i + 1 < stands.size(); i += 2) {
+                    com.cosmocraft.client.render.CosmoGlow.flare(stands.get(i), stands.get(i + 1), 1.0f, 60);
+                }
+            });
+            add(12, () -> shot("shine_" + when + "_full_a"));
+            add(5, () -> shot("shine_" + when + "_full_b"));
+            add(50, () -> {});
         }
         add(20, () -> {
             Cosmocraft.LOGGER.info("[AutoTest] done");

@@ -167,12 +167,16 @@ public final class VfxManager {
             case CHARGE -> {
                 WorldFx.aura(v.entityId(), pos, c, 2.4f * v.scale(), 1.0f, Math.max(6, v.duration()));
                 com.cosmocraft.client.anim.TechniquePoses.charge(v.entityId(), v.duration(), v.scale() >= 1.5f);
+                com.cosmocraft.client.render.CosmoGlow.flare(v.entityId(), c, v.scale() >= 1.5f ? 1.0f : 0.7f, Math.max(6, v.duration()) + 8);
             }
             case AURA -> {
                 switch (v.text()) {
                     case "shield" -> WorldFx.disc(v.entityId(), c, 0.95f, false, v.duration());
                     case "crystal" -> WorldFx.disc(v.entityId(), 0xE6D2FF, 1.6f, true, v.duration());
-                    default -> WorldFx.aura(v.entityId(), pos, c, 2.3f, 0.55f, v.duration());
+                    default -> {
+                        WorldFx.aura(v.entityId(), pos, c, 2.3f, 0.55f, v.duration());
+                        com.cosmocraft.client.render.CosmoGlow.flare(v.entityId(), c, "burning".equals(v.text()) || v.scale() >= 2f ? 1.0f : 0.6f, v.duration());
+                    }
                 }
             }
             case BEAM -> {

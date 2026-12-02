@@ -18,6 +18,8 @@ public class CosmoArmorRenderer extends GeoArmorRenderer<ClothArmorItem> {
         super(new Model());
         // gems, crest and trims glow in the dark (textures/armor/<id>_glowmask.png)
         addRenderLayer(new software.bernie.geckolib.renderer.layer.AutoGlowingGeoLayer<>(this));
+        // polished metal and the burning Cosmo (aura and neon lines)
+        addRenderLayer(new CosmoShineLayer(this));
     }
 
     private static final class Model extends GeoModel<ClothArmorItem> {

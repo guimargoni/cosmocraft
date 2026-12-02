@@ -734,12 +734,74 @@ public class GenCloths {
         Files.writeString(out, sb.toString());
     }
 
+    /** Cloths painted as polished metal (prototype of the new look, 02/12/2026). */
+    static final java.util.Set<String> SHINY = java.util.Set.of("pegasus", "leo");
+    static boolean shiny = false;
+
+    /** Mixes the color toward another (k = 0 keeps the color, 1 gives the other). */
+    static int mix(int color, int other, double k) {
+        k = Math.max(0, Math.min(1, k));
+        int r = (int) (((color >> 16) & 0xFF) * (1 - k) + ((other >> 16) & 0xFF) * k);
+        int g = (int) (((color >> 8) & 0xFF) * (1 - k) + ((other >> 8) & 0xFF) * k);
+        int b = (int) ((color & 0xFF) * (1 - k) + (other & 0xFF) * k);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    /**
+     * Polished metal as in the anime drawings: a bright reflection of the sky high on the plate, a sharp dark line
+     * (the horizon) under it, a deep middle and a little light bounced from the ground at the bottom, with a diagonal
+     * glint. u, t: 0..1 across and down the face.
+     */
+    static int polished(int color, double light, double u, double t) {
+        double f;
+        double sky = 0;
+        if (t < 0.12) {
+            f = 1.2;
+            sky = 0.25;
+        } else if (t < 0.34) {
+            f = 1.25;
+            sky = 0.45 - (t - 0.12) * 0.8;
+        } else if (t < 0.42) {
+            f = 0.42 + (t - 0.34) * 4.0; // the horizon: dark line under the bright band
+        } else if (t < 0.85) {
+            f = 0.86 - (t - 0.42) * 0.35;
+        } else {
+            f = 0.75 + (t - 0.85) * 1.3; // light bounced from the ground
+        }
+        int c = saturate(shade(color, light * f), f < 0.9 ? 1.35 : 1.1);
+        // shadows of metal go deep and rich (gold turns orange-brown), never grey
+        if (f < 0.8) {
+            c = mix(c, saturate(shade(color, 0.32), 1.6), (0.8 - f) * 0.9);
+        }
+        // the reflections are a warm light of the same metal, not plain white
+        int glint = mix(color, 0xFFFFFF, 0.7);
+        c = mix(c, glint, sky * 1.2 * Math.min(1, light));
+        double streak = Math.abs((u - t * 0.55) - 0.22);
+        if (streak < 0.07) {
+            c = mix(c, glint, (0.07 - streak) / 0.07 * 0.6 * Math.min(1, light));
+        }
+        return c;
+    }
+
+    /** More or less saturated (k > 1: richer colors), keeping the brightness. */
+    static int saturate(int color, double k) {
+        int r = (color >> 16) & 0xFF, g = (color >> 8) & 0xFF, b = color & 0xFF;
+        double grey = r * 0.3 + g * 0.59 + b * 0.11;
+        r = (int) Math.max(0, Math.min(255, grey + (r - grey) * k));
+        g = (int) Math.max(0, Math.min(255, grey + (g - grey) * k));
+        b = (int) Math.max(0, Math.min(255, grey + (b - grey) * k));
+        return (r << 16) | (g << 8) | b;
+    }
+
     static int shade(int color, double f) {
         int r = (int) Math.max(0, Math.min(255, ((color >> 16) & 0xFF) * f));
         int g = (int) Math.max(0, Math.min(255, ((color >> 8) & 0xFF) * f));
         int b = (int) Math.max(0, Math.min(255, (color & 0xFF) * f));
         return (r << 16) | (g << 8) | b;
     }
+
+    /** The neon lines of the cloth (white on black, added as light in the color of the Cosmo). */
+    static BufferedImage neon;
 
     static void set(BufferedImage img, int x, int y, int rgb) {
         if (x >= 0 && y >= 0 && x < img.getWidth() && y < img.getHeight()) {
@@ -784,8 +846,17 @@ public class GenCloths {
                         double band = (j / (double) S) % 1.0 < 0.25 ? 0.75 : 1.0;
                         c = shade(color, light * band * (1.15 - 0.3 * t));
                     }
-                    case "spike" -> c = shade(color, light * (1.1 - 0.35 * t));
+                    case "spike" -> c = shiny ? polished(color, light, i / (double) Math.max(1, W - 1), t) : shade(color, light * (1.1 - 0.35 * t));
                     default -> {
+                        if (shiny) {
+                            c = polished(color, light, i / (double) Math.max(1, W - 1), t);
+                            if (h >= 4 && (j % (S * 3)) == S * 3 - 2) {
+                                c = shade(color, light * 0.5);
+                            } else if (h >= 4 && (j % (S * 3)) == S * 3 - 1) {
+                                c = mix(shade(color, light * 1.3), 0xFFFFFF, 0.3);
+                            }
+                            break;
+                        }
                         // gold plate: gradient, fine noise, engraved bands every 3 units on tall faces
                         double noise = 0.97 + random.nextDouble() * 0.06;
                         c = shade(color, light * (1.12 - 0.28 * t) * noise);
@@ -797,7 +868,19 @@ public class GenCloths {
                     }
                 }
                 // bevel: bright top/left edge, dark bottom/right edge
-                if (!part.equals("cape") && !part.equals("gem") && !part.equals("robe")) {
+                if (shiny && !part.equals("cape") && !part.equals("gem") && !part.equals("robe")) {
+                    // polished edges: a thin white rim on top and left, a deep line at the bottom and right
+                    if (i == 0 || j == 0) {
+                        c = mix(shade(color, light * 1.4), 0xFFFFFF, 0.55);
+                    } else if (i == W - 1 || j == H - 1) {
+                        c = shade(color, light * 0.4);
+                    } else if (i == 1 || j == 1) {
+                        c = mix(shade(color, light * 1.2), 0xFFFFFF, 0.2);
+                    }
+                    if (neon != null && (i == 0 || j == 0 || i == W - 1 || j == H - 1)) {
+                        neon.setRGB(X + i, Y + j, 0xFFFFFFFF);
+                    }
+                } else if (!part.equals("cape") && !part.equals("gem") && !part.equals("robe")) {
                     if (i == 0 || j == 0) {
                         c = shade(color, light * 1.45);
                     } else if (i == W - 1 || j == H - 1) {
@@ -843,6 +926,13 @@ public class GenCloths {
     static void writeTexture(Model m, int[][] uv) throws IOException {
         BufferedImage img = new BufferedImage(TEX * S, TEX * S, BufferedImage.TYPE_INT_ARGB);
         BufferedImage glow = new BufferedImage(TEX * S, TEX * S, BufferedImage.TYPE_INT_ARGB);
+        neon = new BufferedImage(TEX * S, TEX * S, BufferedImage.TYPE_INT_ARGB);
+        for (int x = 0; x < TEX * S; x++) {
+            for (int y = 0; y < TEX * S; y++) {
+                neon.setRGB(x, y, 0xFF000000); // black adds no light
+            }
+        }
+        shiny = SHINY.contains(m.id);
         Random random = new Random(m.id.hashCode());
         Palette p = m.palette;
         for (int i = 0; i < m.cubes.size(); i++) {
@@ -872,6 +962,9 @@ public class GenCloths {
         // GeckoLib refuses an empty glow mask: one lit pixel in a corner no model uses
         glow.setRGB(TEX * S - 1, TEX * S - 1, 0xFF000000 | p.gem());
         ImageIO.write(glow, "png", ASSETS.resolve("textures/armor/" + m.id + "_hd_glowmask.png").toFile());
+        if (shiny) {
+            ImageIO.write(neon, "png", ASSETS.resolve("textures/armor/" + m.id + "_hd_neon.png").toFile());
+        }
     }
 
     // ------------------------------------------------------------------ hair of the Gold Saints (64x32)
