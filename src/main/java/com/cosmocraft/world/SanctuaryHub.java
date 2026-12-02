@@ -82,9 +82,7 @@ public final class SanctuaryHub {
         if (s == null) {
             return null;
         }
-        ServerLevel level = server.overworld();
-        BlockPos p = s.pos().pos();
-        return new BlockPos(p.getX(), Act1Builder.ground(level, p.getX(), p.getZ()), p.getZ());
+        return s.pos().pos(); // the statue stands on the plaza floor: the same point the hub was built around
     }
 
     /** Builds the hub once, after the Sanctuary entrance exists. */

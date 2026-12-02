@@ -430,6 +430,8 @@ public final class CommonEvents {
         } else if (data.hasBuff(Buff.ROLLING_DEFENSE, now)) {
             event.setCanceled(true);
             VfxSender.of(VfxType.IMPACT).pos(projectile.position()).color(PlayerProgress.data(player).armor().color()).scale(0.6f).send(player.serverLevel());
+            VfxSender.of(VfxType.OBJECT).entity(player).pos(projectile.position()).color(data.armor().color()).duration(8).text("chain_spark").send(player.serverLevel());
+            player.level().playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(), net.minecraft.sounds.SoundEvents.CHAIN_HIT, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1.4f);
             projectile.discard();
         }
     }

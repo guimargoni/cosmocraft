@@ -93,7 +93,14 @@ public final class ClientAutoTest {
                     p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(30)).forEach(z -> z.discard());
                     if (start[0] == null) {
                         start[0] = p.position();
+                        // on the open lawn of the hub, away from its lamps and columns
+                        var hub = com.cosmocraft.world.SanctuaryHub.center(p.server);
+                        if (hub != null && com.cosmocraft.world.WorldData.get(p.server).flag(com.cosmocraft.world.SanctuaryHub.FLAG)) {
+                            start[0] = new Vec3(hub.getX() - 23.5, hub.getY(), hub.getZ() - 5.5);
+                        }
                     }
+                    p.getAbilities().flying = false;
+                    p.onUpdateAbilities();
                     p.teleportTo(p.serverLevel(), start[0].x, start[0].y, start[0].z, -50, 5);
                     p.setDeltaMovement(Vec3.ZERO);
                     // the fourth technique is often a grab or a close strike: one zombie close in front

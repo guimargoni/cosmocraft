@@ -21,6 +21,7 @@ public class AndromedaChainNet extends Technique {
     @Override
     public void execute(TechniqueContext ctx) {
         Fx.shockwave(ctx, ctx.player().position(), (float) RADIUS);
+        Fx.object(ctx, "chain_net_ground", ctx.player(), ctx.player().position(), ctx.look(), DURATION, (float) RADIUS);
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.CHAIN.get(), 1.4f, 0.7f);
         for (LivingEntity target : Combat.inRadius(ctx, ctx.player().position(), RADIUS)) {
             Fx.root(ctx, target, DURATION, "chains");

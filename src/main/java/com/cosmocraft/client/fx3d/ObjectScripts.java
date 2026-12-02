@@ -747,31 +747,61 @@ public final class ObjectScripts {
         SCRIPTS.put("chain_zigzag", v -> chainStrike(v.entityId(), pos(v).subtract(dir(v).scale(v.scale())), pos(v), v.color(), Math.max(14, v.duration()), true));
         // named: chain from pos along dir with length = scale
         SCRIPTS.put("chain_line", v -> chainLine(pos(v), dir(v), v.scale(), v.color(), Math.max(8, v.duration())));
-        // Defesa Circular: the chain spins around the knight
+        // Defesa Circular: as in the anime, the chain lies coiled in a spiral on the ground around the knight, turning
+        // slowly, and a ring of chain spins fast at the waist; every hit makes sparks fly from the links
         SCRIPTS.put("andromeda_rolling_defense", v -> {
             Entity e = entity(v);
             if (e == null) {
                 return;
             }
-            for (int i = 0; i < 26; i++) {
-                final double phase = i * 0.42;
-                FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, e.position()).tint(metal(v.color())).scale(1.1f).life(120).fade(4, 10);
-                final boolean turned = i % 2 == 0;
+            int life = 120; // as long as the buff
+            int tint = metal(v.color());
+            // the coil on the ground: an Archimedean spiral from the feet out to 2.6 blocks
+            double turn = 0;
+            for (int i = 0; i < 64; i++) {
+                double r = 0.7 + turn / (Math.PI * 2) * 0.55;
+                if (r > 2.7) {
+                    break;
+                }
+                final double phase = turn, radius = r;
+                final boolean twisted = i % 2 == 0;
+                FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, e.position()).tint(tint).scale(1.0f).life(life).fade(4, 10).delay(i / 8);
                 link.onTick(o -> {
                     Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
                     if (owner == null) {
                         return;
                     }
-                    double a = phase + o.age * 0.32;
-                    double y = 0.2 + (phase / (26 * 0.42)) * 2.0;
-                    Vec3 offset = new Vec3(Math.cos(a) * 1.4, y, Math.sin(a) * 1.4);
-                    o.pos = owner.position().add(offset);
-                    o.face(new Vec3(-Math.sin(a), 0, Math.cos(a)));
-                    if (turned) {
-                        o.rot.rotateZ((float) Math.PI / 2);
+                    double a = phase + o.age * 0.05;
+                    o.pos = owner.position().add(Math.cos(a) * radius, 0.08, Math.sin(a) * radius);
+                    alongChain(o, new Vec3(-Math.sin(a), 0, Math.cos(a)), twisted);
+                });
+                turn += 0.34 / r; // one link length along the spiral
+            }
+            // the spinning ring at the waist, leaning a little
+            for (int i = 0; i < 26; i++) {
+                final double phase = i * Math.PI * 2 / 26;
+                final boolean twisted = i % 2 == 0;
+                FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, e.position()).tint(tint).scale(1.05f).life(life).fade(4, 10);
+                link.onTick(o -> {
+                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                    if (owner == null) {
+                        return;
                     }
+                    double a = phase + o.age * 0.3;
+                    double y = 1.0 + Math.sin(a) * 0.25;
+                    o.pos = owner.position().add(Math.cos(a) * 1.45, y, Math.sin(a) * 1.45);
+                    alongChain(o, new Vec3(-Math.sin(a), Math.cos(a) * 0.17, Math.cos(a)), twisted);
                 });
             }
+        });
+        // named: sparks of metal where the chain struck (Rolling Defense hits and blocks)
+        SCRIPTS.put("chain_spark", v -> {
+            Vec3 at = pos(v);
+            for (int k = 0; k < 9; k++) {
+                FxObjects.glow(Meshes.STAR, at).tint(k % 3 == 0 ? 0xFFFFFF : Mesh.lighten(v.color(), 0.5f)).scale(0.14f + (float) R.nextDouble() * 0.12f)
+                        .vel(new Vec3(r(0.45), 0.1 + R.nextDouble() * 0.3, r(0.45))).drag(0.82).life(9).fade(0, 5);
+            }
+            FxObjects.metal(Meshes.CHAIN_TIP, at).tint(metal(v.color())).face(dir(v)).scale(1.2f).life(6).fade(0, 4);
         });
         // Onda Relâmpago: drawn by the projectile renderer (chain tip and links)
         // Rede de Corrente (named on each target): rings of chain holding the target
@@ -798,22 +828,86 @@ public final class ObjectScripts {
                 }
             }
         });
-        SCRIPTS.put("andromeda_chain_net", v -> {});
-        // Tempestade Nebulosa: a pink nebula of clouds and stars spins around
+        // Rede de Corrente: the net is drawn on the ground in metal chain, eight spokes from the knight and two rings
+        SCRIPTS.put("andromeda_chain_net", v -> {}); // the ground net is sent by the technique ("chain_net_ground", with its radius)
+        SCRIPTS.put("chain_net_ground", v -> {
+            Entity e = entity(v);
+            Vec3 c = e != null ? e.position().add(0, 0.06, 0) : pos(v);
+            int life = Math.max(30, v.duration());
+            int tint = metal(v.color());
+            double radius = Math.max(3, v.scale());
+            for (int k = 0; k < 8; k++) {
+                double a = k * Math.PI / 4 + 0.2;
+                Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a));
+                int links = (int) (radius / 0.5);
+                for (int i = 1; i <= links; i++) {
+                    FxObject link = FxObjects.metal(i == links ? Meshes.CHAIN_TIP : Meshes.CHAIN_LINK, c.add(d.scale(i * 0.5))).tint(tint).scale(1.25f)
+                            .life(life).fade(0, 10).delay(i / 2);
+                    if (i == links) {
+                        link.face(d);
+                    } else {
+                        alongChain(link, d, i % 2 == 0);
+                    }
+                }
+            }
+            for (double ring : new double[] {radius * 0.45, radius * 0.9}) {
+                int links = (int) (Math.PI * 2 * ring / 0.55);
+                for (int i = 0; i < links; i++) {
+                    double a = i * Math.PI * 2 / links;
+                    FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, c.add(Math.cos(a) * ring, 0, Math.sin(a) * ring)).tint(tint).scale(1.25f)
+                            .life(life).fade(0, 10).delay((int) (ring / 0.5) / 2);
+                    alongChain(link, new Vec3(-Math.sin(a), 0, Math.cos(a)), i % 2 == 0);
+                }
+            }
+            for (int k = 0; k < 16; k++) {
+                double a = R.nextDouble() * Math.PI * 2, r = R.nextDouble() * radius;
+                FxObjects.glow(Meshes.STAR, c.add(Math.cos(a) * r, 0.2, Math.sin(a) * r)).tint(Mesh.lighten(v.color(), 0.5f)).scale(0.2f)
+                        .vel(new Vec3(0, 0.05, 0)).life(14).fade(0, 8).delay(4 + R.nextInt(8));
+            }
+        });
+        // Tempestade Nebulosa: a huge pink nebula turns high around the knight (thin veils, never in front of the eyes) and
+        // three rings of metal chain spin inside it at different heights and speeds
         SCRIPTS.put("andromeda_nebula_storm", v -> {
             Entity e = entity(v);
             Vec3 center = e != null ? e.position() : pos(v);
-            for (int i = 0; i < 16; i++) {
-                final double phase = i * Math.PI * 2 / 16;
-                final double radius = 2 + (i % 4) * 2;
-                final double y = 0.5 + (i % 3) * 1.2;
-                FxObject cloud = FxObjects.glow(i % 3 == 0 ? Meshes.STAR : Meshes.SPHERE_LOW, center).tint(i % 2 == 0 ? v.color() : 0xC9A0FF)
-                        .scale(i % 3 == 0 ? 0.6f : 1.2f + (float) R.nextDouble()).spin(5, 9, 0).life(50).fade(6, 12);
-                cloud.alpha = 0.55f;
+            int life = Math.max(60, v.duration());
+            for (int i = 0; i < 14; i++) {
+                final double phase = i * Math.PI * 2 / 14;
+                final double radius = 5.5 + (i % 3) * 1.8;
+                final double y = 2.5 + (i % 4) * 1.1;
+                FxObject cloud = FxObjects.glow(Meshes.SPHERE_LOW, center).tint(i % 2 == 0 ? v.color() : 0xB58CFF)
+                        .scale(1.6f + (float) R.nextDouble() * 1.2f).life(life).fade(10, 14);
+                cloud.alpha = 0.16f;
                 cloud.onTick(o -> {
-                    double a = phase + o.age * 0.18;
-                    o.pos = center.add(Math.cos(a) * radius, y + Math.sin(o.age * 0.1 + phase) * 0.5, Math.sin(a) * radius);
+                    double a = phase + o.age * 0.09;
+                    o.pos = center.add(Math.cos(a) * radius, y + Math.sin(o.age * 0.08 + phase) * 0.4, Math.sin(a) * radius);
                 });
+            }
+            for (int i = 0; i < 22; i++) {
+                final double phase = R.nextDouble() * Math.PI * 2;
+                final double radius = 3 + R.nextDouble() * 7;
+                final double y = 0.5 + R.nextDouble() * 5;
+                FxObject star = FxObjects.glow(Meshes.STAR, center).tint(i % 3 == 0 ? 0xFFFFFF : Mesh.lighten(v.color(), 0.4f)).scale(0.18f + (float) R.nextDouble() * 0.2f)
+                        .spin(0, 8, 0).life(life).fade(6, 10);
+                star.onTick(o -> {
+                    double a = phase + o.age * 0.14;
+                    o.pos = center.add(Math.cos(a) * radius, y, Math.sin(a) * radius);
+                });
+            }
+            int tint = metal(v.color());
+            double[][] rings = {{2.4, 0.6, 0.22}, {4.0, 1.5, -0.15}, {5.8, 2.6, 0.1}};
+            for (double[] ring : rings) {
+                int links = (int) (Math.PI * 2 * ring[0] / 0.38);
+                for (int i = 0; i < links; i++) {
+                    final double phase = i * Math.PI * 2 / links, radius = ring[0], y = ring[1], speed = ring[2];
+                    final boolean twisted = i % 2 == 0;
+                    FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, center).tint(tint).scale(1.15f).life(life).fade(6, 10);
+                    link.onTick(o -> {
+                        double a = phase + o.age * speed;
+                        o.pos = center.add(Math.cos(a) * radius, y + Math.sin(a * 2 + o.age * 0.1) * 0.3, Math.sin(a) * radius);
+                        alongChain(o, new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(Math.signum(speed)), twisted);
+                    });
+                }
             }
         });
 
@@ -1937,6 +2031,17 @@ public final class ObjectScripts {
                 }
             });
         }
+    }
+
+    /** Turns a chain link so it lies along the chain (every other link twisted, like a real chain). */
+    private static void alongChain(FxObject o, Vec3 dir, boolean twisted) {
+        o.face(dir);
+        o.rot.rotateY((float) Math.PI / 2);
+        if (twisted) {
+            o.rot.rotateZ((float) Math.PI / 2);
+        }
+        o.rot.rotateX((float) Math.PI / 2);
+        o.prevRot.set(o.rot);
     }
 
     /** A point of the chain: straight line from the hand, a sag while it flies, the zigzag of the Thunder Wave. */

@@ -50,10 +50,10 @@ Legenda: ✅ bom, 🔶 melhorar, ❌ refazer.
 | Cisne | Furacão de Gelo (T4) | ✅ | Feito: tornado de anéis finos que balançam e alargam para cima, cristais e linhas de vento girando, anel de gelo no chão mostrando o alcance |
 | Cisne | Execução Aurora (T5) | ✅ | Feito: na carga, mãos unidas no alto, o vaso de Aquário aparece acima (à frente em 1ª pessoa) e o frio é sugado para as mãos; no golpe, feixe gigante com as três faixas da aurora, anéis e cristais |
 | Andrômeda | Corrente Nebulosa (T1) | ✅ | Feito em 01/12: corrente de metal real (`chainStrike`) |
-| Andrômeda | Defesa Circular (T2) | 🔶 | Corrente de metal girando (já é metal); adicionar a corrente redonda de defesa e faíscas ao bloquear |
+| Andrômeda | Defesa Circular (T2) | ✅ | Feito: corrente enrolada em espiral no chão (como no anime) e anel de corrente girando na cintura; faíscas de metal a cada golpe e a cada projétil bloqueado |
 | Andrômeda | Onda Relâmpago (T3) | ✅/🔶 | Feito: corrente em zigue-zague. Adicionar raios elétricos rosados nas curvas |
-| Andrômeda | Rede de Corrente (T4) | 🔶 | Correntes de metal saindo em estrela para cada inimigo e o desenho da rede no chão |
-| Andrômeda | Tempestade Nebulosa (T5) | 🔶 | Nebulosa rosa enorme e correntes de metal girando dentro dela |
+| Andrômeda | Rede de Corrente (T4) | ✅ | Feito: a rede desenhada no chão em corrente de metal (8 raios e 2 anéis) e correntes prendendo cada inimigo |
+| Andrômeda | Tempestade Nebulosa (T5) | ✅ | Feito: nebulosa rosa em véus finos girando alto (sem bolas brancas na tela), estrelas e três anéis de corrente de metal girando em alturas e velocidades diferentes |
 | Fênix | Ave Fênix (T1) | ✅ | A ave de fogo 3D maior, com asas batendo e rastro de chamas |
 | Fênix | Investida Flamejante (T2) | ✅ | Linha de fogo no chão mais longa e alta |
 | Fênix | Punho Fantasma (T3) | ✅ | O raio na testa do inimigo e uma distorção roxa na tela dele |
