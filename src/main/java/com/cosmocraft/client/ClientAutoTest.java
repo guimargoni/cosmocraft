@@ -117,8 +117,15 @@ public final class ClientAutoTest {
                 });
                 add(10, () -> server(p -> com.cosmocraft.technique.TechniqueManager.tryUse(p, slot)));
                 int last = 0;
+                // long charges (ultimates) also get a picture of the preparation, just before the strike
+                int windup = com.cosmocraft.technique.TechniqueRegistry.of(armor, slot).windup();
+                if (windup >= 12) {
+                    String name = armor.id() + "_t" + (slot + 1) + (third ? "_3p_" : "_1p_") + "w";
+                    add(windup - 3, () -> shot(name));
+                    last = windup - 3;
+                }
                 for (int k = 0; k < when.length; k++) {
-                    int at = when[k] + com.cosmocraft.technique.TechniqueRegistry.of(armor, slot).windup();
+                    int at = when[k] + windup;
                     String name = armor.id() + "_t" + (slot + 1) + (third ? "_3p_" : "_1p_") + (char) ('a' + k);
                     add(at - last, () -> shot(name));
                     last = at;

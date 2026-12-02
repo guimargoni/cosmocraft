@@ -21,6 +21,8 @@
 ## Como testar cada golpe
 - Autoteste genérico `AUTOTEST_ONLY=moves AUTOTEST_ARMOR=pegasus AUTOTEST_SIZE=1280x720` (opcional `AUTOTEST_SLOTS=0,2`): para cada golpe, 3 zumbis em diagonal (no T4 um deles fica perto, para golpes de agarrar), dispara em primeira pessoa e de novo em terceira pessoa (de costas), 3 fotos cada (`autotest_<armadura>_t<n>_1p_a.png`...).
 - Folha de contato: `java tools/Montage.java saida.png 3 560 fotos...` junta as fotos numa imagem só para comparar.
+- O autoteste `moves` também tira uma foto da carga (`_w`) quando ela é longa (supremas).
+- Lição do Cisne: muitas peças de brilho (glow) em fila na direção do olhar somam o brilho e viram uma bola branca no meio da tela; faixas e anéis ao longo de feixes devem ser sólidos (translúcidos).
 - Lição do Pégaso: em terceira pessoa a câmera fica bem atrás da cabeça, então tudo que voa na altura dos olhos some atrás do corpo. Os golpes de disparo devem sair acima dos ombros ou para os lados, e objetos colados no próprio jogador (asas, espirais, chamas) não podem aparecer na frente da câmera em primeira pessoa (`ownFirstPerson`).
 - Brilho somado: muitos objetos `glow` juntos (cada um com seu bloom) estouram a tela de branco. Para coisas de matéria (penas) usar `solid`.
 - `AUTOTEST_ONLY=promo` (com `AUTOTEST_SIZE=1600x900`) refaz as imagens de divulgação depois.
@@ -42,11 +44,11 @@ Legenda: ✅ bom, 🔶 melhorar, ❌ refazer.
 | Dragão | Dragão Voador (T3) | 🔶 | O corpo vira um dragão de luz verde na investida |
 | Dragão | Despertar (T4) | 🔶 | Tatuagem do dragão brilhando nas costas e aura verde |
 | Dragão | Cem Dragões (T5) | ✅/🔶 | Mais dragões e a cachoeira de luz atrás |
-| Cisne | Pó de Diamante (T1) | 🔶 | Rajada larga de cristais 3D girando, o chão congelando no rastro |
-| Cisne | Trovão Aurora (T2) | 🔶 | Feixe com as três cores da aurora boreal, ondulando |
-| Cisne | Esquife de Gelo (T3) | 🔶 | O esquife 3D (já existe) maior, com estilhaços ao quebrar |
-| Cisne | Furacão de Gelo (T4) | 🔶 | Tornado branco alto e visível, com cristais orbitando |
-| Cisne | Execução Aurora (T5) | 🔶 | As mãos unidas no alto, o vaso de cristal atrás e um feixe gigante de zero absoluto |
+| Cisne | Pó de Diamante (T1) | ✅ | Feito: rajada que gira e abre em cone, cheia de cristais e brilhos; de fora sai do punho erguido acima da cabeça; o chão congela em placas no caminho |
+| Cisne | Trovão Aurora (T2) | ✅ | Feito: três faixas da aurora (verde, azul, violeta) ondulando em volta do feixe, anéis de gelo correndo por ele, cristais nascendo onde bate |
+| Cisne | Esquife de Gelo (T3) | ✅ | Feito: espiral de gelo da mão até o alvo, chão congelado, cristais subindo em volta, esquife fechando e explodindo em pedaços grandes |
+| Cisne | Furacão de Gelo (T4) | ✅ | Feito: tornado de anéis finos que balançam e alargam para cima, cristais e linhas de vento girando, anel de gelo no chão mostrando o alcance |
+| Cisne | Execução Aurora (T5) | ✅ | Feito: na carga, mãos unidas no alto, o vaso de Aquário aparece acima (à frente em 1ª pessoa) e o frio é sugado para as mãos; no golpe, feixe gigante com as três faixas da aurora, anéis e cristais |
 | Andrômeda | Corrente Nebulosa (T1) | ✅ | Feito em 01/12: corrente de metal real (`chainStrike`) |
 | Andrômeda | Defesa Circular (T2) | 🔶 | Corrente de metal girando (já é metal); adicionar a corrente redonda de defesa e faíscas ao bloquear |
 | Andrômeda | Onda Relâmpago (T3) | ✅/🔶 | Feito: corrente em zigue-zague. Adicionar raios elétricos rosados nas curvas |

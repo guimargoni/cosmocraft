@@ -18,6 +18,13 @@ public class CygnusAuroraExecution extends Technique {
         super("cygnus_aurora_execution", 20, true);
     }
 
+    /** Preparation: on top of the usual charge, the hands join above the head and the jar of Aquarius appears. */
+    @Override
+    public void prepare(TechniqueContext ctx) {
+        super.prepare(ctx);
+        Fx.object(ctx, "cygnus_execution_charge", ctx.player(), ctx.player().getEyePosition(), ctx.player().getLookAngle(), windup(), 1);
+    }
+
     @Override
     public void execute(TechniqueContext ctx) {
         double length = Combat.clearDistance(ctx, RANGE);

@@ -89,6 +89,24 @@ public final class Meshes {
         return b.build();
     }
 
+
+    /** Frost on the ground: a flat hexagon of ice with small spikes standing on it (lying in the XZ plane). */
+    public static final Mesh FROST_PATCH = Mesh.builder().crystal(6, 1.0f, 0.04f, 0.0f, false, 0xE6FAFF)
+            .push().translate(0.35f, 0, 0.1f).rotateZ(-15).crystal(5, 0.07f, 0.22f, 0.12f, false, 0xFFFFFF).pop()
+            .push().translate(-0.3f, 0, -0.25f).rotateX(18).crystal(5, 0.06f, 0.18f, 0.1f, false, 0xFFFFFF).pop()
+            .push().translate(-0.1f, 0, 0.45f).rotateZ(20).crystal(5, 0.05f, 0.14f, 0.08f, false, 0xFFFFFF).pop()
+            .push().translate(0.5f, 0, -0.4f).rotateX(-12).crystal(5, 0.05f, 0.16f, 0.08f, false, 0xFFFFFF).pop()
+            .build();
+
+    /** The jar of Aquarius: round body on a small foot, narrow neck, lip and two handles (about 1.4 blocks tall). */
+    public static final Mesh VASE = Mesh.builder()
+            .crystal(10, 0.2f, 0.12f, 0.0f, false, 0xFFFFFF)
+            .push().translate(0, 0.58f, 0).sphere(0.46f, 3, 0xFFFFFF).pop()
+            .push().translate(0, 0.95f, 0).crystal(10, 0.15f, 0.36f, 0.0f, false, 0xFFFFFF).pop()
+            .push().translate(0, 1.32f, 0).rotateX(90).ring(0.24f, 0.24f, 0.07f, 16, 0xFFFFFF).pop()
+            .push().translate(0.36f, 1.0f, 0).ring(0.14f, 0.24f, 0.06f, 12, 0xFFFFFF).pop()
+            .push().translate(-0.36f, 1.0f, 0).ring(0.14f, 0.24f, 0.06f, 12, 0xFFFFFF).pop()
+            .build();
     /** Hexagonal crystal wall panel (Crystal Wall), facing +Z, centered. */
     public static final Mesh CRYSTAL_PANEL = Mesh.builder()
             .push().rotateX(90).crystal(6, 0.55f, 0.08f, 0.0f, false, 0xEDE2FF).pop()

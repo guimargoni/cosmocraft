@@ -345,61 +345,289 @@ public final class ObjectScripts {
 
         // ============================== CYGNUS ==============================
 
-        // Pó de Diamante: a freezing gust of real ice shards
+        // Pó de Diamante: a freezing gust that turns as it opens, made of glittering ice crystals; the ground freezes on its path
         SCRIPTS.put("cygnus_diamond_dust", v -> {
-            Vec3 d = dir(v);
-            for (int i = 0; i < 26; i++) {
-                Vec3 aim = d.add(r(0.25), r(0.18), r(0.25)).normalize();
-                FxObjects.solid(Meshes.SHARD, hand(v)).tint(0xE6FAFF).face(aim).rotate(90, 0, 0).vel(aim.scale(0.9 + R.nextDouble() * 0.6))
-                        .spin(0, 30, 0).scale(1.0f + (float) R.nextDouble()).life(14).fade(1, 5).delay(i / 3);
+            Vec3 d = dir(v), f = flat(d), s = side(d);
+            Vec3 u = s.cross(d).normalize();
+            if (u.y < 0) {
+                u = u.scale(-1);
+            }
+            boolean own = ownFirstPerson(v.entityId());
+            // from one's own eyes the gust is born a little further on, or the first crystals cover the screen; seen from outside
+            // it leaves the raised fist above the head and dives a little on the target (from behind, the body would hide it)
+            Vec3 origin = own ? hand(v).add(d.scale(1.8)) : pos(v).add(0, 0.55, 0).add(d.scale(0.7));
+            if (!own) {
+                d = pos(v).add(d.scale(11)).add(0, -0.9, 0).subtract(origin).normalize();
+                s = side(d);
+                u = s.cross(d).normalize();
+                if (u.y < 0) {
+                    u = u.scale(-1);
+                }
+            }
+            final Vec3 up = u, dd = d, ss = s;
+            for (int i = 0; i < 70; i++) {
+                final double phase = R.nextDouble() * Math.PI * 2;
+                final double spread = 0.35 + R.nextDouble() * 0.65;
+                final double speed = 0.85 + R.nextDouble() * 0.35;
+                boolean sparkle = i % 3 == 0;
+                FxObject c = sparkle
+                        ? FxObjects.glow(Meshes.STAR, origin).tint(i % 2 == 0 ? 0xFFFFFF : v.color()).scale((own ? 0.1f : 0.17f) + (float) R.nextDouble() * 0.08f)
+                        : FxObjects.solid(Meshes.SHARD, origin).tint(i % 4 == 1 ? 0xFFFFFF : 0xD8F6FF).scale((own ? 0.9f : 1.5f) + (float) R.nextDouble() * 0.8f)
+                                .spin((float) r(30), (float) r(30), (float) r(30));
+                c.life(13 + R.nextInt(4)).fade(1, 5).delay(i / 6);
+                if (sparkle) {
+                    c.alpha = 0.7f;
+                }
+                // the gust turns around its axis while it opens like a cone
+                c.onTick(o -> {
+                    double dist = o.age * speed;
+                    double a = phase + o.age * 0.32;
+                    double radius = (0.3 + dist * 0.24) * spread;
+                    o.pos = origin.add(dd.scale(dist)).add(ss.scale(Math.cos(a) * radius)).add(up.scale(Math.sin(a) * radius));
+                });
+            }
+            // white wind lines turning with the gust
+            for (int i = 0; i < (own ? 0 : 8); i++) {
+                final double phase = i * Math.PI * 2 / 8;
+                FxObject w = FxObjects.solid(Meshes.STREAK, origin).tint(0xFFFFFF).scale(1.3f).life(12).fade(1, 6).delay(i % 3);
+                w.alpha = 0.5f;
+                w.onTick(o -> {
+                    double dist = o.age * 1.0;
+                    double a = phase + o.age * 0.32;
+                    double radius = 0.3 + dist * 0.18;
+                    Vec3 at = origin.add(dd.scale(dist)).add(ss.scale(Math.cos(a) * radius)).add(up.scale(Math.sin(a) * radius));
+                    Vec3 tangent = dd.add(ss.scale(-Math.sin(a) * 0.5)).add(up.scale(Math.cos(a) * 0.5)).normalize();
+                    o.pos = at;
+                    o.face(tangent);
+                });
+            }
+            // the ground freezes along the path, patch by patch, as the gust passes
+            Vec3 feet = pos(v).add(0, -1.62, 0);
+            for (int i = 0; i < 9; i++) {
+                double dist = 2.6 + i * 1.1;
+                Vec3 at = feet.add(f.scale(dist)).add(s.scale(r(0.5 + i * 0.12)));
+                frostPatch(ground(at), 0.4f + i * 0.04f, 70, (int) dist);
             }
         });
-        // Trovão Aurora: crystals grow along the beam
+        // Trovão Aurora: three ribbons of the northern lights (green, blue, violet) wave around a white core, frost rings run along
         SCRIPTS.put("cygnus_aurora_thunder", v -> {
-            Vec3 d = dir(v);
-            for (int i = 0; i < 10; i++) {
-                Vec3 at = hand(v).add(d.scale(2 + i * 1.4)).add(r(0.4), r(0.4), r(0.4));
-                FxObjects.solid(Meshes.CRYSTAL, at).tint(0xCFF4FF).rotate((float) r(180), (float) r(180), 0).scale(0.1f).growTo(0.6f, 0.2f)
-                        .life(36).fade(2, 8).delay(i * 3);
+            int life = Math.max(20, v.duration() - 8);
+            int[] colors = {0x7CFFB2, v.color(), 0xC59CFF};
+            FxObject driver = FxObjects.glow(Meshes.SPHERE_LOW, pos(v)).scale(0).life(life);
+            driver.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null) {
+                    return;
+                }
+                Vec3 look = owner.getLookAngle();
+                Vec3 sd = side(look), up = sd.cross(look).normalize();
+                boolean own = ownFirstPerson(v.entityId());
+                Vec3 start = owner.getEyePosition().add(look.scale(own ? 2.4 : 0.9)).add(0, -0.35, 0);
+                double length = reach(owner.getEyePosition(), look, 18);
+                for (int k = 0; k < 3; k++) {
+                    Vec3 prev = null;
+                    for (double t = 0; t <= length; t += 0.8) {
+                        double a = t * 0.8 - o.age * 0.7 + k * Math.PI * 2 / 3;
+                        double amp = own ? 0.15 + Math.min(1, t / 4) * 0.25 : 0.35 + Math.min(1, t / 3) * 0.8;
+                        Vec3 p = start.add(look.scale(t)).add(sd.scale(Math.cos(a) * amp)).add(up.scale(Math.sin(a) * amp));
+                        if (prev != null) {
+                            Vec3 seg = p.subtract(prev);
+                            FxObject piece = FxObjects.solid(Meshes.STREAK, prev).tint(colors[k]).face(seg).scale(own ? 0.55f : 1.1f).life(2).fade(0, 1);
+                            piece.alpha = 0.7f;
+                        }
+                        prev = p;
+                    }
+                }
+                // a frost ring leaves the hand and runs along the beam
+                if (o.age % 4 == 0) {
+                    FxObject ring = FxObjects.solid(Meshes.RING_THIN, start).tint(0xFFFFFF).face(look).vel(look.scale(1.2)).scale(0.3f).growTo(own ? 0.5f : 0.9f, 0.3f)
+                            .life((int) Math.max(4, length / 1.2)).fade(1, 3);
+                    ring.alpha = 0.6f;
+                }
+                // crystals grow where the light hits
+                if (o.age % 3 == 0) {
+                    Vec3 end = owner.getEyePosition().add(look.scale(length));
+                    FxObjects.solid(Meshes.CRYSTAL, end.add(r(0.6), r(0.6), r(0.6))).tint(0xDFF7FF).rotate((float) r(180), (float) r(180), 0)
+                            .scale(0.15f).growTo(0.7f, 0.3f).life(24).fade(1, 8);
+                }
+            });
+        });
+        // Esquife de Gelo, the cast: a cold spiral flies from the hand towards the target
+        SCRIPTS.put("cygnus_ice_coffin", v -> {
+            Vec3 d = dir(v), s = side(d), u = s.cross(d).normalize();
+            boolean own = ownFirstPerson(v.entityId());
+            Vec3 origin = hand(v).add(d.scale(own ? 1.6 : 0.2));
+            for (int i = 0; i < 24; i++) {
+                final double phase = i * Math.PI * 2 / 8;
+                FxObject c = (i % 2 == 0 ? FxObjects.solid(Meshes.SHARD, origin).tint(0xE6FAFF).scale(0.8f).spin(20, 25, 0)
+                        : FxObjects.glow(Meshes.STAR, origin).tint(v.color()).scale(0.14f)).life(10).fade(1, 4).delay(i / 3);
+                c.onTick(o -> {
+                    double dist = o.age * 1.6;
+                    double a = phase + o.age * 0.9;
+                    o.pos = origin.add(d.scale(dist)).add(s.scale(Math.cos(a) * 0.45)).add(u.scale(Math.sin(a) * 0.45));
+                });
             }
         });
-        // Esquife de Gelo (named effect on the target): the coffin grows from the ground and shatters at the end
+        // Esquife de Gelo (named effect on the target): crystals rise from the frozen ground around it, the coffin closes, and at
+        // the end it bursts into big pieces of ice
         SCRIPTS.put("ice_coffin", v -> {
             Entity target = entity(v);
             if (target == null) {
                 return;
             }
+            int life = Math.max(10, v.duration());
             float size = Math.max(0.8f, target.getBbHeight() / 2.1f) * v.scale();
-            FxObject coffin = FxObjects.solid(Meshes.ICE_COFFIN, target.position()).tint(0xFFFFFF).follow(target.getId(), new Vec3(0, -0.1, 0))
-                    .scale(size * 0.1f).growTo(size, 0.25f).life(Math.max(10, v.duration())).fade(2, 1);
+            Vec3 base = target.position();
+            frostPatch(base.add(0, 0.02, 0), 1.6f * size, life + 30, 0);
+            for (int i = 0; i < 7; i++) {
+                double a = i * Math.PI * 2 / 7 + r(0.2);
+                Vec3 at = base.add(Math.cos(a) * 1.1 * size, 0, Math.sin(a) * 1.1 * size);
+                FxObjects.solid(Meshes.CRYSTAL, at).tint(i % 2 == 0 ? 0xE6FAFF : 0xBFEFFF).face(new Vec3(-Math.cos(a) * 0.35, 1, -Math.sin(a) * 0.35))
+                        .rotate(90, 0, 0).scale(0.1f).growTo((0.8f + (float) R.nextDouble() * 0.5f) * size, 0.3f).life(life).fade(1, 2).delay(i % 3);
+            }
+            FxObject coffin = FxObjects.solid(Meshes.ICE_COFFIN, base).tint(0xFFFFFF).follow(target.getId(), new Vec3(0, -0.1, 0))
+                    .scale(size * 0.1f).growTo(size, 0.25f).life(life).fade(2, 1).delay(3);
             coffin.alpha = 0.75f;
-            coffin.onDeath(o -> shards(o.pos.add(0, 1, 0), 18, 0xE6FAFF, 0.5));
+            FxObjects.glow(Meshes.SPHERE, base.add(0, 1, 0)).tint(0xFFFFFF).scale(0.3f).growTo(1.6f * size, 0.5f).life(5).fade(0, 4).delay(3);
+            coffin.onDeath(o -> {
+                Vec3 c = o.pos.add(0, 1, 0);
+                shards(c, 26, 0xE6FAFF, 0.55);
+                for (int i = 0; i < 6; i++) {
+                    Vec3 vel = new Vec3(r(1), 0.5 + R.nextDouble() * 0.5, r(1)).normalize().scale(0.3 + R.nextDouble() * 0.2);
+                    FxObjects.solid(Meshes.CRYSTAL, c.add(r(0.4), r(0.6), r(0.4))).tint(0xCFF4FF).rotate((float) r(180), (float) r(180), (float) r(180))
+                            .vel(vel).gravity(0.04).drag(0.97).spin((float) r(20), (float) r(20), (float) r(20)).scale(0.6f * size).life(24).fade(0, 8);
+                }
+                FxObjects.glow(Meshes.SPHERE, c).tint(0xFFFFFF).scale(0.5f).growTo(2.0f * size, 0.5f).life(6).fade(0, 5);
+                FxObjects.glow(Meshes.RING_THIN, o.pos.add(0, 0.1, 0)).tint(0xCFF4FF).rotate(90, 0, 0).scale(0.5f).growTo(3.0f * size, 0.3f).life(12).fade(0, 8);
+            });
         });
-        // Furacão de Gelo: crystals spinning around in a tornado
+        // Furacão de Gelo: a tall white tornado around the knight, wind lines and ice crystals turning in it; a ring of frost
+        // on the ground marks how far it pulls
         SCRIPTS.put("cygnus_ice_hurricane", v -> {
             Entity e = entity(v);
             if (e == null) {
                 return;
             }
-            for (int i = 0; i < 14; i++) {
-                final double phase = i * Math.PI * 2 / 14;
-                final double height = (i % 5) * 0.9;
-                FxObject crystal = FxObjects.solid(Meshes.CRYSTAL, e.position()).tint(0xDFF7FF).scale(0.7f).life(60).fade(4, 10).spin(15, 20, 0);
-                crystal.onTick(o -> {
-                    double a = phase + o.age * 0.25;
-                    double radius = 1.5 + height * 0.8;
-                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
-                    Vec3 center = owner != null ? owner.position() : o.pos;
-                    o.pos = center.add(Math.cos(a) * radius, height + Math.sin(o.age * 0.2 + phase) * 0.3, Math.sin(a) * radius);
+            int life = 60;
+            boolean own = ownFirstPerson(v.entityId());
+            double minRadius = own ? 2.2 : 1.0;
+            FxObject area = FxObjects.glow(Meshes.RING_THIN, e.position()).tint(v.color()).rotate(90, 0, 0).scale(1f).growTo(7f, 0.25f).life(life).fade(2, 10);
+            area.alpha = 0.45f;
+            // the funnel: thin rings, wider as they rise, that sway
+            for (int i = 0; i < 9; i++) {
+                final int level = i;
+                FxObject ring = FxObjects.solid(Meshes.RING_THIN, e.position()).tint(i % 2 == 0 ? 0xFFFFFF : 0xCFF4FF).follow(e.getId(), Vec3.ZERO)
+                        .scale((float) (minRadius + i * 0.3)).life(life).fade(3 + i, 10);
+                ring.alpha = 0.45f;
+                ring.onTick(o -> {
+                    double sway = Math.sin(o.age * 0.25 + level * 0.7) * 0.25 * level / 8.0;
+                    o.offset = new Vec3(sway, 0.2 + level * 0.85, Math.cos(o.age * 0.25 + level * 0.7) * 0.25 * level / 8.0);
+                    o.rot.identity().rotateX((float) Math.toRadians(90 + Math.sin(o.age * 0.3 + level) * 6));
+                });
+            }
+            // wind lines and crystals turning around (this is what shows the spin)
+            for (int i = 0; i < 30; i++) {
+                final double phase = R.nextDouble() * Math.PI * 2;
+                final double height = R.nextDouble() * 7.5;
+                final double speed = 0.35 + R.nextDouble() * 0.15;
+                boolean wind = !own && i % 5 == 0;
+                FxObject o0 = wind ? FxObjects.solid(Meshes.STREAK, e.position()).tint(0xFFFFFF).scale(1.1f)
+                        : FxObjects.solid(Meshes.SHARD, e.position()).tint(i % 2 == 0 ? 0xE6FAFF : 0xBFEFFF).scale(1.0f + (float) R.nextDouble() * 0.6f)
+                                .spin((float) r(30), (float) r(30), (float) r(30));
+                o0.follow(e.getId(), Vec3.ZERO).life(life - R.nextInt(10)).fade(4, 10).delay(i % 6);
+                if (wind) {
+                    o0.alpha = 0.55f;
+                }
+                o0.onTick(o -> {
+                    double a = phase + o.age * speed;
+                    double h = (height + o.age * 0.06) % 7.5;
+                    double radius = minRadius + 0.3 + h * 0.3;
+                    o.offset = new Vec3(Math.cos(a) * radius, h, Math.sin(a) * radius);
+                    if (wind) {
+                        o.face(new Vec3(-Math.sin(a), 0.15, Math.cos(a)));
+                    }
                 });
             }
         });
-        // Execução Aurora: a line of big crystals erupts along the beam, then shatters
+        // Execução Aurora, the charge (windup): the hands join above the head, the jar of Aquarius appears in the Cosmo and
+        // the cold is sucked into the hands
+        SCRIPTS.put("cygnus_execution_charge", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            int life = Math.max(12, v.duration());
+            boolean own = ownFirstPerson(v.entityId());
+            Vec3 f = flat(dir(v));
+            // behind the knight, like the image of his master; through one's own eyes it shows high up ahead instead
+            Vec3 jarOffset = own ? f.scale(7).add(0, 2.6, 0) : f.scale(-0.5).add(0, 2.35, 0);
+            FxObject jar = FxObjects.solid(Meshes.VASE, e.position()).tint(0x7FD8FF).follow(e.getId(), jarOffset).scale(0.3f).growTo(own ? 2.0f : 1.2f, 0.15f)
+                    .spin(0, 3, 0).life(life + 8).fade(4, 8);
+            jar.alpha = 0.85f;
+            // a thin halo around it, so it stands out against the light of the charge
+            FxObject halo = FxObjects.glow(Meshes.RING_THIN, e.position()).tint(0xFFFFFF).follow(e.getId(), jarOffset.add(0, own ? 1.4 : 0.85, 0))
+                    .face(f).scale(0.3f).growTo(own ? 1.7f : 1.1f, 0.15f).spin(0, 0, 4).life(life + 8).fade(4, 8);
+            halo.alpha = 0.5f;
+            // tilted forward at the end, as if it were poured
+            jar.onTick(o -> {
+                if (o.age > life - 4) {
+                    o.rot.rotateX((float) Math.toRadians(-4));
+                }
+            });
+            Vec3 hands = new Vec3(0, 2.15, 0).add(f.scale(0.25));
+            if (!own) {
+                FxObjects.glow(Meshes.SPHERE, e.position()).tint(0xFFFFFF).follow(e.getId(), hands).scale(0.1f).growTo(0.55f, 0.1f).life(life).fade(2, 2);
+            }
+            // cold air spiralling into the hands
+            for (int i = 0; i < 36; i++) {
+                final double phase = R.nextDouble() * Math.PI * 2;
+                final double startRadius = 2.5 + R.nextDouble() * 1.5;
+                final int t0 = i * life / 36;
+                FxObject c = (i % 2 == 0 ? FxObjects.solid(Meshes.SHARD, e.position()).tint(0xE6FAFF).scale(0.7f)
+                        : FxObjects.glow(Meshes.STAR, e.position()).tint(i % 4 == 1 ? 0x7CFFB2 : v.color()).scale(0.13f))
+                        .follow(e.getId(), hands).life(10).fade(1, 2).delay(t0);
+                c.onTick(o -> {
+                    double k = 1 - o.age / 10.0;
+                    double a = phase + o.age * 0.5;
+                    double rad = startRadius * k;
+                    o.offset = hands.add(Math.cos(a) * rad, -1.2 * k, Math.sin(a) * rad);
+                });
+            }
+        });
+        // Execução Aurora: the jar pours a giant beam of absolute zero; aurora ribbons wind around it, frost rings run along it and
+        // a row of crystals erupts on its path
         SCRIPTS.put("cygnus_aurora_execution", v -> {
-            Vec3 d = dir(v);
+            Vec3 d = dir(v), s = side(d), u = s.cross(d).normalize();
+            boolean own = ownFirstPerson(v.entityId());
+            Vec3 start = pos(v).add(0, -0.2, 0).add(d.scale(own ? 3.5 : 0.8));
+            double length = reach(pos(v), d, 32);
+            int[] colors = {0x7CFFB2, v.color(), 0xC59CFF};
+            FxObject driver = FxObjects.glow(Meshes.SPHERE_LOW, start).scale(0).life(28);
+            driver.onTick(o -> {
+                double amp = (own ? 0.9 : 1.5) * Math.min(1, o.age / 3.0) * (o.age > 20 ? (28 - o.age) / 8.0 : 1);
+                for (int k = 0; k < 3; k++) {
+                    Vec3 prev = null;
+                    for (double t = 0; t <= length; t += 1.2) {
+                        double a = t * 0.45 - o.age * 0.5 + k * Math.PI * 2 / 3;
+                        double grow = Math.min(1, t / 5);
+                        Vec3 p = start.add(d.scale(t)).add(s.scale(Math.cos(a) * amp * grow)).add(u.scale(Math.sin(a) * amp * grow));
+                        if (prev != null) {
+                            FxObject piece = FxObjects.solid(Meshes.STREAK, prev).tint(colors[k]).face(p.subtract(prev)).scale(own ? 0.75f : 1.3f).life(2).fade(0, 1);
+                            piece.alpha = 0.7f;
+                        }
+                        prev = p;
+                    }
+                }
+                if (o.age % 3 == 0 && o.age < 22) {
+                    FxObject ring = FxObjects.solid(Meshes.RING_THIN, start).tint(0xFFFFFF).face(d).vel(d.scale(2.0)).scale(0.6f).growTo(1.9f, 0.3f)
+                            .life((int) Math.max(4, length / 2.0)).fade(0, 3);
+                    ring.alpha = 0.6f;
+                }
+            });
             for (int i = 0; i < 12; i++) {
-                Vec3 at = hand(v).add(d.scale(2.5 + i * 2.2)).add(r(1), r(1), r(1));
-                FxObject crystal = FxObjects.solid(Meshes.CRYSTAL, at).tint(0xBFEFFF).rotate((float) r(180), (float) r(180), (float) r(180))
+                double t = 3.5 + i * (length - 3.5) / 12;
+                Vec3 at = start.add(d.scale(t)).add(r(1), r(1), r(1));
+                FxObject crystal = FxObjects.solid(Meshes.CRYSTAL, at).tint(i % 2 == 0 ? 0xBFEFFF : 0xE6FAFF).rotate((float) r(180), (float) r(180), (float) r(180))
                         .scale(0.2f).growTo(1.6f, 0.25f).life(26).fade(2, 1).delay(i);
                 crystal.onDeath(o -> shards(o.pos, 5, 0xE6FAFF, 0.4));
             }
@@ -1258,6 +1486,37 @@ public final class ObjectScripts {
             FxObject o = FxObjects.glow(beam, a).tint(color).face(b.subtract(a)).life(Math.max(4, life - linesAt)).fade(3, 8).delay(linesAt / 2);
             o.alpha = 0.75f;
         }
+    }
+
+    /** Height of the ground under a point (the point itself if nothing is found). */
+    private static Vec3 ground(Vec3 at) {
+        var level = Minecraft.getInstance().level;
+        var player = Minecraft.getInstance().player;
+        if (level == null || player == null) {
+            return at;
+        }
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(at.add(0, 2, 0), at.add(0, -6, 0), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? at : hit.getLocation().add(0, 0.02, 0);
+    }
+
+    /** How far a beam from eye along dir goes before a block (at most max). */
+    private static double reach(Vec3 eye, Vec3 dir, double max) {
+        var level = Minecraft.getInstance().level;
+        var player = Minecraft.getInstance().player;
+        if (level == null || player == null) {
+            return max;
+        }
+        var hit = level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(dir.scale(max)), net.minecraft.world.level.ClipContext.Block.COLLIDER,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? max : Math.max(2, hit.getLocation().distanceTo(eye));
+    }
+
+    /** A patch of frost on the ground: a flat hexagon of ice with little spikes, appearing after a delay. */
+    private static void frostPatch(Vec3 at, float size, int life, int delay) {
+        FxObject patch = FxObjects.solid(Meshes.FROST_PATCH, at).tint(0xE6FAFF).rotate(0, (float) r(180), 0).scale(size * 0.3f).growTo(size, 0.35f)
+                .life(life).fade(1, 15).delay(delay);
+        patch.alpha = 0.8f;
     }
 
     /** True when the entity is the player of this client looking through their own eyes. */
