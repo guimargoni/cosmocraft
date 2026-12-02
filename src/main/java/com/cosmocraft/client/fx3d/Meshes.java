@@ -44,6 +44,14 @@ public final class Meshes {
             .push().translate(0.33f, -0.05f, 0.60f).rotateY(240).rotateZ(-20).box(0, -0.03f, 0, 0.5f, 0.03f, 0.06f, W).pop()
             .build();
 
+    /** The round shield of the Dragon cloth, facing +Z: green metal with a golden rim and a raised boss (white tint). */
+    public static final Mesh ROUND_SHIELD = Mesh.builder()
+            .push().rotateX(90).crystal(16, 0.85f, 0.1f, 0.0f, false, 0x2E9A5E).pop()
+            .push().translate(0, 0, 0.05f).ring(0.85f, 0.85f, 0.12f, 24, 0xE8C860).pop()
+            .push().translate(0, 0, 0.05f).ring(0.5f, 0.5f, 0.05f, 20, 0x9BE8B8).pop()
+            .push().rotateX(90).translate(0, 0.1f, 0).crystal(8, 0.2f, 0.06f, 0.08f, false, 0xD8F0E0).pop()
+            .build();
+
     /** One body segment with a spike on the back. */
     public static final Mesh DRAGON_SEGMENT = Mesh.builder()
             .box(-0.26f, -0.22f, -0.22f, 0.26f, 0.22f, 0.22f, W)

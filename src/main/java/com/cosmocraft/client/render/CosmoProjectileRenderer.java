@@ -119,13 +119,13 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
             case CosmoProjectile.METEOR -> 1.5f * size;
             case CosmoProjectile.ICE_SHARD, CosmoProjectile.STAR -> 0.6f;
             case CosmoProjectile.LIGHTNING -> 0.55f;
-            case CosmoProjectile.FIRE_BIRD -> 0.45f * size;
+            case CosmoProjectile.FIRE_BIRD, CosmoProjectile.DRAGON -> 0.45f * size;
             default -> 1.6f * size;
         };
         FxDraw.billboard(pose, glow, camera, core * 2.2f * pulse, 0, color, 0.8f * fade);
         FxDraw.billboard(pose, glow, camera, core * pulse, 0, 0xFFFFFF, 1.0f * fade);
         if (style == CosmoProjectile.COMET || style == CosmoProjectile.GALAXY || style == CosmoProjectile.STAR
-                || style == CosmoProjectile.DRAGON) {
+                ) {
             VertexConsumer flare = buffers.getBuffer(FxDraw.glowType(FxDraw.FLARE));
             float spin = time * (style == CosmoProjectile.GALAXY ? 0.12f : 0.06f);
             FxDraw.billboard(pose, flare, camera, core * 3.2f, spin, color, 0.75f * fade);
@@ -168,7 +168,12 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
                 new org.joml.Matrix4f(base).translate((float) pos.x, (float) pos.y, (float) pos.z).rotateY(yaw).rotateX(pitch).scale(scale);
         switch (style) {
             case CosmoProjectile.DRAGON -> {
-                com.cosmocraft.client.fx3d.Meshes.DRAGON_HEAD.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), at.apply(center, 1.3f * size + 0.4f), p.color(), 0.95f * fade);
+                // close to the camera the dragons are drawn smaller, or a volley fills the whole view
+                double camDist = entityRenderDispatcher.camera.getPosition().distanceTo(origin);
+                float near = (float) Mth.clamp(camDist / 9.0, 0.4, 1.0);
+                size *= near;
+                fade *= (float) Mth.clamp((camDist - 3.0) / 4.0, 0, 1);
+                com.cosmocraft.client.fx3d.Meshes.DRAGON_HEAD.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.SOLID), at.apply(center, 1.3f * size + 0.4f * near), com.cosmocraft.client.fx3d.Mesh.lighten(p.color(), 0.15f), 0.9f * fade);
                 if (history != null) {
                     int i = 0;
                     for (Vec3 h : history) {
@@ -177,7 +182,7 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
                         }
                         Vec3 rel = h.subtract(origin).add(0, Math.sin(time * 0.6 - i * 0.7) * 0.45 * Math.min(1, i / 3.0), 0);
                         float s = (1.1f - i * 0.05f) * size + 0.2f;
-                        com.cosmocraft.client.fx3d.Meshes.DRAGON_SEGMENT.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), at.apply(rel, Math.max(0.2f, s)), p.color(), 0.85f * fade);
+                        com.cosmocraft.client.fx3d.Meshes.DRAGON_SEGMENT.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.SOLID), at.apply(rel, Math.max(0.2f, s)), com.cosmocraft.client.fx3d.Mesh.lighten(p.color(), 0.15f), 0.8f * fade);
                     }
                 }
             }

@@ -83,11 +83,20 @@ public final class ObjectScripts {
 
     /** A dragon (head + body) flying along a path function p(t) with t in 0..1. */
     private static void dragonAlong(java.util.function.Function<Float, Vec3> path, int color, int life, float size, int segments, int delay) {
+        dragonAlong(path, color, life, size, segments, delay, false);
+    }
+
+    /** solid: a dragon of coloured matter (no additive light), for big or many dragons that would turn the screen white. */
+    private static void dragonAlong(java.util.function.Function<Float, Vec3> path, int color, int life, float size, int segments, int delay, boolean solid) {
         for (int k = segments; k >= 0; k--) {
             final int index = k;
             Mesh mesh = k == 0 ? Meshes.DRAGON_HEAD : Meshes.DRAGON_SEGMENT;
             float segScale = k == 0 ? size : size * (1 - k / (float) (segments + 3));
-            FxObject part = FxObjects.glow(mesh, path.apply(0f)).tint(color).scale(segScale).life(life).fade(3, 8).delay(delay);
+            FxObject part = (solid ? FxObjects.solid(mesh, path.apply(0f)).tint(Mesh.lighten(color, 0.15f)) : FxObjects.glow(mesh, path.apply(0f)).tint(color))
+                    .scale(segScale).life(life).fade(3, 8).delay(delay);
+            if (solid) {
+                part.alpha = 0.85f;
+            }
             part.onTick(o -> {
                 float t = Math.max(0, (o.age - index * 1.4f) / (float) life);
                 Vec3 here = path.apply(t);
@@ -289,58 +298,154 @@ public final class ObjectScripts {
             Vec3 base = pos(v).add(flat(dir(v)).scale(1.5)).add(0, -1.4, 0);
             dragonAlong(t -> base.add(Math.cos(t * 12) * (0.6 + t), t * 9, Math.sin(t * 12) * (0.6 + t)), v.color(), 28, 1.3f, 10, 0);
         });
-        // Escudo do Dragão: the round shield of the cloth, glowing in front of the arm
+        // Escudo do Dragão: the round metal shield of the cloth on the left arm, the dragon shining on its face
         SCRIPTS.put("dragon_shield", v -> {
             Entity e = entity(v);
             if (e == null) {
                 return;
             }
-            FxObject shield = FxObjects.glow(SHIELD, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(0.9).add(0, 1.15, 0))
-                    .face(dir(v)).scale(0.3f).growTo(1.0f, 0.35f).life(100).fade(2, 8);
-            shield.onTick(o -> {
-                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
-                if (owner != null) {
-                    Vec3 look = flat(owner.getLookAngle());
-                    o.offset = look.scale(0.9).add(0, 1.15, 0);
-                    o.face(look);
-                }
-            });
+            boolean own = ownFirstPerson(v.entityId());
+            int life = 100;
+            float size = own ? 0.5f : 0.75f;
+            FxObject shield = FxObjects.solid(Meshes.ROUND_SHIELD, e.position()).tint(0xFFFFFF).follow(e.getId(), new Vec3(0, 1.1, 0))
+                    .scale(0.2f).growTo(size, 0.35f).life(life).fade(2, 8);
+            FxObject emblem = FxObjects.glow(Meshes.DRAGON_HEAD, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 1.1, 0))
+                    .scale(0.1f).growTo(size * 0.42f, 0.35f).life(life).fade(4, 8);
+            emblem.alpha = 0.8f;
+            FxObject[] parts = {shield, emblem};
+            for (int i = 0; i < 2; i++) {
+                final boolean isEmblem = i == 1;
+                parts[i].onTick(o -> {
+                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                    if (owner == null) {
+                        return;
+                    }
+                    Vec3 look = owner.getLookAngle(), f = flat(look), left = side(look).scale(-1);
+                    // on the left arm; through one's own eyes, low on the left of the view
+                    Vec3 off = own ? new Vec3(0, owner.getEyeHeight() - 0.5, 0).add(look.scale(1.1)).add(left.scale(0.55))
+                            : new Vec3(0, 1.05, 0).add(f.scale(0.5)).add(left.scale(0.42));
+                    if (isEmblem) {
+                        off = off.add((own ? look : f).scale(0.08 * size / 0.75));
+                    }
+                    o.offset = off;
+                    o.face(own ? look : f);
+                    if (isEmblem) {
+                        o.rot.rotateX((float) Math.toRadians(-90)).rotateZ((float) Math.PI);
+                    }
+                });
+            }
         });
-        // Dragão Voador: the knight becomes a dragon: a head leads the rush and the body follows
+        // a blow stopped by a shield (Dragon, Libra, Crystal Wall...): sparks fly from the front of the knight
+        SCRIPTS.put("shield_block", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            Vec3 f = flat(e.getLookAngle());
+            Vec3 at = e.position().add(0, 1.1, 0).add(f.scale(0.8));
+            starBurst(at, v.color(), 8, 0.3f);
+            for (int i = 0; i < 10; i++) {
+                Vec3 vel = f.scale(0.2).add(r(0.25), 0.1 + R.nextDouble() * 0.2, r(0.25));
+                FxObjects.glow(Meshes.STREAK, at).tint(i % 2 == 0 ? 0xFFF0A0 : 0xFFFFFF).face(vel).vel(vel).gravity(0.03).scale(0.35f).life(7).fade(0, 3);
+            }
+            FxObject ring = FxObjects.glow(Meshes.RING_THIN, at).tint(v.color()).face(f).scale(0.3f).growTo(1.2f, 0.45f).life(6).fade(0, 4);
+            ring.alpha = 0.8f;
+        });
+        // Dragão Voador: the knight rushes as a dragon of light: the head leads, the body waves behind and above
         SCRIPTS.put("dragon_flying_dragon", v -> {
             Entity e = entity(v);
             if (e == null) {
                 return;
             }
-            Vec3 d = dir(v);
-            FxObjects.glow(Meshes.DRAGON_HEAD, e.position()).tint(v.color()).follow(e.getId(), d.scale(1.0).add(0, 1.0, 0)).face(d)
-                    .scale(1.4f).life(16).fade(2, 6);
-            for (int k = 1; k <= 6; k++) {
-                FxObjects.glow(Meshes.DRAGON_SEGMENT, e.position()).tint(v.color()).follow(e.getId(), d.scale(-0.5 * k).add(0, 1.0 + Math.sin(k) * 0.3, 0))
-                        .face(d).scale(1.3f - k * 0.12f).life(16).fade(2, 6);
+            boolean own = ownFirstPerson(v.entityId());
+            int life = 16;
+            FxObject head = FxObjects.glow(Meshes.DRAGON_HEAD, e.position()).tint(v.color()).follow(e.getId(), Vec3.ZERO).scale(0.4f)
+                    .growTo(own ? 1.1f : 1.4f, 0.4f).life(life).fade(2, 6);
+            head.alpha = 0.75f;
+            head.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null) {
+                    return;
+                }
+                Vec3 look = owner.getLookAngle();
+                o.offset = own ? new Vec3(0, owner.getEyeHeight() - 0.5, 0).add(look.scale(3.2)) : new Vec3(0, 1.1, 0).add(look.scale(1.5));
+                o.face(look);
+            });
+            for (int k = 1; k <= (own ? 0 : 9); k++) {
+                final int index = k;
+                FxObject seg = FxObjects.solid(Meshes.DRAGON_SEGMENT, e.position()).tint(Mesh.lighten(v.color(), 0.2f)).follow(e.getId(), Vec3.ZERO)
+                        .scale(1.2f - k * 0.08f).life(life).fade(2, 6);
+                seg.alpha = 0.8f;
+                seg.onTick(o -> {
+                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                    if (owner == null) {
+                        return;
+                    }
+                    Vec3 f = flat(owner.getLookAngle()), sd = side(f);
+                    double wave = Math.sin(o.age * 0.9 - index * 0.8);
+                    // the body runs behind and rises over the head, so the camera behind still sees the knight
+                    o.offset = new Vec3(0, 1.3 + index * 0.22, 0).add(f.scale(1.0 - index * 0.45)).add(sd.scale(wave * 0.7));
+                    o.face(f.add(0, 0.2, 0).add(sd.scale(Math.cos(o.age * 0.9 - index * 0.8) * 0.5)));
+                });
             }
         });
-        // Despertar do Dragão: the dragon tattoo lights up on the back
+        // Despertar do Dragão: the dragon tattoo lights up on the back, and a ghost dragon coils up around the knight
         SCRIPTS.put("dragon_awakening", v -> {
             Entity e = entity(v);
             if (e == null) {
                 return;
             }
-            Vec3 back = flat(dir(v)).scale(-0.45);
-            for (int k = 0; k < 7; k++) {
-                double y = 0.4 + k * 0.22;
-                double x = Math.sin(k * 1.1) * 0.25;
-                Vec3 off = back.add(side(dir(v)).scale(x)).add(0, y, 0);
-                FxObjects.glow(k == 6 ? Meshes.DRAGON_HEAD : Meshes.DRAGON_SEGMENT, e.position()).tint(v.color()).follow(e.getId(), off)
-                        .face(new Vec3(0, 1, 0)).scale(k == 6 ? 0.45f : 0.35f).life(80).fade(4, 20).delay(k * 2);
+            boolean own = ownFirstPerson(v.entityId());
+            int life = 240;
+            // the tattoo: a dragon drawn up the back, from the waist to the shoulder, head turned to the left shoulder
+            double[][] path = {{-0.12, 0.85}, {0.05, 0.98}, {0.16, 1.1}, {0.08, 1.22}, {-0.08, 1.32}, {-0.16, 1.44}, {-0.05, 1.56}, {0.12, 1.62}};
+            for (int k = 0; k < path.length; k++) {
+                final int index = k;
+                final double sx = path[k][0], y = path[k][1];
+                boolean headPart = k == path.length - 1;
+                FxObject part = FxObjects.glow(headPart ? Meshes.DRAGON_HEAD : Meshes.DRAGON_SEGMENT, e.position()).tint(v.color()).follow(e.getId(), Vec3.ZERO)
+                        .scale(headPart ? 0.32f : 0.26f).life(life).fade(4, 20).delay(k * 2);
+                part.alpha = 0.85f;
+                part.onTick(o -> {
+                    if (!(Minecraft.getInstance().level.getEntity(v.entityId()) instanceof net.minecraft.world.entity.LivingEntity owner)) {
+                        return;
+                    }
+                    double yaw = Math.toRadians(owner.yBodyRot);
+                    Vec3 fwd = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw)), right = new Vec3(-fwd.z, 0, fwd.x);
+                    o.offset = fwd.scale(-0.2).add(right.scale(sx)).add(0, y, 0);
+                    Vec3 next = index + 1 < path.length ? new Vec3(path[index + 1][0] - sx, path[index + 1][1] - y, 0) : new Vec3(0.3, 0.2, 0);
+                    // lying flat on the back, pointing along the drawing
+                    o.face(right.scale(next.x).add(0, next.y, 0));
+                    o.scale = (float) ((headPart ? 0.32 : 0.26) * (0.9 + 0.12 * Math.sin(o.age * 0.25)));
+                });
             }
+            // the ghost dragon coiling up around the body
+            Vec3 c = e.position();
+            double radius = own ? 3.2 : 1.3;
+            dragonAlong(t -> c.add(Math.cos(t * 11) * radius, 0.2 + t * 4.5, Math.sin(t * 11) * radius), v.color(), 32, own ? 0.6f : 0.9f, 9, 0, true);
         });
-        // Cem Dragões: dragons drawn by the projectile renderer; a giant dragon rises behind as the waves start
+        // Cem Dragões: the waterfall of Rozan pours far ahead, a giant dragon leaps out of it and arcs over the field while the
+        // hundred dragons (projectiles) fly
         SCRIPTS.put("dragon_hundred_dragons", v -> {
-            Vec3 base = pos(v).add(flat(dir(v)).scale(-2)).add(0, -1, 0);
-            Vec3 d = flat(dir(v));
-            dragonAlong(t -> base.add(d.scale(t * 14)).add(0, Math.sin(t * Math.PI) * 6, 0).add(side(d).scale(Math.sin(t * 9) * 1.2)),
-                    v.color(), 34, 2.0f, 14, 0);
+            Vec3 d = flat(dir(v)), s = side(d);
+            Vec3 fall = ground(pos(v).add(d.scale(18)));
+            for (int i = 0; i < 70; i++) {
+                double x = r(5.5);
+                Vec3 top = fall.add(s.scale(x)).add(0, 10 + R.nextDouble() * 2, 0);
+                FxObject drop = FxObjects.solid(Meshes.STREAK, top).tint(i % 3 == 0 ? 0xFFFFFF : Mesh.lighten(v.color(), 0.35f)).face(new Vec3(0, -1, 0))
+                        .vel(new Vec3(0, -0.75 - R.nextDouble() * 0.3, 0)).scale(2.0f + (float) R.nextDouble()).life(15).fade(2, 3).delay(i % 30);
+                drop.alpha = 0.55f;
+            }
+            for (int i = 0; i < 8; i++) {
+                FxObject foam = FxObjects.solid(Meshes.SPHERE_LOW, fall.add(s.scale(r(5)))).tint(0xF0FFFA).scale(0.4f).growTo(1.2f, 0.2f).life(30).fade(4, 10)
+                        .delay(i * 2);
+                foam.alpha = 0.5f;
+            }
+            Vec3 start = fall.add(0, 2, 0);
+            // it leaps out of the waterfall and arcs high over the knight
+            Vec3 knight = pos(v).add(d.scale(-2)).add(0, 7, 0);
+            dragonAlong(t -> start.add(knight.subtract(start).scale(t)).add(0, Math.sin(t * Math.PI) * 6, 0).add(s.scale(Math.sin(t * 7) * 1.5)),
+                    v.color(), 36, 2.2f, 14, 4, true);
         });
 
         // ============================== CYGNUS ==============================

@@ -31,6 +31,7 @@ public class DragonHundredDragons extends Technique {
             }
             Vec3 look = ctx.look();
             for (int i = 0; i < PER_WAVE; i++) {
+                final boolean bigBurst = (i + wave) % 2 == 0;
                 double yaw = Math.toRadians(-30 + 60.0 * i / (PER_WAVE - 1) + (player.getRandom().nextDouble() - 0.5) * 8);
                 double pitch = Math.toRadians((player.getRandom().nextDouble() - 0.5) * 14);
                 Vec3 dir = look.yRot((float) yaw).xRot((float) pitch).normalize();
@@ -44,7 +45,10 @@ public class DragonHundredDragons extends Technique {
 
                             @Override
                             public void onEnd(CosmoProjectile projectile, Vec3 pos) {
-                                Fx.explosion(ctx, pos, 1.8f);
+                                // half of the dragons burst, and smaller: dozens of full explosions at once only turned the screen white
+                                if (bigBurst) {
+                                    Fx.explosion(ctx, pos, 1.1f);
+                                }
                                 for (LivingEntity target : Combat.inRadius(ctx, pos, 2.0)) {
                                     Combat.hit(ctx, target, ctx.damage(0.4), pos, 0.6, 0.3, 1.2f);
                                 }

@@ -334,6 +334,7 @@ public final class CommonEvents {
             }
             if (data.hasBuff(Buff.REFLECT_SHIELD, now)) {
                 amount *= 0.4f;
+                VfxSender.of(VfxType.OBJECT).entity(player).pos(player.getEyePosition()).color(data.armor().color()).duration(8).text("shield_block").send(player.serverLevel());
             }
             if (data.hasBuff(Buff.BULL_STANCE, now)) {
                 amount *= 0.5f;
@@ -419,6 +420,7 @@ public final class CommonEvents {
             projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-1.2));
             projectile.setOwner(player);
             projectile.hurtMarked = true;
+            VfxSender.of(VfxType.OBJECT).entity(player).pos(player.getEyePosition()).color(data.armor().color()).duration(8).text("shield_block").send(player.serverLevel());
             VfxSender.of(VfxType.IMPACT).pos(projectile.position()).color(PlayerProgress.data(player).armor().color()).scale(0.8f).send(player.serverLevel());
         } else if (data.hasBuff(Buff.ROLLING_DEFENSE, now)) {
             event.setCanceled(true);
