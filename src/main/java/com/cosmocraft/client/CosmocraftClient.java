@@ -54,6 +54,7 @@ public class CosmocraftClient {
         event.registerEntityRenderer(ModRegistries.ARENA_FIGHTER.get(), com.cosmocraft.client.render.GoldSaintRenderer::bronze);
         event.registerEntityRenderer(ModRegistries.RUINS_PIECE.get(), com.cosmocraft.client.render.RuinsPieceRenderer::new);
         event.registerEntityRenderer(ModRegistries.SILVER_SAINT_LIZARD.get(), c -> com.cosmocraft.client.render.GoldSaintRenderer.fixed(c, "misty", 1.1f));
+        event.registerEntityRenderer(ModRegistries.MARINA_KRAKEN.get(), c -> com.cosmocraft.client.render.GoldSaintRenderer.fixed(c, "isaak", 1.15f));
         event.registerEntityRenderer(ModRegistries.SILVER_SOLDIER.get(), c -> new com.cosmocraft.client.render.NpcRenderer<>(c, "renegade_soldier", 1.0f, true));
         event.registerEntityRenderer(ModRegistries.GOLD_ARIES.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.1f));
         event.registerEntityRenderer(ModRegistries.GOLD_TAURUS.get(), c -> new com.cosmocraft.client.render.GoldSaintRenderer<>(c, 1.4f));

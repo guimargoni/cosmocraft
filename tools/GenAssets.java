@@ -565,6 +565,11 @@ public class GenAssets {
         if (mark == 6) {                             // beauty mark under the left eye (Aphrodite)
             set(s, 14, 13, 0x5A2A3A);
         }
+        if (mark == 7) {                             // scar across the lost left eye (Isaak of the Kraken)
+            fill(s, 13, 9, 14, 14, 0x8A3A34);
+            set(s, 14, 10, 0x8A3A34);
+            set(s, 12, 13, 0x8A3A34);
+        }
         if (mark == 5) {                             // red headband (Aiolos)
             fill(s, 0, 9, 32, 10, 0xC02828);
         }
@@ -699,6 +704,8 @@ public class GenAssets {
         // Misty of the Lizard (Silver): pale, long golden blond hair, blue eyes
         saintSkin("misty", 0xF6DCC8, 0xF0D474, 0x3A80D0, Hair.LONG, false, 0, 0x2E3440);
         saintSkin("sagittarius", 0xE6B892, 0x7A4A24, 0x3A8A8A, Hair.SHORT, false, 5, suit);
+        // Isaak, Marina General of the Kraken: green hair, green eyes, the left eye lost under a scar
+        saintSkin("isaak", 0xF2D6C2, 0x2E8A4E, 0x2E9A5A, Hair.WILD_LONG, false, 7, 0x1E2A3A);
     }
 
     /** The five Bronze Saints of the Galactic War (tournament fighters and the travel screen scenes). */

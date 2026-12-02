@@ -433,6 +433,12 @@ Hoje a curva pede cerca de 276 mil XP até o nível 50. Com o XP dos mobs cresce
 
 Como no Black Clover Republic, a cada 30 minutos (configurável) um world boss surge perto dos jogadores: um General Marina, um Guerreiro Deus de Asgard ou um Juiz do Inferno. Eles dão muito XP e Pedras do Destino.
 
+No lançamento 1.0 (escolha do usuário): **Isaak de Kraken, General Marina**, que antecipa a saga de Poseidon.
+- Surge a 22–36 blocos de um jogador aleatório no mundo normal (nunca perto das estátuas de Atena), com aviso no chat (com as coordenadas), feixe de luz e som para todos. Só um por vez; volta para o mar depois de 10 minutos sem ser derrotado ou 1 minuto sem ninguém por perto.
+- Vida 900 para um jogador, +60% para cada jogador a mais por perto quando ele surge (acima de 1024 vira resistência).
+- Ataques, todos com aviso: **Aurora Boreal** (carrega, depois um feixe congelante que gira devagar atrás do alvo: correr de lado escapa; lentidão), **Tentáculos do Kraken** (círculos vermelhos sob os jogadores e, um instante depois, tentáculos de gelo saem do chão e jogam para cima) e **Anel de Gelo** (quando cercado: empurra e deixa lento). Abaixo de metade da vida fica mais rápido e solta tentáculos extras.
+- Recompensa para **todos que causaram dano**: 3000 XP, 400 Dracmas e 25% de chance de Pedra do Destino cada um; no chão caem um equipamento e Fragmentos Sombrios. Tudo configurável (`worldBoss` na config do servidor). Comando de teste: `/cosmocraft worldboss`.
+
 **Dungeons**
 
 As dungeons formam uma escada de tiers. O boss de cada uma dropa duas coisas: a chave do tesouro daquela dungeon e o núcleo que, junto com drops de mobs, crafta a chave da próxima. É a mesma cadeia do Black Clover Republic.

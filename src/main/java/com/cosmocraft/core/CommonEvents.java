@@ -52,6 +52,7 @@ public final class CommonEvents {
         com.cosmocraft.world.dungeon.DungeonManager.tick(event.getServer());
         com.cosmocraft.world.dungeon.RuinsManager.tick(event.getServer());
         com.cosmocraft.world.dungeon.HousesManager.tick(event.getServer());
+        com.cosmocraft.world.WorldBoss.tick(event.getServer());
     }
 
     /**
@@ -70,6 +71,7 @@ public final class CommonEvents {
         ServerScheduler.clear();
         com.cosmocraft.world.TravelLoading.clear();
         com.cosmocraft.world.Encounters.clear();
+        com.cosmocraft.world.WorldBoss.clear();
         com.cosmocraft.world.act1.Act1.clear();
         com.cosmocraft.world.Rodorio.clear();
     }

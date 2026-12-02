@@ -96,6 +96,11 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue MOB_NIGHT_CHANCE;
     public static final ModConfigSpec.IntValue SAFE_ZONE_RADIUS;
     public static final ModConfigSpec.IntValue ENCOUNTER_INTERVAL, ENCOUNTER_MAX_NEARBY, ENCOUNTER_MIN_DISTANCE, ENCOUNTER_MAX_DISTANCE;
+
+    // ---- World boss ----
+    public static final ModConfigSpec.BooleanValue WORLD_BOSS_ENABLED;
+    public static final ModConfigSpec.IntValue WORLD_BOSS_INTERVAL, WORLD_BOSS_DURATION, WORLD_BOSS_XP, WORLD_BOSS_DRACMAS;
+    public static final ModConfigSpec.DoubleValue WORLD_BOSS_HEALTH, WORLD_BOSS_HEALTH_PER_PLAYER, WORLD_BOSS_DAMAGE, WORLD_BOSS_DESTINY_CHANCE;
     public static final ModConfigSpec.DoubleValue ENCOUNTER_DAY_CHANCE, ENCOUNTER_NIGHT_CHANCE;
 
     // ---- Economy ----
@@ -269,6 +274,18 @@ public final class CosmoConfig {
         ENCOUNTER_MAX_NEARBY = B.comment("No encounter while this many Cosmocraft monsters are already around the player").defineInRange("encounterMaxNearby", 4, 0, 100);
         ENCOUNTER_MIN_DISTANCE = B.comment("Closest distance (blocks) from the player where an encounter appears").defineInRange("encounterMinDistance", 18, 8, 200);
         ENCOUNTER_MAX_DISTANCE = B.comment("Farthest distance (blocks)").defineInRange("encounterMaxDistance", 30, 8, 200);
+        B.pop();
+
+        B.comment("World boss: Isaak, Marina General of the Kraken, comes out near a player every so often").push("worldBoss");
+        WORLD_BOSS_ENABLED = B.define("enabled", true);
+        WORLD_BOSS_INTERVAL = B.comment("Minutes between appearances").defineInRange("intervalMinutes", 30, 1, 1440);
+        WORLD_BOSS_DURATION = B.comment("Minutes before he goes back to the sea if nobody beats him").defineInRange("durationMinutes", 10, 1, 120);
+        WORLD_BOSS_HEALTH = B.comment("Multiplier of his health (900 for one player)").defineInRange("healthMultiplier", 1.0, 0.1, 100);
+        WORLD_BOSS_HEALTH_PER_PLAYER = B.comment("Extra health for each other player near him when he appears (0.6 = +60%)").defineInRange("healthPerPlayer", 0.6, 0, 10);
+        WORLD_BOSS_DAMAGE = B.comment("Multiplier of his damage").defineInRange("damageMultiplier", 1.0, 0.1, 100);
+        WORLD_BOSS_XP = B.comment("XP for each player who hurt him").defineInRange("xpReward", 3000, 0, 10000000);
+        WORLD_BOSS_DRACMAS = B.comment("Dracmas for each player who hurt him").defineInRange("dracmasReward", 400, 0, 10000000);
+        WORLD_BOSS_DESTINY_CHANCE = B.comment("Chance of a Destiny Stone for each player who hurt him").defineInRange("destinyChance", 0.25, 0, 1);
         B.pop();
 
         B.comment("Universal movements: level needed and numbers").push("movements");

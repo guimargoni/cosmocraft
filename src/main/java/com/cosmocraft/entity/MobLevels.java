@@ -83,6 +83,9 @@ public final class MobLevels {
         if (entity instanceof GoldSaintBoss gold) {
             return gold.damageScale;
         }
+        if (entity instanceof KrakenBoss kraken) {
+            return kraken.damageScale;
+        }
         if (entity instanceof SilverSaintBoss lizard) {
             return lizard.damageScale;
         }
@@ -125,7 +128,7 @@ public final class MobLevels {
     }
 
     private static boolean leveled(Entity entity) {
-        return entity instanceof Mob && entity instanceof Enemy && !(entity instanceof NpcBase);
+        return entity instanceof Mob && entity instanceof Enemy && !(entity instanceof NpcBase) && !(entity instanceof KrakenBoss); // the world boss has its own numbers
     }
 
     @SubscribeEvent

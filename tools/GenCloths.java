@@ -594,6 +594,30 @@ public class GenCloths {
         return m;
     }
 
+    /** The Scale of the Kraken (orichalcum of Poseidon): orange gold, a helmet with tentacles curling back, wide round pauldrons. */
+    static Model kraken() {
+        Model m = new Model("kraken", new Palette(0xE8A63A, 0xB8701C, 0x3AA0E0, 0xF6D27A), null);
+        bronzeBase(m);
+        m.box(HEAD, -4, 29.5, -4, 8, 2, 8, 0.55, "metal");
+        m.box(HEAD, -4.4, 25, -3, 1, 5, 6, 0.3, "metal");
+        m.box(HEAD, 3.4, 25, -3, 1, 5, 6, 0.3, "metal");
+        m.box(HEAD, -1, 30, -5.2, 2, 2, 1, 0.05, "gem");
+        // the tentacles of the helmet, curling back over the head
+        m.chain(HEAD, true, -2, 32, -2, 90, new double[][] {{0, 2, 1}, {-35, 3, 1}, {-40, 3, 1}, {-40, 2, 1}}, "trim");
+        m.chain(HEAD, true, 2, 32, -2, 90, new double[][] {{0, 2, 1}, {-35, 3, 1}, {-40, 3, 1}, {-40, 2, 1}}, "trim");
+        m.chain(HEAD, false, 4.5, 29, 0, 20, new double[][] {{0, 3, 1}, {-30, 2, 1}, {-40, 2, 1}}, "spike");
+        m.chain(HEAD, false, -4.5, 29, 0, 160, new double[][] {{0, 3, 1}, {30, 2, 1}, {40, 2, 1}}, "spike");
+        // round pauldrons with a tentacle hanging from each
+        m.pair(RARM, LARM, -9.6, 21, -3.4, 6, 4, 7, 0.4, "metal");
+        m.pair(RARM, LARM, -10, 24.6, -2.6, 6, 1, 5, 0.2, "trim");
+        m.pairRot(RARM, LARM, -10.4, 18, -1, 2, 4, 2, 0.1, "spike", 0, 0, 15);
+        // chest plate with the gem of Poseidon and a belt
+        m.box(BODY, -4.5, 17, -2.6, 9, 7, 5, 0.5, "metal");
+        m.box(BODY, -1, 19.5, -3.4, 2, 2, 1, 0.05, "gem");
+        m.box(BODY, -4, 12, -2.4, 8, 2, 5, 0.45, "trim");
+        return m;
+    }
+
     // ------------------------------------------------------------------ the people of the Sanctuary
 
     /** The Grand Master: tall closed golden helmet with the dark mask, navy robe with a golden stole, long cape. */
@@ -875,7 +899,7 @@ public class GenCloths {
             return;
         }
         for (Model m : List.of(aries(), taurus(), gemini(), cancer(), leo(), virgo(), libra(), scorpio(), sagittarius(), capricorn(), aquarius(), pisces(),
-                pegasus(), dragon(), cygnus(), andromeda(), phoenix(), blackKnight(), lizard(), eagle(), crow(), pope(), guard())) {
+                pegasus(), dragon(), cygnus(), andromeda(), phoenix(), blackKnight(), lizard(), eagle(), crow(), kraken(), pope(), guard())) {
             int[][] uv = pack(m.cubes);
             writeModel(m, uv);
             writeTexture(m, uv);
@@ -889,6 +913,7 @@ public class GenCloths {
         hair("aquarius", 0x2C5868);
         hair("pisces", 0x8CCCE6);
         hair("misty", 0xF0D474);
+        hair("isaak", 0x2E8A4E);
         hair("dragon", 0x15151C);
         hair("andromeda", 0x3E8A4A);
     }

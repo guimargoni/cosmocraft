@@ -159,6 +159,8 @@ public final class ModRegistries {
             () -> EntityType.Builder.of(com.cosmocraft.entity.ArenaFighter::new, MobCategory.MONSTER).sized(0.6f, 1.95f).clientTrackingRange(10).build("arena_fighter"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.RuinsPiece>> RUINS_PIECE = ENTITIES.register("ruins_piece",
             () -> EntityType.Builder.of(com.cosmocraft.entity.RuinsPiece::new, MobCategory.MISC).sized(0.9f, 2.4f).clientTrackingRange(10).build("ruins_piece"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.KrakenBoss>> MARINA_KRAKEN = ENTITIES.register("marina_kraken",
+            () -> EntityType.Builder.of(com.cosmocraft.entity.KrakenBoss::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.1f).clientTrackingRange(16).build("marina_kraken"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.SilverSaintBoss>> SILVER_SAINT_LIZARD = ENTITIES.register("silver_saint_lizard",
             () -> EntityType.Builder.of(com.cosmocraft.entity.SilverSaintBoss::new, MobCategory.MONSTER).fireImmune().sized(0.7f, 2.1f).clientTrackingRange(12).build("silver_saint_lizard"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.cosmocraft.entity.SilverSoldier>> SILVER_SOLDIER = ENTITIES.register("silver_soldier",

@@ -86,7 +86,7 @@ public class GoldSaintRenderer<T extends GoldSaintBoss> extends NpcRenderer<T> {
             return switch (skin) {
                 case "aries", "gemini", "aquarius", "misty" -> 17;
                 case "pisces" -> 16;
-                case "gemini_dark", "scorpio" -> 16;
+                case "gemini_dark", "scorpio", "isaak" -> 16;
                 case "virgo" -> 22;
                 case "dragon" -> 23;
                 case "andromeda" -> 11;
@@ -97,7 +97,7 @@ public class GoldSaintRenderer<T extends GoldSaintBoss> extends NpcRenderer<T> {
         private static ModelPart style(String skin) {
             return STYLES.computeIfAbsent(skin, s -> {
                 int len = length(s);
-                boolean wild = s.equals("gemini_dark") || s.equals("scorpio") || s.equals("pisces");
+                boolean wild = s.equals("gemini_dark") || s.equals("scorpio") || s.equals("pisces") || s.equals("isaak");
                 MeshDefinition mesh = new MeshDefinition();
                 CubeListBuilder hair = CubeListBuilder.create()
                         .texOffs(0, 0).addBox(-4.6f, -8.7f, 3.3f, 9.2f, len, 2.0f)                 // mane on the back

@@ -1464,6 +1464,36 @@ public final class ObjectScripts {
                 });
             }
         });
+        // Kraken (world boss): a tentacle of ice bursts out of the ground, lashes and shatters
+        SCRIPTS.put("kraken_tentacle", v -> {
+            Vec3 base = ground(pos(v));
+            double lean = R.nextDouble() * Math.PI * 2;
+            Vec3 bend = new Vec3(Math.cos(lean), 0, Math.sin(lean));
+            int segments = 9;
+            for (int k = 0; k < segments; k++) {
+                final double t = k / (double) (segments - 1);
+                Vec3 at = base.add(bend.scale(Math.sin(t * 2.4) * 1.1)).add(0, t * 4.2, 0);
+                float size = (float) (1.15 - t * 0.75);
+                // standing up, leaning along the curve of the tentacle (+Y of the crystal tilted towards the bend)
+                double ang = 40 * Math.cos(t * 2.4);
+                FxObject seg = FxObjects.solid(Meshes.CRYSTAL, at.add(0, -1.5, 0)).tint(k % 2 == 0 ? 0xCFF4FF : 0xA8E4FF)
+                        .rotate((float) (bend.z * ang), 0, (float) (-bend.x * ang)).scale(size * 0.3f).growTo(size, 0.35f).life(26).fade(1, 6).delay(k);
+                seg.alpha = 0.92f;
+                seg.onTick(o -> {
+                    // rises out of the ground, then sways like a living tentacle
+                    double rise = Math.min(1, o.age / 4.0);
+                    double sway = Math.sin(o.age * 0.5) * 0.35 * t;
+                    o.pos = at.add(0, -1.5 * (1 - rise), 0).add(bend.scale(sway));
+                });
+                if (k % 3 == 0) {
+                    FxObjects.solid(Meshes.SHARD, at).tint(0xFFFFFF).vel(new Vec3(r(0.3), 0.2 + R.nextDouble() * 0.2, r(0.3))).gravity(0.04)
+                            .scale(0.6f).life(16).fade(0, 6).delay(24 + k);
+                }
+            }
+            frostPatch(base, 2.2f, 40, 0);
+            FxObject ring = FxObjects.solid(Meshes.RING_THIN, base.add(0, 0.1, 0)).tint(0xE6FAFF).rotate(90, 0, 0).scale(0.5f).growTo(2.6f, 0.4f).life(10).fade(0, 6);
+            ring.alpha = 0.7f;
+        });
         SCRIPTS.put("aquarius_ice_ring", v -> {});
         SCRIPTS.put("ice_ring", v -> {
             Vec3 c = pos(v).add(0, 0.1, 0);

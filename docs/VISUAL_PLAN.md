@@ -40,10 +40,10 @@ Legenda: ✅ bom, 🔶 melhorar, ❌ refazer.
 | Pégaso | Rolling Crash (T4) | ✅ | Feito: espiral dupla subindo com os dois corpos, cratera de anéis, coluna de luz e pedras na queda |
 | Pégaso | Cosmo Ardente (T5) | ✅ | Feito: chamas azuis subindo, asas nas costas, o cavalo alado empinando sobre o campo e a constelação 3D no céu |
 | Dragão | Cólera do Dragão (T1) | ✅ | Referência de qualidade |
-| Dragão | Escudo (T2) | 🔶 | Escudo redondo 3D grande à frente e faíscas ao bloquear |
-| Dragão | Dragão Voador (T3) | 🔶 | O corpo vira um dragão de luz verde na investida |
-| Dragão | Despertar (T4) | 🔶 | Tatuagem do dragão brilhando nas costas e aura verde |
-| Dragão | Cem Dragões (T5) | ✅/🔶 | Mais dragões e a cachoeira de luz atrás |
+| Dragão | Escudo (T2) | ✅ | Escudo redondo 3D grande à frente e faíscas ao bloquear |
+| Dragão | Dragão Voador (T3) | ✅ | O corpo vira um dragão de luz verde na investida |
+| Dragão | Despertar (T4) | ✅ | Tatuagem do dragão brilhando nas costas e aura verde |
+| Dragão | Cem Dragões (T5) | ✅ | Mais dragões e a cachoeira de luz atrás |
 | Cisne | Pó de Diamante (T1) | ✅ | Feito: rajada que gira e abre em cone, cheia de cristais e brilhos; de fora sai do punho erguido acima da cabeça; o chão congela em placas no caminho |
 | Cisne | Trovão Aurora (T2) | ✅ | Feito: três faixas da aurora (verde, azul, violeta) ondulando em volta do feixe, anéis de gelo correndo por ele, cristais nascendo onde bate |
 | Cisne | Esquife de Gelo (T3) | ✅ | Feito: espiral de gelo da mão até o alvo, chão congelado, cristais subindo em volta, esquife fechando e explodindo em pedaços grandes |
@@ -54,11 +54,11 @@ Legenda: ✅ bom, 🔶 melhorar, ❌ refazer.
 | Andrômeda | Onda Relâmpago (T3) | ✅/🔶 | Feito: corrente em zigue-zague. Adicionar raios elétricos rosados nas curvas |
 | Andrômeda | Rede de Corrente (T4) | 🔶 | Correntes de metal saindo em estrela para cada inimigo e o desenho da rede no chão |
 | Andrômeda | Tempestade Nebulosa (T5) | 🔶 | Nebulosa rosa enorme e correntes de metal girando dentro dela |
-| Fênix | Ave Fênix (T1) | 🔶 | A ave de fogo 3D maior, com asas batendo e rastro de chamas |
-| Fênix | Investida Flamejante (T2) | 🔶 | Linha de fogo no chão mais longa e alta |
-| Fênix | Punho Fantasma (T3) | 🔶 | O raio na testa do inimigo e uma distorção roxa na tela dele |
-| Fênix | Chamas da Fênix (T4) | 🔶 | Aura de fogo com asas abertas atrás |
-| Fênix | Renascer (T5) | 🔶 | Explosão de penas de fogo e a fênix subindo ao céu |
+| Fênix | Ave Fênix (T1) | ✅ | A ave de fogo 3D maior, com asas batendo e rastro de chamas |
+| Fênix | Investida Flamejante (T2) | ✅ | Linha de fogo no chão mais longa e alta |
+| Fênix | Punho Fantasma (T3) | ✅ | O raio na testa do inimigo e uma distorção roxa na tela dele |
+| Fênix | Chamas da Fênix (T4) | ✅ | Aura de fogo com asas abertas atrás |
+| Fênix | Renascer (T5) | ✅ | Explosão de penas de fogo e a fênix subindo ao céu |
 
 ### Prata
 | Armadura | O que fazer |

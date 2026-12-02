@@ -146,6 +146,88 @@ public final class ClientAutoTest {
         add(20, () -> mc.stop());
     }
 
+    /** The world boss: the announcement, the look of Isaak and his three attacks, with the damage each one did. */
+    private static void krakenSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        com.cosmocraft.entity.KrakenBoss[] boss = new com.cosmocraft.entity.KrakenBoss[1];
+        float[] health = new float[1];
+        // a fresh level 25 knight (no points spent), so the damage measured is what a real player of that level takes
+        add(5, () -> server(p -> {
+            com.cosmocraft.armor.ArmorManager.unequip(p, false);
+            PlayerData data = PlayerProgress.data(p);
+            data.reset();
+            data.setGreeted(true);
+            p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(20);
+            p.setInvulnerable(false);
+            PlayerProgress.applyModifiers(p);
+        }));
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(5, () -> server(p -> { com.cosmocraft.armor.ArmorManager.equip(p); p.setHealth(p.getMaxHealth()); }));
+        add(10, () -> server(p -> {
+            p.serverLevel().setDayTime(5000);
+            p.serverLevel().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(60)).forEach(m -> m.discard());
+            boolean ok = com.cosmocraft.world.WorldBoss.spawn(p.server, p);
+            Cosmocraft.LOGGER.info("[AutoTest] kraken spawn {}", ok);
+            boss[0] = com.cosmocraft.world.WorldBoss.active(p.server);
+        }));
+        add(40, () -> shot("kraken_spawn"));
+        add(5, () -> server(p -> {
+            var b = boss[0];
+            Vec3 f = Vec3.directionFromRotation(0, p.getYRot());
+            b.moveTo(p.getX() + f.x * 6, p.getY(), p.getZ() + f.z * 6, p.getYRot() + 180, 0);
+            b.setNoAi(true);
+            Cosmocraft.LOGGER.info("[AutoTest] kraken health {} player max health {}", b.getMaxHealth(), p.getMaxHealth());
+        }));
+        add(5, () -> { mc.options.hideGui = false; mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON); });
+        add(30, () -> shot("kraken_look"));
+        String[] names = {"beam", "tentacles", "ring"};
+        int[][] shots = {{10, 22, 34}, {10, 30, 38}, {2, 6, 12}};
+        for (int a = 0; a < 3; a++) {
+            final int attack = a;
+            add(10, () -> server(p -> {
+                var b = boss[0];
+                Vec3 f = Vec3.directionFromRotation(0, p.getYRot());
+                double d = attack == 2 ? 3 : 8;
+                p.setHealth(p.getMaxHealth());
+                p.removeAllEffects();
+                b.moveTo(p.getX() + f.x * d, p.getY(), p.getZ() + f.z * d, p.getYRot() + 180, 0);
+                b.setNoAi(false);
+                b.setTarget(p);
+                health[0] = p.getHealth();
+                b.forceAttack(attack);
+            }));
+            int last = 0;
+            for (int k = 0; k < 3; k++) {
+                final int at = shots[a][k];
+                final String name = "kraken_" + names[a] + "_" + (char) ('a' + k);
+                add(at - last, () -> shot(name));
+                last = at;
+                if (attack == 1 && k == 0) {
+                    // the player steps out of the circle and watches the tentacle come out
+                    add(1, () -> server(p -> {
+                        Vec3 back = Vec3.directionFromRotation(0, p.getYRot()).scale(-4);
+                        p.teleportTo(p.serverLevel(), p.getX() + back.x, p.getY(), p.getZ() + back.z, p.getYRot(), 15);
+                    }));
+                    last += 1;
+                }
+            }
+            float[] low = {Float.MAX_VALUE};
+            for (int k = 0; k < 25; k++) {
+                add(2, () -> server(p -> low[0] = Math.min(low[0], p.getHealth())));
+            }
+            add(1, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] kraken {} damage {} (player health {}/{})", names[attack], health[0] - low[0],
+                    p.getHealth(), p.getMaxHealth())));
+        }
+        add(5, () -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        add(5, () -> server(p -> { p.setHealth(p.getMaxHealth()); boss[0].forceAttack(1); }));
+        add(31, () -> shot("kraken_tentacles_3p"));
+        add(5, () -> server(p -> boss[0].forceAttack(3)));
+        add(40, () -> shot("kraken_enraged"));
+        add(5, () -> server(p -> { p.setInvulnerable(true); boss[0].hurt(p.damageSources().playerAttack(p), 100000); }));
+        add(40, () -> shot("kraken_defeated"));
+        add(20, () -> mc.stop());
+    }
+
     private static void setupArmor(CosmoArmor armor) {
         server(p -> {
             PlayerData data = PlayerProgress.data(p);
@@ -253,6 +335,10 @@ public final class ClientAutoTest {
                 add(80, () -> shot((String) v[0]));
             }
             add(20, () -> Minecraft.getInstance().stop());
+            return;
+        }
+        if ("kraken".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            krakenSteps();
             return;
         }
         if ("silver".equals(System.getProperty("cosmocraft.autotest.only"))) {

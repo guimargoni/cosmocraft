@@ -58,7 +58,7 @@ public final class ModMusic {
     private static boolean bossNear(Minecraft mc) {
         return !mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(32), e -> e.isAlive()
                 && (e instanceof com.cosmocraft.entity.BlackLeader || e instanceof com.cosmocraft.entity.GoldSaintBoss
-                        || e instanceof com.cosmocraft.entity.SilverSaintBoss || e instanceof com.cosmocraft.entity.ArenaFighter
+                        || e instanceof com.cosmocraft.entity.SilverSaintBoss || e instanceof com.cosmocraft.entity.KrakenBoss || e instanceof com.cosmocraft.entity.ArenaFighter
                         || e.getType().is(net.neoforged.neoforge.common.Tags.EntityTypes.BOSSES))).isEmpty();
     }
 }

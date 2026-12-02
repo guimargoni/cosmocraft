@@ -131,7 +131,7 @@ public final class Encounters {
         return null;
     }
 
-    private static BlockPos surface(ServerLevel level, int x, int z) {
+    static BlockPos surface(ServerLevel level, int x, int z) {
         if (!level.hasChunk(x >> 4, z >> 4)) {
             return null;
         }

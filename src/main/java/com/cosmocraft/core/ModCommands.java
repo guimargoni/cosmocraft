@@ -78,6 +78,14 @@ public final class ModCommands {
                     }
                     return 1;
                 }))
+                .then(Commands.literal("worldboss").executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    if (com.cosmocraft.world.WorldBoss.active(p.server) != null || !com.cosmocraft.world.WorldBoss.spawn(p.server, p)) {
+                        ctx.getSource().sendFailure(Component.translatable("command.cosmocraft.worldboss_fail"));
+                        return 0;
+                    }
+                    return 1;
+                }))
                 .then(Commands.literal("master").executes(ctx -> {
                     CommonEvents.spawnMasterNear(ctx.getSource().getPlayerOrException());
                     return 1;
