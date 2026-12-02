@@ -27,6 +27,7 @@ public final class ModNetwork {
         r.playToClient(Payloads.OpenDialog.TYPE, Payloads.OpenDialog.CODEC, (p, c) -> ClientPayloadHandler.openDialog(p));
         r.playToClient(Payloads.OpenMap.TYPE, Payloads.OpenMap.CODEC, (p, c) -> ClientPayloadHandler.openMap(p));
         r.playToClient(Payloads.PlayerTags.TYPE, Payloads.PlayerTags.CODEC, (p, c) -> com.cosmocraft.client.NamePlates.receive(p.tag()));
+        r.playToClient(Payloads.MarketPage.TYPE, Payloads.MarketPage.CODEC, (p, c) -> com.cosmocraft.client.screen.MarketScreen.receive(p.tag()));
         r.playToClient(Payloads.MobLevel.TYPE, Payloads.MobLevel.CODEC, (p, c) -> com.cosmocraft.client.ClientData.MOB_LEVELS.put(p.entityId(), p.level()));
         r.playToClient(Payloads.OpenAltar.TYPE, Payloads.OpenAltar.CODEC, (p, c) -> ClientPayloadHandler.openAltar(p));
         r.playToClient(Payloads.Senses.TYPE, Payloads.Senses.CODEC, (p, c) -> com.cosmocraft.client.ClientSenses.take(p.sense(), p.ticks()));
@@ -56,6 +57,10 @@ public final class ModNetwork {
 
         r.playToServer(Payloads.DialogClosed.TYPE, Payloads.DialogClosed.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.world.act1.Act1.onDialogClosed(player, p.npc())));
+        r.playToServer(Payloads.MarketQuery.TYPE, Payloads.MarketQuery.CODEC,
+                (p, c) -> server(c, com.cosmocraft.economy.Market::send));
+        r.playToServer(Payloads.MarketAction.TYPE, Payloads.MarketAction.CODEC,
+                (p, c) -> server(c, player -> com.cosmocraft.economy.Market.handle(player, p)));
         r.playToServer(Payloads.Travel.TYPE, Payloads.Travel.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.world.FastTravel.travel(player, p.statueId())));
         r.playToServer(Payloads.Guard.TYPE, Payloads.Guard.CODEC,

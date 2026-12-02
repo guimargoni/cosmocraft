@@ -733,6 +733,26 @@ public final class SelfTests {
         });
     }
 
+    /** Market: the buyer pays the price, gets the item, the seller (offline) finds the price minus 5% in the mailbox. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 100)
+    public static void marketSale(GameTestHelper helper) {
+        FakePlayer buyer = player(helper, "cosmo_market_buyer");
+        UUID seller = UUID.nameUUIDFromBytes("cosmo_market_seller".getBytes());
+        var server = helper.getLevel().getServer();
+        PlayerData data = PlayerProgress.data(buyer);
+        data.setDracmas(1000);
+        buyer.getInventory().clearContent();
+        var listing = com.cosmocraft.economy.Market.listForTest(server, seller, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3), 400);
+        com.cosmocraft.economy.Market.handle(buyer, new com.cosmocraft.network.Payloads.MarketAction(com.cosmocraft.economy.Market.BUY, listing.id(), 0, 0, 0));
+        helper.assertTrue(data.dracmas() == 600, "buyer pays 400, has " + data.dracmas());
+        helper.assertTrue(buyer.getInventory().countItem(net.minecraft.world.item.Items.DIAMOND) == 3, "buyer gets the 3 diamonds");
+        var mail = com.cosmocraft.economy.MarketData.get(server).mailOf(seller);
+        helper.assertTrue(!mail.isEmpty() && mail.get(mail.size() - 1).dracmas() == 380, "seller gets 380 by mail");
+        helper.assertFalse(com.cosmocraft.economy.Market.sellable(new net.minecraft.world.item.ItemStack(ModRegistries.DESTINY_STONE.get())), "no Destiny Stone on the Market");
+        com.cosmocraft.economy.MarketData.get(server).take(seller, mail.get(mail.size() - 1).id());
+        helper.succeed();
+    }
+
     /** PvP rules: off by default, on only when both turned it on, never inside an Order, duels only between the two. */
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void pvpRules(GameTestHelper helper) {

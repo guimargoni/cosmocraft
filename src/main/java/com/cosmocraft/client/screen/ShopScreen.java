@@ -66,6 +66,8 @@ public class ShopScreen extends Screen {
             b.active = q != quantity;
             addRenderableWidget(b);
         }
+        addRenderableWidget(Button.builder(Component.translatable("screen.cosmocraft.market"), b -> minecraft.setScreen(new MarketScreen()))
+                .bounds(left + 10, top + H - 30, 86, 20).build());
         List<ShopCatalog.Entry> entries = ShopCatalog.of(category);
         for (int row = 0; row < ROWS && scroll + row < entries.size(); row++) {
             ShopCatalog.Entry entry = entries.get(scroll + row);

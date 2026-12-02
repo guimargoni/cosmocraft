@@ -97,6 +97,10 @@ public final class CosmoConfig {
     public static final ModConfigSpec.IntValue SAFE_ZONE_RADIUS;
     public static final ModConfigSpec.IntValue ENCOUNTER_INTERVAL, ENCOUNTER_MAX_NEARBY, ENCOUNTER_MIN_DISTANCE, ENCOUNTER_MAX_DISTANCE;
 
+    // ---- Market ----
+    public static final ModConfigSpec.IntValue MARKET_HOURS, MARKET_MAX_LISTINGS, MARKET_MAX_PRICE;
+    public static final ModConfigSpec.DoubleValue MARKET_FEE;
+
     // ---- Orders and PvP ----
     public static final ModConfigSpec.IntValue ORDER_CREATE_COST, ORDER_MAX_MEMBERS, PVP_MIN_SECONDS, PVP_COMBAT_SECONDS, DUEL_MAX_SECONDS, DUEL_MAX_DISTANCE;
     public static final ModConfigSpec.BooleanValue PVP_OPEN_WORLD;
@@ -279,6 +283,13 @@ public final class CosmoConfig {
         ENCOUNTER_MAX_NEARBY = B.comment("No encounter while this many Cosmocraft monsters are already around the player").defineInRange("encounterMaxNearby", 4, 0, 100);
         ENCOUNTER_MIN_DISTANCE = B.comment("Closest distance (blocks) from the player where an encounter appears").defineInRange("encounterMinDistance", 18, 8, 200);
         ENCOUNTER_MAX_DISTANCE = B.comment("Farthest distance (blocks)").defineInRange("encounterMaxDistance", 30, 8, 200);
+        B.pop();
+
+        B.comment("Player Market").push("market");
+        MARKET_FEE = B.comment("Fee taken from every sale (0.05 = 5%), it leaves the economy").defineInRange("fee", 0.05, 0, 1);
+        MARKET_HOURS = B.comment("Hours a listing stays up before it goes back to the seller's mailbox").defineInRange("listingHours", 48, 1, 24 * 30);
+        MARKET_MAX_LISTINGS = B.comment("Listings each player can have at once").defineInRange("maxListings", 10, 1, 1000);
+        MARKET_MAX_PRICE = B.comment("Highest price of a listing").defineInRange("maxPrice", 100000000, 1, Integer.MAX_VALUE);
         B.pop();
 
         B.comment("Orders (guilds) and PvP").push("social");

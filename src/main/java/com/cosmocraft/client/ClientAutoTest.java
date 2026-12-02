@@ -337,6 +337,36 @@ public final class ClientAutoTest {
             add(20, () -> Minecraft.getInstance().stop());
             return;
         }
+        if ("market".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+            add(5, () -> server(p -> {
+                var data = com.cosmocraft.economy.MarketData.get(p.server);
+                for (var l : new java.util.ArrayList<>(data.listings().values())) {
+                    data.remove(l.id());
+                }
+                java.util.UUID other = java.util.UUID.nameUUIDFromBytes("seller".getBytes());
+                com.cosmocraft.economy.Market.listForTest(p.server, other, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5), 750);
+                com.cosmocraft.economy.Market.listForTest(p.server, other, new net.minecraft.world.item.ItemStack(com.cosmocraft.core.ModRegistries.XP_POTIONS.get(2).get(), 3), 900);
+                com.cosmocraft.economy.Market.listForTest(p.server, other, com.cosmocraft.economy.GearManager.random(p.getRandom(), 3), 2500);
+                com.cosmocraft.economy.Market.listForTest(p.server, p.getUUID(), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BREAD, 16), 40);
+                data.send(p.getUUID(), net.minecraft.world.item.ItemStack.EMPTY, 380, "market.cosmocraft.mail.sold", "Seiya", System.currentTimeMillis());
+                PlayerProgress.data(p).setDracmas(5000);
+                PlayerProgress.sync(p);
+            }));
+            add(10, () -> mc.setScreen(new com.cosmocraft.client.screen.MarketScreen()));
+            String[] tabs = {"buy", "sell", "mine", "mail"};
+            for (int i = 0; i < tabs.length; i++) {
+                final int index = i;
+                add(15, () -> {
+                    if (mc.screen instanceof com.cosmocraft.client.screen.MarketScreen m) {
+                        m.openTab(com.cosmocraft.client.screen.MarketScreen.Tab.values()[index]);
+                    }
+                });
+                add(15, () -> shot("market_" + tabs[index]));
+            }
+            add(20, () -> mc.stop());
+            return;
+        }
         if ("orders".equals(System.getProperty("cosmocraft.autotest.only"))) {
 
             add(5, () -> setupArmor(CosmoArmors.PEGASUS));

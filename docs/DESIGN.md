@@ -534,6 +534,7 @@ O Black Clover Republic não tem mapa aberto: tudo passa por um menu em forma de
 - **Mercado:** cada jogador anuncia itens com preço e o anúncio fica visível para todos. Tem busca por nome e filtro por raridade, taxa de 5% sobre a venda para tirar Dracmas da economia e prazo de 48 horas por anúncio. Itens não vendidos voltam por uma caixa de correio no menu.
 - **Transferência de Dracmas** entre jogadores, com confirmação.
 - A Pedra do Destino não pode ser vendida no Mercado, para o reroll continuar vindo de conteúdo.
+- **Como ficou no 1.0:** o Mercado abre pelo botão "Mercado" na Loja (tecla L). Abas Comprar (busca pelo nome e filtro Todas/Comum/Incomum/Raro/Épico), Vender (clicar no item da mochila, quantidade e preço total, mostra quanto você recebe com a taxa), Meus anúncios (cancelar) e Correio (pegar um ou tudo). Até 10 anúncios por jogador, preço máximo 100 milhões. Quem vende recebe na hora se estiver online, senão pelo Correio. As armaduras também não podem ser vendidas. Transferência: `/pagar <jogador> <quantia>` (ou `/pay`) pede confirmação com um botão no chat. Tudo configurável (`market` na config do servidor).
 
 **Mapa das estátuas de fast travel**
 

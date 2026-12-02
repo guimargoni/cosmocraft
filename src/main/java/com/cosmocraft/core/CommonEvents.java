@@ -440,5 +440,6 @@ public final class CommonEvents {
         ModCommands.register(event.getDispatcher());
         com.cosmocraft.social.Orders.register(event.getDispatcher());
         com.cosmocraft.social.Pvp.register(event.getDispatcher());
+        com.cosmocraft.economy.Market.register(event.getDispatcher());
     }
 }

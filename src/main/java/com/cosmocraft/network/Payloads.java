@@ -41,6 +41,42 @@ public final class Payloads {
         }
     }
 
+    /** Server -> client: the whole player Market and the mailbox of the player. */
+    public record MarketPage(CompoundTag tag) implements CustomPacketPayload {
+        public static final Type<MarketPage> TYPE = typeOf("market_page");
+        public static final StreamCodec<ByteBuf, MarketPage> CODEC = ByteBufCodecs.COMPOUND_TAG.map(MarketPage::new, MarketPage::tag);
+
+        @Override
+        public Type<MarketPage> type() {
+            return TYPE;
+        }
+    }
+
+    /** Client -> server: send me the Market (the screen opened). */
+    public record MarketQuery() implements CustomPacketPayload {
+        public static final MarketQuery INSTANCE = new MarketQuery();
+        public static final Type<MarketQuery> TYPE = typeOf("market_query");
+        public static final StreamCodec<ByteBuf, MarketQuery> CODEC = StreamCodec.unit(INSTANCE);
+
+        @Override
+        public Type<MarketQuery> type() {
+            return TYPE;
+        }
+    }
+
+    /** Client -> server: buy, cancel, list (inventory slot, count, price) or collect from the mailbox. See {@link com.cosmocraft.economy.Market}. */
+    public record MarketAction(int action, long id, int slot, int count, long price) implements CustomPacketPayload {
+        public static final Type<MarketAction> TYPE = typeOf("market_action");
+        public static final StreamCodec<ByteBuf, MarketAction> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, MarketAction::action, ByteBufCodecs.VAR_LONG, MarketAction::id, ByteBufCodecs.VAR_INT, MarketAction::slot,
+                ByteBufCodecs.VAR_INT, MarketAction::count, ByteBufCodecs.VAR_LONG, MarketAction::price, MarketAction::new);
+
+        @Override
+        public Type<MarketAction> type() {
+            return TYPE;
+        }
+    }
+
     /** A visual effect. See {@link VfxType}. */
     public record Vfx(int kind, int entityId, double x, double y, double z, float dx, float dy, float dz,
                       int color, float scale, int duration, String text) implements CustomPacketPayload {
