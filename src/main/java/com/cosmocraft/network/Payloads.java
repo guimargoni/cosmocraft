@@ -306,6 +306,17 @@ public final class Payloads {
         }
     }
 
+    /** Client -> server: wear a cloth of the collection (album). The server checks ownership and place. */
+    public record WearCollected(String armorId) implements CustomPacketPayload {
+        public static final Type<WearCollected> TYPE = typeOf("wear_collected");
+        public static final StreamCodec<ByteBuf, WearCollected> CODEC = ByteBufCodecs.STRING_UTF8.map(WearCollected::new, WearCollected::armorId);
+
+        @Override
+        public Type<WearCollected> type() {
+            return TYPE;
+        }
+    }
+
     /** Client -> server: the player closed the dialog of an NPC (the host starts the fight only then). */
     /** A button of the hub people: "reroll" at the Oracle of the Fire Clock. */
     public record HubAction(String action) implements CustomPacketPayload {

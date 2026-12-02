@@ -288,6 +288,61 @@ public final class SelfTests {
         helper.succeed();
     }
 
+    /**
+     * Q01, collection: a cloth won earlier can be worn again without a Destiny Stone; level, points, attributes, mastery
+     * and ownership are kept; a cloth not owned is refused; outside the Sanctuary the request is refused; the choice
+     * survives a save/load of the player data (relog).
+     */
+    @GameTest(template = TEMPLATE)
+    public static void collectionWear(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_collection");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        data.resetUnlocks(CosmoArmors.PEGASUS.id());
+        ArmorManager.switchArmor(fp, CosmoArmors.PEGASUS, true);
+        PlayerProgress.setLevel(fp, 12, false);
+        PlayerProgress.spendPoint(fp, 0);
+        PlayerProgress.spendPoint(fp, 2);
+        data.addMasteryUse("pegasus_meteor");
+        data.addMasteryUse("pegasus_meteor");
+        CosmoArmor gold = CosmoArmors.get("leo");
+        helper.assertTrue(gold != null, "no Leo cloth");
+        int points = data.points(), spent = data.spentAttributePoints();
+
+        // not owned: refused, nothing changes
+        helper.assertTrue(com.cosmocraft.armor.ArmorCollection.requestAnywhere(fp, gold.id()) == com.cosmocraft.armor.ArmorCollection.Result.NOT_OWNED, "not owned must be refused");
+        helper.assertTrue(data.armor() == CosmoArmors.PEGASUS, "armor changed without owning");
+        helper.assertTrue(com.cosmocraft.armor.ArmorCollection.requestAnywhere(fp, "nope") == com.cosmocraft.armor.ArmorCollection.Result.UNKNOWN, "unknown id must be refused");
+
+        // won in the Houses (same path as HousesManager.giveCloth)
+        data.collection().add(gold.id());
+        if (!com.cosmocraft.armor.ArmorCollection.inSanctuary(fp)) {
+            helper.assertTrue(com.cosmocraft.armor.ArmorCollection.request(fp, gold.id()) == com.cosmocraft.armor.ArmorCollection.Result.NOT_IN_SANCTUARY, "outside the Sanctuary must be refused");
+            helper.assertTrue(data.armor() == CosmoArmors.PEGASUS, "armor changed outside the Sanctuary");
+        }
+        // an open roulette choice blocks the swap
+        data.setPendingReroll(CosmoArmors.CYGNUS.id());
+        helper.assertTrue(com.cosmocraft.armor.ArmorCollection.requestAnywhere(fp, gold.id()) == com.cosmocraft.armor.ArmorCollection.Result.CHOICE_OPEN, "open choice must block");
+        data.setPendingReroll("");
+
+        helper.assertTrue(com.cosmocraft.armor.ArmorCollection.requestAnywhere(fp, gold.id()) == com.cosmocraft.armor.ArmorCollection.Result.OK, "owned cloth refused");
+        helper.assertTrue(data.armor() == gold && data.armorEquipped(), "Gold cloth not worn");
+        helper.assertTrue(data.level() == 12 && data.points() == points && data.spentAttributePoints() == spent, "progression changed on the swap");
+        helper.assertTrue(data.masteryUses("pegasus_meteor") == 2, "mastery lost");
+        helper.assertTrue(data.isUnlocked(gold.id(), 0) && data.isUnlocked(gold.id(), 2), "techniques by level not available");
+        helper.assertTrue(com.cosmocraft.armor.ArmorCollection.requestAnywhere(fp, gold.id()) == com.cosmocraft.armor.ArmorCollection.Result.ALREADY_WORN, "same cloth twice");
+
+        // back to the previous one, then relog (save + load of the attachment)
+        helper.assertTrue(com.cosmocraft.armor.ArmorCollection.requestAnywhere(fp, CosmoArmors.PEGASUS.id()) == com.cosmocraft.armor.ArmorCollection.Result.OK, "back to Pegasus refused");
+        helper.assertTrue(data.armor() == CosmoArmors.PEGASUS && data.collection().contains(gold.id()), "ownership lost after going back");
+        var saved = data.serializeNBT(helper.getLevel().registryAccess());
+        PlayerData loaded = new PlayerData();
+        loaded.deserializeNBT(helper.getLevel().registryAccess(), saved);
+        helper.assertTrue(loaded.collection().contains(gold.id()) && loaded.collection().contains(CosmoArmors.PEGASUS.id()), "collection not saved");
+        helper.assertTrue(loaded.level() == 12 && loaded.masteryUses("pegasus_meteor") == 2 && loaded.armorId().equals(CosmoArmors.PEGASUS.id()), "progression not saved");
+        helper.succeed();
+    }
+
     /** Phoenix T5: the death is cancelled once, then the cooldown blocks it. */
     @GameTest(template = TEMPLATE)
     public static void phoenixRebirth(GameTestHelper helper) {

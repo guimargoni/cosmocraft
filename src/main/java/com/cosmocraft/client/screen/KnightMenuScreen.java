@@ -279,7 +279,41 @@ public class KnightMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        return skipUrn() || super.mouseClicked(mouseX, mouseY, button);
+        if (skipUrn()) {
+            return true;
+        }
+        if (page == Page.ALBUM && button == 0) {
+            CosmoArmor clicked = albumAt(mouseX, mouseY);
+            PlayerData data = ClientData.get();
+            if (clicked != null && data.collection().contains(clicked.id()) && !clicked.id().equals(data.armorId())) {
+                // the server checks ownership and the place (Sanctuary) and answers in the chat
+                PacketDistributor.sendToServer(new Payloads.WearCollected(clicked.id()));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0f));
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private static final int ALBUM_CELL = 40, ALBUM_COLS = 6;
+
+    /** Center of the album cell of a cloth, in screen coordinates (used by the automated client test to click it). */
+    public double[] albumCenterOf(CosmoArmor armor) {
+        int i = com.cosmocraft.armor.CosmoArmors.all().indexOf(armor);
+        return new double[] {left + 110 + (i % ALBUM_COLS) * ALBUM_CELL + 17, top + 32 + (i / ALBUM_COLS) * (ALBUM_CELL + 2) + 17};
+    }
+
+    /** The cloth under the mouse in the album grid, or null. */
+    private CosmoArmor albumAt(double mouseX, double mouseY) {
+        int x0 = left + 110, y0 = top + 32;
+        java.util.List<CosmoArmor> all = com.cosmocraft.armor.CosmoArmors.all();
+        for (int i = 0; i < all.size(); i++) {
+            int cx = x0 + (i % ALBUM_COLS) * ALBUM_CELL, cy = y0 + (i / ALBUM_COLS) * (ALBUM_CELL + 2);
+            if (mouseX >= cx && mouseX < cx + 34 && mouseY >= cy && mouseY < cy + 34) {
+                return all.get(i);
+            }
+        }
+        return null;
     }
 
 
@@ -349,13 +383,19 @@ public class KnightMenuScreen extends Screen {
                 g.fill(cx, cy, cx + 34, cy + 34, 0xD0060812);
                 g.drawCenteredString(font, "?", cx + 17, cy + 13, 0xFF56607A);
             }
-            GuiDraw.outline(g, cx - 1, cy - 1, 36, 36, owned ? (a.tier().color() | 0xFF000000) : 0xFF2A3048);
+            boolean worn = a.id().equals(data.armorId());
+            GuiDraw.outline(g, cx - 1, cy - 1, 36, 36, worn ? 0xFFFFFFFF : owned ? (a.tier().color() | 0xFF000000) : 0xFF2A3048);
+            if (worn) {
+                GuiDraw.outline(g, cx - 2, cy - 2, 38, 38, 0xFFFFE066);
+                g.drawString(font, "✔", cx + 25, cy + 1, 0xFF7CFF8A, true);
+            }
             if (mouseX >= cx && mouseX < cx + 34 && mouseY >= cy && mouseY < cy + 34) {
                 hovered = a;
             }
         }
         long owned = all.stream().filter(a -> data.collection().contains(a.id())).count();
-        g.drawString(font, Component.translatable("screen.cosmocraft.album.count", owned, all.size()), x0, top + 184, 0xFF9AA6BD, false);
+        Component count = Component.translatable("screen.cosmocraft.album.count", owned, all.size());
+        g.drawString(font, count, left + W - 14 - font.width(count), top + 194, 0xFF9AA6BD, false);
         if (hovered != null) {
             boolean has = data.collection().contains(hovered.id());
             java.util.List<Component> lines = new java.util.ArrayList<>();
@@ -363,6 +403,11 @@ public class KnightMenuScreen extends Screen {
             lines.add(Component.translatable(hovered.tier().translationKey()).withStyle(ChatFormatting.GRAY));
             if (has) {
                 lines.add(hovered.knightName().copy().withStyle(ChatFormatting.DARK_AQUA));
+                lines.add(hovered.id().equals(data.armorId())
+                        ? Component.translatable("screen.cosmocraft.album.worn").withStyle(ChatFormatting.GREEN)
+                        : Component.translatable("screen.cosmocraft.album.wear").withStyle(ChatFormatting.YELLOW));
+            } else {
+                lines.add(Component.translatable("screen.cosmocraft.album.how").withStyle(ChatFormatting.DARK_GRAY));
             }
             g.renderComponentTooltip(font, lines, mouseX, mouseY);
         }

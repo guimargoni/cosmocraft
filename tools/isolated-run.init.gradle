@@ -1,0 +1,7 @@
+// Runs the client autotest in a throwaway game directory (never run/saves).
+// Usage: AUTOTEST_DIR=run/validacao-x ./gradlew runClientAutotest -I tools/isolated-run.init.gradle
+gradle.projectsEvaluated {
+    rootProject.neoForge.runs.named('clientAutotest') {
+        gameDirectory = rootProject.file(System.getenv('AUTOTEST_DIR') ?: 'run/autotest-isolated')
+    }
+}

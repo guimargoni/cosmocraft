@@ -1,0 +1,12 @@
+[20:32:26] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] collection: FIXTURE Leo cloth added to the collection (as if won in the Houses)
+[20:32:30] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] clicked album cell of leo at 160,146
+[20:32:32] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] CHECK PASS collection refused outside the Sanctuary (pegasus)
+[20:32:37] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] clicked album cell of leo at 160,146
+[20:32:39] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] CHECK PASS collection worn in the Sanctuary (leo equipped true)
+[20:32:39] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] CHECK PASS collection kept level and mastery (level 14 mastery 1)
+[20:32:39] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] CHECK PASS collection Leo pieces on the body (chest)
+[20:32:44] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] clicked album cell of pegasus at 160,62
+[20:32:46] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] CHECK PASS collection back to Pegasus (pegasus owns Leo true)
+[20:32:47] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] RESULT PASS (5 checks, 0 failed)
+[20:30:08] [Server thread/INFO] [minecraft/GameTestServer]: ========= 43 GAME TESTS COMPLETE IN 5.309 s ======================
+[20:30:08] [Server thread/INFO] [minecraft/GameTestServer]: All 43 required tests passed :)

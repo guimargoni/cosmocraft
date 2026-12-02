@@ -69,7 +69,7 @@ Proposta: o reroll troca a armadura mas mantém o nível do jogador e devolve to
 - **Nível:** mantido.
 - **Pontos:** todos devolvidos (atributos e técnicas). As técnicas da armadura nova começam com a T1 liberada.
 - **Pity:** a cada 10 rerolls sem Ouro, o próximo tem Ouro garantido. É a regra de gacha que mais evita frustração.
-- **Armaduras conquistadas** nas 12 Casas ficam salvas numa coleção e podem ser trocadas no Santuário sem reroll.
+- **Armaduras conquistadas** (roleta, 12 Casas, Lagarto de Misty) ficam salvas numa coleção e podem ser trocadas no Santuário sem reroll. **Implementado em 02/12/2026 (auditoria Q01):** clique no Álbum, só dentro do Santuário; nível, pontos, atributos, técnicas e maestria são mantidos (os pontos não são devolvidos: para redistribuir, use o reroll). A roleta continua sendo a forma de ganhar armaduras novas.
 
 ## Campanha (modo história)
 

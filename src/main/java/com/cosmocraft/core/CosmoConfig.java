@@ -95,6 +95,7 @@ public final class CosmoConfig {
     public static final ModConfigSpec.DoubleValue MOB_DAY_CHANCE;
     public static final ModConfigSpec.DoubleValue MOB_NIGHT_CHANCE;
     public static final ModConfigSpec.IntValue SAFE_ZONE_RADIUS;
+    public static final ModConfigSpec.IntValue COLLECTION_SWAP_RADIUS;
     public static final ModConfigSpec.IntValue ENCOUNTER_INTERVAL, ENCOUNTER_MAX_NEARBY, ENCOUNTER_MIN_DISTANCE, ENCOUNTER_MAX_DISTANCE;
 
     // ---- Market ----
@@ -276,6 +277,7 @@ public final class CosmoConfig {
                 .defineInRange("mobDaySpawnChance", 0.25, 0, 1);
         MOB_NIGHT_CHANCE = B.comment("Same, at night").defineInRange("mobNightSpawnChance", 0.6, 0, 1);
         SAFE_ZONE_RADIUS = B.comment("No monster spawns this close to an Athena statue (the hub is safe)").defineInRange("safeZoneRadius", 48, 0, 1000);
+        COLLECTION_SWAP_RADIUS = B.comment("Blocks around the Sanctuary plaza where a cloth of the collection (album) can be worn without a Destiny Stone").defineInRange("collectionSwapRadius", 64, 8, 512);
         ENCOUNTER_INTERVAL = B.comment("Encounters: every this many seconds the game may send a small group of Cosmocraft monsters near each player (in the overworld, day and night, never near the Athena statues)")
                 .defineInRange("encounterInterval", 25, 5, 3600);
         ENCOUNTER_DAY_CHANCE = B.comment("Chance of an encounter at each check during the day").defineInRange("encounterDayChance", 0.45, 0, 1);

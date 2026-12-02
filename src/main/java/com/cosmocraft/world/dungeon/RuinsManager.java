@@ -586,6 +586,7 @@ public final class RuinsManager {
             return;
         }
         data.setPendingReroll(lizard.id());
+        data.collection().add(lizard.id()); // won by beating Misty: kept in the album even if the player keeps his own cloth
         PlayerProgress.sync(p);
         com.cosmocraft.core.ServerScheduler.later(90, () -> {
             if (p.isRemoved()) {

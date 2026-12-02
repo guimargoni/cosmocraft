@@ -165,6 +165,8 @@ Ordem sugerida: reproduzir Q01 e corrigir os defeitos visuais Q13/Q14; fechar Q0
 
 ### Q01 — Armadura conquistada pode ficar restrita ao álbum
 
+> **Execução (Claude, 02/12/2026):** reproduzido pelo código e corrigido — Álbum veste qualquer armadura da coleção no Santuário, validação no servidor, GameTest `collectionWear` e cenário de cliente `collection` aprovados. Pendente: drop real, sessão humana e dois clientes. Detalhes em [Execução do backlog](auditoria/EXECUCAO_BACKLOG_L1.md#q01--coleção-utilizável).
+
 - **Descrição/evidência:** confirmado pelo código: `HousesManager.giveCloth` adiciona à coleção e anuncia a conquista. O álbum exibe propriedade/tooltip; `HubAction` atende somente reroll. Busca dos pontos de troca encontrou roleta, escolha, admin e urna (troca de outra armadura restrita ao criativo). Não encontrei fluxo normal para vestir uma conquista do álbum.
 - **Impacto:** a promessa de conquistar Ouro pode terminar numa imagem sem uso; enfraquece o maior prêmio e a rejogabilidade.
 - **Causa provável:** coleção visual e troca de armaduras foram desenvolvidas em etapas separadas.

@@ -47,6 +47,37 @@ public final class ClientAutoTest {
         STEPS.add(new Step(delay, action));
     }
 
+    /** Set by a step that must run again (see {@link #waitFor}). */
+    private static boolean repeat = false;
+
+    /** Repeats (every second) until the condition holds, at most maxSeconds; then records a failed check. */
+    private static void waitFor(String what, java.util.function.BooleanSupplier condition, int maxSeconds) {
+        int[] tries = {0};
+        add(20, () -> {
+            if (condition.getAsBoolean()) {
+                Cosmocraft.LOGGER.info("[AutoTest] ready: {} after {} s", what, tries[0]);
+            } else if (++tries[0] < maxSeconds) {
+                repeat = true;
+            } else {
+                check("wait " + what, false, "not ready after " + maxSeconds + " s");
+            }
+        });
+    }
+
+    private static int checks = 0;
+    private static final List<String> failures = new ArrayList<>();
+
+    /** An assertion of the scripted scenario: logged as CHECK PASS/FAIL and counted in the final result. */
+    private static void check(String name, boolean ok, Object detail) {
+        checks++;
+        if (ok) {
+            Cosmocraft.LOGGER.info("[AutoTest] CHECK PASS {} ({})", name, detail);
+        } else {
+            failures.add(name + ": " + detail);
+            Cosmocraft.LOGGER.error("[AutoTest] CHECK FAIL {} ({})", name, detail);
+        }
+    }
+
     private static boolean musicPlaying(String id) {
         var holder = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getHolder(Cosmocraft.id(id)).orElseThrow();
         return Minecraft.getInstance().getMusicManager().isPlayingMusic(new net.minecraft.sounds.Music(holder, 0, 0, false));
@@ -497,6 +528,10 @@ public final class ClientAutoTest {
             add(5, () -> server(p -> act1KillAll(p, com.cosmocraft.entity.BlackLeader.class)));
             add(120, () -> Cosmocraft.LOGGER.info("[AutoTest] music after the boss: rodorio {} battle {}", musicPlaying("music_rodorio"), musicPlaying("music_battle")));
             add(20, () -> Minecraft.getInstance().stop());
+            return;
+        }
+        if ("collection".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            collectionSteps();
             return;
         }
         if ("album".equals(System.getProperty("cosmocraft.autotest.only"))) {
@@ -1602,6 +1637,99 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         p.setHealth(p.getMaxHealth());
         p.fallDistance = 0;
         p.teleportTo(p.serverLevel(), camp.getX() + 0.5 + dx, camp.getY() + dy, camp.getZ() + 0.5 + dz, yaw, pitch);
+    }
+
+    /**
+     * Q01: a cloth of the collection is worn through the real album screen (mouse click on its cell). Fixture: the Leo
+     * cloth is put in the collection as if won in the Houses (marked in the log); everything after is the normal UI.
+     * Outside the Sanctuary the click is refused; in the hub it works; going back to Pegasus works; level and mastery kept.
+     * AUTOTEST_ONLY=collection (needs the Sanctuary hub: a fresh AUTOTEST_SEED world waits for it).
+     */
+    private static void collectionSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        CosmoArmor gold = CosmoArmors.LEO;
+        int[] before = new int[2];
+        waitFor("sanctuary hub", () -> {
+            MinecraftServer s = mc.getSingleplayerServer();
+            return s != null && com.cosmocraft.world.WorldData.get(s).flag(com.cosmocraft.world.SanctuaryHub.FLAG);
+        }, 180);
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(10, () -> server(p -> {
+            PlayerData data = PlayerProgress.data(p);
+            PlayerProgress.setLevel(p, 14, false);
+            data.addMasteryUse("pegasus_meteor");
+            data.collection().remove(gold.id());
+            before[0] = data.level();
+            before[1] = data.masteryUses("pegasus_meteor");
+            p.setInvulnerable(true);
+            p.serverLevel().setDayTime(5000);
+            // far from the Sanctuary: Rodorio
+            var rodorio = com.cosmocraft.world.WorldData.get(p.server).statue(com.cosmocraft.world.PrologueSetup.RODORIO).pos().pos();
+            p.teleportTo(p.serverLevel(), rodorio.getX() + 2.5, rodorio.getY(), rodorio.getZ() + 2.5, 0, 0);
+            Cosmocraft.LOGGER.info("[AutoTest] collection: FIXTURE Leo cloth added to the collection (as if won in the Houses)");
+            data.collection().add(gold.id());
+            PlayerProgress.sync(p);
+        }));
+        // 1) outside the Sanctuary: refused
+        add(40, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.ALBUM)));
+        add(45, () -> clickAlbum(gold));
+        add(20, () -> shot("collection_refused_album"));
+        add(5, () -> server(p -> check("collection refused outside the Sanctuary", PlayerProgress.data(p).armor() == CosmoArmors.PEGASUS,
+                PlayerProgress.data(p).armorId())));
+        // 2) in the Sanctuary hub: worn
+        add(5, () -> {
+            mc.setScreen(null);
+            server(p -> {
+                var c = com.cosmocraft.world.SanctuaryHub.center(p.server);
+                p.teleportTo(p.serverLevel(), c.getX() + 0.5, c.getY(), c.getZ() + 6.5, 180, 5);
+            });
+        });
+        add(60, () -> mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.ALBUM)));
+        add(45, () -> clickAlbum(gold));
+        add(30, () -> shot("collection_worn_album"));
+        add(5, () -> server(p -> {
+            PlayerData data = PlayerProgress.data(p);
+            check("collection worn in the Sanctuary", data.armor() == gold && data.armorEquipped(), data.armorId() + " equipped " + data.armorEquipped());
+            check("collection kept level and mastery", data.level() == before[0] && data.masteryUses("pegasus_meteor") == before[1],
+                    "level " + data.level() + " mastery " + data.masteryUses("pegasus_meteor"));
+            check("collection Leo pieces on the body", p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem() instanceof com.cosmocraft.armor.ClothArmorItem
+                    && com.cosmocraft.armor.ClothArmorItem.armorOf(p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST)) == gold, "chest");
+        }));
+        add(5, () -> {
+            mc.setScreen(null);
+            mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        });
+        add(40, () -> shot("collection_worn_3p"));
+        add(5, () -> {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.setScreen(new KnightMenuScreen(KnightMenuScreen.Page.ALBUM));
+        });
+        // 3) back to the first cloth
+        add(45, () -> clickAlbum(CosmoArmors.PEGASUS));
+        add(20, () -> shot("collection_back_album"));
+        add(5, () -> server(p -> {
+            PlayerData data = PlayerProgress.data(p);
+            check("collection back to Pegasus", data.armor() == CosmoArmors.PEGASUS && data.collection().contains(gold.id()), data.armorId() + " owns Leo " + data.collection().contains(gold.id()));
+        }));
+        add(20, () -> finish());
+    }
+
+    private static void clickAlbum(CosmoArmor armor) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof KnightMenuScreen menu) {
+            double[] at = menu.albumCenterOf(armor);
+            menu.mouseMoved(at[0], at[1]);
+            menu.mouseClicked(at[0], at[1], 0);
+            Cosmocraft.LOGGER.info("[AutoTest] clicked album cell of {} at {},{}", armor.id(), (int) at[0], (int) at[1]);
+        } else {
+            check("album open", false, mc.screen);
+        }
+    }
+
+    /** End of a scenario: logs the verdict (checks and failed steps) and quits. */
+    private static void finish() {
+        Cosmocraft.LOGGER.info("[AutoTest] RESULT {} ({} checks, {} failed)", failures.isEmpty() ? "PASS" : "FAIL", checks, failures.size());
+        Minecraft.getInstance().stop();
     }
 
     private static void newWorldSteps() {
@@ -2998,10 +3126,16 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         }
         if (index < STEPS.size()) {
             Step step = STEPS.get(index++);
+            repeat = false;
             try {
                 step.action().run();
             } catch (RuntimeException e) {
                 Cosmocraft.LOGGER.error("[AutoTest] step failed", e);
+            }
+            if (repeat) {
+                index--;
+                wait = step.delay();
+                return;
             }
             wait = index < STEPS.size() ? STEPS.get(index).delay() : 0;
         }

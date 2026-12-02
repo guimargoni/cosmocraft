@@ -54,6 +54,8 @@ public final class ModNetwork {
                 (p, c) -> server(c, player -> Roulette.awaken(player, p.masterId())));
         r.playToServer(Payloads.RerollChoice.TYPE, Payloads.RerollChoice.CODEC,
                 (p, c) -> server(c, player -> Roulette.choose(player, p.keepNew())));
+        r.playToServer(Payloads.WearCollected.TYPE, Payloads.WearCollected.CODEC,
+                (p, c) -> server(c, player -> com.cosmocraft.armor.ArmorCollection.request(player, p.armorId())));
 
         r.playToServer(Payloads.DialogClosed.TYPE, Payloads.DialogClosed.CODEC,
                 (p, c) -> server(c, player -> com.cosmocraft.world.act1.Act1.onDialogClosed(player, p.npc())));
