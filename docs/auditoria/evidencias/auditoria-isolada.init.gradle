@@ -1,0 +1,5 @@
+gradle.projectsEvaluated {
+    rootProject.neoForge.runs.named('clientAutotest') {
+        gameDirectory = rootProject.file('run/auditoria-20261202')
+    }
+}

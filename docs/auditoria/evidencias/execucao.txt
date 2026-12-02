@@ -1,0 +1,158 @@
+COSMOCRAFT — evidências da auditoria de 02/12/2026 (horários dos logs em UTC)
+Base: 3af3463; JDK 21; execução offline; detalhes no relatório principal.
+=== build + GameTests ===
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+[20:09:56] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] dungeonIsland: no dungeon dimension in the test server, building in the overworld
+[20:09:57] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] roulette gold rate = 0.051
+[20:09:57] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] meteor point-blank damage=22.476562
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] monsters: dummy took 81.29071 damage
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] blackLeader: dummy took 720.7007 damage
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] libra: libra_twin_swords=5,0 libra_shield=4,0 libra_trident=24,6 libra_tri_staff=15,4 libra_rozan_hundred_dragons=152,2
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] pisces: pisces_royal_demon_rose=101,9 pisces_rose_thorns=4,0 pisces_piranha_rose=47,6 pisces_rose_garden=15,5 pisces_bloody_rose=159,2
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] phoenix: phoenix_phoenix_wing=65,8 phoenix_flaming_rush=6,0 phoenix_phantom_fist=7,9 phoenix_phoenix_flames=17,3 phoenix_rebirth=12,6
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] cygnus: cygnus_diamond_dust=51,8 cygnus_aurora_thunder=23,2 cygnus_ice_coffin=14,8 cygnus_ice_hurricane=18,6 cygnus_aurora_execution=108,0
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] aquarius: aquarius_diamond_dust=100,7 aquarius_freezing_coffin=22,7 aquarius_cold_tornado=15,8 aquarius_ice_ring=15,8 aquarius_aurora_execution=158,7
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] virgo: virgo_demon_subjugation=102,2 virgo_khan=4,0 virgo_six_paths=19,8 virgo_spirit_assault=18,7 virgo_treasure_of_heaven=67,9
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] cancer: cancer_soul_fire=104,8 cancer_dead_faces=11,2 cancer_soul_grasp=32,7 cancer_yomotsu_gate=39,9 cancer_underworld_waves=74,7
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] aries: aries_stardust_revolution=99,0 aries_crystal_wall=5,0 aries_teleport=2,0 aries_crystal_net=29,6 aries_starlight_extinction=157,2
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] dragon: dragon_rising_dragon=67,4 dragon_shield=4,0 dragon_flying_dragon=3,0 dragon_awakening=5,0 dragon_hundred_dragons=107,8
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] pegasus: pegasus_meteor=45,9 pegasus_rush=2,0 pegasus_comet=15,8 pegasus_rolling_crash=23,7 pegasus_burning_cosmo=5,0
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] leo: leo_lightning_bolt=101,4 leo_lions_heart=5,0 leo_lightning_fang=3,0 leo_lightning_plasma=38,2 leo_photon_burst=157,1
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] andromeda: andromeda_nebula_chain=44,5 andromeda_rolling_defense=26,5 andromeda_thunder_wave=17,8 andromeda_chain_net=7,9 andromeda_nebula_storm=106,2
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] sagittarius: sagittarius_golden_arrow=107,5 sagittarius_wings=5,0 sagittarius_atomic_thunderbolt=49,9 sagittarius_arrow_rain=13,2 sagittarius_arrow_of_justice=159,7
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] taurus: taurus_great_horn=105,1 taurus_bull_stance=3,0 taurus_bull_charge=2,0 taurus_titans_nova=26,6 taurus_supreme_great_horn=83,5
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] scorpio: scorpio_scarlet_needle=28,1 scorpio_restriction=9,9 scorpio_stinger_dash=2,0 scorpio_fourteen_needles=52,4 scorpio_antares=236,9
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] capricorn: capricorn_excalibur=99,1 capricorn_jumping_stone=18,8 capricorn_sacred_sword=6,0 capricorn_cross_cut=28,0 capricorn_holy_excalibur=85,9
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] gemini: gemini_demon_emperor_fist=10,9 gemini_labyrinth=10,4 gemini_another_dimension=13,9 gemini_golden_triangle=38,4 gemini_galaxian_explosion=164,3
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] eagle: eagle_claw=63,8 eagle_toe_flash=7,0 eagle_flight=5,0 eagle_dive=23,2 eagle_meteor=134,2
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] crow: crow_black_feathers=66,4 crow_flock=16,1 crow_flight=4,0 crow_black_wing_shaft=25,7 crow_storm=137,3
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [SelfTest] lizard: lizard_wind_blade=67,1 lizard_air_barrier=2,0 lizard_agility=5,0 lizard_marble_tripper=27,4 lizard_marble_tornado=133,2
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [Balance] Mu of Aries Normal solo: player lv 30 dealt 415 of 700 -> time to kill 101s
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [Balance] Island boss Normal solo: player lv 12 dealt 202 of 260 in 60s -> time to kill 77s
+[20:09:58] [Server thread/INFO] [co.co.Cosmocraft/]: [Balance] Ruins boss Normal solo: player lv 22 dealt 287 of 420 -> time to kill 88s
+[20:09:59] [Server thread/INFO] [co.co.Cosmocraft/]: [Balance] World boss solo: player lv 25 dealt 605 of 900 -> time to kill 179s
+[20:09:59] [Server thread/INFO] [minecraft/GameTestServer]: ========= 42 GAME TESTS COMPLETE IN 4.199 s ======================
+[20:09:59] [Server thread/INFO] [minecraft/GameTestServer]: All 42 required tests passed :)
+BUILD SUCCESSFUL in 24s
+=== cliente newworld ===
+[20:10:51] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.AccessibilityOnboardingScreen 'Welcome to Minecraft!
+[20:11:36] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen com.cosmocraft.client.screen.CosmoTitleScreen 'Title Screen'
+[20:11:36] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] creating a new world with seed 12345
+[20:11:36] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.GenericMessageScreen 'Reading world data...'
+[20:11:37] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.ProgressScreen ''
+[20:11:38] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.LevelLoadingScreen ''
+[20:11:44] [Server thread/INFO] [co.co.Cosmocraft/]: Campaign home found at BlockPos{x=-672, y=144, z=430} (896 blocks from the spawn, 46 ms)
+[20:11:50] [Server thread/INFO] [co.co.Cosmocraft/]: Prologue places built: Rodorio BlockPos{x=-665, y=94, z=426}, Sanctuary BlockPos{x=-452, y=104, z=430}, bandit camp BlockPos{x=-577, y=91, z=470}
+[20:11:51] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.ReceivingLevelScreen ''
+[20:11:52] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.ReceivingLevelScreen ''
+[20:11:57] [Server thread/INFO] [co.co.Cosmocraft/]: Sanctuary hub built around BlockPos{x=-452, y=104, z=430}
+[20:11:57] [Server thread/INFO] [co.co.Cosmocraft/]: Built sanctuary_hub: ground ready in 4911 ms, built in 316 ms
+[20:12:05] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot first_join (0 fx objects)
+[20:12:10] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] first spawn BlockPos{x=-672, y=94, z=430} buried false ground 94 onGround true
+[20:12:10] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot newworld_born (0 fx objects)
+[20:12:10] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] travel to the Sanctuary: arrived at BlockPos{x=-450, y=104, z=430}
+[20:12:10] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen com.cosmocraft.client.screen.TravelLoadingScreen 'Travel'
+[20:12:11] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot travel_loading (0 fx objects)
+[20:12:13] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen 3 s into the trip: none
+[20:12:15] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen 5 s into the trip: none
+[20:12:15] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] 5 s after the trip: BlockPos{x=-450, y=104, z=430} alive true onGround true
+[20:12:15] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot newworld_travel (0 fx objects)
+[20:12:16] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen com.cosmocraft.client.screen.TravelLoadingScreen 'Travel'
+[20:12:16] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot travel_scene_0 (0 fx objects)
+[20:12:16] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen com.cosmocraft.client.screen.TravelLoadingScreen 'Travel'
+[20:12:17] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot travel_scene_1 (0 fx objects)
+[20:12:17] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen com.cosmocraft.client.screen.TravelLoadingScreen 'Travel'
+[20:12:18] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot travel_scene_2 (0 fx objects)
+[20:12:18] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen com.cosmocraft.client.screen.TravelLoadingScreen 'Travel'
+[20:12:19] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot travel_scene_3 (0 fx objects)
+[20:12:19] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen com.cosmocraft.client.screen.TravelLoadingScreen 'Travel'
+[20:12:20] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot travel_scene_4 (0 fx objects)
+[20:12:20] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen com.cosmocraft.client.screen.TravelLoadingScreen 'Travel'
+[20:12:24] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] scene screen closed by itself: true
+[20:12:25] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.DeathScreen 'You Died!'
+[20:12:26] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.ReceivingLevelScreen ''
+[20:12:26] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen com.cosmocraft.client.screen.TravelLoadingScreen 'Travel'
+[20:12:29] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] 3 s after respawning: BlockPos{x=-450, y=104, z=430} alive true onGround true
+[20:12:30] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] after falling into the void: BlockPos{x=-450, y=104, z=430} alive true
+[20:12:30] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] new world: player BlockPos{x=-450, y=104, z=430} biome minecraft:sunflower_plains spawn BlockPos{x=-672, y=94, z=430}
+[20:12:30] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] statue rodorio at BlockPos{x=-665, y=94, z=426} biome minecraft:plains water false
+[20:12:30] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] statue sanctuary at BlockPos{x=-452, y=104, z=430} biome minecraft:sunflower_plains water false
+[20:12:31] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot newworld_spawn (0 fx objects)
+[20:12:34] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot newworld_master (0 fx objects)
+[20:12:36] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot newworld_guide (0 fx objects)
+[20:12:39] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot newworld_marker (0 fx objects)
+[20:12:40] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] bandits killed on the road: hunt stage 1 progress 2
+[20:12:50] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] bandits at the camp: 3
+[20:13:00] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] bandits at the camp after losing them: 3
+[20:13:00] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot newworld_camp (0 fx objects)
+[20:13:01] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] encounters: waiting at BlockPos{x=-665, y=97, z=566} safe zone false
+[20:13:21] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] encounters after 20 s by day: [spider@52/lv5, creeper@67/lv3, zombie@49/lv3, spider@64/lv4, skeleton@53/lv3, skeleton@45/lv3, skeleton@35/lv3, renegade_soldier@27/lv3, renegade_soldier@33/lv2, creeper@43/lv5, creeper@45/lv4, skeleton@37/lv3, zombie@44/lv4, spider@49/lv2, skeleton@46/lv4, spider@46/lv2, zombie@57/lv3, spider@40/lv2, skeleton@39/lv3, skeleton@45/lv3, drowned@60/lv3]
+[20:13:41] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] encounters after 40 s by day: [spider@52/lv5, creeper@67/lv3, zombie@49/lv3, spider@64/lv4, skeleton@45/lv3, skeleton@35/lv3, renegade_soldier@34/lv3, renegade_soldier@36/lv2, creeper@43/lv5, creeper@45/lv4, skeleton@37/lv3, zombie@44/lv4, spider@49/lv2, zombie@57/lv3, spider@40/lv2, skeleton@45/lv3]
+[20:14:01] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] encounters after 60 s by day: [spider@52/lv5, creeper@55/lv3, zombie@49/lv3, skeleton@45/lv3, skeleton@35/lv3, renegade_soldier@34/lv3, renegade_soldier@36/lv2, creeper@43/lv5, spider@62/lv4, zombie@44/lv4, zombie@57/lv3, spider@40/lv2, renegade_soldier@22/lv3, renegade_soldier@22/lv5, skeleton@45/lv3]
+[20:14:21] [Server thread/INFO] [co.co.Cosmocraft/]: [AutoTest] encounters after 80 s by day: [creeper@55/lv3, skeleton@45/lv3, skeleton@35/lv3, renegade_soldier@34/lv3, renegade_soldier@36/lv2, creeper@43/lv5, spider@62/lv4, skeleton@50/lv3, skeleton@48/lv3, skeleton@43/lv4, zombie@44/lv4, renegade_soldier@6/lv3, renegade_soldier@45/lv2, skeleton@42/lv4, renegade_soldier@27/lv5]
+[20:14:21] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot newworld_encounter (0 fx objects)
+[20:14:22] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] done
+[20:14:22] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.ProgressScreen ''
+BUILD SUCCESSFUL in 3m 58s
+=== cliente moves Pegasus ===
+[20:17:11] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.GenericMessageScreen 'Reading world data...'
+[20:17:11] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.GenericMessageScreen 'Reading world data...'
+[20:17:11] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.GenericMessageScreen 'Preparing Resources...'
+[20:17:13] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.BackupConfirmScreen 'Worlds using Experimental Settings are not supported'
+[20:17:13] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.ProgressScreen ''
+[20:17:13] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.LevelLoadingScreen ''
+[20:17:16] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.ReceivingLevelScreen ''
+[20:17:16] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.ReceivingLevelScreen ''
+[20:17:29] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot first_join (0 fx objects)
+[20:17:31] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t1_1p_a (123 fx objects)
+[20:17:31] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t1_1p_b (121 fx objects)
+[20:17:32] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t1_1p_c (106 fx objects)
+[20:17:32] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t1_1p_d (12 fx objects)
+[20:17:37] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t1_3p_a (134 fx objects)
+[20:17:38] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t1_3p_b (129 fx objects)
+[20:17:38] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t1_3p_c (101 fx objects)
+[20:17:39] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t1_3p_d (9 fx objects)
+[20:17:43] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t2_1p_a (13 fx objects)
+[20:17:44] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t2_1p_b (33 fx objects)
+[20:17:44] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t2_1p_c (38 fx objects)
+[20:17:45] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t2_1p_d (20 fx objects)
+[20:17:49] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t2_3p_a (15 fx objects)
+[20:17:50] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t2_3p_b (35 fx objects)
+[20:17:50] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t2_3p_c (40 fx objects)
+[20:17:51] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t2_3p_d (20 fx objects)
+[20:17:56] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_1p_w (0 fx objects)
+[20:17:56] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_1p_a (2 fx objects)
+[20:17:56] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_1p_b (0 fx objects)
+[20:17:57] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_1p_c (17 fx objects)
+[20:17:57] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_1p_d (0 fx objects)
+[20:18:02] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_3p_w (0 fx objects)
+[20:18:03] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_3p_a (2 fx objects)
+[20:18:03] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_3p_b (0 fx objects)
+[20:18:03] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_3p_c (17 fx objects)
+[20:18:04] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t3_3p_d (0 fx objects)
+[20:18:09] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t4_1p_a (26 fx objects)
+[20:18:09] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t4_1p_b (26 fx objects)
+[20:18:09] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t4_1p_c (26 fx objects)
+[20:18:10] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t4_1p_d (15 fx objects)
+[20:18:15] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t4_3p_a (26 fx objects)
+[20:18:15] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t4_3p_b (26 fx objects)
+[20:18:15] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t4_3p_c (26 fx objects)
+[20:18:16] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t4_3p_d (15 fx objects)
+[20:18:21] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_1p_w (39 fx objects)
+[20:18:22] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_1p_a (50 fx objects)
+[20:18:22] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_1p_b (60 fx objects)
+[20:18:23] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_1p_c (74 fx objects)
+[20:18:23] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_1p_d (74 fx objects)
+[20:18:28] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_3p_w (39 fx objects)
+[20:18:29] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_3p_a (52 fx objects)
+[20:18:29] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_3p_b (62 fx objects)
+[20:18:30] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_3p_c (76 fx objects)
+[20:18:30] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screenshot pegasus_t5_3p_d (76 fx objects)
+[20:18:34] [Render thread/INFO] [co.co.Cosmocraft/]: [AutoTest] screen net.minecraft.client.gui.screens.ProgressScreen ''
+BUILD SUCCESSFUL in 1m 44s
+=== SHA256 de artefatos e configurações ===
+83E8F16F8EA0E46C39F3394F238C9DEE49674CEB8C5AE0E7B2809608110BD77A  D:\Projetos\CosmoCraft\build\libs\cosmocraft-1.0.0-beta.2.jar
+25B6232C7BA7A5DA9F6BA11B796CA069096F53BCE5FD08B2330AFF2DF316FE1F  D:\Projetos\CosmoCraft\run\auditoria-20261202\config\cosmocraft-server.toml
+BFD6468AEC10DFE005241BC835CFA52FDC016330D37EFEA30F8C8DDF03EC5752  D:\Projetos\CosmoCraft\run\auditoria-20261202\config\cosmocraft-client.toml
+F208588AF52C6DFB5400CFC08E1240BB0A96CC53C9361F95B69E408DAE873DA2  D:\Projetos\CosmoCraft\run\auditoria-20261202\options.txt
