@@ -46,19 +46,23 @@ public class CosmoParticle extends TextureSheetParticle {
     private final float spin;
     private final SpriteSet sprites;
     private final float peakAlpha;
+    private final float baseR, baseG, baseB;
 
     protected CosmoParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz,
                             ModParticles.Options options, SpriteSet sprites, Behavior behavior) {
         super(level, x, y, z);
         this.behavior = behavior;
         this.sprites = sprites;
-        this.peakAlpha = behavior == Behavior.SMOKE ? 0.55f : behavior == Behavior.WISP ? 0.6f : 1f;
+        this.peakAlpha = behavior == Behavior.SMOKE ? 0.55f : behavior == Behavior.WISP ? 0.2f : 1f;
         this.xd = vx;
         this.yd = vy;
         this.zd = vz;
         this.rCol = ((options.color() >> 16) & 0xFF) / 255f;
         this.gCol = ((options.color() >> 8) & 0xFF) / 255f;
         this.bCol = (options.color() & 0xFF) / 255f;
+        this.baseR = rCol;
+        this.baseG = gCol;
+        this.baseB = bCol;
         this.hasPhysics = false;
         this.friction = 0.9f;
         this.gravity = options.gravity();
@@ -70,28 +74,32 @@ public class CosmoParticle extends TextureSheetParticle {
             case RING -> 10;
             case FLAME -> 12 + random.nextInt(8);
             case STAR -> 16 + random.nextInt(10);
-            case WISP, SMOKE -> 9 + random.nextInt(6);
+            case WISP -> 20 + random.nextInt(10);
+            case SMOKE -> 9 + random.nextInt(6);
             default -> 10 + random.nextInt(10);
         };
         this.lifetime = options.lifetime() > 0 ? options.lifetime() : defaultLife;
         this.spin = behavior == Behavior.WISP || behavior == Behavior.SMOKE ? 0 : (random.nextFloat() - 0.5f) * (behavior == Behavior.FEATHER ? 0.25f : behavior == Behavior.STAR ? 0.3f : 0.1f);
         // the flames of the aura stand upright, only leaning a little
-        this.roll = behavior == Behavior.WISP || behavior == Behavior.SMOKE ? (random.nextFloat() - 0.5f) * 0.4f : random.nextFloat() * Mth.TWO_PI;
+        this.roll = behavior == Behavior.WISP || behavior == Behavior.SMOKE ? (random.nextFloat() - 0.5f) * 0.6f : random.nextFloat() * Mth.TWO_PI;
         this.oRoll = roll;
         if (behavior == Behavior.FEATHER) {
             this.gravity = options.gravity() != 0 ? options.gravity() : 0.015f;
             this.friction = 0.94f;
         }
         if ((behavior == Behavior.WISP || behavior == Behavior.SMOKE) && options.gravity() == 0) {
-            this.gravity = -0.012f;
-            this.friction = 0.9f;
+            this.gravity = behavior == Behavior.WISP ? -0.003f : -0.012f;
+            this.friction = behavior == Behavior.WISP ? 0.92f : 0.9f;
         }
         if (behavior == Behavior.FLAME && options.gravity() == 0) {
             this.gravity = -0.02f;
         }
         if (behavior == Behavior.WISP || behavior == Behavior.SMOKE) {
             setSpriteFromAge(sprites);
-            alpha = 0;
+            alpha = behavior == Behavior.WISP ? 1 : 0;
+            if (behavior == Behavior.WISP) {
+                rCol = gCol = bCol = 0;
+            }
         } else {
             pickSprite(sprites);
         }
@@ -107,9 +115,22 @@ public class CosmoParticle extends TextureSheetParticle {
             case WISP, SMOKE -> {
                 // the tongue swells as it rises, flickers through its frames and fades at the top
                 setSpriteFromAge(sprites);
-                quadSize = baseSize * (0.85f + life * 0.35f);
-                float in = Math.min(1, life / 0.15f), out = life < 0.45f ? 1 : (1 - life) / 0.55f;
-                alpha = peakAlpha * in * out;
+                // the cloud swells gently as it rises and melts away: no edge pops in or out
+                quadSize = baseSize * (0.8f + life * 0.6f);
+                float in = Math.min(1, life / 0.3f), out = life < 0.4f ? 1 : (1 - life) / 0.6f;
+                if (behavior == Behavior.WISP) {
+                    xd += Math.sin((age + baseSize * 50) * 0.18) * 0.002; // the slow sway of the aura
+                }
+                if (behavior == Behavior.WISP) {
+                    // fades by its light (black adds nothing), not by alpha: see GenGlow
+                    float k = peakAlpha * in * out;
+                    rCol = baseR * k;
+                    gCol = baseG * k;
+                    bCol = baseB * k;
+                    alpha = 1;
+                } else {
+                    alpha = peakAlpha * in * out;
+                }
             }
             case RING -> {
                 quadSize = baseSize * (0.4f + life * 3.5f);

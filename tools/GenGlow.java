@@ -52,41 +52,28 @@ public class GenGlow {
             }
         }
         // (cosmo_aura.png: the old shell of the aura, replaced by the flame particles)
-        // the tongues of the Cosmo aura (particle cosmo_wisp_0..5), as the anime draws them: sharp pointed flames
-        // rising from a common base, one to three tongues per frame, crisp edges and a hot core (user reference
-        // 02/12/2026); white so the particle tints it
+        // the Cosmo aura (particle cosmo_wisp_0..5), as the anime draws it: a soft cloud of light, a little taller than
+        // wide, with wisps rising inside it and no hard edge (user reference 02/12/2026: "fluido e suave");
+        // white so the particle tints it
         String pdir = "src/main/resources/assets/cosmocraft/textures/particle/";
-        Random fr = new Random(42);
         for (int frame = 0; frame < 6; frame++) {
-            int m = 64;
-            int forks = 1 + frame % 3;
-            double[] cx = new double[forks], top = new double[forks], wid = new double[forks], bend = new double[forks];
-            for (int k = 0; k < forks; k++) {
-                cx[k] = forks == 1 ? 0 : (k / (double) (forks - 1) - 0.5) * 0.55 + (fr.nextDouble() - 0.5) * 0.1;
-                top[k] = 0.72 + fr.nextDouble() * 0.26 - (forks > 1 && k != forks / 2 ? 0.25 : 0);
-                wid[k] = (forks == 1 ? 0.42 : 0.28) * (0.85 + fr.nextDouble() * 0.3);
-                bend[k] = (fr.nextDouble() - 0.5) * 0.5;
-            }
+            int m = 160;
             BufferedImage wisp = new BufferedImage(m, m, BufferedImage.TYPE_INT_ARGB);
             for (int x = 0; x < m; x++) {
                 for (int y = 0; y < m; y++) {
                     double u = (x + 0.5) / m * 2 - 1, v = 1 - (y + 0.5) / m * 2; // -1..1, v up
-                    double best = 0, core = 0;
-                    for (int k = 0; k < forks; k++) {
-                        double h = (v + 1) / (top[k] + 1); // 0 at the bottom, 1 at the tip
-                        if (h < 0 || h > 1) {
-                            continue;
-                        }
-                        double center = cx[k] * (0.4 + 0.6 * h) + bend[k] * h * h;
-                        double half = wid[k] * Math.pow(1 - h, 1.35) * (h < 0.15 ? 0.6 + h / 0.15 * 0.4 : 1);
-                        double d = Math.abs(u - center) / Math.max(0.01, half);
-                        double edge = Math.max(0, Math.min(1, (1 - d) * 6)); // crisp edge
-                        best = Math.max(best, edge);
-                        core = Math.max(core, Math.max(0, 1 - d * 1.6) * (1 - h * 0.6));
-                    }
-                    int alpha = (int) (best * Math.min(1, (v + 1) / 0.45) * 255);
-                    int lum = (int) (175 + 80 * core);
-                    wisp.setRGB(x, y, (alpha << 24) | (lum << 16) | (lum << 8) | lum);
+                    double warp = fbm(u * 1.8 + frame * 0.37, v * 1.4 - frame * 0.53, 7) - 0.5;
+                    double dx = (u + warp * 0.35) / 0.62, dy = (v + 0.05) / 0.88;
+                    double d = Math.sqrt(dx * dx + dy * dy) + warp * 0.45;
+                    double body = Math.max(0, Math.min(1, 1 - d));
+                    body = body * body * (3 - 2 * body); // soft edge
+                    double streaks = 0.6 + 0.4 * fbm(u * 5 + frame, v * 1.6 - frame * 0.8, 11); // wisps rising
+                    double a2 = body * streaks;
+                    // the softness is in the brightness, alpha stays full: the particle shader throws away pixels
+                    // with little alpha, which cut the soft edge into steps
+                    double a3 = Math.min(1, a2 * 1.1);
+                    int lum = (int) ((205 + 50 * body) * a3);
+                    wisp.setRGB(x, y, 0xFF000000 | (lum << 16) | (lum << 8) | lum);
                 }
             }
             ImageIO.write(wisp, "png", new File(pdir + "cosmo_wisp_" + frame + ".png"));

@@ -493,7 +493,7 @@ Todas as teclas são reconfiguráveis no menu de controles do Minecraft. Estas s
 
 **Renascer com a armadura** (pedido do usuário, 02/12/2026): quem tem armadura sempre renasce vestido com ela, mesmo que a tenha guardado com R antes de morrer.
 
-**Aura do Cosmo como no anime** (pedido do usuário, 02/12/2026, com referência de imagem): labaredas de chama-fumaça subindo retas em volta do corpo, claras na cor do Cosmo e escuras para dar volume, coroa de chama sobre a cabeça quando o Cosmo queima forte. Acende ao preparar um golpe, com a Aura de Cosmo ligada, no Sétimo Sentido e nas auras dos golpes; em primeira pessoa só as chamas de baixo, para não cobrir a tela.
+**Aura do Cosmo como no anime** (pedido do usuário, 02/12/2026, com referência da cena do Meteoro de Pégaso): névoa de luz suave e fluida em volta do corpo, nada pontudo nem agressivo. Branco-azulado colado no corpo, a cor do Cosmo ficando mais forte para fora; nuvens macias subindo devagar e balançando, um pouco mais altas sobre a cabeça e os ombros; contorno de luz colado na silhueta, armadura banhada na cor e luz no chão. Acende ao preparar um golpe, com a Aura de Cosmo ligada, no Sétimo Sentido e nas auras dos golpes; em primeira pessoa só a parte de baixo, para não cobrir a tela.
 
 As teclas K, J, M e N são atalhos que abrem direto a página correspondente do Menu do Cavaleiro (abaixo).
 

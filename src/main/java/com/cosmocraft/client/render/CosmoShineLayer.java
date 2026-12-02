@@ -72,14 +72,14 @@ public class CosmoShineLayer extends GeoRenderLayer<ClothArmorItem> {
         float pulse = 0.85f + 0.15f * (float) Math.sin(time * 0.5f);
         RenderType glowType = com.cosmocraft.client.fx3d.FxRenderTypes.glowSkin(WHITE);
         // the cloth bathed in its Cosmo: an even wash of color and its edges lit
-        drawHalo(pose, animatable, model, buffers, glowType, partial, scaled(cosmo, burn * 0.28f), 0, 0);
-        drawHalo(pose, animatable, model, buffers, glowType, partial, scaled(lighten(cosmo), burn * 0.7f * pulse), 0.004f, 2.2f);
+        drawHalo(pose, animatable, model, buffers, glowType, partial, scaled(cosmo, burn * 0.22f), 0, 0);
+        drawHalo(pose, animatable, model, buffers, glowType, partial, scaled(lighten(cosmo), burn * 0.45f * pulse), 0.004f, 1.8f);
         // the glowing outline around the silhouette: shells pushed out, bright on the rim, white near the body
-        float[] push = {0.03f, 0.07f, 0.12f, 0.18f};
-        float[] power = {0.75f, 0.5f, 0.3f, 0.16f};
+        float[] push = {0.02f, 0.05f};
+        float[] power = {0.4f, 0.18f};
         for (int k = 0; k < push.length; k++) {
-            int color = k == 0 ? lighten(lighten(cosmo)) : k == 1 ? lighten(cosmo) : cosmo;
-            drawHalo(pose, animatable, model, buffers, glowType, partial, scaled(color, burn * power[k] * pulse), push[k] * (0.8f + 0.2f * burn), 2.6f);
+            int color = k == 0 ? lighten(cosmo) : cosmo;
+            drawHalo(pose, animatable, model, buffers, glowType, partial, scaled(color, burn * power[k] * pulse), push[k] * (0.8f + 0.2f * burn), 1.6f);
         }
         if (shiny) {
             // the neon lines of the plates
