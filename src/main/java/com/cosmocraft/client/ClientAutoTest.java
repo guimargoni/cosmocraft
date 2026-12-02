@@ -523,7 +523,18 @@ public final class ClientAutoTest {
             for (int k : new int[] {12, 22, 16, 14, 10}) {
                 add(k, () -> shot("assembly_" + Minecraft.getInstance().level.getGameTime()));
             }
-            add(60, () -> Minecraft.getInstance().stop());
+            // the urn opening the Knight menu
+            add(40, () -> Minecraft.getInstance().setScreen(new KnightMenuScreen(KnightMenuScreen.Page.STATUS)));
+            add(4, () -> shot("assembly_urn_1"));
+            add(4, () -> shot("assembly_urn_2"));
+            add(6, () -> shot("assembly_urn_3"));
+            add(4, () -> shot("assembly_urn_4"));
+            add(5, () -> shot("assembly_urn_5"));
+            add(20, () -> Minecraft.getInstance().setScreen(null));
+            add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+            add(130, () -> Minecraft.getInstance().setScreen(new KnightMenuScreen(KnightMenuScreen.Page.STATUS)));
+            add(9, () -> shot("assembly_urn_silver"));
+            add(30, () -> Minecraft.getInstance().stop());
             return;
         }
         if ("moves".equals(System.getProperty("cosmocraft.autotest.only"))) {

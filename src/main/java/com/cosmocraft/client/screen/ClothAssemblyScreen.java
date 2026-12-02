@@ -77,9 +77,29 @@ public class ClothAssemblyScreen extends Screen {
         if (ticks == ARRIVE[3] + 4) {
             sound(armor.tier() == ArmorTier.GOLD ? ModSounds.GOLD_FANFARE.get() : ModSounds.ROULETTE_REVEAL.get(), 1.0f);
         }
+        var player = Minecraft.getInstance().player;
+        if (player != null && ticks < TOTAL - 4) {
+            com.cosmocraft.client.render.CosmoGlow.flare(player.getId(), armor.color() & 0xFFFFFF, burn(ticks), 4);
+        }
         if (ticks >= TOTAL) {
             onClose();
         }
+    }
+
+    /** How strongly the Cosmo burns at a moment of the scene: it grows with each piece, bursts at the end, stays lit. */
+    private static float burn(float t) {
+        int arrived = 0;
+        for (int at : ARRIVE) {
+            if (t >= at) {
+                arrived++;
+            }
+        }
+        float s = 0.35f + 0.12f * arrived;
+        float since = t - (ARRIVE[3] + 3);
+        if (since >= 0) {
+            s = Math.max(s, 0.75f + 0.25f * Math.max(0, 1 - since / 14f));
+        }
+        return Mth.clamp(s * Mth.clamp((t - 4) / 10f, 0, 1), 0, 1);
     }
 
     private void sound(net.minecraft.sounds.SoundEvent s, float pitch) {
@@ -128,6 +148,9 @@ public class ClothAssemblyScreen extends Screen {
         float modelScale = height * 0.26f;
         float feetY = cy + height * 0.30f;
         if (player != null) {
+            float bodyPx = player.getBbHeight() * modelScale;
+            float fade = Math.min(in, out);
+            GuiAura.draw(g, cx, feetY + bodyPx * 0.14f, modelScale * 2.7f, bodyPx * 1.8f, color, Math.min(1, burn(t) * 1.5f) * fade, t);
             ItemStack[] saved = new ItemStack[4];
             for (int i = 0; i < 4; i++) {
                 saved[i] = player.getItemBySlot(SLOTS[i]);
@@ -135,11 +158,13 @@ public class ClothAssemblyScreen extends Screen {
             }
             float half = player.getBbHeight() / 2f;
             Quaternionf pose = new Quaternionf().rotateZ(Mth.PI).rotateY(Mth.PI + (float) Math.sin(t * 0.04) * 0.6f);
+            com.cosmocraft.client.render.CosmoShineLayer.inScreen = true;
             try {
                 InventoryScreen.renderEntityInInventory(g, cx, feetY - half * modelScale, modelScale, new Vector3f(0, half, 0), pose, null, player);
             } catch (RuntimeException ignored) {
                 // a model that cannot be drawn in a screen: the scene goes on without it
             } finally {
+                com.cosmocraft.client.render.CosmoShineLayer.inScreen = false;
                 for (int i = 0; i < 4; i++) {
                     player.setItemSlot(SLOTS[i], saved[i]);
                 }

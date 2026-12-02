@@ -31,6 +31,9 @@ public class CosmoShineLayer extends GeoRenderLayer<ClothArmorItem> {
     /** Every cloth has the polished metal and textures/armor/<id>_hd_neon.png (tools/GenCloths). */
 
 
+    /** True while a screen draws the knight (flat, no camera): the outline shells are left out, the screen draws its own aura. */
+    public static boolean inScreen = false;
+
     public CosmoShineLayer(GeoArmorRenderer<ClothArmorItem> renderer) {
         super(renderer);
     }
@@ -73,6 +76,13 @@ public class CosmoShineLayer extends GeoRenderLayer<ClothArmorItem> {
         RenderType glowType = com.cosmocraft.client.fx3d.FxRenderTypes.glowSkin(WHITE);
         // the cloth bathed in its Cosmo: an even wash of color and its edges lit
         drawHalo(pose, animatable, model, buffers, glowType, partial, scaled(cosmo, burn * 0.22f), 0, 0);
+        if (inScreen) {
+            if (shiny) {
+                draw(pose, animatable, model, buffers, RenderType.energySwirl(Cosmocraft.id("textures/armor/" + id + "_hd_neon.png"), 0, 0), partial,
+                        scaled(lighten(cosmo), burn * 0.5f));
+            }
+            return;
+        }
         drawHalo(pose, animatable, model, buffers, glowType, partial, scaled(lighten(cosmo), burn * 0.45f * pulse), 0.004f, 1.8f);
         // the glowing outline around the silhouette: shells pushed out, bright on the rim, white near the body
         float[] push = {0.02f, 0.05f};

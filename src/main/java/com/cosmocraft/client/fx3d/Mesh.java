@@ -48,6 +48,55 @@ public final class Mesh {
         }
     }
 
+    /**
+     * Drawn as polished metal: every face reflects a bright sky on top, a dark horizon line a little under the middle
+     * and the warm ground below, by the height of each vertex in the mesh (y0 bottom .. y1 top), so flat faces read as
+     * mirror-like gold or steel instead of matte paint.
+     */
+    public void drawMetal(VertexConsumer vc, Matrix4f m, float y0, float y1) {
+        Vector3f v = new Vector3f();
+        float span = Math.max(1.0E-4f, y1 - y0);
+        int n = 6; // each face cut in a grid, so the horizon line shows on the big faces too
+        float[] p = new float[3];
+        for (int q = 0; q < colors.length; q++) {
+            int c = colors[q];
+            int base = q * 12;
+            for (int iu = 0; iu < n; iu++) {
+                for (int iv = 0; iv < n; iv++) {
+                    float[][] uv = {{iu, iv}, {iu + 1, iv}, {iu + 1, iv + 1}, {iu, iv + 1}};
+                    for (float[] corner : uv) {
+                        float u = corner[0] / n, w = corner[1] / n;
+                        // bilinear point between the 4 corners (0, 1, 2, 3 in order around the quad)
+                        for (int d = 0; d < 3; d++) {
+                            float c0 = positions[base + d], c1 = positions[base + 3 + d], c2 = positions[base + 6 + d], c3 = positions[base + 9 + d];
+                            p[d] = (1 - u) * (1 - w) * c0 + u * (1 - w) * c1 + u * w * c2 + (1 - u) * w * c3;
+                        }
+                        float h = Math.max(0, Math.min(1, (p[1] - y0) / span));
+                        float f = metal(h);
+                        int r = Math.min(255, (int) (((c >> 16) & 0xFF) * f)), g = Math.min(255, (int) (((c >> 8) & 0xFF) * f)),
+                                bl = Math.min(255, (int) ((c & 0xFF) * f));
+                        m.transformPosition(p[0], p[1], p[2], v);
+                        vc.addVertex(v.x, v.y, v.z).setColor(r, g, bl, 255);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Brightness of polished metal at a height (0 bottom .. 1 top): sky, horizon line, warm ground, shadow. */
+    private static float metal(float h) {
+        if (h > 0.62f) {
+            return 1.05f + 0.45f * (h - 0.62f) / 0.38f; // the sky, brighter to the top
+        }
+        if (h > 0.48f) {
+            return 0.5f + 0.55f * (h - 0.48f) / 0.14f; // falling into the dark horizon
+        }
+        if (h > 0.4f) {
+            return 0.5f + 0.42f * (0.48f - h) / 0.08f; // the horizon line
+        }
+        return 0.62f + 0.3f * h / 0.4f; // the ground, darker to the bottom
+    }
+
     public static Builder builder() {
         return new Builder();
     }

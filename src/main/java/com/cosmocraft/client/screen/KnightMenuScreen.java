@@ -260,7 +260,7 @@ public class KnightMenuScreen extends Screen {
             lidSound = true;
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(com.cosmocraft.core.ModSounds.ARMOR_ASSEMBLE.get(), 1.0f, 1.2f));
         }
-        UrnAnimation.render(g, width, height, t, color, minecraft.level != null ? minecraft.level.getGameTime() : 0);
+        UrnAnimation.render(g, width, height, t, color, minecraft.level != null ? minecraft.level.getGameTime() : 0, armor);
     }
 
     /** A click or a key during the opening skips it. */

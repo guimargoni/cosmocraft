@@ -218,6 +218,11 @@ public final class CosmoGlow {
     }
 
     private static final net.minecraft.resources.ResourceLocation[] CLOUDS = new net.minecraft.resources.ResourceLocation[8];
+
+    /** One frame of the rising cloud loop (any number, it wraps). */
+    public static net.minecraft.resources.ResourceLocation cloudFrame(int i) {
+        return CLOUDS[Math.floorMod(i, CLOUDS.length)];
+    }
     static {
         for (int i = 0; i < CLOUDS.length; i++) {
             CLOUDS[i] = com.cosmocraft.Cosmocraft.id("textures/misc/aura_cloud_" + i + ".png");
