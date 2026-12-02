@@ -30,6 +30,7 @@ public class GeminiGalaxianExplosion extends ProjectileTechnique {
     @Override
     protected void onEndAt(TechniqueContext ctx, Vec3 pos) {
         Fx.vortex(ctx, pos, 8.0f, 30, "galaxy");
+        Fx.object(ctx, "galaxy_burst", ctx.player(), pos.add(0, 1.5, 0), ctx.look(), 60, 7.5f);
         Fx.sound(ctx, pos, com.cosmocraft.core.ModSounds.EXPLOSION_COSMIC.get(), 2.5f, 0.8f);
         Fx.linger(ctx, pos, 6.0f, 120, "gold");
     }

@@ -1718,20 +1718,79 @@ public final class ObjectScripts {
             if (e == null) {
                 return;
             }
-            int[] colors = {0xFFD54A, 0xB58CFF, 0x6FCBFF, 0xFF7A5A, 0xFFFFFF, 0x9BFFB0};
-            for (int i = 0; i < 6; i++) {
-                final double phase = i * Math.PI * 2 / 6;
-                final double radius = 0.9 + (i % 2) * 0.5;
-                FxObject planet = FxObjects.solid(Meshes.SPHERE, e.position()).tint(colors[i]).scale(0.35f + (i % 3) * 0.12f).life(26).fade(3, 4);
+            // as Saga in the anime: the planets line up over the raised hands, crash into one another in a flash of
+            // stars, and the galaxy is thrown (the projectile); where it lands the galaxy explodes ("galaxy_burst")
+            int[] colors = {0xE8B060, 0x6F9BFF, 0xC8643A, 0xE0D0A0, 0x9BC8FF, 0xB07A50, 0xFFE8A0};
+            for (int i = 0; i < 7; i++) {
+                final double phase = i * Math.PI * 2 / 7;
+                final double radius = 1.6 + (i % 3) * 0.6;
+                final float size = 0.4f + (i % 3) * 0.18f;
+                FxObject planet = FxObjects.solid(Meshes.SPHERE, e.position()).tint(colors[i]).scale(size).life(22).fade(2, 3);
                 planet.onTick(o -> {
                     Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
                     if (owner == null) {
                         return;
                     }
-                    double a = phase + o.age * 0.35;
-                    double shrink = Math.max(0.1, 1 - o.age / 26.0);
-                    o.pos = owner.position().add(Math.cos(a) * radius * shrink, 3.0 + Math.sin(a * 2) * 0.3, Math.sin(a) * radius * shrink);
+                    double a = phase + o.age * 0.22;
+                    double shrink = Math.max(0.0, 1 - o.age / 18.0);
+                    o.pos = owner.position().add(Math.cos(a) * radius * shrink, 3.2 + Math.sin(a * 2) * 0.4 * shrink, Math.sin(a) * radius * shrink);
                 });
+                if (i == 3) {
+                    // one of them has rings
+                    FxObject ring = FxObjects.solid(Meshes.RING_THIN, e.position()).tint(0xF0E0B0).scale(size * 2.2f).life(22).fade(2, 3).rotate(70, 0, 20);
+                    ring.alpha = 0.7f;
+                    ring.onTick(o -> o.pos = planet.pos);
+                }
+            }
+            // the crash: a flash of stars over the head
+            for (int k = 0; k < 14; k++) {
+                FxObjects.glow(Meshes.STAR, e.position().add(0, 3.2, 0)).tint(k % 2 == 0 ? 0xFFFFFF : 0xFFD54A).scale(0.15f + (float) R.nextDouble() * 0.15f)
+                        .vel(new Vec3(r(0.4), r(0.4), r(0.4))).drag(0.86).life(14).fade(0, 8).delay(17);
+            }
+        });
+        // named at the point: the galaxy explodes, a spiral of stars turning and growing, a bright core, planets thrown out
+        SCRIPTS.put("galaxy_burst", v -> {
+            Vec3 c = pos(v);
+            float radius = Math.max(3, v.scale());
+            int life = Math.max(40, v.duration());
+            // the disc leans a little, like a galaxy seen from the side
+            org.joml.Quaternionf tilt = new org.joml.Quaternionf().rotateY((float) R.nextDouble() * 6.28f).rotateX(0.35f);
+            int[] colors = {0xFFFFFF, 0xFFE8A0, 0xB58CFF, 0x8FC8FF, 0xFFB0E0};
+            for (int arm = 0; arm < 2; arm++) {
+                for (int i = 0; i < 34; i++) {
+                    final double t = i / 34.0;
+                    final double phase = arm * Math.PI + t * 4.2;
+                    final double spread = r(0.35);
+                    FxObject star = FxObjects.glow(Meshes.STAR, c).tint(colors[i % colors.length]).scale((float) (0.32 - t * 0.2)).life(life).fade(3, 14)
+                            .spin(0, 0, 10);
+                    star.onTick(o -> {
+                        double grow = Math.min(1, o.age / 10.0);
+                        double rr = (0.4 + t * radius) * grow + spread;
+                        double a = phase + o.age * 0.06;
+                        org.joml.Vector3f p = new org.joml.Vector3f((float) (Math.cos(a) * rr), (float) (spread * 0.4), (float) (Math.sin(a) * rr));
+                        tilt.transform(p);
+                        o.pos = c.add(p.x, p.y, p.z);
+                    });
+                }
+            }
+            // the haze of the disc, faint so it never whitens the screen
+            for (int i = 0; i < 8; i++) {
+                final double phase = i * Math.PI / 4;
+                FxObject haze = FxObjects.glow(Meshes.SPHERE_LOW, c).tint(i % 2 == 0 ? 0xB58CFF : 0x6F8FFF).scale(radius * 0.5f).life(life).fade(6, 16);
+                haze.alpha = 0.1f;
+                haze.onTick(o -> {
+                    double a = phase + o.age * 0.05;
+                    org.joml.Vector3f p = new org.joml.Vector3f((float) (Math.cos(a) * radius * 0.45), 0, (float) (Math.sin(a) * radius * 0.45));
+                    tilt.transform(p);
+                    o.pos = c.add(p.x, p.y, p.z);
+                });
+            }
+            FxObject core = FxObjects.glow(Meshes.SPHERE, c).tint(0xFFF0C0).scale(0.4f).growTo(radius * 0.35f, 0.4f).life(life / 2).fade(1, 12);
+            core.alpha = 0.6f;
+            int[] planets = {0xE8B060, 0x6F9BFF, 0xC8643A, 0xE0D0A0};
+            for (int i = 0; i < 4; i++) {
+                Vec3 out = new Vec3(r(1), 0.3 + R.nextDouble() * 0.5, r(1)).normalize().scale(0.35 + R.nextDouble() * 0.2);
+                FxObjects.solid(Meshes.SPHERE, c).tint(planets[i]).scale(0.5f + (float) R.nextDouble() * 0.4f).vel(out).drag(0.95).gravity(0.01).life(30).fade(0, 10);
             }
         });
     }

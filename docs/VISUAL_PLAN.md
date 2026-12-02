@@ -74,7 +74,7 @@ Para cada um, usar a cena do anime como referência:
 | --- | --- |
 | Áries | Revolução Estelar (chuva de estrelas), Parede de Cristal (painel 3D grande), Extinção Estelar (mar de luz) |
 | Touro | Grande Chifre (onda de pressão em forma de chifre); a suprema com três ondas e o touro de luz |
-| Gêmeos | Explosão Galáctica (planetas e galáxia entre as mãos, explosão que cobre a tela); Outra Dimensão (rasgo no espaço) |
+| Gêmeos | ✅ Explosão Galáctica feita em 02/12: sete planetas (um com anéis) girando sobre as mãos erguidas, colidem num clarão de estrelas e, no alvo, a galáxia explode em espiral de estrelas com núcleo brilhante e planetas lançados. Falta: Outra Dimensão (rasgo no espaço) |
 | Câncer | Ondas do Inferno (almas subindo e o portal do Yomotsu) |
 | Leão | Relâmpago (cabeça de leão de luz); Plasma (rede de raios em leque) |
 | Virgem | Tesouro do Céu (a roda com os seis caminhos), Kahn (esfera dourada) |
