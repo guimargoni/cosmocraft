@@ -66,6 +66,7 @@ public final class ClientData {
         synced = false;
         pendingAssembly = null;
         MOB_LEVELS.clear();
+        NamePlates.clear();
         data = new PlayerData();
         statues = List.of();
         marker = null;

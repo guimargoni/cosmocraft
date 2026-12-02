@@ -72,6 +72,8 @@ public final class CommonEvents {
         com.cosmocraft.world.TravelLoading.clear();
         com.cosmocraft.world.Encounters.clear();
         com.cosmocraft.world.WorldBoss.clear();
+        com.cosmocraft.social.Orders.clear();
+        com.cosmocraft.social.Pvp.clear();
         com.cosmocraft.world.act1.Act1.clear();
         com.cosmocraft.world.Rodorio.clear();
     }
@@ -436,5 +438,7 @@ public final class CommonEvents {
     @SubscribeEvent
     static void onCommands(RegisterCommandsEvent event) {
         ModCommands.register(event.getDispatcher());
+        com.cosmocraft.social.Orders.register(event.getDispatcher());
+        com.cosmocraft.social.Pvp.register(event.getDispatcher());
     }
 }

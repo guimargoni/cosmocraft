@@ -679,6 +679,15 @@ Não achei detalhes de como o PvP funciona no Black Clover Republic. A proposta 
 
 Ninguém perde itens ao morrer em PvP. O vencedor ganha pontos de ranking e, no mundo aberto, uma parte pequena do XP do perdedor.
 
+**Como ficou no Lançamento 1.0**
+- Comandos em português e inglês: `/ordem` (`criar`, `convidar`, `aceitar`, `sair`, `expulsar`, `promover`, `rebaixar`, `cor`, `info`, `lista`, `chat`) ou `/order`; `/oc <mensagem>` fala no chat da Ordem. Convites e duelos têm botão clicável [Aceitar] no chat.
+- Fundar uma Ordem custa 500 Dracmas; até 20 membros; 10 cores. Líder e Vice convidam e expulsam; só o Líder promove, rebaixa e troca a cor; promover o Vice passa a liderança. Se o Líder sai, o cargo mais alto assume.
+- Chat: `<[Ordem] [Posto] Nome> mensagem`, na cor da Ordem e do posto. Lista do Tab com o nível. Placa acima da cabeça: `[Ordem] [Posto] Nome Nv 25` e ⚔ vermelho quando o PvP está ligado.
+- Posto do Santuário pelo tier da armadura: Aspirante (sem armadura), Bronze, Prata, Ouro. Grande Mestre, mérito por estrelas, missões semanais, baú e ranking de Ordens ficam para depois do 1.0.
+- PvP: `/pvp` liga e desliga (fica ligado pelo menos 60 s e não desliga até 15 s depois do último golpe entre jogadores). Nunca no Santuário, perto das estátuas de Atena ou nas instâncias do mod (dungeons, Casas); nunca entre membros da mesma Ordem.
+- Duelo: `/duelo <jogador>`, o outro aceita, contagem de 3 segundos, ninguém de fora interfere, ninguém morre (quem cairia perde e fica com 30% da vida). Empate se passar de 5 minutos ou se os dois se afastarem mais de 48 blocos; quem sai do jogo perde.
+- No mundo aberto, quem vence leva 3% do XP do próximo nível do perdedor e 1 ponto de PvP; os itens ficam com o perdedor. Tudo configurável (`social` na config do servidor).
+
 ## Elementos de RPG
 
 O loot e a progressão seguem o modelo do Black Clover Republic, que tem mais de 70 ferramentas mágicas com tooltip de RPG, forja e mochilas.

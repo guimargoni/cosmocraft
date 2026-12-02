@@ -97,6 +97,11 @@ public final class CosmoConfig {
     public static final ModConfigSpec.IntValue SAFE_ZONE_RADIUS;
     public static final ModConfigSpec.IntValue ENCOUNTER_INTERVAL, ENCOUNTER_MAX_NEARBY, ENCOUNTER_MIN_DISTANCE, ENCOUNTER_MAX_DISTANCE;
 
+    // ---- Orders and PvP ----
+    public static final ModConfigSpec.IntValue ORDER_CREATE_COST, ORDER_MAX_MEMBERS, PVP_MIN_SECONDS, PVP_COMBAT_SECONDS, DUEL_MAX_SECONDS, DUEL_MAX_DISTANCE;
+    public static final ModConfigSpec.BooleanValue PVP_OPEN_WORLD;
+    public static final ModConfigSpec.DoubleValue PVP_XP_SHARE;
+
     // ---- World boss ----
     public static final ModConfigSpec.BooleanValue WORLD_BOSS_ENABLED;
     public static final ModConfigSpec.IntValue WORLD_BOSS_INTERVAL, WORLD_BOSS_DURATION, WORLD_BOSS_XP, WORLD_BOSS_DRACMAS;
@@ -274,6 +279,18 @@ public final class CosmoConfig {
         ENCOUNTER_MAX_NEARBY = B.comment("No encounter while this many Cosmocraft monsters are already around the player").defineInRange("encounterMaxNearby", 4, 0, 100);
         ENCOUNTER_MIN_DISTANCE = B.comment("Closest distance (blocks) from the player where an encounter appears").defineInRange("encounterMinDistance", 18, 8, 200);
         ENCOUNTER_MAX_DISTANCE = B.comment("Farthest distance (blocks)").defineInRange("encounterMaxDistance", 30, 8, 200);
+        B.pop();
+
+        B.comment("Orders (guilds) and PvP").push("social");
+        ORDER_CREATE_COST = B.comment("Dracmas to found an Order").defineInRange("orderCreateCost", 500, 0, 100000000);
+        ORDER_MAX_MEMBERS = B.comment("Members an Order can have").defineInRange("orderMaxMembers", 20, 2, 1000);
+        PVP_OPEN_WORLD = B.comment("Allow PvP in the open world between players who both turned on their PvP mode (/pvp). Duels work anyway")
+                .define("openWorldPvp", true);
+        PVP_MIN_SECONDS = B.comment("Seconds the PvP mode stays on before it can be turned off").defineInRange("pvpMinSeconds", 60, 0, 3600);
+        PVP_COMBAT_SECONDS = B.comment("Seconds after the last hit between players before the PvP mode can be turned off").defineInRange("pvpCombatSeconds", 15, 0, 600);
+        PVP_XP_SHARE = B.comment("Part of the XP of the next level the loser gives to the winner in open-world PvP (0.03 = 3%)").defineInRange("pvpXpShare", 0.03, 0, 1);
+        DUEL_MAX_SECONDS = B.comment("A duel ends in a draw after this many seconds").defineInRange("duelMaxSeconds", 300, 10, 3600);
+        DUEL_MAX_DISTANCE = B.comment("A duel ends in a draw when the two are this far apart (blocks)").defineInRange("duelMaxDistance", 48, 8, 1000);
         B.pop();
 
         B.comment("World boss: Isaak, Marina General of the Kraken, comes out near a player every so often").push("worldBoss");

@@ -337,6 +337,27 @@ public final class ClientAutoTest {
             add(20, () -> Minecraft.getInstance().stop());
             return;
         }
+        if ("orders".equals(System.getProperty("cosmocraft.autotest.only"))) {
+
+            add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+            add(5, () -> server(p -> {
+                var data = com.cosmocraft.social.OrderData.get(p.server);
+                if (data.of(p.getUUID()) != null) {
+                    data.disband(data.of(p.getUUID()));
+                }
+                data.create("Cavaleiros de Atena", 3, p.getUUID(), p.getGameProfile().getName());
+                com.cosmocraft.social.Pvp.enable(p);
+            }));
+            add(60, () -> mc.player.connection.sendChat("Ola, Cavaleiros!"));
+            add(10, () -> mc.player.connection.sendCommand("ordem info"));
+            add(10, () -> mc.player.connection.sendCommand("oc Encontro no Santuario"));
+            add(20, () -> shot("orders_chat"));
+            add(5, () -> mc.options.keyPlayerList.setDown(true));
+            add(10, () -> shot("orders_tab"));
+            add(5, () -> mc.options.keyPlayerList.setDown(false));
+            add(20, () -> mc.stop());
+            return;
+        }
         if ("kraken".equals(System.getProperty("cosmocraft.autotest.only"))) {
             krakenSteps();
             return;

@@ -688,6 +688,85 @@ public final class SelfTests {
         });
     }
 
+    /** Balance: time for a typical level 25 player to beat the world boss alone (he is made for groups: slow on purpose). */
+    @GameTest(template = TEMPLATE, timeoutTicks = 2600)
+    public static void balanceWorldBossKill(GameTestHelper helper) {
+        FakePlayer fp = balancePlayer(helper, "cosmo_balance_kraken", 25);
+        PlayerData data = PlayerProgress.data(fp);
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+        var boss = ModRegistries.MARINA_KRAKEN.get().create(helper.getLevel());
+        boss.moveTo(at.x, at.y, at.z + 4, 180, 0);
+        boss.scale(1);
+        boss.setNoAi(true);
+        helper.getLevel().addFreshEntity(boss);
+        float max = boss.getMaxHealth();
+        long[] killedAt = {-1};
+        float regen = PlayerProgress.cosmoRegenPerSecond(data);
+        for (int t = 1; t <= 2400; t++) {
+            int tick = t;
+            helper.runAfterDelay(t, () -> {
+                if (killedAt[0] >= 0) {
+                    return;
+                }
+                if (!boss.isAlive()) {
+                    killedAt[0] = tick;
+                    return;
+                }
+                fp.moveTo(at.x, at.y, at.z, 0, 0);
+                boss.moveTo(at.x, at.y, at.z + 4, 180, 0);
+                if (tick % 20 == 0) {
+                    data.setCosmo(Math.min(PlayerProgress.maxCosmo(data), data.cosmo() + regen));
+                }
+                for (int slot = 0; slot < 5; slot++) {
+                    TechniqueManager.tryUse(fp, slot);
+                }
+            });
+        }
+        helper.runAfterDelay(2410, () -> {
+            float dealt = boss.isAlive() ? max - boss.getHealth() : max;
+            double seconds = killedAt[0] >= 0 ? killedAt[0] / 20.0 : 120.0 * max / Math.max(1, dealt);
+            Cosmocraft.LOGGER.info("[Balance] World boss solo: player lv {} dealt {} of {} -> time to kill {}s",
+                    data.level(), String.format("%.0f", dealt), String.format("%.0f", max), String.format("%.0f", seconds));
+            boss.discard();
+            helper.assertTrue(seconds >= 60 && seconds <= 360, "time to kill out of range: " + seconds + "s");
+            helper.succeed();
+        });
+    }
+
+    /** PvP rules: off by default, on only when both turned it on, never inside an Order, duels only between the two. */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void pvpRules(GameTestHelper helper) {
+        FakePlayer a = player(helper, "cosmo_pvp_a"), b = player(helper, "cosmo_pvp_b"), c = player(helper, "cosmo_pvp_c");
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 3)));
+        for (FakePlayer f : new FakePlayer[] {a, b, c}) {
+            f.moveTo(at.x, at.y, at.z, 0, 0);
+        }
+        com.cosmocraft.social.Pvp.clear();
+        helper.assertFalse(com.cosmocraft.social.Pvp.allowed(a, b), "PvP must be off by default");
+        com.cosmocraft.social.Pvp.enable(a);
+        helper.assertFalse(com.cosmocraft.social.Pvp.allowed(a, b), "PvP needs both players");
+        com.cosmocraft.social.Pvp.enable(b);
+        boolean safe = com.cosmocraft.social.Pvp.safeZone(a);
+        helper.assertTrue(com.cosmocraft.social.Pvp.allowed(a, b) == !safe, "both on: PvP outside the safe zones");
+        var orders = com.cosmocraft.social.OrderData.get(helper.getLevel().getServer());
+        var order = orders.create("Teste PvP " + a.getRandom().nextInt(100000), 0, a.getUUID(), "a");
+        orders.join(order, b.getUUID(), "b", com.cosmocraft.social.OrderData.Role.MEMBER);
+        helper.assertFalse(com.cosmocraft.social.Pvp.allowed(a, b), "same Order: no PvP");
+        orders.disband(order);
+        com.cosmocraft.social.Pvp.startDuel(a, c);
+        helper.assertFalse(com.cosmocraft.social.Pvp.allowed(a, c), "no hits during the countdown");
+        helper.runAfterDelay(70, () -> {
+            helper.assertTrue(com.cosmocraft.social.Pvp.allowed(a, c) && com.cosmocraft.social.Pvp.allowed(c, a), "duel: the two fight");
+            helper.assertFalse(com.cosmocraft.social.Pvp.allowed(b, a), "nobody steps into a duel");
+            var death = new net.neoforged.neoforge.event.entity.living.LivingDeathEvent(c, a.damageSources().playerAttack(a));
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(death);
+            helper.assertTrue(death.isCanceled(), "nobody dies in a duel");
+            helper.assertFalse(com.cosmocraft.social.Pvp.inDuel(a), "the duel ends when one falls");
+            com.cosmocraft.social.Pvp.clear();
+            helper.succeed();
+        });
+    }
+
     /** Balance: time for a typical player at the recommended level of the Houses to kill Mu of Aries (Normal, solo). */
     @GameTest(template = TEMPLATE, timeoutTicks = 1400)
     public static void balanceHousesMuKill(GameTestHelper helper) {

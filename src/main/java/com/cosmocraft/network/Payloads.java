@@ -30,6 +30,17 @@ public final class Payloads {
         }
     }
 
+    /** Server -> client: Order, rank, level and PvP mode of every player online, for the plates over the heads. */
+    public record PlayerTags(CompoundTag tag) implements CustomPacketPayload {
+        public static final Type<PlayerTags> TYPE = typeOf("player_tags");
+        public static final StreamCodec<ByteBuf, PlayerTags> CODEC = ByteBufCodecs.COMPOUND_TAG.map(PlayerTags::new, PlayerTags::tag);
+
+        @Override
+        public Type<PlayerTags> type() {
+            return TYPE;
+        }
+    }
+
     /** A visual effect. See {@link VfxType}. */
     public record Vfx(int kind, int entityId, double x, double y, double z, float dx, float dy, float dz,
                       int color, float scale, int duration, String text) implements CustomPacketPayload {

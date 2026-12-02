@@ -50,6 +50,9 @@ public final class Combat {
             if (targetPlayer.isCreative()) {
                 return false;
             }
+            if (attacker instanceof ServerPlayer a && targetPlayer instanceof ServerPlayer b && !com.cosmocraft.social.Pvp.allowed(a, b)) {
+                return false; // PvP zones, PvP mode, duels, same Order
+            }
             if (attacker instanceof Player attackerPlayer && (!attackerPlayer.canHarmPlayer(targetPlayer)
                     || attacker.level().getServer() != null && !attacker.level().getServer().isPvpAllowed())) {
                 return false;
