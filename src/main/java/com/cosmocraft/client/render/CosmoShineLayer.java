@@ -28,8 +28,8 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 public class CosmoShineLayer extends GeoRenderLayer<ClothArmorItem> {
     private static final ResourceLocation SHINE = Cosmocraft.id("textures/misc/armor_shine.png");
     private static final ResourceLocation WHITE = Cosmocraft.id("textures/misc/white.png");
-    /** Cloths with the new metal (prototype): they have textures/armor/<id>_hd_neon.png. */
-    private static final java.util.Set<String> SHINY = java.util.Set.of("pegasus", "leo");
+    /** Every cloth has the polished metal and textures/armor/<id>_hd_neon.png (tools/GenCloths). */
+
 
     public CosmoShineLayer(GeoArmorRenderer<ClothArmorItem> renderer) {
         super(renderer);
@@ -50,7 +50,7 @@ public class CosmoShineLayer extends GeoRenderLayer<ClothArmorItem> {
         if (id == null) {
             return;
         }
-        boolean shiny = SHINY.contains(id);
+        boolean shiny = true;
         CosmoArmor armor = ClothArmorItem.armorOf(stack);
         int cosmo = CosmoGlow.color(wearer, armor != null ? armor.color() : 0xFFD54A);
         Minecraft mc = Minecraft.getInstance();

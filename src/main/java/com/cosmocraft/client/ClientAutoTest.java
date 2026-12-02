@@ -1894,8 +1894,10 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
      */
     private static void shineSteps() {
         Minecraft mc = Minecraft.getInstance();
-        String[] ids = {"pegasus", "leo"};
-        int[] colors = {0x4FA8FF, 0xFFC830};
+        // AUTOTEST_ARMOR=a,b,c,d photographs those cloths side by side (default Pegasus and Leo)
+        String prop = System.getProperty("cosmocraft.autotest.armor", "pegasus");
+        String[] ids = prop.contains(",") ? prop.split(",") : new String[] {"pegasus", "leo"};
+        double back = ids.length > 2 ? 2.6 : 0;
         java.util.List<Integer> stands = new java.util.ArrayList<>();
         add(5, () -> server(p -> {
             p.server.overworld().setDayTime(6000);
@@ -1915,7 +1917,7 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
                 mc.options.gamma().set(1.0);
             });
             clearLineup(p);
-            for (int i = 0; i < 2; i++) {
+            for (int i = 0; i < ids.length; i++) {
                 var stand = net.minecraft.world.entity.EntityType.ARMOR_STAND.create(p.serverLevel());
                 var items = new net.minecraft.world.item.Item[] {com.cosmocraft.core.ModRegistries.CLOTH_HELMET.get(), com.cosmocraft.core.ModRegistries.CLOTH_CHESTPLATE.get(),
                         com.cosmocraft.core.ModRegistries.CLOTH_LEGGINGS.get(), com.cosmocraft.core.ModRegistries.CLOTH_BOOTS.get()};
@@ -1931,7 +1933,7 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
                 tag.putBoolean("ShowArms", true);
                 tag.putBoolean("NoBasePlate", true);
                 stand.readAdditionalSaveData(tag);
-                stand.moveTo(o.getX() + 0.5 + (i - 0.5) * 1.5, o.getY(), o.getZ() + 4.5, 0, 0);
+                stand.moveTo(o.getX() + 0.5 + (i - (ids.length - 1) / 2.0) * 1.5, o.getY(), o.getZ() + 4.5, 0, 0);
                 stand.setYBodyRot(0);
                 stand.setYHeadRot(0);
                 stand.addTag("lineup");
@@ -1946,12 +1948,13 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
                 if (e instanceof net.minecraft.world.entity.decoration.ArmorStand stand) {
                     String id = stand.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).get(com.cosmocraft.core.ModRegistries.ARMOR_ID.get());
                     stands.add(e.getId());
-                    stands.add("leo".equals(id) ? colors[1] : colors[0]);
+                    var cloth = id == null ? null : com.cosmocraft.armor.CosmoArmors.get(id);
+                    stands.add(cloth != null ? cloth.color() : 0x4FA8FF);
                 }
             }
             server(p -> {
                 var o = clothsStage;
-                p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY() - 0.1, o.getZ() + 6.9, 180, 4);
+                p.teleportTo(p.serverLevel(), o.getX() + 0.5, o.getY() - 0.1 + back * 0.3, o.getZ() + 6.9 + back, 180, 4 + (float) back * 2);
             });
         });
         add(10, () -> shot("shine_rest_a"));

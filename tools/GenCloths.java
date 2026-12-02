@@ -735,7 +735,8 @@ public class GenCloths {
     }
 
     /** Cloths painted as polished metal (prototype of the new look, 02/12/2026). */
-    static final java.util.Set<String> SHINY = java.util.Set.of("pegasus", "leo");
+    /** Everything but the Pope's robe gets the polished metal (approved by the user on 02/12/2026). */
+    static final java.util.Set<String> MATTE = java.util.Set.of("pope");
     static boolean shiny = false;
 
     /** Mixes the color toward another (k = 0 keeps the color, 1 gives the other). */
@@ -932,7 +933,7 @@ public class GenCloths {
                 neon.setRGB(x, y, 0xFF000000); // black adds no light
             }
         }
-        shiny = SHINY.contains(m.id);
+        shiny = !MATTE.contains(m.id);
         Random random = new Random(m.id.hashCode());
         Palette p = m.palette;
         for (int i = 0; i < m.cubes.size(); i++) {
