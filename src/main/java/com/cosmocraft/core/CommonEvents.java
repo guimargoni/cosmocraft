@@ -197,13 +197,18 @@ public final class CommonEvents {
     static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PlayerData data = PlayerProgress.data(player);
-            boolean wore = data.armorEquipped();
             data.setAuraOn(false);
             data.setArmorEquipped(false);
             data.setCosmo(PlayerProgress.maxCosmo(data) * 0.5f);
-            if (wore) {
-                // the cloth pieces vanish with the body: put the armor back on after respawning
+            if (data.hasArmor()) {
+                // the cloth pieces vanish with the body: a Saint always comes back wearing the cloth (user request,
+                // 02/12/2026), checked again a little later in case a trip or a dungeon got in the way
                 ServerScheduler.later(2, () -> com.cosmocraft.armor.ArmorManager.equip(player));
+                ServerScheduler.later(40, () -> {
+                    if (player.isAlive() && !(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).getItem() instanceof ClothArmorItem)) {
+                        com.cosmocraft.armor.ArmorManager.equip(player);
+                    }
+                });
             }
             com.cosmocraft.world.TravelLoading.protect(player, 4);
             PlayerProgress.applyModifiers(player);

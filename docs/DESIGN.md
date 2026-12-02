@@ -487,9 +487,13 @@ Todas as teclas são reconfiguráveis no menu de controles do Minecraft. Estas s
 | K | Menu de status e atributos |
 | J | Menu de técnicas |
 | M | Menu de fast travel |
-| Shift duplo | Dash |
+| Alt esquerdo ou Shift duplo | Dash (investida) |
 
-**HUD:** barra de Cosmo dourada acima da barra de fome, ícones das 5 técnicas com o cooldown e o símbolo da constelação do jogador.
+**HUD:** barra de Cosmo dourada acima da barra de fome, ícones das 5 técnicas com o cooldown e o símbolo da constelação do jogador. **Ao lado das técnicas** (pedido do usuário, 02/12/2026), as teclas da investida, da Aura de Cosmo (com "segure: Explosão" a partir do nível da Explosão; amarela quando a Aura está ligada) e do Sétimo Sentido (quando liberado), para ninguém descobrir por acaso.
+
+**Renascer com a armadura** (pedido do usuário, 02/12/2026): quem tem armadura sempre renasce vestido com ela, mesmo que a tenha guardado com R antes de morrer.
+
+**Aura do Cosmo como no anime** (pedido do usuário, 02/12/2026, com referência de imagem): labaredas de chama-fumaça subindo retas em volta do corpo, claras na cor do Cosmo e escuras para dar volume, coroa de chama sobre a cabeça quando o Cosmo queima forte. Acende ao preparar um golpe, com a Aura de Cosmo ligada, no Sétimo Sentido e nas auras dos golpes; em primeira pessoa só as chamas de baixo, para não cobrir a tela.
 
 As teclas K, J, M e N são atalhos que abrem direto a página correspondente do Menu do Cavaleiro (abaixo).
 

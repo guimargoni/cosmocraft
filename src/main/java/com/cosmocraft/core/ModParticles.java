@@ -39,6 +39,10 @@ public final class ModParticles {
     public static final Supplier<Type> STAR = register("star");
     /** Ring that grows (impacts, shockwaves). */
     public static final Supplier<Type> RING = register("ring");
+    /** Tongue of the Cosmo aura: turbulent flame-smoke rising, added as light. */
+    public static final Supplier<Type> COSMO_WISP = register("cosmo_wisp");
+    /** The darker body of the aura (drawn over, not added), for the depth of the flames. */
+    public static final Supplier<Type> COSMO_SMOKE = register("cosmo_smoke");
 
     private ModParticles() {}
 

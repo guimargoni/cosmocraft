@@ -587,6 +587,10 @@ public final class ClientAutoTest {
             clothsSteps();
             return;
         }
+        if ("respawn".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            respawnSteps();
+            return;
+        }
         if ("shine".equals(System.getProperty("cosmocraft.autotest.only"))) {
             shineSteps();
             return;
@@ -1841,6 +1845,42 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             });
             add(40, () -> shot("cloths" + group + "_" + view));
         }
+        }
+        add(20, () -> {
+            Cosmocraft.LOGGER.info("[AutoTest] done");
+            mc.stop();
+        });
+    }
+
+    /** Dying with the cloth on: after respawning the cloth must be back on the body. AUTOTEST_ONLY=respawn */
+    private static void respawnSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        add(5, () -> {
+            if (mc.player != null && mc.player.isDeadOrDying()) {
+                mc.player.respawn();
+            }
+        });
+        add(40, () -> server(p -> {
+            p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            var data = com.cosmocraft.player.PlayerProgress.data(p);
+            if (!data.armorEquipped()) {
+                com.cosmocraft.armor.ArmorManager.equip(p);
+            }
+        }));
+        for (int round = 0; round < 2; round++) {
+            final int n = round;
+            add(20, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] before death {}: equipped {} chest {}", n,
+                    com.cosmocraft.player.PlayerProgress.data(p).armorEquipped(), p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST))));
+            add(5, () -> server(p -> p.hurt(p.damageSources().generic(), 100000)));
+            add(30, () -> {
+                if (mc.player.isDeadOrDying()) {
+                    mc.player.respawn();
+                }
+            });
+            add(20, () -> mc.setScreen(null));
+            add(60, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] after respawn {}: equipped {} chest {} alive {}", n,
+                    com.cosmocraft.player.PlayerProgress.data(p).armorEquipped(), p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST), p.isAlive())));
+            add(5, () -> shot("respawn_" + n));
         }
         add(20, () -> {
             Cosmocraft.LOGGER.info("[AutoTest] done");

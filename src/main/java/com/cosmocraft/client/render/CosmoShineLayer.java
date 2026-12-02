@@ -20,14 +20,13 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
  * The look of polished metal and of the burning Cosmo on the cloths:
  * <ul>
  * <li>a band of light that slides over the metal every few seconds, like the sun on the plates;</li>
- * <li>while the Cosmo burns ({@link CosmoGlow}): a shell of rising energy around the body in the color of the Cosmo,
- * as the aura of the anime, and the edges of the plates lit like neon lines, pulsing.</li>
+ * <li>while the Cosmo burns ({@link CosmoGlow}): the edges of the plates lit like neon lines, pulsing (the flames of
+ * the aura around the body are particles, see {@link CosmoGlow#tick()}).</li>
  * </ul>
  * All of it is light added on top (black adds nothing). Turned off by the option "cosmoBloom".
  */
 public class CosmoShineLayer extends GeoRenderLayer<ClothArmorItem> {
     private static final ResourceLocation SHINE = Cosmocraft.id("textures/misc/armor_shine.png");
-    private static final ResourceLocation AURA = Cosmocraft.id("textures/misc/cosmo_aura.png");
     /** Cloths with the new metal (prototype): they have textures/armor/<id>_hd_neon.png. */
     private static final java.util.Set<String> SHINY = java.util.Set.of("pegasus", "leo");
 
@@ -71,18 +70,8 @@ public class CosmoShineLayer extends GeoRenderLayer<ClothArmorItem> {
         // the neon lines of the plates, pulsing like a heart
         float pulse = 0.65f + 0.35f * (float) Math.sin(time * 0.35f);
         draw(pose, animatable, model, buffers, RenderType.energySwirl(Cosmocraft.id("textures/armor/" + id + "_hd_neon.png"), 0, 0), partial,
-                scaled(lighten(cosmo), burn * pulse));
-        // the aura: a shell of energy a little bigger than the body, its flames running upwards
-        for (int layer = 0; layer < 2; layer++) {
-            float grow = 1.05f + layer * 0.06f + 0.012f * (float) Math.sin(time * 0.9f + layer);
-            pose.pushPose();
-            pose.translate(0, 0.75f, 0);
-            pose.scale(grow, grow, grow);
-            pose.translate(0, -0.75f, 0);
-            draw(pose, animatable, model, buffers, RenderType.energySwirl(AURA, time * 0.004f * (layer == 0 ? 1 : -1), -time * 0.025f * (1 + layer * 0.4f)), partial,
-                    scaled(cosmo, burn * (layer == 0 ? 0.85f : 0.5f)));
-            pose.popPose();
-        }
+                scaled(lighten(cosmo), burn * pulse * 0.55f));
+        // the aura itself is made of flames rising around the body (CosmoGlow.tick)
     }
 
     private void draw(PoseStack pose, ClothArmorItem animatable, BakedGeoModel model, MultiBufferSource buffers, RenderType type, float partial, int color) {

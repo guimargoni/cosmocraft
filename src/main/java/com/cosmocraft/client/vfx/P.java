@@ -75,6 +75,14 @@ public final class P {
         return of(com.cosmocraft.core.ModParticles.LINK, color, scale * 1.4f);
     }
 
+    public static com.cosmocraft.core.ModParticles.Options wisp(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.COSMO_WISP, color, scale);
+    }
+
+    public static com.cosmocraft.core.ModParticles.Options smoke(int color, float scale) {
+        return of(com.cosmocraft.core.ModParticles.COSMO_SMOKE, color, scale);
+    }
+
     public static com.cosmocraft.core.ModParticles.Options flame(int color, float scale) {
         return of(com.cosmocraft.core.ModParticles.FLAME, color, scale * 1.8f);
     }
@@ -99,6 +107,13 @@ public final class P {
     }
 
     /** Lighter version of a color, for cores of beams. */
+    /** The color made darker (amount 0..1 of the way to black), keeping it rich. */
+    public static int darken(int color, float amount) {
+        float k = 1 - amount;
+        int r = (int) (((color >> 16) & 0xFF) * k), g = (int) (((color >> 8) & 0xFF) * k), b = (int) ((color & 0xFF) * k);
+        return (r << 16) | (g << 8) | b;
+    }
+
     public static int lighten(int color, float amount) {
         int r = (color >> 16) & 0xFF, g = (color >> 8) & 0xFF, b = color & 0xFF;
         r = (int) (r + (255 - r) * amount);

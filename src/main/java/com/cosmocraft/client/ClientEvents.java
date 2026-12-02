@@ -71,6 +71,7 @@ public final class ClientEvents {
         com.cosmocraft.client.vfx.BeamRenderer.tick();
         com.cosmocraft.client.vfx.WorldFx.tick();
         com.cosmocraft.client.fx3d.FxObjects.tick();
+        com.cosmocraft.client.render.CosmoGlow.tick();
         com.cosmocraft.client.vfx.ScreenFx.tick();
         if (ClientData.pendingAssembly != null && mc.player != null && mc.screen == null) {
             var cloth = com.cosmocraft.armor.CosmoArmors.get(ClientData.pendingAssembly);

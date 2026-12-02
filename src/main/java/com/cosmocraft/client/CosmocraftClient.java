@@ -88,6 +88,8 @@ public class CosmocraftClient {
         event.registerSpriteSet(com.cosmocraft.core.ModParticles.FLAME.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::flame);
         event.registerSpriteSet(com.cosmocraft.core.ModParticles.STAR.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::star);
         event.registerSpriteSet(com.cosmocraft.core.ModParticles.RING.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::ring);
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.COSMO_WISP.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::wisp);
+        event.registerSpriteSet(com.cosmocraft.core.ModParticles.COSMO_SMOKE.get(), com.cosmocraft.client.vfx.CosmoParticle.Provider::smoke);
     }
 
     private static void onItemColors(RegisterColorHandlersEvent.Item event) {

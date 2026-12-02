@@ -177,5 +177,41 @@ public final class Hud {
             g.drawString(font, key, 0, 0, 0xFFFFFFFF, true);
             g.pose().popPose();
         }
+        renderActionHints(g, font, data, x0 + total + 8, y0);
+    }
+
+    /**
+     * The keys of the Cosmo next to the techniques, so nobody has to find them by chance (user feedback 02/12/2026):
+     * dash, Cosmo Aura (hold: Cosmo Burst) and Seventh Sense, each shown once it is unlocked.
+     */
+    private static void renderActionHints(GuiGraphics g, Font font, PlayerData data, int x, int y) {
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        lines.add(hint(KeyBindings.DASH, Component.translatable("hud.cosmocraft.hint_dash"), false));
+        int auraLevel = 1, burstLevel = 15;
+        try {
+            auraLevel = com.cosmocraft.core.CosmoConfig.AURA_LEVEL.get();
+            burstLevel = com.cosmocraft.core.CosmoConfig.BURST_LEVEL.get();
+        } catch (Exception ignored) {
+            // config not loaded yet
+        }
+        if (data.level() >= auraLevel) {
+            lines.add(hint(KeyBindings.COSMO_MODE, Component.translatable(data.level() >= burstLevel ? "hud.cosmocraft.hint_aura_burst" : "hud.cosmocraft.hint_aura"),
+                    data.auraOn()));
+        }
+        if (data.seventhSense()) {
+            lines.add(hint(KeyBindings.SEVENTH_SENSE, Component.translatable("hud.cosmocraft.hint_seventh"), false));
+        }
+        g.pose().pushPose();
+        g.pose().translate(x, y + 1, 0);
+        g.pose().scale(0.6f, 0.6f, 1);
+        for (int i = 0; i < lines.size(); i++) {
+            g.drawString(font, lines.get(i), 0, i * 11, 0xFFFFFFFF, true);
+        }
+        g.pose().popPose();
+    }
+
+    private static Component hint(net.minecraft.client.KeyMapping key, Component label, boolean active) {
+        return Component.literal("[").append(key.getTranslatedKeyMessage()).append("] ").withStyle(net.minecraft.ChatFormatting.GOLD)
+                .append(label.copy().withStyle(active ? net.minecraft.ChatFormatting.YELLOW : net.minecraft.ChatFormatting.GRAY));
     }
 }

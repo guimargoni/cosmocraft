@@ -39,16 +39,20 @@ public class CosmoParticle extends TextureSheetParticle {
         }
     };
 
-    private enum Behavior { GLOW, SPARK, FEATHER, CRYSTAL, LINK, FLAME, STAR, RING }
+    private enum Behavior { GLOW, SPARK, FEATHER, CRYSTAL, LINK, FLAME, STAR, RING, WISP, SMOKE }
 
     private final Behavior behavior;
     private final float baseSize;
     private final float spin;
+    private final SpriteSet sprites;
+    private final float peakAlpha;
 
     protected CosmoParticle(ClientLevel level, double x, double y, double z, double vx, double vy, double vz,
                             ModParticles.Options options, SpriteSet sprites, Behavior behavior) {
         super(level, x, y, z);
         this.behavior = behavior;
+        this.sprites = sprites;
+        this.peakAlpha = behavior == Behavior.SMOKE ? 0.55f : behavior == Behavior.WISP ? 0.75f : 1f;
         this.xd = vx;
         this.yd = vy;
         this.zd = vz;
@@ -66,20 +70,31 @@ public class CosmoParticle extends TextureSheetParticle {
             case RING -> 10;
             case FLAME -> 12 + random.nextInt(8);
             case STAR -> 16 + random.nextInt(10);
+            case WISP, SMOKE -> 14 + random.nextInt(10);
             default -> 10 + random.nextInt(10);
         };
         this.lifetime = options.lifetime() > 0 ? options.lifetime() : defaultLife;
-        this.spin = (random.nextFloat() - 0.5f) * (behavior == Behavior.FEATHER ? 0.25f : behavior == Behavior.STAR ? 0.3f : 0.1f);
-        this.roll = random.nextFloat() * Mth.TWO_PI;
+        this.spin = behavior == Behavior.WISP || behavior == Behavior.SMOKE ? 0 : (random.nextFloat() - 0.5f) * (behavior == Behavior.FEATHER ? 0.25f : behavior == Behavior.STAR ? 0.3f : 0.1f);
+        // the flames of the aura stand upright, only leaning a little
+        this.roll = behavior == Behavior.WISP || behavior == Behavior.SMOKE ? (random.nextFloat() - 0.5f) * 0.4f : random.nextFloat() * Mth.TWO_PI;
         this.oRoll = roll;
         if (behavior == Behavior.FEATHER) {
             this.gravity = options.gravity() != 0 ? options.gravity() : 0.015f;
             this.friction = 0.94f;
         }
+        if ((behavior == Behavior.WISP || behavior == Behavior.SMOKE) && options.gravity() == 0) {
+            this.gravity = -0.012f;
+            this.friction = 0.9f;
+        }
         if (behavior == Behavior.FLAME && options.gravity() == 0) {
             this.gravity = -0.02f;
         }
-        pickSprite(sprites);
+        if (behavior == Behavior.WISP || behavior == Behavior.SMOKE) {
+            setSpriteFromAge(sprites);
+            alpha = 0;
+        } else {
+            pickSprite(sprites);
+        }
     }
 
     @Override
@@ -89,6 +104,13 @@ public class CosmoParticle extends TextureSheetParticle {
         roll += spin;
         float life = age / (float) lifetime;
         switch (behavior) {
+            case WISP, SMOKE -> {
+                // the tongue swells as it rises, flickers through its frames and fades at the top
+                setSpriteFromAge(sprites);
+                quadSize = baseSize * (0.7f + life * 0.7f);
+                float in = Math.min(1, life / 0.2f), out = life < 0.5f ? 1 : (1 - life) / 0.5f;
+                alpha = peakAlpha * in * out;
+            }
             case RING -> {
                 quadSize = baseSize * (0.4f + life * 3.5f);
                 alpha = 1 - life;
@@ -115,6 +137,9 @@ public class CosmoParticle extends TextureSheetParticle {
 
     @Override
     public ParticleRenderType getRenderType() {
+        if (behavior == Behavior.SMOKE) {
+            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        }
         return ADDITIVE;
     }
 
@@ -160,6 +185,14 @@ public class CosmoParticle extends TextureSheetParticle {
 
         public static Provider ring(SpriteSet s) {
             return new Provider(s, Behavior.RING);
+        }
+
+        public static Provider wisp(SpriteSet s) {
+            return new Provider(s, Behavior.WISP);
+        }
+
+        public static Provider smoke(SpriteSet s) {
+            return new Provider(s, Behavior.SMOKE);
         }
     }
 }
