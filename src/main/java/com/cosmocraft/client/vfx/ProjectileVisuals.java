@@ -94,6 +94,23 @@ public final class ProjectileVisuals {
                     P.add(ParticleTypes.SMALL_FLAME, pos.subtract(back.scale(0.5 + i * 0.5)).add(P.onSphere(0.2)));
                 }
             }
+            case CosmoProjectile.WIND_BLADE, CosmoProjectile.FEATHER, CosmoProjectile.CROW, CosmoProjectile.EAGLE -> {
+                // the 3D shape rides the projectile: a crescent of wind, a black feather, a crow, the eagle of light
+                if (BIRDS.add(p.getId())) {
+                    if (BIRDS.size() > 256) {
+                        BIRDS.clear();
+                        BIRDS.add(p.getId());
+                    }
+                    boolean ownEyes = own && Minecraft.getInstance().options.getCameraType().isFirstPerson();
+                    com.cosmocraft.client.fx3d.ObjectScripts.silverShape(p.style(), p.getId(), pos, vel, color, Math.max(0.6f, size), ownEyes ? 3 : 0);
+                }
+                if (p.style() == CosmoProjectile.WIND_BLADE && t % 2 == 0) {
+                    P.add(ParticleTypes.CLOUD, pos.subtract(back.scale(0.4)), P.onSphere(0.02));
+                } else if (p.style() == CosmoProjectile.EAGLE) {
+                    P.add(P.glow(0xFFF0C0, 1.4f), pos.subtract(back.scale(0.5)));
+                    P.add(P.spark(0xFFFFFF, 0.6f), pos, back.scale(-0.03));
+                }
+            }
             case CosmoProjectile.STAR -> {
                 P.add(P.star(color, 1.3f), pos);
                 P.add(P.glow(0xFFFFFF, 0.7f), pos.subtract(vel.scale(0.5)));

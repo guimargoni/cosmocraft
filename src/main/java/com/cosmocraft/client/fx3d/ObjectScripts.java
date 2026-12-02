@@ -1992,6 +1992,88 @@ public final class ObjectScripts {
         });
     }
 
+    /** The shapes riding the projectiles of the Silver Saints (see {@code CosmoProjectile}). */
+    public static void silverShape(int style, int followId, Vec3 at, Vec3 vel, int color, float size, int delay) {
+        Entity p = Minecraft.getInstance().level.getEntity(followId);
+        double h = p != null ? p.getBbHeight() * 0.5 : 0;
+        switch (style) {
+            case com.cosmocraft.entity.CosmoProjectile.WIND_BLADE -> {
+                // a flat white crescent cutting the air, lying across the flight
+                FxObject blade = FxObjects.glow(Meshes.CRESCENT, at).tint(0xF0F8FF).scale(0.9f * size).life(200).fade(1, 4).delay(delay).follow(followId, new Vec3(0, h, 0));
+                blade.alpha = 0.75f;
+                blade.onTick(o -> {
+                    Entity t = Minecraft.getInstance().level.getEntity(followId);
+                    if (t != null && t.getDeltaMovement().lengthSqr() > 1.0E-4) {
+                        o.face(t.getDeltaMovement());
+                        o.rot.rotateZ((float) Math.PI / 2);
+                        o.prevRot.set(o.rot);
+                    }
+                });
+            }
+            case com.cosmocraft.entity.CosmoProjectile.FEATHER -> {
+                FxObject feather = FxObjects.solid(Meshes.FEATHER, at).tint(0x1E1A26).scale(2.4f * size).life(200).fade(1, 4).delay(delay).follow(followId, new Vec3(0, h, 0));
+                feather.onTick(o -> {
+                    Entity t = Minecraft.getInstance().level.getEntity(followId);
+                    if (t != null && t.getDeltaMovement().lengthSqr() > 1.0E-4) {
+                        o.face(t.getDeltaMovement());
+                        o.rot.rotateZ(o.age * 0.5f);
+                        o.prevRot.set(o.rot);
+                    }
+                });
+            }
+            case com.cosmocraft.entity.CosmoProjectile.CROW -> bird(followId, at, vel, 0x1A1622, 200, size * 0.8f, Vec3.ZERO, delay, false);
+            default -> bird(followId, at, vel, 0xFFF0C0, 200, size * 1.3f, Vec3.ZERO, delay, true); // the eagle of light
+        }
+    }
+
+    /**
+     * A bird riding a projectile without fire: a crow (dark, black feathers falling behind it) or the eagle of light
+     * (bright, a trail of light).
+     */
+    private static void bird(int followId, Vec3 at, Vec3 dir, int color, int life, float size, Vec3 vel, int delay, boolean light) {
+        FxObject body = (light ? FxObjects.glow(Meshes.BIRD_BODY, at) : FxObjects.solid(Meshes.BIRD_BODY, at)).tint(color).face(dir).scale(size).life(life).fade(2, 6)
+                .delay(delay);
+        Entity target = Minecraft.getInstance().level.getEntity(followId);
+        double h = target != null ? target.getBbHeight() * 0.5 : 0;
+        body.follow(followId, new Vec3(0, h, 0));
+        body.onTick(o -> {
+            Entity t = Minecraft.getInstance().level.getEntity(followId);
+            if (t != null && t.getDeltaMovement().lengthSqr() > 1.0E-4) {
+                o.face(t.getDeltaMovement());
+            }
+        });
+        for (int s = -1; s <= 1; s += 2) {
+            final int sideSign = s;
+            FxObject wing = (light ? FxObjects.glow(Meshes.WING_BACK, at) : FxObjects.solid(Meshes.WING_BACK, at)).tint(color).scale(size * (light ? 1.2f : 0.95f))
+                    .life(life).fade(2, 6).delay(delay).follow(followId, Vec3.ZERO);
+            if (light) {
+                wing.alpha = 0.7f;
+            }
+            wing.onTick(o -> {
+                o.pos = body.pos;
+                o.prevPos = body.prevPos;
+                float flap = (float) Math.sin(o.age * (light ? 0.45 : 0.9)) * (light ? 0.4f : 0.7f);
+                o.rot.set(body.rot).rotateZ(sideSign > 0 ? flap : (float) Math.PI - flap).rotateX((float) Math.toRadians(90));
+                o.prevRot.set(o.rot);
+            });
+        }
+        FxObject tail = FxObjects.glow(Meshes.SPHERE_LOW, at).scale(0).life(life).delay(delay).follow(followId, Vec3.ZERO);
+        tail.onTick(o -> {
+            if (o.age % 2 != 0) {
+                return;
+            }
+            org.joml.Vector3f b = new org.joml.Vector3f(0, 0, -1).rotate(body.rot);
+            Vec3 back = new Vec3(b.x(), b.y(), b.z());
+            Vec3 from = body.pos.add(back.scale(size * 0.7));
+            if (light) {
+                FxObjects.glow(Meshes.STAR, from.add(r(0.3), r(0.3), r(0.3))).tint(0xFFFFFF).scale(0.15f * size).vel(back.scale(0.04)).life(10).fade(0, 6);
+            } else {
+                FxObjects.solid(Meshes.FEATHER, from.add(r(0.2), r(0.2), r(0.2))).tint(0x1E1A26).scale(0.9f).vel(new Vec3(r(0.03), -0.02, r(0.03))).gravity(0.004)
+                        .spin((float) r(15), (float) r(15), (float) r(15)).life(24).fade(0, 10);
+            }
+        });
+    }
+
     /** True when the entity is the player of this client looking through their own eyes. */
     private static boolean ownFirstPerson(int entityId) {
         Minecraft mc = Minecraft.getInstance();

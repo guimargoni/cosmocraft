@@ -28,7 +28,9 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CosmoProjectile extends Projectile {
     /** Visual styles (client particles). */
-    public static final int METEOR = 0, COMET = 1, DRAGON = 2, ICE_SHARD = 3, LIGHTNING = 4, FIRE_BIRD = 5, STAR = 6, GALAXY = 7;
+    public static final int METEOR = 0, COMET = 1, DRAGON = 2, ICE_SHARD = 3, LIGHTNING = 4, FIRE_BIRD = 5, STAR = 6, GALAXY = 7,
+            /** Silver Saints: a crescent of wind, a black feather, a crow, the eagle of light. */
+            WIND_BLADE = 8, FEATHER = 9, CROW = 10, EAGLE = 11;
 
     private static final EntityDataAccessor<Integer> STYLE = SynchedEntityData.defineId(CosmoProjectile.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(CosmoProjectile.class, EntityDataSerializers.INT);

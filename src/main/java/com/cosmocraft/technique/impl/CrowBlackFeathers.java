@@ -13,7 +13,7 @@ public class CrowBlackFeathers extends VolleyTechnique {
         spreadDegrees = 14;
         speed = 2.0;
         size = 0.4f;
-        style = CosmoProjectile.ICE_SHARD;
+        style = CosmoProjectile.FEATHER;
         impactStrength = 0.6f;
     }
 }

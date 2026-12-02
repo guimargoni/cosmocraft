@@ -22,7 +22,7 @@ public class EagleMeteor extends VolleyTechnique {
     @Override
     protected void onShot(TechniqueContext ctx, int index) {
         if (index == count - 1) {
-            style = CosmoProjectile.FIRE_BIRD; // the last shot is the eagle
+            style = CosmoProjectile.EAGLE; // the last shot is the eagle of light
             size = 1.6f;
         } else if (index == 0) {
             style = CosmoProjectile.METEOR;

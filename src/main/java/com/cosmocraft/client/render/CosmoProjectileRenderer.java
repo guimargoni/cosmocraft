@@ -103,6 +103,8 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
                 case CosmoProjectile.FIRE_BIRD -> 0.12f; // the 3D bird has its own tail of fire
                 case CosmoProjectile.LIGHTNING -> 0.12f;
                 case CosmoProjectile.ICE_SHARD -> 0.05f;
+                case CosmoProjectile.FEATHER, CosmoProjectile.CROW -> 0.02f;
+                case CosmoProjectile.WIND_BLADE -> 0.08f;
                 default -> 0.12f;
             };
             VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
@@ -119,7 +121,9 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
             case CosmoProjectile.METEOR -> 1.5f * size;
             case CosmoProjectile.ICE_SHARD, CosmoProjectile.STAR -> 0.6f;
             case CosmoProjectile.LIGHTNING -> 0.55f;
-            case CosmoProjectile.FIRE_BIRD, CosmoProjectile.DRAGON -> 0.45f * size;
+            case CosmoProjectile.FIRE_BIRD, CosmoProjectile.DRAGON, CosmoProjectile.EAGLE -> 0.45f * size;
+            case CosmoProjectile.WIND_BLADE -> 0.3f;
+            case CosmoProjectile.FEATHER, CosmoProjectile.CROW -> 0.12f;
             default -> 1.6f * size;
         };
         FxDraw.billboard(pose, glow, camera, core * 2.2f * pulse, 0, color, 0.8f * fade);

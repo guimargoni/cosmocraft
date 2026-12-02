@@ -15,7 +15,7 @@ public class LizardWindBlade extends VolleyTechnique {
         spreadDegrees = 4;
         speed = 2.3;
         size = 0.55f;
-        style = CosmoProjectile.ICE_SHARD;
+        style = CosmoProjectile.WIND_BLADE;
         impactStrength = 0.8f;
         knockback = 0.35;
     }

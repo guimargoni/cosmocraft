@@ -15,7 +15,7 @@ public class CrowFlock extends ProjectileTechnique {
         super("crow_flock", 6, false);
         speed = 1.1;
         size = 0.9f;
-        style = CosmoProjectile.FIRE_BIRD;
+        style = CosmoProjectile.CROW;
         homing = true;
         homingRange = 26;
         knockback = 0.3;
