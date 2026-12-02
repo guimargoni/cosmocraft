@@ -216,20 +216,10 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
                 }
             }
             case CosmoProjectile.LIGHTNING -> {
-                com.cosmocraft.client.fx3d.Meshes.CHAIN_TIP.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), at.apply(center, 1.1f), p.color(), 0.95f * fade);
-                if (history != null) {
-                    int i = 0;
-                    for (Vec3 h : history) {
-                        if (i++ == 0) {
-                            continue;
-                        }
-                        org.joml.Matrix4f m = at.apply(h.subtract(origin), 0.9f).rotateY((float) Math.PI / 2);
-                        if (i % 2 == 0) {
-                            m.rotateZ((float) Math.PI / 2);
-                        }
-                        com.cosmocraft.client.fx3d.Meshes.CHAIN_LINK.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), m.rotateX((float) Math.PI / 2), p.color(), 0.9f * fade);
-                    }
-                }
+                // a spinning star of light at the head; the zigzag ribbon behind it is the bolt (no chain links: those
+                // belonged to the old Thunder Wave of Andromeda and filled the view with white rings)
+                org.joml.Matrix4f m = at.apply(center, 0.35f).rotateZ(time * 0.6f);
+                com.cosmocraft.client.fx3d.Meshes.STAR.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), m, 0xFFFFFF, 0.9f * fade);
             }
             default -> {}
         }

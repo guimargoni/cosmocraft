@@ -1193,8 +1193,12 @@ public final class ObjectScripts {
             if (e == null) {
                 return;
             }
-            FxObjects.glow(Meshes.BULL, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(0.6)).face(flat(dir(v)))
+            boolean eyes = ownFirstPerson(v.entityId());
+            FxObject bull = FxObjects.glow(Meshes.BULL, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(eyes ? 3.0 : 0.6)).face(flat(dir(v)))
                     .scale(1.3f).life(14).fade(2, 6);
+            if (eyes) {
+                bull.alpha = 0.45f;
+            }
         });
         // Nova Titânica: a giant golden fist falls from the sky and the ground bursts into rocks
         SCRIPTS.put("taurus_titans_nova", v -> {
@@ -1215,7 +1219,8 @@ public final class ObjectScripts {
 
         // Fogo-Fátuo: pale green flames gather in the fingers before flying
         SCRIPTS.put("cancer_soul_fire", v -> {
-            Vec3 c = hand(v);
+            boolean eyes = ownFirstPerson(v.entityId());
+            Vec3 c = hand(v).add(dir(v).scale(eyes ? 1.8 : 0));
             for (int i = 0; i < 7; i++) {
                 double a = i * Math.PI * 2 / 7;
                 Vec3 at = c.add(side(dir(v)).scale(Math.cos(a) * 0.7)).add(0, Math.sin(a) * 0.7, 0);
@@ -1313,23 +1318,36 @@ public final class ObjectScripts {
             if (e == null) {
                 return;
             }
-            FxObjects.glow(Meshes.LION_HEAD, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(1.0).add(0, 1.2, 0)).face(flat(dir(v)))
-                    .scale(1.3f).life(12).fade(2, 6);
+            boolean eyes = ownFirstPerson(v.entityId());
+            FxObject lion = FxObjects.glow(Meshes.LION_HEAD, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(eyes ? 3.2 : 1.0).add(0, 1.2, 0))
+                    .face(flat(dir(v))).scale(1.3f).life(12).fade(2, 6);
+            if (eyes) {
+                lion.alpha = 0.45f;
+            }
         });
         // Relâmpago de Plasma: a web of light flashes in front of the fist
         SCRIPTS.put("leo_lightning_plasma", v -> {
-            Vec3 d = dir(v), c = hand(v).add(d.scale(1.5));
+            boolean eyes = ownFirstPerson(v.entityId());
+            Vec3 d = dir(v), c = hand(v).add(d.scale(eyes ? 3.0 : 1.5));
+            // the web of light: hundreds of millions of punches as a fan of golden lightning out of the fist
+            Vec3 from = hand(v).add(d.scale(eyes ? 1.2 : 0.3));
+            for (int i = 0; i < 12; i++) {
+                double spread = (i / 11.0 - 0.5) * 1.6;
+                Vec3 to = from.add(d.scale(6 + R.nextDouble() * 4)).add(side(d).scale(spread * 5)).add(0, r(2.0), 0);
+                bolt(from, to, v.color(), 4, 0.35);
+            }
             for (int i = 0; i < 16; i++) {
                 Vec3 at = c.add(side(d).scale(r(2.5))).add(0, r(1.5), 0).add(d.scale(r(1.0)));
                 FxObjects.glow(Meshes.STAR, at).tint(i % 3 == 0 ? 0xFFFFFF : v.color()).face(d).spin(0, 0, 40).scale(0.2f).growTo(0.6f, 0.4f)
                         .life(6).fade(0, 3).delay(i % 8);
             }
-            FxObjects.glow(Meshes.LION_HEAD, c).tint(v.color()).face(d).scale(1.5f).life(14).fade(2, 8).alpha = 0.6f;
+            FxObjects.glow(Meshes.LION_HEAD, c).tint(v.color()).face(d).scale(1.5f).life(14).fade(2, 8).alpha = eyes ? 0.35f : 0.6f;
         });
         // Explosão de Fótons: a small sun grows in the fist
         SCRIPTS.put("leo_photon_burst", v -> {
-            Vec3 c = hand(v);
-            FxObjects.glow(Meshes.SPHERE, c).tint(0xFFF6D0).scale(0.2f).growTo(1.6f, 0.08f).life(22).fade(2, 4);
+            boolean eyes = ownFirstPerson(v.entityId());
+            Vec3 c = hand(v).add(dir(v).scale(eyes ? 2.6 : 0));
+            FxObjects.glow(Meshes.SPHERE, c).tint(0xFFF6D0).scale(0.2f).growTo(eyes ? 0.9f : 1.6f, 0.08f).life(22).fade(2, 4);
             FxObjects.glow(Meshes.LION_HEAD, c.add(0, 1.4, 0)).tint(v.color()).face(dir(v)).scale(0.5f).growTo(2.4f, 0.1f).life(24).fade(4, 8).alpha = 0.55f;
         });
 
@@ -1390,7 +1408,8 @@ public final class ObjectScripts {
         SCRIPTS.put("treasure_of_heaven", v -> {
             Entity e = entity(v);
             Vec3 c = e != null ? e.position() : pos(v);
-            FxObjects.glow(Meshes.LOTUS, c.add(0, 0.05, 0)).tint(v.color()).spin(0, 1, 0).scale(0.5f).growTo(4f, 0.15f).life(v.duration()).fade(6, 12);
+            FxObjects.glow(Meshes.LOTUS, c.add(0, 0.05, 0)).tint(v.color()).spin(0, 1, 0).scale(0.5f).growTo(4f, 0.15f).life(v.duration()).fade(6, 12).alpha =
+                    ownFirstPerson(v.entityId()) ? 0.3f : 1f; // Shaka sits in it: the petals rise around the camera
             FxObjects.glow(Meshes.WHEEL, c.add(0, 6, 0)).tint(v.color()).rotate(90, 0, 0).spin(0, 0, 4).scale(0.5f).growTo(v.scale() * 0.8f, 0.1f)
                     .life(v.duration()).fade(6, 12);
             FxObject dome = FxObjects.glow(Meshes.SPHERE, c).tint(0xFFF6D0).scale(1f).growTo(v.scale() * 2f, 0.1f).life(v.duration()).fade(6, 16);
@@ -1542,11 +1561,13 @@ public final class ObjectScripts {
                 FxObject wing = FxObjects.glow(Meshes.WING, e.position()).tint(v.color()).follow(e.getId(), back.add(side(dir(v)).scale(i * 0.5)).add(0, 1.3, 0))
                         .face(side(dir(v)).scale(i)).scale(0.4f).growTo(1.6f, 0.2f).life(200).fade(6, 20);
                 wing.alpha = 0.6f;
+                // the wings are on your back: through your own eyes they would only hide the field
+                wing.onTick(o -> o.alpha = ownFirstPerson(v.entityId()) ? 0 : 0.6f);
             }
         });
         // Trovão Atômico: golden flashes in front of the fists
         SCRIPTS.put("sagittarius_atomic_thunderbolt", v -> {
-            Vec3 d = dir(v), c = hand(v).add(d.scale(1.2));
+            Vec3 d = dir(v), c = hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 2.6 : 1.2));
             for (int i = 0; i < 10; i++) {
                 FxObjects.glow(Meshes.STAR, c.add(side(d).scale(r(1.6))).add(0, r(1.0), 0)).tint(i % 2 == 0 ? 0xFFFFFF : v.color()).face(d)
                         .scale(0.2f).growTo(0.5f, 0.4f).life(6).fade(0, 3).delay(i);
@@ -1664,7 +1685,7 @@ public final class ObjectScripts {
         });
         // Execução Aurora: the jar of Aquarius over the joined hands
         SCRIPTS.put("aquarius_aurora_execution", v -> {
-            Vec3 at = hand(v).add(0, 1.6, 0);
+            Vec3 at = hand(v).add(0, 1.6, 0).add(dir(v).scale(ownFirstPerson(v.entityId()) ? 3.0 : 0));
             FxObjects.glow(Meshes.SPHERE, at).tint(0xCFF4FF).scale(0.3f).growTo(1.6f, 0.1f).life(26).fade(2, 6);
             FxObjects.glow(Meshes.PORTAL_RING, at).tint(0x7FFFD4).face(dir(v)).spin(0, 0, 10).scale(0.5f).growTo(2.4f, 0.1f).life(26).fade(2, 6);
         });
@@ -2176,6 +2197,10 @@ public final class ObjectScripts {
 
     /** Golden bull charging along dir. */
     private static void bull(Vec3 start, Vec3 dir, int color, float size, double speed, int delay) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options.getCameraType().isFirstPerson() && mc.gameRenderer.getMainCamera().getPosition().distanceTo(start) < 3) {
+            start = start.add(dir.scale(2.5)); // a bull born inside the camera would fill the screen
+        }
         FxObjects.glow(Meshes.BULL, start).tint(color).face(dir).vel(dir.scale(speed)).scale(size * 0.6f).growTo(size, 0.3f)
                 .life(14).fade(2, 6).delay(delay);
     }
@@ -2257,6 +2282,14 @@ public final class ObjectScripts {
                     o.rot.rotateX((float) Math.PI / 2);
                 }
                 o.prevRot.set(o.rot);
+                if (zigzag && tip && o.age >= extend && o.age < life - retract && o.age % 2 == 0) {
+                    // pink lightning jumping at the corners of the zigzag
+                    for (int k = 0; k < 3; k++) {
+                        double corner = (1 + R.nextInt(13)) / 14.0;
+                        Vec3 c = point(start, end, corner, 1, o.age, true);
+                        bolt(c, c.add(r(0.9), r(0.9), r(0.9)), 0xFF7AD8, 3, 0.25);
+                    }
+                }
                 if (tip && o.age == extend) {
                     for (int k = 0; k < 6; k++) {
                         FxObjects.glow(Meshes.STAR, end).tint(color).scale(0.25f).vel(new Vec3(r(0.3), r(0.3), r(0.3))).drag(0.8).life(10).fade(0, 6);
@@ -2400,6 +2433,25 @@ public final class ObjectScripts {
         }
         o.rot.rotateX((float) Math.PI / 2);
         o.prevRot.set(o.rot);
+    }
+
+    /**
+     * A jagged bolt of lightning from a to b: a bright white core inside a coloured glow, broken in a few segments
+     * pushed sideways at random (jag = how far, in blocks).
+     */
+    static void bolt(Vec3 a, Vec3 b, int color, int life, double jag) {
+        int n = Math.max(2, (int) (a.distanceTo(b) / 0.5));
+        Vec3 prev = a;
+        for (int i = 1; i <= n; i++) {
+            Vec3 p = i == n ? b : a.add(b.subtract(a).scale(i / (double) n)).add(r(jag), r(jag), r(jag));
+            Vec3 seg = p.subtract(prev);
+            float len = (float) seg.length();
+            if (len > 1.0E-3) {
+                Mesh line = Mesh.builder().box(-0.045f, -0.045f, 0, 0.045f, 0.045f, len, color).box(-0.016f, -0.016f, 0, 0.016f, 0.016f, len, 0xFFFFFF).build();
+                FxObjects.glow(line, prev).tint(0xFFFFFF).face(seg).scale(1).life(life).fade(0, Math.max(1, life / 2));
+            }
+            prev = p;
+        }
     }
 
     /** A point of the chain: straight line from the hand, a sag while it flies, the zigzag of the Thunder Wave. */

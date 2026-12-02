@@ -155,11 +155,19 @@ public final class FxObjects {
             float x = (float) (Mth.lerp(partial, o.prevPos.x, o.pos.x) - cam.x);
             float y = (float) (Mth.lerp(partial, o.prevPos.y, o.pos.y) - cam.y);
             float z = (float) (Mth.lerp(partial, o.prevPos.z, o.pos.z) - cam.z);
-            if (x * x + y * y + z * z < 1.0f) {
+            float dist = (float) Math.sqrt(x * x + y * y + z * z);
+            if (dist < 1.0f) {
                 continue;
             }
             int r = (o.tint >> 16) & 0xFF, g = (o.tint >> 8) & 0xFF, b = o.tint & 0xFF;
             float radius = scale * 1.1f + 0.4f;
+            // a glow close to the eyes would wash the whole screen white: it fades while the camera is inside the halo
+            if (dist < radius * 1.5f) {
+                alpha *= Math.max(0, (dist - radius * 0.5f) / radius);
+                if (alpha <= 0.02f) {
+                    continue;
+                }
+            }
             for (int k = 0; k < rings; k++) {
                 float r0 = radius * k / rings, r1 = radius * (k + 1) / rings;
                 int a0 = (int) (255 * alpha * 0.22f * (1 - k / (float) rings)), a1 = (int) (255 * alpha * 0.22f * (1 - (k + 1) / (float) rings));

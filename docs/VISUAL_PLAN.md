@@ -51,7 +51,7 @@ Legenda: ✅ bom, 🔶 melhorar, ❌ refazer.
 | Cisne | Execução Aurora (T5) | ✅ | Feito: na carga, mãos unidas no alto, o vaso de Aquário aparece acima (à frente em 1ª pessoa) e o frio é sugado para as mãos; no golpe, feixe gigante com as três faixas da aurora, anéis e cristais |
 | Andrômeda | Corrente Nebulosa (T1) | ✅ | Feito em 01/12: corrente de metal real (`chainStrike`) |
 | Andrômeda | Defesa Circular (T2) | ✅ | Feito: corrente enrolada em espiral no chão (como no anime) e anel de corrente girando na cintura; faíscas de metal a cada golpe e a cada projétil bloqueado |
-| Andrômeda | Onda Relâmpago (T3) | ✅/🔶 | Feito: corrente em zigue-zague. Adicionar raios elétricos rosados nas curvas |
+| Andrômeda | Onda Relâmpago (T3) | ✅ | Feito: corrente em zigue-zague com raios elétricos rosados pulando nas curvas (02/12) |
 | Andrômeda | Rede de Corrente (T4) | ✅ | Feito: a rede desenhada no chão em corrente de metal (8 raios e 2 anéis) e correntes prendendo cada inimigo |
 | Andrômeda | Tempestade Nebulosa (T5) | ✅ | Feito: nebulosa rosa em véus finos girando alto (sem bolas brancas na tela), estrelas e três anéis de corrente de metal girando em alturas e velocidades diferentes |
 | Fênix | Ave Fênix (T1) | ✅ | A ave de fogo 3D maior, com asas batendo e rastro de chamas |
@@ -63,9 +63,9 @@ Legenda: ✅ bom, 🔶 melhorar, ❌ refazer.
 ### Prata
 | Armadura | O que fazer |
 | --- | --- |
-| Lagarto | ✅ Lâmina de Vento: crescente branco de vento voando deitado (02/12).; Marble Tripper com círculo no chão e coluna de lâminas de vento subindo; Marble Tornado com tornado de lâminas e pedras girando |
-| Águia | ✅ Meteoro da Águia termina numa águia de luz (asas brancas, rastro de estrelas), não mais a ave de fogo da Fênix (02/12).; garras como cortes de luz em X; Eagle Toe Flash com águia de luz no corpo |
-| Corvo | ✅ Penas negras 3D voando girando e bando de corvos negros 3D com asas batendo e penas caindo (02/12).; Black Wing Shaft como asa negra gigante soltando penas |
+| Lagarto | ✅ Lâmina de Vento: crescente branco de vento voando deitado (02/12); Marble Tripper com círculo no chão e coluna de lâminas de vento subindo; Marble Tornado com tornado de lâminas e pedras girando |
+| Águia | ✅ Meteoro da Águia termina numa águia de luz (asas brancas, rastro de estrelas), não mais a ave de fogo da Fênix (02/12); garras como cortes de luz em X; Eagle Toe Flash com águia de luz no corpo |
+| Corvo | ✅ Penas negras 3D voando girando e bando de corvos negros 3D com asas batendo e penas caindo (02/12); Black Wing Shaft como asa negra gigante soltando penas |
 
 ### Ouro (12)
 Para cada um, usar a cena do anime como referência:
@@ -76,7 +76,7 @@ Para cada um, usar a cena do anime como referência:
 | Touro | Grande Chifre (onda de pressão em forma de chifre); a suprema com três ondas e o touro de luz |
 | Gêmeos | ✅ Explosão Galáctica feita em 02/12: sete planetas (um com anéis) girando sobre as mãos erguidas, colidem num clarão de estrelas e, no alvo, a galáxia explode em espiral de estrelas com núcleo brilhante e planetas lançados. Falta: Outra Dimensão (rasgo no espaço) |
 | Câncer | Ondas do Inferno (almas subindo e o portal do Yomotsu) |
-| Leão | Relâmpago (cabeça de leão de luz); Plasma (rede de raios em leque) |
+| Leão | ✅ Plasma com leque de raios dourados quebrados (02/12); raios de Leão e Sagitário sem os elos de corrente antigos. Falta: cabeça de leão mais detalhada |
 | Virgem | Tesouro do Céu (a roda com os seis caminhos), Kahn (esfera dourada) |
 | Libra | As armas de Libra 3D girando; os Cem Dragões de Rozan |
 | Escorpião | ✅ Agulha Escarlate feita em 02/12: a unha vermelha cresce no indicador e a ferroada voa como um traço vermelho; cada marca acende uma estrela da constelação de Escorpião no corpo do alvo, ligadas por linhas vermelhas (até 14); Antares acende a estrela do coração e a constelação inteira |
@@ -99,3 +99,8 @@ Para cada um, usar a cena do anime como referência:
 2. As supremas de Ouro mais vistas: Explosão Galáctica, Excalibur, Agulha Escarlate e Rosas.
 3. Prata.
 4. O resto do Ouro.
+
+## Primeira pessoa (02/12/2026)
+- O brilho (bloom) some quando a câmera está dentro dele: acabou a tela branca em vários golpes de Ouro.
+- Touros, cabeça de leão, sol do Leão, Fogo-Fátuo, Trovão Atômico e Execução Aurora nascem mais à frente quando o jogador olha pelos próprios olhos; asas de Sagitário e lótus de Virgem não tapam a visão.
+- Ainda cobrem a tela em primeira pessoa: a pedra da Nova Titânica (Touro) e uma forma laranja num golpe de Câncer.
