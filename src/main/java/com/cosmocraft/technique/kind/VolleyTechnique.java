@@ -59,7 +59,31 @@ public abstract class VolleyTechnique extends Technique {
                         onEndAt(ctx, pos);
                     }
                 });
+        for (LivingEntity hit : hitPointBlank(ctx, start)) {
+            p.skip(hit);
+        }
         ctx.level().addFreshEntity(p);
+    }
+
+    /**
+     * The punches leave from a little in front of the body: an enemy standing closer than that (pressed against the
+     * player) would be behind where they appear and never be hit. Whoever stands in that gap takes the punch at once.
+     */
+    private java.util.List<LivingEntity> hitPointBlank(TechniqueContext ctx, Vec3 start) {
+        java.util.List<LivingEntity> hits = new java.util.ArrayList<>();
+        var player = ctx.player();
+        Vec3 from = player.position().add(0, player.getBbHeight() * 0.55, 0);
+        var box = new net.minecraft.world.phys.AABB(from, start).inflate(0.6);
+        for (LivingEntity target : ctx.level().getEntitiesOfClass(LivingEntity.class, box, e -> e != player && e.isAlive() && Combat.canHit(player, e))) {
+            var body = target.getBoundingBox().inflate(Math.max(0.3, size));
+            if (body.contains(start) || body.clip(from, start).isPresent()) {
+                hits.add(target);
+                if (Combat.hit(ctx, target, ctx.damage(), from, knockback, 0.05, impactStrength)) {
+                    onHit(ctx, target);
+                }
+            }
+        }
+        return hits;
     }
 
     /** Where one projectile leaves from and where it goes: by default from the hand, in a fan of spreadDegrees. */

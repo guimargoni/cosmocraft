@@ -53,6 +53,11 @@ public class CosmoProjectile extends Projectile {
     private double speed;
     private final java.util.Set<Integer> alreadyHit = new java.util.HashSet<>();
 
+    /** This one will not hit that entity again (it was already hit point-blank by the same punch). */
+    public void skip(Entity entity) {
+        alreadyHit.add(entity.getId());
+    }
+
     public CosmoProjectile(EntityType<? extends CosmoProjectile> type, Level level) {
         super(type, level);
         this.noPhysics = true;

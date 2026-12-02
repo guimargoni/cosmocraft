@@ -106,6 +106,42 @@ public final class SelfTests {
         });
     }
 
+    /** Pegasus Meteor hits an enemy pressed against the player (closer than where the punches appear; user report 02/12/2026). */
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void meteorPointBlank(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer fp = player(helper, "cosmo_point_blank");
+        Vec3 at = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 8, 3)));
+        fp.moveTo(at.x, at.y, at.z, 0, 0);
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        data.resetUnlocks(CosmoArmors.PEGASUS.id());
+        ArmorManager.switchArmor(fp, CosmoArmors.PEGASUS, true);
+        data.unlock(CosmoArmors.PEGASUS.id(), 0);
+        Zombie dummy = EntityType.ZOMBIE.create(level);
+        dummy.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+        dummy.setHealth(1000);
+        dummy.setNoAi(true);
+        dummy.setNoGravity(true);
+        dummy.setSilent(true);
+        dummy.moveTo(at.x, at.y, at.z + 0.65, 180, 0);
+        level.addFreshEntity(dummy);
+        helper.runAfterDelay(1, () -> {
+            data.setCosmo(PlayerProgress.maxCosmo(data));
+            TechniqueManager.tryUse(fp, 0);
+        });
+        helper.runAfterDelay(60, () -> {
+            float dealt = 1000 - dummy.getHealth();
+            Cosmocraft.LOGGER.info("[SelfTest] meteor point-blank damage={}", dealt);
+            dummy.discard();
+            if (dealt > 0) {
+                helper.succeed();
+            } else {
+                helper.fail("Pegasus Meteor did not hit a target pressed against the player");
+            }
+        });
+    }
+
     @GameTest(template = TEMPLATE, timeoutTicks = 700)
     public static void pegasus(GameTestHelper helper) {
         armorTest(helper, CosmoArmors.PEGASUS);
