@@ -1789,10 +1789,79 @@ public final class ObjectScripts {
         SCRIPTS.put("dimension_portal", v -> {
             Entity target = entity(v);
             Vec3 at = target != null ? target.position().add(0, target.getBbHeight() * 0.5, 0) : pos(v);
-            FxObjects.glow(Meshes.PORTAL_RING, at).tint(0x8A50FF).face(dir(v)).spin(0, 0, 18).scale(0.3f).growTo(2.2f, 0.25f).life(26).fade(2, 6);
-            FxObjects.glow(Meshes.PORTAL_RING, at).tint(v.color()).face(dir(v)).spin(0, 0, -26).scale(0.2f).growTo(1.5f, 0.25f).life(26).fade(2, 6);
-            FxObject dark = FxObjects.solid(Meshes.SPHERE, at).tint(0x10051A).scale(0.2f).growTo(2.6f, 0.2f).life(26).fade(2, 6);
-            dark.alpha = 0.8f;
+            // as in the anime: space cracks like glass behind the target, a tear opens on a void full of stars, the
+            // target is pulled into it and the tear snaps shut (the server then drops the target from the sky)
+            Vec3 d = flat(dir(v)).lengthSqr() > 1.0E-4 ? flat(dir(v)) : new Vec3(0, 0, 1);
+            Vec3 c = at.add(d.scale(0.9)); // just behind the target, as seen by the caster
+            int life = 24;
+            // the jagged outline of the tear (plane XY, facing the caster)
+            int n = 22;
+            org.joml.Vector3f[] edge = new org.joml.Vector3f[n];
+            for (int i = 0; i < n; i++) {
+                double a = i * Math.PI * 2 / n;
+                double jag = 0.75 + R.nextDouble() * 0.45;
+                edge[i] = new org.joml.Vector3f((float) (Math.cos(a) * 0.9 * jag), (float) (Math.sin(a) * 1.7 * jag), 0);
+            }
+            Mesh.Builder voidB = Mesh.builder(), rimB = Mesh.builder();
+            org.joml.Vector3f mid = new org.joml.Vector3f();
+            for (int i = 0; i < n; i++) {
+                org.joml.Vector3f p = edge[i], q = edge[(i + 1) % n];
+                voidB.quad(mid, p, q, q, 0x0A0418).quad(mid, q, p, p, 0x0A0418);
+                // the rim: a thin glowing strip pushed a little outwards
+                org.joml.Vector3f po = new org.joml.Vector3f(p).mul(1.08f), qo = new org.joml.Vector3f(q).mul(1.08f);
+                rimB.quad(p, q, qo, po, 0xC890FF).quad(po, qo, q, p, 0xC890FF);
+            }
+            Mesh voidMesh = voidB.build(), rimMesh = rimB.build();
+            java.util.function.Consumer<FxObject> closeLate = o -> {
+                if (o.age > 18) {
+                    o.scale = Math.max(0, o.scale * 0.55f); // the tear snaps shut
+                }
+            };
+            FxObject hole = FxObjects.solid(voidMesh, c).tint(0xFFFFFF).face(d.scale(-1)).scale(0.05f).growTo(1.25f, 0.35f).life(life).fade(0, 3);
+            hole.alpha = 0.92f;
+            hole.onTick(closeLate);
+            FxObject rim = FxObjects.glow(rimMesh, c).tint(0xFFFFFF).face(d.scale(-1)).scale(0.05f).growTo(1.25f, 0.35f).life(life).fade(0, 3);
+            rim.onTick(closeLate);
+            // cracks running out from the tear, like broken glass
+            Vec3 side = side(d);
+            for (int k = 0; k < 7; k++) {
+                double a = k * Math.PI * 2 / 7 + r(0.3);
+                Vec3 out = side.scale(Math.cos(a) * 1.1).add(0, Math.sin(a) * 1.9, 0);
+                bolt(c.add(out.scale(0.8)), c.add(out.scale(1.6 + R.nextDouble() * 0.6)), 0x9A60FF, 8, 0.12);
+            }
+            // the void is full of stars and a small galaxy turning in the depth
+            for (int k = 0; k < 18; k++) {
+                final double sx = r(0.75), sy = r(1.4);
+                FxObject star = FxObjects.glow(Meshes.STAR, c).tint(k % 3 == 0 ? 0xB58CFF : 0xFFFFFF).face(d.scale(-1)).scale(0.04f + (float) R.nextDouble() * 0.07f)
+                        .spin(0, 0, 8).life(life).fade(4, 3);
+                star.onTick(o -> {
+                    float open = Math.min(1, o.age / 7f) * (o.age > 18 ? Math.max(0, 1 - (o.age - 18) / 3f) : 1);
+                    o.pos = c.add(side.scale(sx * open)).add(0, sy * open, 0).add(d.scale(0.05));
+                });
+            }
+            for (int k = 0; k < 10; k++) {
+                final double phase = k * 0.63, rr = 0.08 + k * 0.05;
+                FxObject spiral = FxObjects.glow(Meshes.SPHERE_LOW, c).tint(k % 2 == 0 ? 0xD0B0FF : 0x8FA8FF).scale(0.06f).life(life).fade(4, 3);
+                spiral.onTick(o -> {
+                    double a = phase - o.age * 0.35;
+                    float open = Math.min(1, o.age / 7f) * (o.age > 18 ? Math.max(0, 1 - (o.age - 18) / 3f) : 1);
+                    o.pos = c.add(side.scale(Math.cos(a) * rr * open)).add(0, Math.sin(a) * rr * open * 1.4, 0).add(d.scale(0.04));
+                });
+            }
+            // shards of space fly out as it breaks open, then everything is sucked in
+            for (int k = 0; k < 12; k++) {
+                Vec3 out = side.scale(r(1.0)).add(0, r(1.6), 0).add(d.scale(-0.3 - R.nextDouble() * 0.4));
+                FxObject shard = FxObjects.glow(Meshes.TRIANGLE, c.add(out.scale(0.5))).tint(k % 2 == 0 ? 0xE6D8FF : 0x9A60FF).scale(0.12f + (float) R.nextDouble() * 0.12f)
+                        .spin((float) r(25), (float) r(25), (float) r(25)).vel(out.scale(0.12)).drag(0.85).life(life).fade(0, 4);
+                shard.alpha = 0.7f;
+                shard.onTick(o -> {
+                    if (o.age > 10) {
+                        o.pos = o.pos.add(c.subtract(o.pos).scale(0.3)); // pulled into the tear
+                    }
+                });
+            }
+            // the snap: a thin flash where the tear was
+            FxObjects.glow(Meshes.STAR, c).tint(0xE6D8FF).face(d.scale(-1)).spin(0, 0, 20).scale(0.1f).growTo(1.6f, 0.6f).life(6).fade(0, 4).delay(20);
         });
         SCRIPTS.put("gemini_another_dimension", v -> {});
         // Triângulo Dourado (named at the point): a golden triangle turns over the ground
