@@ -297,7 +297,7 @@ public final class ClientAutoTest {
             add(10, () -> server(p -> {
                 p.setInvulnerable(true);
                 p.serverLevel().setDayTime(5000);
-                com.cosmocraft.world.act1.Act1.ensureBuilt(p.server);
+                com.cosmocraft.world.act1.Act1.buildNow(p.server);
             }));
             add(900, () -> {});
             Object[][] views = {{"colosseum_inside", 0.0, 1.0, 6.0, 180f, -10f}, {"colosseum_air", 30.0, 26.0, 30.0, 135f, 35f}, {"colosseum_gate_out", 34.0, 2.0, 0.0, 90f, 0f}};
@@ -584,6 +584,27 @@ public final class ClientAutoTest {
         }
         if ("fortress".equals(System.getProperty("cosmocraft.autotest.only"))) {
             fortressSteps();
+            return;
+        }
+        if ("lag".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            // a brand new world (AUTOTEST_SEED): how long the server stops for each place it builds
+            // the longest gap between two server ticks while the places are built (a freeze shows here)
+            long[] last = {0}, worst = {0};
+            add(200, () -> server(p -> {
+                com.cosmocraft.core.ServerScheduler.repeat(0, 1, 20 * 120, i -> {
+                    long now = System.nanoTime();
+                    if (last[0] != 0) {
+                        worst[0] = Math.max(worst[0], now - last[0]);
+                    }
+                    last[0] = now;
+                });
+                com.cosmocraft.world.act1.Act1.ensureBuilt(p.server);
+            }));
+            add(1000, () -> server(p -> com.cosmocraft.world.act2.Act2.ensureBuilt(p.server)));
+            add(1000, () -> server(p -> Cosmocraft.LOGGER.info("[AutoTest] lag: longest server tick {} ms, act1 {}, act2 {}", worst[0] / 1000000,
+                    com.cosmocraft.world.WorldData.get(p.server).anchor(com.cosmocraft.world.act1.Act1.HOST) != null,
+                    com.cosmocraft.world.WorldData.get(p.server).anchor(com.cosmocraft.world.act2.Act2.OUTPOST) != null)));
+            add(20, () -> Minecraft.getInstance().stop());
             return;
         }
         if ("newworld".equals(System.getProperty("cosmocraft.autotest.only"))) {
@@ -1146,7 +1167,7 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
     private static void upgradeSteps() {
         Minecraft mc = Minecraft.getInstance();
         add(10, () -> server(p -> {
-            com.cosmocraft.world.act1.Act1.ensureBuilt(p.server);
+            com.cosmocraft.world.act1.Act1.buildNow(p.server);
             var data = com.cosmocraft.world.WorldData.get(p.server);
             for (String f : new String[] {com.cosmocraft.world.RodorioBuilder.FLAG, com.cosmocraft.world.Rodorio.FLAG, "camp_fortress"}) {
                 data.clearFlag(f);
@@ -1186,7 +1207,7 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         Minecraft mc = Minecraft.getInstance();
         add(10, () -> server(p -> {
             p.setInvulnerable(true);
-            com.cosmocraft.world.act1.Act1.ensureBuilt(p.server);
+            com.cosmocraft.world.act1.Act1.buildNow(p.server);
         }));
         add(900, () -> {});
         add(5, () -> mc.options.hideGui = true);
@@ -1411,7 +1432,7 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         int playerLevel = Integer.getInteger("cosmocraft.autotest.level", 10);
         add(5, () -> setupArmor(CosmoArmors.PEGASUS));
         add(10, () -> server(p -> {
-            com.cosmocraft.world.act1.Act1.ensureBuilt(p.server);
+            com.cosmocraft.world.act1.Act1.buildNow(p.server);
             PlayerProgress.setLevel(p, playerLevel, false);
             com.cosmocraft.quest.QuestManager.start(p, com.cosmocraft.quest.Quests.ACT1_CHASE);
             PlayerProgress.sync(p);

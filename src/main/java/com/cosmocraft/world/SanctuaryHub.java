@@ -95,9 +95,15 @@ public final class SanctuaryHub {
         BlockPos s = data.statue(PrologueSetup.SANCTUARY).pos().pos();
         // the plaza floor is one block under the statue's feet
         BlockPos c = new BlockPos(s.getX(), s.getY(), s.getZ());
-        build(level, c, level.random);
-        data.setFlag(FLAG);
-        Cosmocraft.LOGGER.info("Sanctuary hub built around {}", c);
+        // the ground is generated in the background first, so the game does not freeze
+        AreaLoader.whenLoaded(FLAG, level, () -> {
+            if (WorldData.get(server).flag(FLAG)) {
+                return;
+            }
+            build(level, c, level.random);
+            WorldData.get(server).setFlag(FLAG);
+            Cosmocraft.LOGGER.info("Sanctuary hub built around {}", c);
+        }, 96, c);
     }
 
     public static void build(ServerLevel level, BlockPos c, RandomSource random) {

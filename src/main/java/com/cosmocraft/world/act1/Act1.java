@@ -64,8 +64,28 @@ public final class Act1 {
 
     // ---------------- places ----------------
 
-    /** Builds the Colosseum (with its statue and host) and the camp, once per world, far from the spawn. */
+    /**
+     * Builds the Colosseum (with its statue and host) and the camp, once per world, far from the spawn. The ground
+     * there is generated in the background first (a few seconds), so the game does not freeze meanwhile.
+     */
     public static void ensureBuilt(MinecraftServer server) {
+        WorldData data = WorldData.get(server);
+        if (data.anchor(HOST) != null) {
+            repair(server, data);
+            return;
+        }
+        ServerLevel level = server.overworld();
+        BlockPos spawn = level.getSharedSpawnPos();
+        BlockPos col = spawn.offset(CosmoConfig.ACT1_COLOSSEUM_X.get(), 0, CosmoConfig.ACT1_COLOSSEUM_Z.get());
+        BlockPos camp = spawn.offset(CosmoConfig.ACT1_CAMP_X.get(), 0, CosmoConfig.ACT1_CAMP_Z.get());
+        // the search for flat ground plus the place and the slope around it
+        com.cosmocraft.world.AreaLoader.whenLoaded("act1", level, () -> buildNow(server),
+                new com.cosmocraft.world.AreaLoader.Area(col, 64 + Act1Builder.OUTER + 16),
+                new com.cosmocraft.world.AreaLoader.Area(camp, 48 + BlackFortress.WALL + 16));
+    }
+
+    /** Builds the places of Act 1 right now (the server waits for any missing ground). */
+    public static void buildNow(MinecraftServer server) {
         WorldData data = WorldData.get(server);
         if (data.anchor(HOST) != null) {
             repair(server, data);

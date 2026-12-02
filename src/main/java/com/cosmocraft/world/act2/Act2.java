@@ -66,6 +66,20 @@ public final class Act2 {
         }
         ServerLevel level = server.overworld();
         BlockPos spawn = level.getSharedSpawnPos();
+        // the ground is generated in the background first, so the game does not freeze
+        com.cosmocraft.world.AreaLoader.whenLoaded("act2", level, () -> buildNow(server),
+                new com.cosmocraft.world.AreaLoader.Area(spawn.offset(CosmoConfig.ACT2_OUTPOST_X.get(), 0, CosmoConfig.ACT2_OUTPOST_Z.get()), 48 + 12 + 16),
+                new com.cosmocraft.world.AreaLoader.Area(spawn.offset(CosmoConfig.ACT2_CLIFF_X.get(), 0, CosmoConfig.ACT2_CLIFF_Z.get()), 48 + 12 + 16));
+    }
+
+    /** Builds the places of Act 2 right now (the server waits for any missing ground). */
+    public static void buildNow(MinecraftServer server) {
+        WorldData data = WorldData.get(server);
+        if (data.anchor(OUTPOST) != null) {
+            return;
+        }
+        ServerLevel level = server.overworld();
+        BlockPos spawn = level.getSharedSpawnPos();
         BlockPos outpost = Act1Builder.findFlat(level, spawn.offset(CosmoConfig.ACT2_OUTPOST_X.get(), 0, CosmoConfig.ACT2_OUTPOST_Z.get()), 48, 12);
         outpost(level, outpost, level.random);
         data.putAnchor(OUTPOST, GlobalPos.of(level.dimension(), outpost));

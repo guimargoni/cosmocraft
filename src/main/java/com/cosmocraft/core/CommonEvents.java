@@ -49,6 +49,7 @@ public final class CommonEvents {
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
         ServerScheduler.tick();
+        com.cosmocraft.world.AreaLoader.tick();
         com.cosmocraft.world.dungeon.DungeonManager.tick(event.getServer());
         com.cosmocraft.world.dungeon.RuinsManager.tick(event.getServer());
         com.cosmocraft.world.dungeon.HousesManager.tick(event.getServer());
@@ -69,6 +70,7 @@ public final class CommonEvents {
     @SubscribeEvent
     static void onServerStopped(ServerStoppedEvent event) {
         ServerScheduler.clear();
+        com.cosmocraft.world.AreaLoader.clear();
         com.cosmocraft.world.TravelLoading.clear();
         com.cosmocraft.world.Encounters.clear();
         com.cosmocraft.world.WorldBoss.clear();
