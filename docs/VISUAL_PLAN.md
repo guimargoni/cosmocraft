@@ -79,7 +79,7 @@ Para cada um, usar a cena do anime como referência:
 | Leão | Relâmpago (cabeça de leão de luz); Plasma (rede de raios em leque) |
 | Virgem | Tesouro do Céu (a roda com os seis caminhos), Kahn (esfera dourada) |
 | Libra | As armas de Libra 3D girando; os Cem Dragões de Rozan |
-| Escorpião | Agulha Escarlate (traço vermelho e as 14 estrelas marcando o corpo); Antares |
+| Escorpião | ✅ Agulha Escarlate feita em 02/12: a unha vermelha cresce no indicador e a ferroada voa como um traço vermelho; cada marca acende uma estrela da constelação de Escorpião no corpo do alvo, ligadas por linhas vermelhas (até 14); Antares acende a estrela do coração e a constelação inteira |
 | Sagitário | Flecha dourada 3D grande; chuva de flechas |
 | Capricórnio | ✅ Excalibur feita em 02/12: lâmina de luz no braço erguido que cai num golpe, crescente de luz e o chão rachando em linha reta até o alcance, com lâminas de luz e pedras saindo da fenda; na Excalibur Sagrada a fenda é gigante e atravessa o campo |
 | Aquário | Esquife de gelo e Execução Aurora com o vaso |

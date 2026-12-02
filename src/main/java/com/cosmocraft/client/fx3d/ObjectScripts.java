@@ -1403,16 +1403,19 @@ public final class ObjectScripts {
         // Agulha Escarlate: the red nail of the index finger grows and the needle flies
         SCRIPTS.put("scorpio_scarlet_needle", v -> {
             Vec3 d = dir(v);
-            FxObjects.glow(Meshes.NEEDLE, hand(v)).tint(0xFF2030).face(d).vel(d.scale(2.6)).scale(1.0f).life(8).fade(0, 3);
+            Vec3 finger = hand(v).add(side(d).scale(0.25)).add(d.scale(ownFirstPerson(v.entityId()) ? 0.9 : 0.2));
+            // the scarlet nail grows from the index finger, then the sting flies as a red streak
+            FxObjects.glow(Meshes.NEEDLE, finger).tint(0xFF2030).face(d).scale(0.2f).growTo(1.1f, 0.5f).life(7).fade(0, 3);
+            FxObjects.glow(Meshes.STAR, finger.add(d.scale(0.7))).tint(0xFF5060).spin(0, 0, 25).scale(0.08f).growTo(0.3f, 0.5f).life(5).fade(0, 3);
+            FxObjects.glow(Meshes.STREAK, finger.add(d.scale(0.6))).tint(0xFF2030).face(d).vel(d.scale(2.8)).scale(1.2f).life(7).fade(0, 3);
         });
-        // a mark of the Scarlet Needle on the target: a red star on the body
+        // the marks of the Scarlet Needle draw the constellation of the Scorpion on the body, one star per sting, joined
+        // by red lines (scale = how many marks the target has); Antares, on the heart, is the fifteenth
         SCRIPTS.put("scarlet_mark", v -> {
             Entity target = entity(v);
-            if (target == null) {
-                return;
+            if (target != null) {
+                scorpionMarks(target, dir(v), Math.max(1, Math.round(v.scale())), false);
             }
-            FxObjects.glow(Meshes.STAR, target.position()).tint(0xFF2030).follow(target.getId(), new Vec3(r(0.3), target.getBbHeight() * 0.6 + r(0.3), r(0.3)))
-                    .face(dir(v).scale(-1)).scale(0.1f).growTo(0.35f, 0.4f).life(Math.max(10, v.duration())).fade(2, 8);
         });
         SCRIPTS.put("scorpio_restriction", v -> {});
         // Restrição (named on each target): red rings tighten around the body
@@ -1452,6 +1455,9 @@ public final class ObjectScripts {
         // Antares (named on the target): the heart of the Scorpion bursts in a red star
         SCRIPTS.put("antares_hit", v -> {
             Entity target = entity(v);
+            if (target != null) {
+                scorpionMarks(target, dir(v), 15, true);
+            }
             Vec3 at = target != null ? target.position().add(0, target.getBbHeight() * 0.6, 0) : pos(v);
             FxObjects.glow(Meshes.STAR, at).tint(0xFF2030).spin(0, 0, 20).scale(0.3f).growTo(2.4f * v.scale(), 0.3f).life(24).fade(2, 10);
             FxObjects.glow(Meshes.SPHERE, at).tint(0xFFB0B0).scale(0.3f).growTo(2.0f * v.scale(), 0.3f).life(14).fade(1, 8).alpha = 0.5f;
@@ -2087,6 +2093,56 @@ public final class ObjectScripts {
         Vec3 end = new Vec3(feet.x, ground, feet.z).add(d.scale(range));
         int endDelay = windup + 1 + (int) (range / 2.2);
         FxObjects.glow(Meshes.CRESCENT, end.add(0, 0.8, 0)).tint(0xFFFFFF).face(d).scale(0.6f * size).growTo(2.4f * size, 0.5f).life(8).fade(0, 6).delay(endDelay);
+    }
+
+    /** The Scorpion on a body: x across (-1..1 of the half width), y up (0..1 of the height); index 14 is Antares (heart). */
+    private static final double[][] SCORPIUS = {{0.55, 0.92}, {0.3, 0.97}, {0.05, 0.93}, {0.12, 0.82}, {0.08, 0.74}, {0.02, 0.58}, {-0.06, 0.5},
+            {-0.12, 0.42}, {-0.17, 0.34}, {-0.2, 0.26}, {-0.13, 0.17}, {0.0, 0.11}, {0.16, 0.12}, {0.28, 0.2}, {0.05, 0.66}};
+    /** Which star each star is joined to (-1: none). The claws meet at 3; the body runs down through Antares to the stinger. */
+    private static final int[] SCORPIUS_LINK = {3, 3, 3, 4, 14, 6, 7, 8, 9, 10, 11, 12, 13, -1, 5};
+    private static final java.util.Map<Integer, java.util.List<FxObject>> SCARLET = new java.util.HashMap<>();
+
+    private static void scorpionMarks(Entity target, Vec3 look, int count, boolean antares) {
+        // the old drawing of this target fades out, the new one replaces it
+        java.util.List<FxObject> old = SCARLET.remove(target.getId());
+        if (old != null) {
+            for (FxObject o : old) {
+                o.life(Math.min(o.life, o.age + 2));
+            }
+        }
+        java.util.List<FxObject> parts = new java.util.ArrayList<>();
+        Vec3 toward = flat(look).scale(-1), across = side(look);
+        double w = target.getBbWidth() * 0.75, h = target.getBbHeight();
+        java.util.function.IntFunction<Vec3> at = i -> toward.scale(target.getBbWidth() * 0.5 + 0.06).add(across.scale(SCORPIUS[i][0] * w))
+                .add(0, SCORPIUS[i][1] * h, 0);
+        int life = antares ? 30 : 400;
+        int shown = Math.min(14, count);
+        for (int i = 0; i < 15; i++) {
+            boolean lit = i < shown || (antares && i == 14);
+            if (!lit) {
+                continue;
+            }
+            boolean newest = !antares && i == shown - 1;
+            boolean heart = i == 14;
+            FxObject star = FxObjects.glow(Meshes.STAR, target.position().add(at.apply(i))).tint(heart ? 0xFFE0E0 : 0xFF2030).follow(target.getId(), at.apply(i))
+                    .face(toward).scale(newest || heart ? 0.05f : 0.19f).growTo(heart ? 0.7f : 0.19f, 0.35f).life(life).fade(newest ? 1 : 0, 10);
+            parts.add(star);
+            int j = SCORPIUS_LINK[i];
+            if (j >= 0 && (j < shown || (antares && j == 14)) && !(j == 14 && !antares)) {
+                parts.add(scarletLine(target, at.apply(i), at.apply(j), life));
+            } else if (i == 4 && !antares && shown > 5) {
+                parts.add(scarletLine(target, at.apply(4), at.apply(5), life)); // without Antares the body runs straight on
+            }
+        }
+        SCARLET.put(target.getId(), parts);
+    }
+
+    private static FxObject scarletLine(Entity target, Vec3 a, Vec3 b, int life) {
+        float length = (float) a.distanceTo(b);
+        Mesh line = Mesh.builder().box(-0.012f, -0.012f, 0, 0.012f, 0.012f, length, 0xFF3040).build();
+        FxObject o = FxObjects.glow(line, target.position().add(a)).tint(0xFFFFFF).follow(target.getId(), a).face(b.subtract(a)).scale(1).life(life).fade(2, 10);
+        o.alpha = 0.7f;
+        return o;
     }
 
     /** Turns a chain link so it lies along the chain (every other link twisted, like a real chain). */

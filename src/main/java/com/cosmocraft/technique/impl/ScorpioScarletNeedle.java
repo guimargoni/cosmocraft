@@ -27,7 +27,7 @@ public class ScorpioScarletNeedle extends ProjectileTechnique {
 
     @Override
     protected void onHit(TechniqueContext ctx, LivingEntity target) {
-        ScarletMarks.add(target);
-        Fx.object(ctx, "scarlet_mark", target, target.position(), ctx.look(), 20, 1);
+        int marks = ScarletMarks.add(target);
+        Fx.object(ctx, "scarlet_mark", target, target.position(), ctx.look(), 20, marks);
     }
 }

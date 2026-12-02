@@ -20,6 +20,7 @@ public class ScorpioStingerDash extends DashTechnique {
 
     @Override
     protected void onHit(TechniqueContext ctx, LivingEntity target) {
-        ScarletMarks.add(target);
+        int marks = ScarletMarks.add(target);
+        com.cosmocraft.technique.Fx.object(ctx, "scarlet_mark", target, target.position(), ctx.look(), 20, marks);
     }
 }

@@ -11,8 +11,9 @@ public final class ScarletMarks {
 
     private ScarletMarks() {}
 
-    public static void add(LivingEntity target) {
-        MARKS.merge(target, 1, (a, b) -> Math.min(14, a + b));
+    /** Adds a mark and returns how many the target has now (at most 14). */
+    public static int add(LivingEntity target) {
+        return MARKS.merge(target, 1, (a, b) -> Math.min(14, a + b));
     }
 
     public static int take(LivingEntity target) {

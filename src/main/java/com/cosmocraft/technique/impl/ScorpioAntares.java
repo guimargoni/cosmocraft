@@ -16,7 +16,6 @@ public class ScorpioAntares extends Technique {
     @Override
     public void execute(TechniqueContext ctx) {
         LivingEntity target = Combat.firstInSight(ctx, 18, 1.5);
-        Fx.beam(ctx, ctx.handPos(), ctx.look(), 18, 0.8f, 8, "horn");
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.BEAM_BIG.get(), 1.4f, 1.6f);
         if (target == null) {
             return;
