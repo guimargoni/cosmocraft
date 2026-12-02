@@ -366,6 +366,32 @@ public final class Meshes {
             .box(-0.04f, -0.04f, -0.4f, 0.04f, 0.04f, -0.02f, 0x806020)
             .build();
 
+/** A crescent of a slash in the YZ plane (forward +Z, up +Y), thick in the middle and sharp at the ends, radius 1. */
+    public static final Mesh CRESCENT = buildCrescent();
+
+    private static Mesh buildCrescent() {
+        Mesh.Builder b = Mesh.builder();
+        int n = 18;
+        double from = Math.toRadians(95), to = Math.toRadians(-70);
+        for (int i = 0; i < n; i++) {
+            double a0 = from + (to - from) * i / n, a1 = from + (to - from) * (i + 1) / n;
+            float w0 = (float) (Math.sin(Math.PI * i / n) * 0.22), w1 = (float) (Math.sin(Math.PI * (i + 1) / n) * 0.22);
+            org.joml.Vector3f o0 = new org.joml.Vector3f(0, (float) Math.sin(a0), (float) Math.cos(a0));
+            org.joml.Vector3f o1 = new org.joml.Vector3f(0, (float) Math.sin(a1), (float) Math.cos(a1));
+            org.joml.Vector3f i0 = new org.joml.Vector3f(o0).mul(1 - w0), i1 = new org.joml.Vector3f(o1).mul(1 - w1);
+            b.quad(o0, o1, i1, i0, W);
+            b.quad(i0, i1, o1, o0, W);
+        }
+        return b.build();
+    }
+
+    /** A crack in the ground along +Z: a dark gap 1 long, lying flat. */
+    public static final Mesh CRACK = Mesh.builder()
+            .box(-0.13f, -0.01f, -0.5f, 0.13f, 0.02f, 0.5f, 0x1A120C)
+            .box(-0.2f, -0.01f, -0.3f, -0.12f, 0.015f, 0.25f, 0x3A2E24)
+            .box(0.12f, -0.01f, -0.25f, 0.2f, 0.015f, 0.3f, 0x3A2E24)
+            .build();
+
     /** Trident of Libra along +Z. */
     public static final Mesh TRIDENT = Mesh.builder()
             .box(-0.03f, -0.03f, -1.0f, 0.03f, 0.03f, 1.0f, LIGHT)

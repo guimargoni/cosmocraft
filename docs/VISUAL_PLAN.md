@@ -81,7 +81,7 @@ Para cada um, usar a cena do anime como referência:
 | Libra | As armas de Libra 3D girando; os Cem Dragões de Rozan |
 | Escorpião | Agulha Escarlate (traço vermelho e as 14 estrelas marcando o corpo); Antares |
 | Sagitário | Flecha dourada 3D grande; chuva de flechas |
-| Capricórnio | Excalibur (corte de luz rasgando o chão até longe) |
+| Capricórnio | ✅ Excalibur feita em 02/12: lâmina de luz no braço erguido que cai num golpe, crescente de luz e o chão rachando em linha reta até o alcance, com lâminas de luz e pedras saindo da fenda; na Excalibur Sagrada a fenda é gigante e atravessa o campo |
 | Aquário | Esquife de gelo e Execução Aurora com o vaso |
 | Peixes | Rosas 3D (vermelhas, negras e a branca), o jardim de rosas |
 

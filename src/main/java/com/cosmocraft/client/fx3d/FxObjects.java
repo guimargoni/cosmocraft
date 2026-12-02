@@ -39,6 +39,12 @@ public final class FxObjects {
         return object;
     }
 
+    /** How many objects are alive or waiting (for the autotest). */
+    public static int count() {
+        return OBJECTS.size() + PENDING.size();
+    }
+
+
     public static FxObject glow(Mesh mesh, Vec3 pos) {
         return add(new FxObject(mesh, true, pos));
     }

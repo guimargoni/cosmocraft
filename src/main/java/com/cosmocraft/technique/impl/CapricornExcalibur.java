@@ -22,7 +22,8 @@ public class CapricornExcalibur extends Technique {
     @Override
     public void execute(TechniqueContext ctx) {
         ctx.player().swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-        Fx.beam(ctx, ctx.handPos(), ctx.look(), RANGE, 0.5f, 6, "horn");
+        // the stroke and the crack in the ground are drawn by the technique script (capricorn_excalibur)
+        Fx.sound(ctx, net.minecraft.sounds.SoundEvents.DEEPSLATE_BREAK, 1.6f, 0.5f);
         Fx.sound(ctx, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.4f, 0.6f);
         for (LivingEntity target : Combat.alongLine(ctx, ctx.handPos(), ctx.look(), RANGE, 1.2)) {
             Combat.hit(ctx, target, ctx.damage(), ctx.player().position(), 0.8, 0.2, 2.2f);

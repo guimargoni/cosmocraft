@@ -1504,11 +1504,9 @@ public final class ObjectScripts {
 
         // ============================== CAPRICORN ==============================
 
-        // Excalibur: the arm becomes a blade of light and cuts the air
-        SCRIPTS.put("capricorn_excalibur", v -> {
-            Vec3 d = dir(v);
-            FxObjects.glow(Meshes.SWORD, hand(v)).tint(0xE8F4FF).face(d).spin(0, 0, 0).scale(2.4f).life(8).fade(0, 4);
-        });
+        // Excalibur: as Shura in the anime, the raised arm becomes a blade of light; it falls in one stroke, a crescent of
+        // light cuts the air and the ground splits open in a straight line far ahead, light bursting out of the crack
+        SCRIPTS.put("capricorn_excalibur", v -> excalibur(v, 14, 1f, 3)); // the script plays at the strike: the blade shows raised for a moment and falls
         SCRIPTS.put("capricorn_jumping_stone", v -> {});
         SCRIPTS.put("jumping_stone", v -> {
             Entity target = entity(v);
@@ -1531,8 +1529,7 @@ public final class ObjectScripts {
             }
         });
         SCRIPTS.put("capricorn_holy_excalibur", v -> {
-            Vec3 d = dir(v);
-            FxObjects.glow(Meshes.SWORD, hand(v).add(0, 1.5, 0)).tint(0xFFF6D0).face(d).scale(1f).growTo(7f, 0.35f).life(16).fade(1, 6);
+            excalibur(v, 26, 2.2f, 4);
         });
 
         // ============================== AQUARIUS ==============================
@@ -2031,6 +2028,65 @@ public final class ObjectScripts {
                 }
             });
         }
+    }
+
+    /**
+     * The stroke of Excalibur: blade of light on the raised arm during the windup, the fall of the blade, a crescent in
+     * the air and a crack opening along the ground up to the range, with light and stones bursting out of it.
+     */
+    private static void excalibur(Payloads.Vfx v, double range, float size, int windup) {
+        Entity e = entity(v);
+        Vec3 d = flat(dir(v)), s = side(dir(v));
+        Vec3 feet = e != null ? e.position() : pos(v).add(0, -1.6, 0);
+        // the blade on the right arm, pointing at the sky, then falling forward
+        FxObject blade = FxObjects.glow(Meshes.SWORD, feet).tint(0xF4FAFF).scale(0.4f * size).growTo(2.0f * size, 0.3f).life(windup + 5).fade(1, 3);
+        blade.onTick(o -> {
+            Entity owner = v.entityId() >= 0 ? Minecraft.getInstance().level.getEntity(v.entityId()) : null;
+            Vec3 base = (owner != null ? owner.position() : feet).add(s.scale(0.45)).add(0, 1.55, 0);
+            float t = o.age < windup ? 0 : Math.min(1, (o.age - windup + 1) / 3f);
+            double angle = Math.toRadians(-90 + 125 * t); // from straight up to forward and down
+            Vec3 along = d.scale(Math.cos(angle)).add(0, -Math.sin(angle), 0);
+            o.pos = base;
+            o.face(along);
+        });
+        FxObjects.glow(Meshes.STAR, feet.add(s.scale(0.45)).add(0, 3.4 * size, 0)).tint(0xFFFFFF).spin(0, 0, 14).scale(0.1f).growTo(0.5f * size, 0.4f)
+                .life(windup).fade(1, 2);
+        // the crescent of the stroke, in the vertical plane of the look
+        FxObject crescent = FxObjects.glow(Meshes.CRESCENT, feet.add(d.scale(0.8)).add(0, 1.2, 0)).tint(0xEAF6FF).face(d).scale(1.2f * size)
+                .growTo(3.2f * size, 0.45f).life(9).fade(0, 6).delay(windup);
+        crescent.alpha = 0.85f;
+        // the crack: it runs fast along the ground, light bursting up from it, stones flying
+        double ground = feet.y + 0.18; // a little above the grass: lower, the far part of the crack sinks into it
+        double step = 0.75 * Math.sqrt(size); // fewer, bigger pieces for the giant stroke (the objects have a cap)
+        for (double t = 1.2; t <= range; t += step) {
+            int delay = windup + 1 + (int) (t / 2.2);
+            double jitter = Math.sin(t * 2.3) * 0.18 + r(0.08);
+            Vec3 at = new Vec3(feet.x, ground, feet.z).add(d.scale(t)).add(s.scale(jitter));
+            Vec3 next = d.add(s.scale(Math.cos(t * 2.3) * 0.25));
+            FxObjects.metal(Meshes.CRACK, at).tint(0xFFFFFF).face(next).scale(size * (1.5f + (float) R.nextDouble() * 0.3f)).life(60).fade(0, 20).delay(delay);
+            // the ground thrown up on both lips of the crack
+            for (int lip = -1; lip <= 1 && ((int) (t / step)) % (size > 1.5f ? 2 : 1) == 0; lip += 2) {
+                FxObjects.metal(Meshes.STONE_CHUNK, at.add(s.scale(lip * (0.3 + R.nextDouble() * 0.15) * size))).spin(0, 0, 0)
+                        .rotate((float) r(40), (float) r(180), (float) r(40)).scale((0.25f + (float) R.nextDouble() * 0.2f) * size).life(60).fade(0, 20).delay(delay);
+            }
+            FxObject seam = FxObjects.glow(Meshes.SWORD, at.add(0, -0.4, 0)).tint(0xF4FAFF).face(new Vec3(r(0.15), 1, r(0.15))).scale(0.5f * size)
+                    .growTo((1.2f + (float) R.nextDouble() * 0.8f) * size, 0.5f).life(14).fade(0, 9).delay(delay);
+            seam.alpha = 0.8f;
+            if (((int) (t / step)) % 2 == 0) {
+                final Vec3 burst = at;
+                final boolean[] done = {false};
+                FxObjects.glow(Meshes.STAR, burst).scale(0).life(3).delay(delay).onTick(o -> {
+                    if (!done[0]) {
+                        done[0] = true;
+                        rocks(burst, 2, 0.35 * size);
+                    }
+                });
+            }
+        }
+        // at the end of the line, the cut opens in a burst
+        Vec3 end = new Vec3(feet.x, ground, feet.z).add(d.scale(range));
+        int endDelay = windup + 1 + (int) (range / 2.2);
+        FxObjects.glow(Meshes.CRESCENT, end.add(0, 0.8, 0)).tint(0xFFFFFF).face(d).scale(0.6f * size).growTo(2.4f * size, 0.5f).life(8).fade(0, 6).delay(endDelay);
     }
 
     /** Turns a chain link so it lies along the chain (every other link twisted, like a real chain). */

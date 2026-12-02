@@ -69,7 +69,7 @@ public final class ClientAutoTest {
     private static void shot(String name) {
         Minecraft mc = Minecraft.getInstance();
         Screenshot.grab(mc.gameDirectory, "autotest_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
-        Cosmocraft.LOGGER.info("[AutoTest] screenshot {}", name);
+        Cosmocraft.LOGGER.info("[AutoTest] screenshot {} ({} fx objects)", name, com.cosmocraft.client.fx3d.FxObjects.count());
     }
 
     /**
@@ -82,7 +82,7 @@ public final class ClientAutoTest {
         add(5, () -> setupArmor(armor));
         String slots = System.getProperty("cosmocraft.autotest.slots", "0,1,2,3,4");
         Vec3[] start = new Vec3[1];
-        int[] when = {2, 6, 14};
+        int[] when = {2, 6, 14, 24};
         for (String slotText : slots.split(",")) {
             int slot = Integer.parseInt(slotText.trim());
             for (boolean third : new boolean[] {false, true}) {

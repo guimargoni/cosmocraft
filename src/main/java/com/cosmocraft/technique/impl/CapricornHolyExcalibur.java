@@ -22,7 +22,8 @@ public class CapricornHolyExcalibur extends Technique {
     @Override
     public void execute(TechniqueContext ctx) {
         ctx.player().swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-        Fx.beam(ctx, ctx.handPos(), ctx.look(), RANGE, 2.2f, 12, "horn");
+        // the giant stroke and the crack across the field are drawn by the technique script (capricorn_holy_excalibur)
+        Fx.sound(ctx, net.minecraft.sounds.SoundEvents.DEEPSLATE_BREAK, 2.0f, 0.4f);
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.BEAM_BIG.get(), 1.6f, 1.2f);
         Fx.sound(ctx, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.5f);
         for (LivingEntity target : Combat.alongLine(ctx, ctx.handPos(), ctx.look(), RANGE, 2.2)) {
