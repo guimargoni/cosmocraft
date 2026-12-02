@@ -129,11 +129,6 @@ public final class ObjectScripts {
             double radius = 0.9;
             Vec3 mouth = pos(v).add(0, -0.65, 0).add(d.scale(1.3));
             constellation(com.cosmocraft.armor.CosmoArmors.PEGASUS.constellation(), pos(v).add(f.scale(13)).add(0, 1.6, 0), f, 7, v.color(), 22, 1, 0.9f);
-            // the circle shows for a moment, so the eye knows where the blows come from
-            FxObject ring = FxObjects.glow(Meshes.RING_THIN, mouth).tint(v.color()).face(d).scale(0.4f).growTo((float) radius, 0.5f).life(18).fade(1, 6);
-            ring.alpha = 0.55f;
-            FxObject inner = FxObjects.glow(Meshes.RING_THIN, mouth.add(d.scale(0.05))).tint(0xFFFFFF).face(d).scale(0.3f).growTo((float) radius * 0.92f, 0.5f).life(14).fade(1, 5);
-            inner.alpha = 0.35f;
             boolean own = ownFirstPerson(v.entityId());
             int life = 8;
             double speed = 1.6;
