@@ -1,0 +1,4 @@
+NO_CHECKS
+scenario=moves
+checks=0
+steps=88/88

@@ -1,0 +1,4 @@
+PASS
+scenario=hubterrain
+checks=5
+steps=35/36

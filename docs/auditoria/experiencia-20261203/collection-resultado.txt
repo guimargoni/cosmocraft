@@ -1,0 +1,4 @@
+PASS
+scenario=collection
+checks=5
+steps=21/21

@@ -1,0 +1,15 @@
+Base: b9d3dae; data: 2026-12-03 America/Sao_Paulo
+Java: Temurin 21.0.13; Minecraft 1.21.1; NeoForge 21.1.268; GeckoLib 4.9.5
+Cliente natural: run/experiencia-natural-20261203; runClient; sem autotest; comandos OFF
+Build/GameTest: run/experiencia-tests-20261203; 43 obrigatorios aprovados
+Meteor: run/experiencia-fixture-20261203; fixture seed 12345; nao natural
+Moves: run/experiencia-moves-20261203; fixture seed 12345; 44 capturas
+Collection: run/experiencia-collection-20261203; fixture seed 12345; Leao injetado pelo roteiro
+Hubterrain: run/experiencia-hubterrain-20261203; fixture seed 12345
+Reproducao: gradlew.bat build runGameTestServer --offline --no-configuration-cache -I docs/auditoria/experiencia-20261203/isolamento.init.gradle
+Reproducao natural: gradlew.bat runClient --offline --no-configuration-cache -I docs/auditoria/experiencia-20261203/isolamento.init.gradle
+Fixtures: definir AUTOTEST_DIR para diretorio descartavel proprio, AUTOTEST_ONLY para meteor/moves/collection/hubterrain, AUTOTEST_SEED=12345, AUTOTEST_SIZE=1280x720, AUTOTEST_ARMOR=pegasus; gradlew.bat runClientAutotest --offline --no-configuration-cache -I tools/isolated-run.init.gradle
+CUIDADO: com seed, o autotest apaga saves/SeedTest DENTRO de AUTOTEST_DIR. Nao reutilizar saves pessoais.
+O texto scancode.256 no tutorial do meteor foi causado pela tentativa de remapeamento do Computer Use. Demais fixtures restauraram forward para W.
+Audio e video continuo nao avaliados. Notas de diversao nao atribuidas.
+Fonte local Minecraft: MobEffects.DIG_SPEED (haste) adiciona Attributes.ATTACK_SPEED, 0.1 por nivel, ADD_MULTIPLIED_TOTAL; nao acusar T5 de acelerar apenas mineracao.

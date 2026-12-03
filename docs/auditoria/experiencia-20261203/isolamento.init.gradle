@@ -1,0 +1,9 @@
+gradle.projectsEvaluated {
+    rootProject.neoForge.runs.named('client') {
+        gameDirectory = rootProject.file('run/experiencia-natural-20261203')
+        programArguments.addAll '--width', '1280', '--height', '720'
+    }
+    rootProject.neoForge.runs.named('gameTestServer') {
+        gameDirectory = rootProject.file('run/experiencia-tests-20261203')
+    }
+}
