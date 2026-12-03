@@ -23,3 +23,7 @@ jobs:
 
       - name: Build with Gradle
         run: ./gradlew build
+
+      # every technique must keep its contract (TechniqueContracts), plus the other GameTests
+      - name: GameTests
+        run: ./gradlew runGameTestServer

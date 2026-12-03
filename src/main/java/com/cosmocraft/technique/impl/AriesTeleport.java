@@ -35,6 +35,8 @@ public class AriesTeleport extends Technique {
             target = player.position();
         }
         Fx.teleport(ctx, player.position().add(0, 1, 0));
+        // the server takes the new position at once (a FakePlayer of the tests ignores the teleport packet)
+        player.moveTo(target.x, target.y, target.z, player.getYRot(), player.getXRot());
         player.teleportTo(target.x, target.y, target.z);
         player.fallDistance = 0;
         Fx.teleport(ctx, target.add(0, 1, 0));

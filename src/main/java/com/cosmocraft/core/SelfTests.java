@@ -49,6 +49,13 @@ public final class SelfTests {
         return FakePlayerFactory.get(level, new GameProfile(UUID.nameUUIDFromBytes(name.getBytes()), name));
     }
 
+    /**
+     * Every technique of a cloth against the contract of its function ({@link TechniqueContracts}, audit Q02): attacks
+     * must hurt, controls must hold or slow, defenses must reduce or stop damage, buffs must change what they promise,
+     * movements must move. The dummy wears a helmet (no sunlight burning: a technique gets no damage it did not do).
+     * The client movement of the player is emulated (a FakePlayer does not move by itself). Any broken contract, a
+     * missing contract line or a scheduler error fails the test. The damage line in the log is a reading, not a check.
+     */
     private static void armorTest(GameTestHelper helper, CosmoArmor armor) {
         ServerLevel level = helper.getLevel();
         FakePlayer fp = player(helper, "cosmo_" + armor.id());
@@ -74,36 +81,186 @@ public final class SelfTests {
         dummy.setNoAi(true);
         dummy.setNoGravity(true);
         dummy.setSilent(true);
+        dummy.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
         dummy.moveTo(at.x, at.y, at.z + 2.5, 180, 0);
         level.addFreshEntity(dummy);
 
         int errorsBefore = ServerScheduler.errors();
         Map<String, Float> damage = new LinkedHashMap<>();
+        java.util.List<String> failures = new java.util.ArrayList<>();
+        // every step is scheduled here, up front: scheduling from inside a running step breaks the GameTest ticker
         for (int slot = 0; slot < 5; slot++) {
-            int s = slot;
-            helper.runAfterDelay(1 + slot * GAP, () -> {
+            int s = slot, t0 = 1 + slot * GAP;
+            Technique technique = TechniqueRegistry.of(armor, s);
+            var expect = TechniqueContracts.of(technique.id());
+            ContractProbe probe = new ContractProbe();
+            helper.runAfterDelay(t0, () -> {
                 fp.moveTo(at.x, at.y, at.z, 0, 0);
+                fp.setDeltaMovement(Vec3.ZERO);
+                fp.removeAllEffects();
+                data.buffs.clear();
+                PlayerProgress.applyModifiers(fp);
                 dummy.moveTo(at.x, at.y, at.z + 2.5, 180, 0);
                 dummy.setDeltaMovement(Vec3.ZERO);
+                dummy.removeAllEffects();
                 dummy.setHealth(1000);
                 dummy.clearFire();
                 data.setCosmo(PlayerProgress.maxCosmo(data));
-                Technique technique = TechniqueRegistry.of(armor, s);
+                if (expect == null) {
+                    failures.add(technique.id() + ": no contract line");
+                    probe.skip = true;
+                    return;
+                }
+                if (expect.contains(TechniqueContracts.Expect.PASSIVE)) {
+                    if (!technique.isPassive()) {
+                        failures.add(technique.id() + ": PASSIVE but castable");
+                    }
+                    probe.skip = true; // the revive itself: GameTest phoenixRebirth
+                    return;
+                }
+                dummy.setTarget(expect.contains(TechniqueContracts.Expect.TURN) ? fp : null);
+                probe.marks0 = com.cosmocraft.technique.impl.ScarletMarks.count(dummy);
+                probe.mult0 = TechniqueManager.buffDamageMultiplier(fp, data);
+                probe.incoming0 = incomingFactor(fp, dummy);
                 TechniqueManager.tryUse(fp, s);
-                helper.runAfterDelay(GAP - 5, () -> damage.put(technique.id(), 1000 - dummy.getHealth()));
+                probe.cast = data.cooldownEnd(technique.id()) > level.getGameTime();
+            });
+            for (int k = 1; k < GAP - 5; k++) {
+                int tick = k;
+                helper.runAfterDelay(t0 + k, () -> {
+                    if (!probe.skip) {
+                        probe.tick(fp, dummy, at, tick, technique.windup());
+                    }
+                });
+            }
+            helper.runAfterDelay(t0 + technique.windup() + 4, () -> {
+                if (!probe.skip) {
+                    probe.buffChecks(fp, data, dummy, expect);
+                }
+            });
+            helper.runAfterDelay(t0 + GAP - 5, () -> {
+                if (!probe.skip) {
+                    float dealt = 1000 - dummy.getHealth();
+                    damage.put(technique.id(), dealt);
+                    probe.turned = dummy.getTarget() != fp;
+                    probe.finish(technique.id(), dealt, com.cosmocraft.technique.impl.ScarletMarks.count(dummy), expect, failures);
+                }
             });
         }
         helper.runAfterDelay(5 * GAP + 5, () -> {
-            StringBuilder report = new StringBuilder("[SelfTest] ").append(armor.id()).append(':');
-            damage.forEach((id, d) -> report.append(' ').append(id).append('=').append(String.format("%.1f", d)));
+            StringBuilder report = new StringBuilder("[SelfTest] ").append(armor.id()).append(" (damage read, not checked):");
+            damage.forEach((id, d) -> report.append(' ').append(id).append('=').append(String.format(java.util.Locale.ROOT, "%.1f", d)));
             Cosmocraft.LOGGER.info(report.toString());
+            Cosmocraft.LOGGER.info("[SelfTest] {} contracts: {}", armor.id(), failures.isEmpty() ? "all kept" : failures);
             dummy.discard();
             if (ServerScheduler.errors() > errorsBefore) {
                 helper.fail("technique task errors for " + armor.id());
+            } else if (!failures.isEmpty()) {
+                helper.fail("broken contracts for " + armor.id() + ": " + failures);
             } else {
                 helper.succeed();
             }
         });
+    }
+
+    /** Share of 10 damage from a monster hit that reaches the player, through the real damage event of the mod (0 = stopped). */
+    static float incomingFactor(FakePlayer fp, net.minecraft.world.entity.LivingEntity attacker) {
+        var event = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(fp,
+                new net.neoforged.neoforge.common.damagesource.DamageContainer(fp.damageSources().mobAttack(attacker), 10f));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+        return event.isCanceled() ? 0 : event.getAmount() / 10f;
+    }
+
+    /** True when an arrow hitting the player is cancelled (blocked or sent back) by the real projectile event of the mod. */
+    static boolean projectileStopped(FakePlayer fp, net.minecraft.world.entity.LivingEntity shooter) {
+        var arrow = new net.minecraft.world.entity.projectile.Arrow(fp.level(), shooter, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+        arrow.setPos(fp.getX(), fp.getEyeY(), fp.getZ() + 1.5);
+        arrow.setDeltaMovement(0, 0, -1.5);
+        var event = new net.neoforged.neoforge.event.entity.ProjectileImpactEvent(arrow, new net.minecraft.world.phys.EntityHitResult(fp));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+        arrow.discard();
+        return event.isCanceled();
+    }
+
+    /** What one cast did, gathered tick by tick. */
+    private static final class ContractProbe {
+        boolean skip, turned, cast, control, empowered, reduced, blocked, thorns, mobility;
+        int marks0;
+        double mult0, maxMove;
+        float incoming0;
+        Vec3 nudgedFrom;
+
+        void tick(FakePlayer fp, Zombie dummy, Vec3 start, int k, int windup) {
+            // the client of a real player moves it by its velocity: emulate it (with some drag)
+            Vec3 v = fp.getDeltaMovement();
+            if (v.lengthSqr() > 0.01) {
+                fp.setPos(fp.position().add(v));
+                fp.setDeltaMovement(v.scale(0.6));
+            }
+            maxMove = Math.max(maxMove, fp.position().distanceTo(start));
+            if (dummy.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) || dummy.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
+                    || dummy.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION) || dummy.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS)
+                    || dummy.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION)) {
+                control = true;
+            }
+            // held in place? push the dummy a little and see whether it is put back on the next tick
+            if (k > windup && k % 4 == 0) {
+                nudgedFrom = dummy.position();
+                dummy.setPos(nudgedFrom.add(0.5, 0, 0));
+            } else if (nudgedFrom != null) {
+                if (dummy.position().distanceTo(nudgedFrom) < 0.15) {
+                    control = true;
+                } else {
+                    dummy.setPos(dummy.position().add(-0.5, 0, 0));
+                }
+                nudgedFrom = null;
+            }
+        }
+
+        void buffChecks(FakePlayer fp, PlayerData data, Zombie dummy, java.util.Set<TechniqueContracts.Expect> expect) {
+            empowered = TechniqueManager.buffDamageMultiplier(fp, data) > mult0 + 0.01;
+            if (expect.contains(TechniqueContracts.Expect.REDUCE)) {
+                reduced = incomingFactor(fp, dummy) < incoming0 * 0.95f;
+            }
+            if (expect.contains(TechniqueContracts.Expect.BLOCK_PROJECTILE)) {
+                blocked = projectileStopped(fp, dummy);
+            }
+            if (expect.contains(TechniqueContracts.Expect.THORNS)) {
+                float before = dummy.getHealth();
+                incomingFactor(fp, dummy);
+                thorns = dummy.getHealth() < before;
+            }
+            mobility = fp.hasEffect(net.minecraft.world.effect.MobEffects.JUMP) && fp.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING);
+        }
+
+        void finish(String id, float dealt, int marks, java.util.Set<TechniqueContracts.Expect> expect, java.util.List<String> failures) {
+            java.util.List<String> broken = new java.util.ArrayList<>();
+            if (!cast) {
+                broken.add("not cast");
+            }
+            for (TechniqueContracts.Expect e : expect) {
+                boolean ok = switch (e) {
+                    case DAMAGE -> dealt >= 1.0f;
+                    case CONTROL -> control;
+                    case MOVE -> maxMove >= 2.5;
+                    case REDUCE -> reduced;
+                    case BLOCK_PROJECTILE -> blocked;
+                    case EMPOWER -> empowered;
+                    case THORNS -> thorns;
+                    case MOBILITY -> mobility;
+                    case MARKS -> marks > marks0;
+                    case TURN -> turned;
+                    case PASSIVE -> true;
+                };
+                if (!ok) {
+                    broken.add(e.name() + (e == TechniqueContracts.Expect.DAMAGE ? " (" + String.format(java.util.Locale.ROOT, "%.1f", dealt) + ")"
+                            : e == TechniqueContracts.Expect.MOVE ? " (" + String.format(java.util.Locale.ROOT, "%.1f", maxMove) + ")" : ""));
+                }
+            }
+            if (!broken.isEmpty()) {
+                failures.add(id + ": " + broken);
+            }
+        }
     }
 
     /** Pegasus Meteor hits an enemy pressed against the player (closer than where the punches appear; user report 02/12/2026). */
@@ -245,17 +402,32 @@ public final class SelfTests {
     /** Roulette weights: about 70% Bronze / 5% Gold with the default config (Silver has no armor yet, so it is skipped). */
     @GameTest(template = TEMPLATE)
     public static void rouletteOdds(GameTestHelper helper) {
-        RandomSource random = RandomSource.create(42);
-        int gold = 0, total = 20000;
-        for (int i = 0; i < total; i++) {
-            if (Roulette.roll(random, false).tier() == ArmorTier.GOLD) {
-                gold++;
+        // the expected share of each tier comes from the config weights in force (tiers without armors are skipped),
+        // so a change of balance does not break the test and a broken draw does (audit Q02)
+        java.util.Map<ArmorTier, Integer> weights = new java.util.EnumMap<>(ArmorTier.class);
+        weights.put(ArmorTier.BRONZE, CosmoConfig.ROULETTE_BRONZE_WEIGHT.get());
+        weights.put(ArmorTier.SILVER, CosmoConfig.ROULETTE_SILVER_WEIGHT.get());
+        weights.put(ArmorTier.GOLD, CosmoConfig.ROULETTE_GOLD_WEIGHT.get());
+        int weightSum = 0;
+        for (ArmorTier tier : ArmorTier.values()) {
+            if (CosmoArmors.ofTier(tier).isEmpty()) {
+                weights.put(tier, 0);
             }
+            weightSum += weights.get(tier);
         }
-        double rate = gold / (double) total;
-        Cosmocraft.LOGGER.info("[SelfTest] roulette gold rate = {}", rate);
-        // 5 / (70 + 5) = 6.7% because Silver is skipped
-        helper.assertTrue(rate > 0.05 && rate < 0.085, "unexpected gold rate " + rate);
+        RandomSource random = RandomSource.create(42);
+        int total = 20000;
+        java.util.Map<ArmorTier, Integer> drawn = new java.util.EnumMap<>(ArmorTier.class);
+        for (int i = 0; i < total; i++) {
+            drawn.merge(Roulette.roll(random, false).tier(), 1, Integer::sum);
+        }
+        for (ArmorTier tier : ArmorTier.values()) {
+            double expected = weightSum == 0 ? (tier == ArmorTier.BRONZE ? 1 : 0) : weights.get(tier) / (double) weightSum;
+            double rate = drawn.getOrDefault(tier, 0) / (double) total;
+            double tolerance = 5 * Math.sqrt(Math.max(expected * (1 - expected), 1e-6) / total) + 0.002; // 5 sigma
+            Cosmocraft.LOGGER.info("[SelfTest] roulette {} rate = {} (expected {} from the config)", tier, rate, expected);
+            helper.assertTrue(Math.abs(rate - expected) <= tolerance, "unexpected " + tier + " rate " + rate + ", expected " + expected);
+        }
         helper.assertTrue(Roulette.roll(random, true).tier() == ArmorTier.GOLD, "pity must give Gold");
         helper.succeed();
     }

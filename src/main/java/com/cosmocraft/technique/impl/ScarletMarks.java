@@ -16,6 +16,11 @@ public final class ScarletMarks {
         return MARKS.merge(target, 1, (a, b) -> Math.min(14, a + b));
     }
 
+    /** How many marks the target has, without taking them. */
+    public static int count(LivingEntity target) {
+        return MARKS.getOrDefault(target, 0);
+    }
+
     public static int take(LivingEntity target) {
         Integer marks = MARKS.remove(target);
         return marks == null ? 0 : marks;

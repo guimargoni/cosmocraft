@@ -64,12 +64,52 @@ public final class ClientAutoTest {
         });
     }
 
-    private static int checks = 0;
-    private static final List<String> failures = new ArrayList<>();
+    private static final java.util.concurrent.atomic.AtomicInteger checks = new java.util.concurrent.atomic.AtomicInteger();
+    /** Failed checks, failed steps and failed server actions (render and server threads both write here). */
+    private static final List<String> failures = java.util.Collections.synchronizedList(new ArrayList<>());
+    /** The last step of the script started: a run that crashes or is closed before it is INCOMPLETE, never PASS. */
+    private static volatile boolean completed = false;
+
+    /** A step that could not do its work: the run is FAIL even if every check passed. */
+    private static void stepFailed(String what, Throwable error) {
+        failures.add(what + ": " + error);
+        Cosmocraft.LOGGER.error("[AutoTest] STEP FAIL {}", what, error);
+    }
+
+    /**
+     * The verdict of the run, written to autotest-result.txt in the game directory when the game closes (also after a
+     * crash). PASS needs the whole script run, no failed step and at least one check; a run with no check at all
+     * (screenshots only) is NO_CHECKS. build.gradle fails runClientAutotest when the file is not PASS or NO_CHECKS.
+     */
+    private static String verdict() {
+        if (!completed) {
+            return "INCOMPLETE";
+        }
+        if (!failures.isEmpty()) {
+            return "FAIL";
+        }
+        return checks.get() > 0 ? "PASS" : "NO_CHECKS";
+    }
+
+    private static void writeResult() {
+        java.nio.file.Path file = Minecraft.getInstance().gameDirectory.toPath().resolve("autotest-result.txt");
+        StringBuilder text = new StringBuilder(verdict()).append('\n')
+                .append("scenario=").append(System.getProperty("cosmocraft.autotest.only")).append('\n')
+                .append("checks=").append(checks.get()).append('\n')
+                .append("steps=").append(index).append('/').append(STEPS.size()).append('\n');
+        synchronized (failures) {
+            failures.forEach(failure -> text.append("failure=").append(failure).append('\n'));
+        }
+        try {
+            java.nio.file.Files.writeString(file, text.toString());
+        } catch (java.io.IOException e) {
+            Cosmocraft.LOGGER.error("[AutoTest] could not write {}", file, e);
+        }
+    }
 
     /** An assertion of the scripted scenario: logged as CHECK PASS/FAIL and counted in the final result. */
     private static void check(String name, boolean ok, Object detail) {
-        checks++;
+        checks.incrementAndGet();
         if (ok) {
             Cosmocraft.LOGGER.info("[AutoTest] CHECK PASS {} ({})", name, detail);
         } else {
@@ -87,12 +127,19 @@ public final class ClientAutoTest {
         Minecraft mc = Minecraft.getInstance();
         MinecraftServer server = mc.getSingleplayerServer();
         if (server == null || mc.player == null) {
+            stepFailed("server step", new IllegalStateException("no server or no player"));
             return;
         }
         server.execute(() -> {
             ServerPlayer player = server.getPlayerList().getPlayer(mc.player.getUUID());
-            if (player != null) {
+            if (player == null) {
+                stepFailed("server step", new IllegalStateException("player not on the server"));
+                return;
+            }
+            try {
                 action.accept(player);
+            } catch (RuntimeException e) {
+                stepFailed("server step", e);
             }
         });
     }
@@ -314,6 +361,12 @@ public final class ClientAutoTest {
     private static void build() {
         built = true;
         Minecraft mc = Minecraft.getInstance();
+        try {
+            java.nio.file.Files.deleteIfExists(mc.gameDirectory.toPath().resolve("autotest-result.txt"));
+        } catch (java.io.IOException e) {
+            Cosmocraft.LOGGER.error("[AutoTest] could not clear the old result", e);
+        }
+        Runtime.getRuntime().addShutdownHook(new Thread(ClientAutoTest::writeResult, "cosmocraft-autotest-result"));
         mc.options.pauseOnLostFocus = false;
         add(0, () -> server(p -> {
             p.serverLevel().setDayTime(13000); // dusk: particles read better
@@ -2151,7 +2204,8 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
 
     /** End of a scenario: logs the verdict (checks and failed steps) and quits. */
     private static void finish() {
-        Cosmocraft.LOGGER.info("[AutoTest] RESULT {} ({} checks, {} failed)", failures.isEmpty() ? "PASS" : "FAIL", checks, failures.size());
+        completed = true;
+        Cosmocraft.LOGGER.info("[AutoTest] RESULT {} ({} checks, {} failed)", verdict(), checks.get(), failures.size());
         Minecraft.getInstance().stop();
     }
 
@@ -3550,10 +3604,13 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         if (index < STEPS.size()) {
             Step step = STEPS.get(index++);
             repeat = false;
+            if (index == STEPS.size()) {
+                completed = true; // the last step (quitting) is running
+            }
             try {
                 step.action().run();
             } catch (RuntimeException e) {
-                Cosmocraft.LOGGER.error("[AutoTest] step failed", e);
+                stepFailed("step " + index, e);
             }
             if (repeat) {
                 index--;

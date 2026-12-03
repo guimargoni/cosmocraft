@@ -221,3 +221,21 @@ idea {
         downloadJavadoc = true
     }
 }
+
+// The scripted client session (ClientAutoTest) writes its verdict to autotest-result.txt in its game directory when the
+// game closes. A failed check, a failed step or a run that did not reach its end must fail the task (audit Q02).
+tasks.matching { it.name == 'runClientAutotest' }.configureEach {
+    def autotestDir = neoForge.runs.clientAutotest.gameDirectory
+    doLast {
+        def result = autotestDir.get().asFile.toPath().resolve('autotest-result.txt').toFile()
+        if (!result.exists()) {
+            throw new GradleException("Client autotest left no verdict (${result}): it crashed or did not start.")
+        }
+        def text = result.text
+        def verdict = text.readLines().first()
+        if (verdict != 'PASS' && verdict != 'NO_CHECKS') {
+            throw new GradleException("Client autotest ${verdict}:\n${text}")
+        }
+        logger.lifecycle("Client autotest ${verdict}: ${text.readLines().findAll { it.startsWith('checks=') || it.startsWith('steps=') }.join(', ')}")
+    }
+}

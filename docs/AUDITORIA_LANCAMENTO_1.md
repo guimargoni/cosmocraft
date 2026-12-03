@@ -178,6 +178,8 @@ Ordem sugerida: reproduzir Q01 e corrigir os defeitos visuais Q13/Q14; fechar Q0
 
 ### Q02 — A automação pode aprovar uma técnica sem provar sua função
 
+> **Execução (Claude, 02/12/2026):** confirmado e corrigido — contrato por função para as 100 técnicas (dano, controle, virar o alvo, movimento, redução de dano, bloqueio de projétil, fortalecimento, espinhos, mobilidade, marcas, passiva) no GameTest das armaduras; desligar 9 técnicas de propósito reprovou exatamente essas 9. Chances da roleta conferidas contra a configuração. Cenários de cliente gravam veredito (PASS/FAIL/INCOMPLETE/NO_CHECKS) e o Gradle reprova falhas; GameTests na CI. Revelou e corrigiu o Teletransporte de Áries no teste. Pendente: contratos não medem alcance, área nem visual. Detalhes em [Execução do backlog](auditoria/EXECUCAO_BACKLOG_L1.md#q02--confiabilidade-dos-testes).
+
 - **Descrição/evidência:** confirmado pelo código e teste executado: `SelfTests.armorTest` termina com sucesso se não houve erro de tarefa; dano por slot só é registrado. Buff/passiva não têm contrato individual ali. `ClientAutoTest.tick` captura exceção e continua.
 - **Impacto:** falsa confiança em 100 técnicas e regressões silenciosas de controle, defesa ou acerto.
 - **Causa provável:** a suíte começou como smoke test e passou a ser interpretada como aceite de experiência.

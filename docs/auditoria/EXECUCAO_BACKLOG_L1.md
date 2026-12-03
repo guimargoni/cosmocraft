@@ -230,3 +230,72 @@ cor do Cosmo.
 - O núcleo menor do projétil METEOR vale também para quem usa o mesmo estilo (Garra e Meteoro da Águia, Cavaleiros
   Negros, lutadores da arena): ficam um pouco menos brancos.
 - Não foi testado com shaders externos nem com qualidade de partículas reduzida.
+
+---
+
+## Q02 — Confiabilidade dos testes
+
+**Estado:** implementado; os 100 contratos rodam nos GameTests (43/43) e o desligamento proposital de 9 técnicas
+foi detectado. Falta: os contratos medem a função no servidor, não a leitura visual nem o equilíbrio.
+
+### Problema reproduzido
+Confirmado pelo código (base `f58f2dc`): `SelfTests.armorTest` só reprovava se houvesse exceção no agendador; o
+dano por técnica era apenas escrito no log. Leitura do log de antes: técnicas de buff apareciam com "dano" 2–5
+(ex.: `pegasus_burning_cosmo`), que era o boneco zumbi queimando ao sol — ou seja, o número nem media a técnica.
+`ClientAutoTest.tick` capturava a exceção de um passo e seguia; ações no servidor (`server(...)`) eram silenciosamente
+puladas sem jogador; muitos cenários terminavam sem veredito e o Gradle sempre terminava com sucesso.
+`rouletteOdds` usava uma faixa fixa (5–8,5% de Ouro) que não dependia da configuração.
+
+### Causa
+A suíte começou como teste de fumaça ("não quebra") e passou a ser lida como aceite de função.
+
+### Correção
+- `core/TechniqueContracts`: tabela explícita das 100 técnicas com o que cada uma tem de provar: DAMAGE (o alvo
+  perde vida), CONTROL (efeito de controle ou alvo preso — detectado empurrando o boneco e vendo se volta), TURN (o
+  monstro deixa de mirar no jogador — Satã Imperial), MOVE (o jogador anda ≥ 2,5 blocos), REDUCE (o evento real de
+  dano do mod reduz o golpe de um monstro), BLOCK_PROJECTILE (o evento real de projétil cancela uma flecha), EMPOWER
+  (multiplicador de dano > antes), THORNS (quem bate se fere), MOBILITY (salto + queda lenta), MARKS (marcas da
+  Agulha Escarlate), PASSIVE (não pode ser usada; o renascimento tem GameTest próprio). Buffs e passivas não
+  precisam dar dano.
+- `SelfTests.armorTest` reescrito: zumbi-alvo com capacete (sem queimar ao sol), efeitos e buffs limpos entre
+  técnicas, movimento do cliente emulado (um FakePlayer não se move sozinho), confirma que a técnica foi usada
+  (recarga iniciada), lista todas as quebras e reprova. Uma técnica sem linha na tabela também reprova. Todos os
+  passos agendados no início (agendar de dentro de um passo derruba o servidor de testes — encontrado nesta etapa).
+- `rouletteOdds`: a chance esperada de cada raridade vem dos pesos em vigor na configuração (ignorando raridades sem
+  armaduras), tolerância de 5 desvios-padrão; agora também confere Bronze e Prata.
+- `ClientAutoTest`: falha de passo e falha de ação no servidor contam como falha; contadores seguros entre as duas
+  threads; ao fechar o jogo (também depois de crash) grava `autotest-result.txt` na pasta do jogo com
+  `PASS` / `FAIL` / `INCOMPLETE` (roteiro não chegou ao fim) / `NO_CHECKS` (só capturas). `build.gradle` faz
+  `runClientAutotest` falhar se o arquivo faltar ou não for `PASS`/`NO_CHECKS`.
+- CI (`.github/workflows/build.yml`): passo `runGameTestServer` depois do build.
+- Duas correções que os contratos revelaram:
+  - Teletransporte de Áries: no teste o jogador não se movia (MOVE 0,0) porque a conexão falsa do FakePlayer ignora
+    `teleportTo`. No jogo real funcionava. A técnica agora também grava a posição no servidor (`moveTo` antes de
+    `teleportTo`), idêntico para o jogador real e verificável pelo teste.
+  - Satã Imperial: o contrato inicial (CONTROL) estava errado para monstros; a função real é virar o alvo contra
+    outra criatura. Contrato TURN criado.
+
+### Evidências
+- Antes: confirmado pelo código e pelo log de antes (dano de buff = sol).
+- Depois, confirmado por teste automatizado: `gradlew build runGameTestServer` com o código final — `All 43 required tests passed`, cada armadura
+  registra `contracts: all kept` e o dano como leitura. Chances da roleta: Bronze 0,696 / Prata 0,253 / Ouro 0,051
+  contra 0,70 / 0,25 / 0,05 da configuração.
+- Prova de que o teste pega regressão (patch temporário, não commitado, que pulava `execute` de 9 técnicas):
+  `14 required tests failed`, com o motivo certo em cada uma — `pegasus_meteor: DAMAGE (0.0)`,
+  `dragon_shield: REDUCE, BLOCK_PROJECTILE`, `cygnus_ice_coffin: DAMAGE, CONTROL`, `leo_lions_heart: EMPOWER`,
+  `lizard_agility: MOVE (0.0)`, `pisces_rose_thorns: THORNS`, `scorpio_restriction: CONTROL`,
+  `eagle_flight: MOBILITY`, `gemini_demon_emperor_fist: DAMAGE, TURN`. (Os outros 5 reprovados são testes próprios
+  dessas técnicas, como o do Meteoro.) Log: [q02-neutralized.log](evidencias/q02/q02-neutralized.log).
+- Veredito do cliente, observado nas execuções desta etapa: com o código antigo, `hubterrain` (Q13), `hudlayout` (Q04) e `meteor` (Q14) gravaram `FAIL` e o Gradle terminou com `Client autotest FAIL` / `BUILD FAILED`; com o código novo, `Client autotest PASS: checks=6, steps=17/17` (hudlayout) e `checks=2, steps=91/91` (meteor). Antes desta mudança as mesmas falhas terminavam com `BUILD SUCCESSFUL`. Um cenário só de capturas termina `NO_CHECKS` (aceito, mas identificado). O caso `INCOMPLETE` (jogo fechado/crash antes do fim) foi conferido pelo código, não provocado.
+
+### Testes executados
+`gradlew build runGameTestServer --offline` (43/43); execução com as 9 técnicas neutralizadas (14 reprovados);
+cenários de cliente citados acima.
+
+### Limitações restantes
+- Os contratos provam a função no servidor contra um alvo parado a 2,5 blocos. Não medem alcance máximo, área,
+  acerto em alvo em movimento, equilíbrio de dano nem a parte visual.
+- O teste de teletransporte prova que o jogador sai do lugar, não que nunca entra numa parede (o código procura
+  espaço livre, mas não há cenário com obstáculos).
+- Renascimento da Fênix continua coberto pelo GameTest próprio, não pelo contrato.
+- A CI só roda os GameTests; os cenários de cliente precisam de tela e continuam manuais (com veredito gravado).

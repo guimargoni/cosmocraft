@@ -1,0 +1,60 @@
+[SelfTest] dungeonIsland: no dungeon dimension in the test server, building in the overworld
+[SelfTest] roulette gold rate = 0.051
+[SelfTest] meteor point-blank damage=-21.0
+meteorpointblank failed at 12703796, -60, -6019815! Pegasus Meteor did not hit a target pressed against the player
+[SelfTest] monsters: dummy took 82.29071 damage
+[SelfTest] blackLeader: dummy took 476.1358 damage
+[SelfTest] libra (damage read, not checked): libra_twin_swords=19.0 libra_shield=0.0 libra_trident=23.4 libra_tri_staff=11.9 libra_rozan_hundred_dragons=149.0
+[SelfTest] libra contracts: all kept
+[SelfTest] lizard (damage read, not checked): lizard_wind_blade=62.6 lizard_air_barrier=0.0 lizard_agility=0.0 lizard_marble_tripper=22.2 lizard_marble_tornado=132.1
+[SelfTest] lizard contracts: [lizard_agility: [MOVE (0.0)]]
+lizard failed at 12703861, -60, -6019857! broken contracts for lizard: [lizard_agility: [MOVE (0.0)]]
+[SelfTest] cygnus (damage read, not checked): cygnus_diamond_dust=44.9 cygnus_aurora_thunder=18.4 cygnus_ice_coffin=0.0 cygnus_ice_hurricane=16.9 cygnus_aurora_execution=103.2
+[SelfTest] cygnus contracts: [cygnus_ice_coffin: [DAMAGE (0.0), CONTROL]]
+cygnus failed at 12703783, -60, -6019843! broken contracts for cygnus: [cygnus_ice_coffin: [DAMAGE (0.0), CONTROL]]
+[SelfTest] phoenix (damage read, not checked): phoenix_phoenix_wing=64.3 phoenix_flaming_rush=27.6 phoenix_phantom_fist=3.8 phoenix_phoenix_flames=16.6
+[SelfTest] phoenix contracts: all kept
+[SelfTest] aquarius (damage read, not checked): aquarius_diamond_dust=96.9 aquarius_freezing_coffin=17.6 aquarius_cold_tornado=12.3 aquarius_ice_ring=11.7 aquarius_aurora_execution=153.4
+[SelfTest] aquarius contracts: all kept
+[SelfTest] virgo (damage read, not checked): virgo_demon_subjugation=97.4 virgo_khan=0.0 virgo_six_paths=15.1 virgo_spirit_assault=14.1 virgo_treasure_of_heaven=64.4
+[SelfTest] virgo contracts: all kept
+[SelfTest] cancer (damage read, not checked): cancer_soul_fire=85.7 cancer_dead_faces=9.8 cancer_soul_grasp=26.4 cancer_yomotsu_gate=39.3 cancer_underworld_waves=74.1
+[SelfTest] cancer contracts: all kept
+[SelfTest] aries (damage read, not checked): aries_stardust_revolution=98.1 aries_crystal_wall=0.0 aries_teleport=0.0 aries_crystal_net=26.4 aries_starlight_extinction=152.0
+[SelfTest] aries contracts: all kept
+[SelfTest] dragon (damage read, not checked): dragon_rising_dragon=62.9 dragon_shield=0.0 dragon_flying_dragon=9.8 dragon_awakening=0.0 dragon_hundred_dragons=84.4
+[SelfTest] dragon contracts: [dragon_shield: [REDUCE, BLOCK_PROJECTILE]]
+dragon failed at 12703796, -60, -6019829! broken contracts for dragon: [dragon_shield: [REDUCE, BLOCK_PROJECTILE]]
+[SelfTest] pegasus (damage read, not checked): pegasus_meteor=0.0 pegasus_rush=6.8 pegasus_comet=13.7 pegasus_rolling_crash=17.6 pegasus_burning_cosmo=0.0
+[SelfTest] pegasus contracts: [pegasus_meteor: [DAMAGE (0.0)]]
+pegasus failed at 12703822, -60, -6019829! broken contracts for pegasus: [pegasus_meteor: [DAMAGE (0.0)]]
+[SelfTest] taurus (damage read, not checked): taurus_great_horn=98.3 taurus_bull_stance=0.0 taurus_bull_charge=17.6 taurus_titans_nova=23.4 taurus_supreme_great_horn=78.9
+[SelfTest] taurus contracts: all kept
+[SelfTest] capricorn (damage read, not checked): capricorn_excalibur=94.3 capricorn_jumping_stone=14.6 capricorn_sacred_sword=20.5 capricorn_cross_cut=22.8 capricorn_holy_excalibur=159.1
+[SelfTest] capricorn contracts: all kept
+[SelfTest] pisces (damage read, not checked): pisces_royal_demon_rose=85.0 pisces_rose_thorns=0.0 pisces_piranha_rose=42.2 pisces_rose_garden=14.8 pisces_bloody_rose=157.0
+[SelfTest] pisces contracts: [pisces_rose_thorns: [THORNS]]
+pisces failed at 12703770, -60, -6019843! broken contracts for pisces: [pisces_rose_thorns: [THORNS]]
+[SelfTest] sagittarius (damage read, not checked): sagittarius_golden_arrow=102.7 sagittarius_wings=0.0 sagittarius_atomic_thunderbolt=40.9 sagittarius_arrow_rain=9.8 sagittarius_arrow_of_justice=153.4
+[SelfTest] sagittarius contracts: all kept
+[SelfTest] leo (damage read, not checked): leo_lightning_bolt=95.6 leo_lions_heart=0.0 leo_lightning_fang=19.0 leo_lightning_plasma=30.4 leo_photon_burst=152.8
+[SelfTest] leo contracts: [leo_lions_heart: [EMPOWER]]
+leo failed at 12703770, -60, -6019815! broken contracts for leo: [leo_lions_heart: [EMPOWER]]
+[SelfTest] andromeda (damage read, not checked): andromeda_nebula_chain=40.2 andromeda_rolling_defense=25.4 andromeda_thunder_wave=9.8 andromeda_chain_net=3.8 andromeda_nebula_storm=103.4
+[SelfTest] andromeda contracts: all kept
+[SelfTest] scorpio (damage read, not checked): scorpio_scarlet_needle=22.9 scorpio_restriction=0.0 scorpio_stinger_dash=16.1 scorpio_fourteen_needles=46.7 scorpio_antares=152.2
+[SelfTest] scorpio contracts: [scorpio_restriction: [CONTROL]]
+scorpio failed at 12703770, -60, -6019801! broken contracts for scorpio: [scorpio_restriction: [CONTROL]]
+[SelfTest] gemini (damage read, not checked): gemini_demon_emperor_fist=0.0 gemini_labyrinth=4.4 gemini_another_dimension=8.8 gemini_golden_triangle=35.1 gemini_galaxian_explosion=159.0
+[SelfTest] gemini contracts: [gemini_demon_emperor_fist: [DAMAGE (0.0), TURN]]
+gemini failed at 12703796, -60, -6019801! broken contracts for gemini: [gemini_demon_emperor_fist: [DAMAGE (0.0), TURN]]
+[SelfTest] eagle (damage read, not checked): eagle_claw=43.8 eagle_toe_flash=13.4 eagle_flight=0.0 eagle_dive=17.1 eagle_meteor=112.1
+[SelfTest] eagle contracts: [eagle_flight: [MOBILITY]]
+eagle failed at 12703861, -60, -6019801! broken contracts for eagle: [eagle_flight: [MOBILITY]]
+[SelfTest] crow (damage read, not checked): crow_black_feathers=60.9 crow_flock=11.0 crow_flight=8.5 crow_black_wing_shaft=19.5 crow_storm=134.2
+[SelfTest] crow contracts: all kept
+balancehousesmukill failed at 12703809, -60, -6019829! time to kill out of range: 336.91368094921484s
+balanceislandbosskill failed at 12703835, -60, -6019829! time to kill out of range: 1029.8610481526475s
+balanceruinsbosskill failed at 12703861, -60, -6019829! time to kill out of range: 529.931518321785s
+balanceworldbosskill failed at 12703770, -60, -6019829! time to kill out of range: 1580.1241437324024s
+14 required tests failed :(
