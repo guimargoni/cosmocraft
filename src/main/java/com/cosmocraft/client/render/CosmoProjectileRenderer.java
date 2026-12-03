@@ -109,7 +109,8 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
             };
             VertexConsumer vc = buffers.getBuffer(RenderType.lightning());
             FxDraw.ribbon(pose.last().pose(), vc, points, cam, width, color, 0.9f * fade);
-            FxDraw.ribbon(pose.last().pose(), vc, points, cam, width * 0.35f, 0xFFFFFF, 0.9f * fade);
+            // a thinner white thread for the meteors (audit Q14): dozens of them side by side must not merge into one white sheet
+            FxDraw.ribbon(pose.last().pose(), vc, points, cam, width * (style == CosmoProjectile.METEOR ? 0.22f : 0.35f), 0xFFFFFF, 0.9f * fade);
         }
 
         // ---- core ----
@@ -127,7 +128,12 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
             default -> 1.6f * size;
         };
         FxDraw.billboard(pose, glow, camera, core * 2.2f * pulse, 0, color, 0.8f * fade);
-        FxDraw.billboard(pose, glow, camera, core * pulse, 0, 0xFFFFFF, 1.0f * fade);
+        if (style == CosmoProjectile.METEOR) {
+            // a small white heart inside the colored glow (audit Q14): the volley reads as many fists, not as one white blot
+            FxDraw.billboard(pose, glow, camera, core * 0.55f * pulse, 0, 0xFFFFFF, 0.85f * fade);
+        } else {
+            FxDraw.billboard(pose, glow, camera, core * pulse, 0, 0xFFFFFF, 1.0f * fade);
+        }
         if (style == CosmoProjectile.COMET || style == CosmoProjectile.GALAXY || style == CosmoProjectile.STAR
                 ) {
             VertexConsumer flare = buffers.getBuffer(FxDraw.glowType(FxDraw.FLARE));

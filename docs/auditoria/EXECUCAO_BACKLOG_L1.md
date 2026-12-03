@@ -179,3 +179,54 @@ não sabia que havia avisos nem barras de chefe na tela.
   Não foi feita sessão com perfil novo de verdade nem com outros mods que desenham no mesmo canto.
 - A janela de 1920×1080 ficou 1920×1061 (barra de título do Windows).
 - Com o aviso na tela, o rastreador fica ~30 px mais baixo; não foi medido se isso cobre algo do jogo naquele ponto.
+
+---
+
+## Q14 — Legibilidade do Meteoro de Pégaso
+
+**Estado:** implementado só na parte visual; medido por cliente roteirizado (plano aberto e Santuário, 1ª e 3ª
+pessoa, 3 usos cada, alvos com IA em movimento, HUD ligado, sem shaders). Falta o olhar humano em vídeo/tempo real.
+
+### Problema reproduzido
+Observado no jogo (cenário `meteor`, seed 12345, 1280×720, código base `41267c3`): em primeira pessoa, nos primeiros
+quadros da rajada, os núcleos brancos de dezenas de socos e as esferas brancas de impacto se somam num clarão em volta
+da mira; o zumbi a 8 blocos some dentro dele. Medida: 11,9% do centro da tela (40%×50%) em branco puro, em média, nos
+9 quadros de 1ª pessoa no plano aberto (máximo 18%).
+
+### Causa
+Os efeitos usam mistura aditiva: cada soco tinha cabeça branca (3 em cada 4), núcleo branco do tamanho do próprio
+brilho, fio branco largo no rastro e uma esfera branca ao morrer. Muitos juntos saturam em branco, qualquer que seja a
+cor do Cosmo.
+
+### Correção (só visual; dano, número de socos, alcance, recarga, som, constelação e punhos de luz mantidos)
+- `ObjectScripts` "pegasus_meteor": cabeças na cor do Cosmo clareada (branco só 1 em cada 6), um pouco menores e
+  mais transparentes; esfera de impacto na cor clareada e menor; em 1ª pessoa os socos saem de um anel em volta da
+  mira (o centro do círculo fica livre), em 3ª pessoa o círculo continua cheio.
+- `CosmoProjectileRenderer` (estilo METEOR): núcleo branco com 55% do tamanho e 85% de opacidade dentro do brilho
+  colorido; fio branco do rastro mais fino.
+- `ProjectileVisuals` (estilo METEOR): o primeiro ponto de brilho do rastro passa de branco para a cor clareada.
+- Cenário `meteor` ganhou duas verificações: branco médio em 1ª pessoa no plano < 10% e volume de efeitos ≥ 110
+  objetos (para a legibilidade não ser comprada tirando o espetáculo).
+
+### Evidências
+- Medidas lado a lado em [medidas.txt](evidencias/q14/medidas.txt). Média do branco puro em 1ª pessoa no plano:
+  **antes 11,9% → depois 7,0% e 8,7%** (duas rodadas; há variação aleatória). Objetos de efeito: 121–127 antes e
+  depois. Em 3ª pessoa no plano: 9,9% → 9,7% (praticamente igual). No Santuário, 1ª pessoa: 3,1% → 2,4%.
+- Código antigo com as verificações novas: `CHECK FAIL meteor 1p: middle of the screen readable (0.121)`, `RESULT FAIL` — o Gradle reprova a execução.
+- Imagens antes/depois (esquerda/direita), mesmo uso: [1ª pessoa, quadro 3](evidencias/q14/antes_depois_flat_1p_c0_f3.jpg),
+  [quadro 5](evidencias/q14/antes_depois_flat_1p_c0_f5.jpg), [quadro 8](evidencias/q14/antes_depois_flat_1p_c0_f8.jpg),
+  [3ª pessoa](evidencias/q14/antes_depois_flat_3p_c0_f5.jpg), [Santuário 1ª](evidencias/q14/antes_depois_hub_1p_c0_f5.jpg)
+  e [3ª](evidencias/q14/antes_depois_hub_3p_c0_f5.jpg).
+
+### Testes executados
+`runClientAutotest` cenário `meteor` (`AUTOTEST_SEED=12345`, 1280×720) no código antigo e no novo;
+`gradlew build runGameTestServer --offline` com o código final (o Meteoro continua passando no GameTest próprio e no contrato DAMAGE do Q02; a mudança é só no cliente).
+
+### Limitações restantes
+- A medida é de pixels brancos no centro; não mede se um jogador acha o golpe mais bonito ou forte. Precisa de vídeo
+  e de opinião humana.
+- A 3ª pessoa praticamente não mudou: o brilho em volta do corpo (aura + saída dos socos) continua cobrindo parte do
+  alvo colado no jogador.
+- O núcleo menor do projétil METEOR vale também para quem usa o mesmo estilo (Garra e Meteoro da Águia, Cavaleiros
+  Negros, lutadores da arena): ficam um pouco menos brancos.
+- Não foi testado com shaders externos nem com qualidade de partículas reduzida.

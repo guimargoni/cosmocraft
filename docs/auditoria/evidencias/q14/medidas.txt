@@ -1,0 +1,83 @@
+# WHITEOUT: fração de pixels brancos puros (>235 nos 3 canais) no centro 40%x50% da tela; fx = objetos de efeito 3D ativos
+# antes (f58f2dc/41267c3)            depois
+meteor_flat_1p_c0_f3 0.129 fx 123	0.047 fx 123
+meteor_flat_1p_c0_f5 0.135 fx 123	0.084 fx 123
+meteor_flat_1p_c0_f8 0.115 fx 123	0.092 fx 125
+meteor_flat_1p_c1_f3 0.080 fx 123	0.051 fx 123
+meteor_flat_1p_c1_f5 0.180 fx 123	0.084 fx 123
+meteor_flat_1p_c1_f8 0.141 fx 121	0.064 fx 127
+meteor_flat_1p_c2_f3 0.062 fx 123	0.038 fx 123
+meteor_flat_1p_c2_f5 0.090 fx 121	0.069 fx 123
+meteor_flat_1p_c2_f8 0.137 fx 123	0.101 fx 125
+meteor_flat_3p_c0_f3 0.071 fx 134	0.090 fx 134
+meteor_flat_3p_c0_f5 0.094 fx 131	0.091 fx 133
+meteor_flat_3p_c0_f8 0.108 fx 132	0.115 fx 127
+meteor_flat_3p_c1_f3 0.082 fx 134	0.091 fx 134
+meteor_flat_3p_c1_f5 0.090 fx 131	0.093 fx 133
+meteor_flat_3p_c1_f8 0.103 fx 130	0.105 fx 129
+meteor_flat_3p_c2_f3 0.112 fx 134	0.079 fx 134
+meteor_flat_3p_c2_f5 0.109 fx 131	0.099 fx 133
+meteor_flat_3p_c2_f8 0.126 fx 132	0.107 fx 127
+meteor_hub_1p_c0_f3 0.013 fx 123	0.008 fx 123
+meteor_hub_1p_c0_f5 0.030 fx 123	0.046 fx 123
+meteor_hub_1p_c0_f8 0.066 fx 120	0.053 fx 126
+meteor_hub_1p_c1_f3 0.005 fx 123	0.006 fx 123
+meteor_hub_1p_c1_f5 0.028 fx 125	0.013 fx 125
+meteor_hub_1p_c1_f8 0.041 fx 122	0.037 fx 118
+meteor_hub_1p_c2_f3 0.029 fx 123	0.005 fx 123
+meteor_hub_1p_c2_f5 0.022 fx 127	0.010 fx 125
+meteor_hub_1p_c2_f8 0.044 fx 125	0.036 fx 124
+meteor_hub_3p_c0_f3 0.084 fx 134	0.081 fx 134
+meteor_hub_3p_c0_f5 0.095 fx 131	0.081 fx 129
+meteor_hub_3p_c0_f8 0.116 fx 127	0.100 fx 130
+meteor_hub_3p_c1_f3 0.076 fx 134	0.064 fx 134
+meteor_hub_3p_c1_f5 0.099 fx 131	0.082 fx 129
+meteor_hub_3p_c1_f8 0.129 fx 125	0.096 fx 128
+meteor_hub_3p_c2_f3 0.087 fx 134	0.084 fx 134
+meteor_hub_3p_c2_f5 0.100 fx 133	0.104 fx 129
+meteor_hub_3p_c2_f8 0.101 fx 129	0.109 fx 128
+
+# segunda rodada depois (com verificações)
+WHITEOUT meteor_flat_1p_c0_f3 0.041 fx 123
+WHITEOUT meteor_flat_1p_c0_f5 0.105 fx 123
+WHITEOUT meteor_flat_1p_c0_f8 0.113 fx 123
+WHITEOUT meteor_flat_1p_c1_f3 0.042 fx 123
+WHITEOUT meteor_flat_1p_c1_f5 0.100 fx 123
+WHITEOUT meteor_flat_1p_c1_f8 0.109 fx 121
+WHITEOUT meteor_flat_1p_c2_f3 0.054 fx 123
+WHITEOUT meteor_flat_1p_c2_f5 0.106 fx 125
+WHITEOUT meteor_flat_1p_c2_f8 0.114 fx 121
+WHITEOUT meteor_flat_3p_c0_f3 0.076 fx 134
+WHITEOUT meteor_flat_3p_c0_f5 0.089 fx 135
+WHITEOUT meteor_flat_3p_c0_f8 0.107 fx 126
+WHITEOUT meteor_flat_3p_c1_f3 0.081 fx 134
+WHITEOUT meteor_flat_3p_c1_f5 0.098 fx 131
+WHITEOUT meteor_flat_3p_c1_f8 0.109 fx 126
+WHITEOUT meteor_flat_3p_c2_f3 0.078 fx 134
+WHITEOUT meteor_flat_3p_c2_f5 0.100 fx 131
+WHITEOUT meteor_flat_3p_c2_f8 0.105 fx 130
+WHITEOUT meteor_hub_1p_c0_f3 0.015 fx 123
+WHITEOUT meteor_hub_1p_c0_f5 0.025 fx 123
+WHITEOUT meteor_hub_1p_c0_f8 0.037 fx 123
+WHITEOUT meteor_hub_1p_c1_f3 0.009 fx 123
+WHITEOUT meteor_hub_1p_c1_f5 0.024 fx 125
+WHITEOUT meteor_hub_1p_c1_f8 0.039 fx 122
+WHITEOUT meteor_hub_1p_c2_f3 0.011 fx 123
+WHITEOUT meteor_hub_1p_c2_f5 0.045 fx 123
+WHITEOUT meteor_hub_1p_c2_f8 0.041 fx 123
+WHITEOUT meteor_hub_3p_c0_f3 0.084 fx 134
+WHITEOUT meteor_hub_3p_c0_f5 0.094 fx 131
+WHITEOUT meteor_hub_3p_c0_f8 0.097 fx 128
+WHITEOUT meteor_hub_3p_c1_f3 0.077 fx 134
+WHITEOUT meteor_hub_3p_c1_f5 0.073 fx 133
+WHITEOUT meteor_hub_3p_c1_f8 0.105 fx 125
+WHITEOUT meteor_hub_3p_c2_f3 0.064 fx 134
+WHITEOUT meteor_hub_3p_c2_f5 0.086 fx 131
+WHITEOUT meteor_hub_3p_c2_f8 0.101 fx 132
+CHECK PASS meteor 1p: middle of the screen readable (pure white < 10%) (0.087)
+CHECK PASS meteor 1p: volume of light kept (fx objects >= 110) (123)
+RESULT PASS (2 checks, 0 failed)
+# código antigo com as verificações
+CHECK FAIL meteor 1p: middle of the screen readable (pure white < 10%) (0.121)
+CHECK PASS meteor 1p: volume of light kept (fx objects >= 110) (123)
+RESULT FAIL (2 checks, 1 failed)

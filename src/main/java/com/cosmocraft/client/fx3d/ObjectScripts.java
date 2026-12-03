@@ -141,9 +141,14 @@ public final class ObjectScripts {
             boolean own = ownFirstPerson(v.entityId());
             int life = 8;
             double speed = 1.6;
+            // legibility (audit Q14): the white is kept for a few accents; the rest is the Cosmo color made lighter, so the
+            // light does not add up into one white blot over the target. Through one's own eyes the middle of the circle
+            // (where the crosshair and the target are) stays clear.
+            int light = Mesh.lighten(v.color(), 0.45f);
             for (int i = 0; i < 42; i++) {
-                // a point evenly spread inside the circle
-                double a = R.nextDouble() * Math.PI * 2, rr = radius * Math.sqrt(R.nextDouble());
+                // a point evenly spread inside the circle (through one's own eyes: a ring around the crosshair)
+                double a = R.nextDouble() * Math.PI * 2;
+                double rr = own ? radius * (0.4 + 0.6 * Math.sqrt(R.nextDouble())) : radius * Math.sqrt(R.nextDouble());
                 Vec3 start = mouth.add(s.scale(Math.cos(a) * rr)).add(u.scale(Math.sin(a) * rr));
                 // through one's own eyes the light is born a bit further on, or the first frames are white bars over the screen
                 if (own) {
@@ -159,13 +164,13 @@ public final class ObjectScripts {
                 FxObject m = FxObjects.glow(Meshes.STREAK, start).tint(i % 4 == 0 ? 0xFFFFFF : v.color()).face(d)
                         .vel(vel).scale((own ? 0.7f : 1.2f) + (float) R.nextDouble() * 0.5f).life(myLife).fade(1, 3).delay(i / 3);
                 // a round glowing head: seen from behind (third person) a streak alone is only a line
-                FxObject head = FxObjects.glow(Meshes.SPHERE_LOW, start).tint(i % 4 == 0 ? v.color() : 0xFFFFFF).vel(vel).scale(own ? 0.3f : 0.5f)
+                FxObject head = FxObjects.glow(Meshes.SPHERE_LOW, start).tint(i % 6 == 0 ? 0xFFFFFF : light).vel(vel).scale(own ? 0.24f : 0.42f)
                         .life(myLife).fade(1, 3).delay(i / 3);
-                head.alpha = 0.75f;
+                head.alpha = 0.55f;
                 if (i % 2 == 0) {
                     m.onDeath(o -> {
                         starBurst(o.pos, v.color(), 3, 0.45f);
-                        FxObjects.glow(Meshes.SPHERE_LOW, o.pos).tint(0xFFFFFF).scale(0.2f).growTo(0.9f, 0.6f).life(4).fade(0, 3);
+                        FxObjects.glow(Meshes.SPHERE_LOW, o.pos).tint(light).scale(0.2f).growTo(0.7f, 0.6f).life(4).fade(0, 3);
                     });
                 }
             }

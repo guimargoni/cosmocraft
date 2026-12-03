@@ -530,6 +530,10 @@ public final class ClientAutoTest {
             add(20, () -> Minecraft.getInstance().stop());
             return;
         }
+        if ("meteor".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            meteorSteps();
+            return;
+        }
         if ("hudlayout".equals(System.getProperty("cosmocraft.autotest.only"))) {
             hudLayoutSteps();
             return;
@@ -1823,6 +1827,129 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             shot("hud_" + size + "_" + lang + "_clear");
         });
         add(10, () -> finish());
+    }
+
+    /**
+     * Q14: legibility of the Pegasus Meteor. Two stages (a flat lawn built in the sky over the hub, and the lawn of
+     * the hub used by the audit), first and third person, HUD on, three zombies walking in (AI on) at 3, 8 and 14
+     * blocks. Each cast: pictures at 3, 5 and 8 ticks, and the share of the center of the screen burnt to white
+     * (all channels above 235) logged as WHITEOUT. Same script before and after a change.
+     * AUTOTEST_ONLY=meteor AUTOTEST_SEED=n
+     */
+    private static void meteorSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        waitFor("sanctuary hub", () -> {
+            MinecraftServer s = mc.getSingleplayerServer();
+            return s != null && com.cosmocraft.world.WorldData.get(s).flag(com.cosmocraft.world.SanctuaryHub.FLAG);
+        }, 240);
+        add(5, () -> setupArmor(CosmoArmors.PEGASUS));
+        add(100, () -> server(p -> {
+            var c = com.cosmocraft.world.SanctuaryHub.center(p.server);
+            p.serverLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server);
+            p.serverLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, p.server);
+            p.serverLevel().setDayTime(6000);
+            // the flat stage, high over the hub: 49 x 49 of grass
+            for (int x = -24; x <= 24; x++) {
+                for (int z = -24; z <= 24; z++) {
+                    p.serverLevel().setBlock(c.offset(x, 59, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+                }
+            }
+        }));
+        double[][] stages = {{0, 60, 0}, {-23.5, 0, -5.5}};
+        String[] stageNames = {"flat", "hub"};
+        for (int st = 0; st < stages.length; st++) {
+            double[] at = stages[st];
+            for (boolean third : new boolean[] {false, true}) {
+                for (int cast = 0; cast < 3; cast++) {
+                    String tag = stageNames[st] + (third ? "_3p" : "_1p") + "_c" + cast;
+                    add(10, () -> server(p -> {
+                        var c = com.cosmocraft.world.SanctuaryHub.center(p.server);
+                        p.setInvulnerable(true);
+                        p.getAbilities().flying = false;
+                        p.onUpdateAbilities();
+                        p.serverLevel().getEntitiesOfClass(Zombie.class, p.getBoundingBox().inflate(60)).forEach(z -> z.discard());
+                        double px = c.getX() + 0.5 + at[0], py = c.getY() + at[1], pz = c.getZ() + 0.5 + at[2];
+                        p.teleportTo(p.serverLevel(), px, py, pz, -90, 2); // facing +X
+                        double[][] spots = {{3, -0.6}, {8, 1.5}, {14, -1.2}};
+                        for (double[] s : spots) {
+                            Zombie z = EntityType.ZOMBIE.create(p.serverLevel());
+                            com.cosmocraft.entity.MobLevels.mark(z, 1);
+                            z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+                            z.setHealth(500);
+                            z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
+                            z.moveTo(px + s[0], py, pz + s[1], 90, 0);
+                            z.setTarget(p);
+                            p.serverLevel().addFreshEntity(z);
+                        }
+                        PlayerProgress.data(p).setCosmo(PlayerProgress.maxCosmo(PlayerProgress.data(p)));
+                        PlayerProgress.data(p).clearCooldowns();
+                    }));
+                    add(5, () -> {
+                        mc.options.setCameraType(third ? net.minecraft.client.CameraType.THIRD_PERSON_BACK : net.minecraft.client.CameraType.FIRST_PERSON);
+                        mc.options.hideGui = false;
+                    });
+                    add(15, () -> server(p -> com.cosmocraft.technique.TechniqueManager.tryUse(p, 0)));
+                    int windup = com.cosmocraft.technique.TechniqueRegistry.of(CosmoArmors.PEGASUS, 0).windup();
+                    int last = 0;
+                    for (int frame : new int[] {3, 5, 8}) {
+                        int d = (last == 0 ? windup + frame : frame - last);
+                        last = frame;
+                        add(Math.max(1, d), () -> {
+                            whiteout("meteor_" + tag + "_f" + frame);
+                            if (frameShots(tag)) {
+                                shot("meteor_" + tag + "_f" + frame);
+                            }
+                        });
+                    }
+                    add(40, () -> {});
+                }
+            }
+        }
+        add(1, () -> meteorChecks());
+        add(10, () -> finish());
+    }
+
+    /** Pictures only for the first cast of each view (the numbers are taken for all three). */
+    private static boolean frameShots(String tag) {
+        return tag.endsWith("_c0");
+    }
+
+    /** Share of the central box of the screen (40% x 50%) where every channel is above 235: light that hides the action. */
+    private static final List<Double> WHITEOUT_1P = new ArrayList<>();
+    private static final List<Integer> FX_1P = new ArrayList<>();
+
+    /**
+     * Q14: through one's own eyes, on the open stage, the Pegasus Meteor must leave the middle of the screen readable
+     * (base f58f2dc: 11.9% of pure white on average) and keep its volume of light objects (about 120).
+     */
+    private static void meteorChecks() {
+        double mean = WHITEOUT_1P.stream().mapToDouble(Double::doubleValue).average().orElse(1);
+        double fx = FX_1P.stream().mapToInt(Integer::intValue).average().orElse(0);
+        check("meteor 1p: middle of the screen readable (pure white < 10%)", mean < 0.10, String.format(java.util.Locale.ROOT, "%.3f", mean));
+        check("meteor 1p: volume of light kept (fx objects >= 110)", fx >= 110, String.format(java.util.Locale.ROOT, "%.0f", fx));
+    }
+
+    private static void whiteout(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        try (com.mojang.blaze3d.platform.NativeImage img = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            int w = img.getWidth(), h = img.getHeight(), white = 0, total = 0;
+            for (int y = h / 4; y < h * 3 / 4; y += 2) {
+                for (int x = w * 3 / 10; x < w * 7 / 10; x += 2) {
+                    int abgr = img.getPixelRGBA(x, y);
+                    int r = abgr & 0xFF, g = abgr >> 8 & 0xFF, b = abgr >> 16 & 0xFF;
+                    total++;
+                    if (r > 235 && g > 235 && b > 235) {
+                        white++;
+                    }
+                }
+            }
+            Cosmocraft.LOGGER.info("[AutoTest] WHITEOUT {} {} fx {}", name, String.format(java.util.Locale.ROOT, "%.3f", white / (double) total),
+                    com.cosmocraft.client.fx3d.FxObjects.count());
+            if (name.contains("flat_1p")) {
+                WHITEOUT_1P.add(white / (double) total);
+                FX_1P.add(com.cosmocraft.client.fx3d.FxObjects.count());
+            }
+        }
     }
 
     /** The tracker rectangle against every occupied toast slot and every boss bar (GUI pixels). */

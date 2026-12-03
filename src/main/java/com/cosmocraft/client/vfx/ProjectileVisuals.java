@@ -29,7 +29,7 @@ public final class ProjectileVisuals {
                 // streak of light: several points between last and current position
                 for (int i = 0; i < P.n(4, own); i++) {
                     Vec3 q = pos.subtract(vel.scale(i / 4.0));
-                    P.add(P.glow(i == 0 ? 0xFFFFFF : color, i == 0 ? 1.2f : 0.9f), q);
+                    P.add(P.glow(i == 0 ? P.lighten(color, 0.45f) : color, i == 0 ? 1.1f : 0.9f), q);
                 }
                 P.add(P.spark(0xFFFFFF, 0.6f), pos, back.scale(-0.02));
             }

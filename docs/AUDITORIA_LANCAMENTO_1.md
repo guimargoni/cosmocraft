@@ -315,6 +315,8 @@ Ordem sugerida: reproduzir Q01 e corrigir os defeitos visuais Q13/Q14; fechar Q0
 
 ### Q14 — Meteoro perde detalhe num núcleo branco em primeira pessoa
 
+> **Execução (Claude, 02/12/2026):** reproduzido e medido (cenário `meteor`: 11,9% do centro da tela em branco puro em 1ª pessoa) e corrigido só na parte visual — menos branco somado (cabeças e impactos na cor do Cosmo clareada, núcleo branco menor, fio mais fino) e o centro da mira livre em 1ª pessoa, mesmo número de socos e de objetos de efeito. Depois: 7,0–8,7%; verificação nova reprova o código antigo. 3ª pessoa quase igual. Pendente: vídeo e opinião humana. Detalhes em [Execução do backlog](auditoria/EXECUCAO_BACKLOG_L1.md#q14--legibilidade-do-meteoro-de-pégaso).
+
 - **Descrição/evidência:** observado em captura atual do jogo, cenário `moves`, sem shaders: `pegasus_t1_1p_b` mostra um núcleo branco largo na direção do ataque, ocultando detalhe dos socos e do centro da ação; a câmera externa também mostra emissão branca intensa. O Cometa em `pegasus_t3_1p_c` soma explosão e formas cinzentas volumosas. Isso comprova o frame, não a duração do encobrimento.
 - **Impacto:** o espetáculo tem energia, mas a identidade dos punhos e a leitura do alvo se perdem no pico. É especialmente importante por ser T1 de uma armadura inicial, usada repetidamente.
 - **Causa provável:** soma de bloom/partículas/objetos de origem e impacto; a posição dos alvos nesse palco irregular também pode intensificar a composição. Não atribuir tudo ao dano ou ao shader.
