@@ -191,6 +191,8 @@ Ordem sugerida: reproduzir Q01 e corrigir os defeitos visuais Q13/Q14; fechar Q0
 
 ### Q03 — Promessa pública diverge da visão atual
 
+> **Execução (Claude, 02/12/2026):** corrigido — o menu descreve a campanha (até as 12 Casas, sozinho ou com amigos) em PT/EN, opção renomeada `showTitleNotice`; páginas PT/EN sem servidor oficial, metas de doação ou datas; guia de publicação com o jar beta.2; notas datadas no DESIGN e no ROADMAP preservando o histórico. Apoio/Discord seguem configuráveis, sem monetização nova. Validado no menu com configuração limpa e antiga. Detalhes em [Execução do backlog](auditoria/EXECUCAO_BACKLOG_L1.md#q03--alinhamento-da-visão).
+
 - **Descrição/evidência:** confirmado pelo código: `CosmoTitleScreen.render`, `ClientConfig.showServerNotice=true` e idioma PT/EN exibem servidor oficial condicionado a doações. Páginas públicas repetem a promessa. DESIGN ainda contém MVP de três Casas e futuras armaduras que já existem; guia cita beta.1.
 - **Impacto:** expectativas erradas, escopo disperso e decisões de implementação contraditórias.
 - **Causa provável:** documentação acumulativa sem reconciliação por decisão vigente.

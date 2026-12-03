@@ -1,6 +1,6 @@
 # Como publicar o Cosmocraft (passo a passo)
 
-O arquivo do mod fica em `build/libs/cosmocraft-1.0.0-beta.1.jar`. Para gerar de novo, rode `gradlew.bat build`.
+O arquivo do mod fica em `build/libs/cosmocraft-<versão>.jar` (hoje `cosmocraft-1.0.0-beta.2.jar`; a versão fica em `gradle.properties`, `mod_version`). Para gerar de novo, rode `gradlew.bat build`.
 
 ## Antes de publicar
 1. Teste o jar num Minecraft de verdade, fora do ambiente de desenvolvimento:
@@ -40,4 +40,4 @@ O arquivo do mod fica em `build/libs/cosmocraft-1.0.0-beta.1.jar`. Para gerar de
 ## Depois de publicar
 - Poste o trailer (roteiro em `TRAILER.md`) e as imagens nas redes, com o link do mod.
 - No Discord, crie canais para anúncios, bugs, sugestões e votação do próximo arco.
-- Lembre que o mod é e continua grátis. As doações não dão vantagem no jogo.
+- Lembre que o mod é e continua grátis. O apoio é voluntário e não dá vantagem no jogo. Não prometa servidor oficial, prêmios nem datas (decisão de 02/12/2026, auditoria Q03).

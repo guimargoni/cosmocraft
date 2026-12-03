@@ -76,9 +76,10 @@ public final class ClientConfig {
     public static final ModConfigSpec.ConfigValue<String> DISCORD_URL = B
             .comment("Link of the Discord button on the title screen; empty hides it")
             .define("discordUrl", "");
-    public static final ModConfigSpec.BooleanValue SHOW_SERVER_NOTICE = B
-            .comment("Line about the official server on the title screen")
-            .define("showServerNotice", true);
+    // 02/12/2026 (audit Q03): replaces "showServerNotice"; the line no longer speaks of an official server
+    public static final ModConfigSpec.BooleanValue SHOW_TITLE_NOTICE = B
+            .comment("Line at the top of the title screen describing the campaign (singleplayer or with friends)")
+            .define("showTitleNotice", true);
 
     public static final ModConfigSpec SPEC = B.build();
 

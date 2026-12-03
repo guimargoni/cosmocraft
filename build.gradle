@@ -77,7 +77,8 @@ neoForge {
             if (System.getenv('AUTOTEST_SEED')) {
                 // a brand new world with this seed (as a new player would make)
                 systemProperty 'cosmocraft.autotest.seed', System.getenv('AUTOTEST_SEED')
-            } else {
+            } else if (System.getenv('AUTOTEST_ONLY') != 'title') {
+                // (the "title" scenario stays on the title screen)
                 programArguments.addAll '--quickPlaySingleplayer', System.getenv('AUTOTEST_WORLD') ?: 'CosmoTest'
             }
             if (System.getenv('AUTOTEST_SIZE')) {

@@ -65,21 +65,17 @@
    - **R:** wear or store the cloth.
 
 ## FAQ
+- **Singleplayer or multiplayer?** Both: the whole campaign plays alone or with friends on a private server (or LAN). There is no official server.
 - **Does it work on servers?** Yes. Install it on the server and on every client. The server is authoritative: Cosmo, roulette, loot and cooldowns.
 - **Can I tune the difficulty?** Yes. Roulette odds, costs, cooldowns, mob levels and much more are in `config/cosmocraft-server.toml`.
 - **Is the mod paid?** No, and it never will be. If you want to support it, see below.
 
 ## Support the project
-Cosmocraft is a free fan project. Donations keep the updates coming and, if the goals are reached, fund an **official server with events and prizes**.
+Cosmocraft is a free fan project, made for singleplayer and multiplayer with friends. Support is voluntary: it helps keep the updates coming and the current campaign getting more polished. There is no official server planned and no date promised for future arcs.
 - [Support link — to fill in]
 - [Discord — to fill in]
 
-**Example goals:**
-- The Asgard arc.
-- An official server.
-- A soundtrack by a real musician.
-
-No donation gives any in-game advantage.
+No support gives any in-game advantage, and nothing is sold.
 
 ---
 *Saint Seiya © Masami Kurumada / Toei Animation. Cosmocraft is a free fan-made mod, not affiliated with or endorsed by the rights holders.*

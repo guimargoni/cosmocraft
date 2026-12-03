@@ -65,21 +65,17 @@
    - **R:** vestir ou guardar a armadura.
 
 ## Perguntas frequentes
+- **Single ou multiplayer?** Os dois: a campanha inteira dá para jogar sozinho ou com amigos num servidor privado (ou LAN). Não existe servidor oficial.
 - **Funciona em servidor?** Sim. Instale no servidor e em cada jogador. O servidor manda em tudo: Cosmo, roleta, loot e recargas.
 - **Dá para ajustar a dificuldade?** Sim. Chances da roleta, custos, recargas, níveis dos mobs e muito mais ficam em `config/cosmocraft-server.toml`.
 - **O mod é pago?** Não, e nunca será. Se quiser apoiar, veja abaixo.
 
 ## Apoie o projeto
-Cosmocraft é feito por fã, de graça. As doações ajudam a manter as atualizações e, se as metas forem alcançadas, um **servidor oficial com eventos e prêmios**.
+Cosmocraft é feito por fã, de graça, para jogar sozinho ou com amigos. O apoio é voluntário: ajuda a manter as atualizações e a deixar a campanha atual cada vez mais caprichada. Não há servidor oficial previsto nem data prometida para novos arcos.
 - [Link de apoio — preencher]
 - [Discord — preencher]
 
-**Metas de exemplo:**
-- Arco de Asgard.
-- Servidor oficial.
-- Trilha sonora feita por um músico.
-
-Nenhuma doação dá vantagem no jogo.
+Nenhum apoio dá vantagem no jogo, e nada é vendido.
 
 ---
 *Saint Seiya (Os Cavaleiros do Zodíaco) © Masami Kurumada / Toei Animation. Cosmocraft é um mod de fã gratuito, sem ligação com os detentores dos direitos e sem o apoio deles.*

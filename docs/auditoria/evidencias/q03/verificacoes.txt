@@ -1,0 +1,12 @@
+CHECK PASS title screen is Cosmocraft's (CosmoTitleScreen)
+CHECK PASS title notice promises no server, prizes or donations (en_us) (Full campaign up to the Battle of the 12 Houses • Solo or with friends)
+CHECK PASS title notice shown (showTitleNotice)
+Client autotest PASS: checks=3, steps=0/0
+CHECK PASS title screen is Cosmocraft's (CosmoTitleScreen)
+CHECK PASS title notice promises no server, prizes or donations (pt_br) (Campanha completa até a Batalha das 12 Casas • Sozinho ou com amigos)
+CHECK PASS title notice shown (showTitleNotice)
+Client autotest PASS: checks=3, steps=0/0
+CHECK PASS title screen is Cosmocraft's (CosmoTitleScreen)
+CHECK PASS title notice promises no server, prizes or donations (pt_br) (Campanha completa até a Batalha das 12 Casas • Sozinho ou com amigos)
+CHECK PASS title notice shown (showTitleNotice)
+Client autotest PASS: checks=3, steps=0/0

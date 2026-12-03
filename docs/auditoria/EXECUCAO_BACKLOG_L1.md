@@ -299,3 +299,54 @@ cenários de cliente citados acima.
   espaço livre, mas não há cenário com obstáculos).
 - Renascimento da Fênix continua coberto pelo GameTest próprio, não pelo contrato.
 - A CI só roda os GameTests; os cenários de cliente precisam de tela e continuam manuais (com veredito gravado).
+
+---
+
+## Q03 — Alinhamento da visão
+
+**Estado:** implementado; menu validado em inglês e português, com configuração limpa e com a configuração antiga.
+Nada foi publicado.
+
+### Problema reproduzido
+Observado no jogo (cenário `title`, código base `c806dec`, português): a linha do topo do menu dizia "Servidor
+oficial com eventos e prêmios, se as doações permitirem." Confirmado pelo código: `ClientConfig.showServerNotice`
+(padrão ligado) e `title.cosmocraft.notice` em PT/EN. As páginas de divulgação (`PAGINA_PT.md`, `PAGE_EN.md`)
+prometiam "servidor oficial com eventos e prêmios" como meta de doação; `COMO_PUBLICAR.md` apontava o jar beta.1;
+o DESIGN ainda descrevia o Lançamento 1 como "3 Casas".
+
+### Causa
+Documentação e textos acumulados de fases anteriores, sem reconciliar com a visão atual (`docs/VISAO_E_QUALIDADE.md`:
+singleplayer e multiplayer privado, sem servidor oficial previsto).
+
+### Correção
+- Menu: a linha agora descreve a campanha — PT "Campanha completa até a Batalha das 12 Casas • Sozinho ou com
+  amigos", EN "Full campaign up to the Battle of the 12 Houses • Solo or with friends". A opção passou a se chamar
+  `showTitleNotice` (a antiga `showServerNotice` é descartada sozinha pelo NeoForge ao abrir uma configuração velha).
+- Botões de apoio e Discord continuam como estavam: só aparecem se `supportUrl`/`discordUrl` forem preenchidos.
+  Nenhuma monetização nova.
+- Páginas PT/EN: seção de apoio sem servidor oficial, sem metas de doação e sem datas; pergunta nova "Single ou
+  multiplayer?" explicando que a campanha funciona sozinho ou com amigos em servidor privado/LAN.
+- `COMO_PUBLICAR.md`: nome do jar pela versão atual (`beta.2`, lida de `gradle.properties`) e lembrete de não
+  prometer servidor, prêmios nem datas.
+- DESIGN: nota datada "Visão vigente" na monetização e nota datada no plano de fases (o Lançamento 1 real é a
+  campanha até Saga; o plano de 3 Casas fica como histórico). ROADMAP 4.17 recebeu nota datada (texto antigo mantido).
+- Cenário `title` do teste de cliente: verifica que o menu é o do Cosmocraft, que a linha não fala de servidor,
+  doação ou prêmio, e grava veredito (antes ficava sem veredito por rodar fora da lista de passos); não tenta mais
+  abrir um mundo pela partida rápida.
+
+### Evidências
+- [Antes × depois do topo do menu (PT)](evidencias/q03/antes_depois_topo_pt_br.jpg); telas inteiras
+  `antes_menu_pt_br.jpg`, `depois_menu_en_us-limpa.jpg`, `depois_menu_pt_br-limpa.jpg`, `depois_menu_pt_br-antiga.jpg`.
+- Depois: `Client autotest PASS: checks=3` nas três execuções ([verificacoes.txt](evidencias/q03/verificacoes.txt));
+  com a configuração antiga, o arquivo ficou só com `showTitleNotice = true`.
+
+### Testes executados
+`runClientAutotest` cenário `title` em `run/validacao-q03-{en_us-limpa,pt_br-limpa,pt_br-antiga}`; captura do código
+antigo em diretório descartável; `gradlew build`.
+
+### Limitações restantes
+- Links de apoio e Discord continuam vazios (decisão do usuário); com links preenchidos, os botões não foram
+  conferidos nesta etapa.
+- O DESIGN mantém o restante do texto histórico (fases, Asgard/Poseidon, Divinas) com as notas datadas; não foi
+  reescrito.
+- Páginas públicas não foram publicadas nem revisadas por outra pessoa.

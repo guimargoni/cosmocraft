@@ -15,8 +15,9 @@ import net.minecraft.util.Mth;
 
 /**
  * The title screen of Cosmocraft (4.17): the painted Sanctuary at night behind the menu, the golden COSMOCRAFT logo,
- * the support and Discord buttons (only when their links are set in the client config) and a line about the
- * official server. Everything else is the title screen of Minecraft.
+ * the support and Discord buttons (only when their links are set in the client config) and a line describing the
+ * campaign (singleplayer or with friends; no promise of an official server, audit Q03). Everything else is the title
+ * screen of Minecraft.
  */
 public class CosmoTitleScreen extends TitleScreen {
     private static final ResourceLocation BACKGROUND = Cosmocraft.id("textures/gui/title_background.png");
@@ -65,7 +66,7 @@ public class CosmoTitleScreen extends TitleScreen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
-        if (ClientConfig.SHOW_SERVER_NOTICE.get()) {
+        if (ClientConfig.SHOW_TITLE_NOTICE.get()) {
             g.drawCenteredString(font, Component.translatable("title.cosmocraft.notice"), width / 2, 6, 0xC0E8D8A8);
         }
     }

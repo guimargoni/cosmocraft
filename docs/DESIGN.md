@@ -350,6 +350,8 @@ Ajuste registrado para Áries e Gêmeos: Mu continua como teste de força (não 
 
 **Monetização (decisão):** mod gratuito; renda pelo programa de recompensas do CurseForge, pela monetização do Modrinth e por doações (Patreon/Ko-fi). Nada que dê vantagem de jogo é vendido por dinheiro real (regras de uso comercial do Minecraft). O usuário está ciente do risco de marca registrada.
 
+**Visão vigente (02/12/2026, auditoria Q03):** o foco é singleplayer e multiplayer privado (amigos, LAN, servidor próprio). Não há servidor oficial previsto: o menu e as páginas não prometem servidor, eventos, prêmios ou datas ligados a doações. Os links de apoio e Discord continuam configuráveis (`supportUrl`, `discordUrl`; vazio esconde o botão). Nenhuma monetização nova. A ideia antiga do aviso "servidor oficial se as doações permitirem" (ROADMAP 4.17) fica só como histórico.
+
 ### Ritmo e dificuldade (preocupação principal do usuário)
 
 O jogo precisa ser difícil o bastante para prender ("quero ficar forte para liberar tal coisa"), mas não pode ser difícil o tempo todo, senão fica maçante. A regra é a **curva em dente de serra**:
@@ -758,6 +760,8 @@ O mod sai em 5 fases. Cada uma termina com algo jogável e testado antes de come
 2. Primeira armadura: Pégaso completa (urna, 5 técnicas com efeitos visuais, Mestre, roleta com raridades e reroll)
 3. Início do jogo: quest de fast travel, pontos de viagem e as outras 4 armaduras de Bronze
 4. Mundo: mobs de dia e noite, chaves, dungeons tiers 1 e 2, 3 Casas, Pena Celeste, world boss → **Lançamento 1**
+
+> **Atualização 02/12/2026 (auditoria Q03):** o plano original acima (Lançamento 1 com 3 Casas) é histórico. O Lançamento 1 real é a campanha completa até Saga, com as 12 Casas, 20 armaduras (5 Bronze, 3 Prata, 12 Ouro) e 100 técnicas. A prioridade agora é a qualidade desse conteúdo; Poseidon, Hades, Asgard e armaduras Divinas jogáveis ficam para depois, sem data.
 5. Expansões: Pratas, Ouros restantes, Poseidon, Asgard, Inferno e armaduras Divinas
 
 As fases 1 a 4 formam o Lançamento 1. A fase 5 entra em atualizações.

@@ -91,6 +91,22 @@ public final class ClientAutoTest {
         return checks.get() > 0 ? "PASS" : "NO_CHECKS";
     }
 
+    private static boolean resultInstalled = false;
+
+    /** Clears the verdict of an older run and writes this run's verdict when the game closes. */
+    private static void installResult() {
+        if (resultInstalled) {
+            return;
+        }
+        resultInstalled = true;
+        try {
+            java.nio.file.Files.deleteIfExists(Minecraft.getInstance().gameDirectory.toPath().resolve("autotest-result.txt"));
+        } catch (java.io.IOException e) {
+            Cosmocraft.LOGGER.error("[AutoTest] could not clear the old result", e);
+        }
+        Runtime.getRuntime().addShutdownHook(new Thread(ClientAutoTest::writeResult, "cosmocraft-autotest-result"));
+    }
+
     private static void writeResult() {
         java.nio.file.Path file = Minecraft.getInstance().gameDirectory.toPath().resolve("autotest-result.txt");
         StringBuilder text = new StringBuilder(verdict()).append('\n')
@@ -361,12 +377,7 @@ public final class ClientAutoTest {
     private static void build() {
         built = true;
         Minecraft mc = Minecraft.getInstance();
-        try {
-            java.nio.file.Files.deleteIfExists(mc.gameDirectory.toPath().resolve("autotest-result.txt"));
-        } catch (java.io.IOException e) {
-            Cosmocraft.LOGGER.error("[AutoTest] could not clear the old result", e);
-        }
-        Runtime.getRuntime().addShutdownHook(new Thread(ClientAutoTest::writeResult, "cosmocraft-autotest-result"));
+        installResult();
         mc.options.pauseOnLostFocus = false;
         add(0, () -> server(p -> {
             p.serverLevel().setDayTime(13000); // dusk: particles read better
@@ -3561,8 +3572,17 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         Minecraft mc = Minecraft.getInstance();
         if (ENABLED && "title".equals(System.getProperty("cosmocraft.autotest.only")) && mc.level == null && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
             titleTicks++;
+            installResult();
             if (titleTicks == 80) {
                 Cosmocraft.LOGGER.info("[AutoTest] title screen {}", mc.screen.getClass().getName());
+                // Q03: the line on the menu describes the campaign; no official server, events or prizes are promised
+                String notice = net.minecraft.network.chat.Component.translatable("title.cosmocraft.notice").getString();
+                String low = notice.toLowerCase(java.util.Locale.ROOT);
+                check("title screen is Cosmocraft's", mc.screen instanceof com.cosmocraft.client.screen.CosmoTitleScreen, mc.screen.getClass().getSimpleName());
+                check("title notice promises no server, prizes or donations (" + mc.options.languageCode + ")",
+                        !low.contains("servidor") && !low.contains("server") && !low.contains("doa") && !low.contains("donation")
+                                && !low.contains("prêmio") && !low.contains("prize"), notice);
+                check("title notice shown", com.cosmocraft.core.ClientConfig.SHOW_TITLE_NOTICE.get(), "showTitleNotice");
                 shot("title_screen");
             } else if (titleTicks == 90) {
                 mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen() {
@@ -3581,6 +3601,7 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             } else if (titleTicks == 110) {
                 shot("logo_clean");
             } else if (titleTicks == 130) {
+                completed = true; // this scenario runs on the title screen, outside the list of steps
                 mc.stop();
             }
             return;
