@@ -11,6 +11,21 @@ indicando quando a cena foi roteirizada), **confirmado pelo código**, **confirm
 Todas as execuções de cliente usaram diretório descartável (`tools/isolated-run.init.gradle`, variável
 `AUTOTEST_DIR=run/validacao-*`). Nenhum save pessoal foi usado.
 
+## Resumo para nova validação (02/12/2026)
+
+| Item | Commit | Reproduzido antes | Depois | Como revalidar |
+| --- | --- | --- | --- | --- |
+| Q01 Coleção | `f58f2dc` | sem fluxo para vestir (código) | Álbum veste no Santuário; GameTest `collectionWear` | `AUTOTEST_ONLY=collection AUTOTEST_SEED=12345` |
+| Q13 Terreno | `8acb7e6` | 5/5 seeds falham 3–4 de 5 verificações | 5/5 seeds passam 5/5 | `bash tools/hub-terrain-seeds.sh <dir> <tag> 12345 1 42 777 8675309` |
+| Q04 Interface | `41267c3` | 5/6 falham (PT e EN) | 6/6 em 1280×720 EN e 1920×1080 PT | `AUTOTEST_ONLY=hudlayout AUTOTEST_SEED=12345 AUTOTEST_SIZE=...` |
+| Q14 Meteoro | `ea14426` | 11,9–12,1% branco puro (1ª pessoa) | 7,0–8,7%, mesmo volume de efeitos | `AUTOTEST_ONLY=meteor AUTOTEST_SEED=12345` |
+| Q02 Testes | `c806dec` | buffs "passavam" com dano do sol; falhas de cliente davam BUILD SUCCESSFUL | 100 contratos; 9 técnicas desligadas → 9 reprovadas; veredito do cliente | `gradlew runGameTestServer` |
+| Q03 Visão | `302abfa` | menu e páginas prometiam servidor oficial | menu descreve a campanha; páginas sem servidor/metas | `AUTOTEST_ONLY=title` (sem seed) |
+
+Comum a todos: `gradlew build runGameTestServer --offline` → 43/43. Os cenários de cliente gravam
+`autotest-result.txt` no diretório do jogo e o Gradle reprova qualquer resultado diferente de PASS/NO_CHECKS.
+Não implementado nesta etapa (como pedido): Poseidon, Hades, armaduras Divinas jogáveis e sistemas novos grandes.
+
 ---
 
 ## Q01 — Coleção utilizável
