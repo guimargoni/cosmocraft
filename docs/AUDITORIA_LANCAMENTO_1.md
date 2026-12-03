@@ -200,6 +200,8 @@ Ordem sugerida: reproduzir Q01 e corrigir os defeitos visuais Q13/Q14; fechar Q0
 
 ### Q04 — Rastreador inicial é encoberto pelo tutorial vanilla
 
+> **Execução (Claude, 02/12/2026):** reproduzido (5 de 6 verificações falham no código antigo) e corrigido — o rastreador desce para baixo dos avisos do Minecraft e das barras de chefe e volta ao topo quando somem; textos longos quebram linha. Validado em 1280×720 EN e 1920×1080 PT, escalas auto/2/3/4. Pendente: perfil realmente novo e sessão humana. Detalhes em [Execução do backlog](auditoria/EXECUCAO_BACKLOG_L1.md#q04--interface-inicial-tutorial--rastreador-de-missão).
+
 - **Descrição/evidência:** observado dentro do jogo em 1280×720, perfil novo, inglês e escala automática: toast “Move with W, A, S and D” sobrepõe o topo da missão. Captura `autotest_newworld_born.png`.
 - **Impacto:** o primeiro objetivo perde contexto justo na sessão de maior risco de abandono.
 - **Causa provável:** HUD próprio e toasts vanilla usam a mesma faixa superior direita.

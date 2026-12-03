@@ -63,24 +63,70 @@ public final class QuestHud {
         Component distance = marker == null ? null
                 : Component.literal((int) Math.sqrt(marker.distToCenterSqr(mc.player.position())) + "m");
 
-        int width = Math.max(font.width(title), Math.max(font.width(text) + 8, font.width(act))) + 12;
-        width = Math.min(width, 200);
+        // long texts (Portuguese, big GUI scale) wrap instead of leaving the panel or the screen
+        int maxWidth = Math.min(200, Math.max(120, g.guiWidth() * 45 / 100));
+        java.util.List<net.minecraft.util.FormattedCharSequence> titleLines = font.split(title, maxWidth - 12);
+        java.util.List<net.minecraft.util.FormattedCharSequence> textLines = font.split(Component.literal("› ").append(text), maxWidth - 12);
+        int width = font.width(act);
+        for (var line : titleLines) {
+            width = Math.max(width, font.width(line));
+        }
+        for (var line : textLines) {
+            width = Math.max(width, font.width(line));
+        }
+        width = Math.min(width + 12, maxWidth);
         int x = g.guiWidth() - width - 6;
-        // below the boss bar inside the dungeons
-        int y = mc.level != null && mc.level.dimension().equals(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION) ? 26 : 6;
-        int h = distance != null ? 46 : 36;
+        int h = 4 + 10 + titleLines.size() * 11 + textLines.size() * 10 + (distance != null ? 10 : 0) + 2;
+        int y = Math.round(trackerY(mc, g, x, delta));
+        lastRect[0] = x;
+        lastRect[1] = y;
+        lastRect[2] = width;
+        lastRect[3] = h;
         g.fillGradient(x, y, x + width, y + h, 0xB00B1226, 0xB0162246);
         g.fill(x, y, x + 2, y + h, 0xFFE8C766);
         g.drawString(font, act, x + 6, y + 4, 0xFF8FA3C8, false);
-        g.drawString(font, title, x + 6, y + 14, text(), true);
-        g.drawString(font, Component.literal("› ").append(text), x + 6, y + 25, 0xFFF2EEE6, false);
+        int ly = y + 14;
+        for (var line : titleLines) {
+            g.drawString(font, line, x + 6, ly, text(), true);
+            ly += 11;
+        }
+        for (var line : textLines) {
+            g.drawString(font, line, x + 6, ly, 0xFFF2EEE6, false);
+            ly += 10;
+        }
         if (distance != null) {
-            g.drawString(font, Component.literal("◆ ").append(distance), x + 6, y + 35, body(), false);
+            g.drawString(font, Component.literal("◆ ").append(distance), x + 6, ly, body(), false);
         }
 
         if (marker != null && ClientConfig.MARKER_EDGE_ARROW.get()) {
             edgeArrow(g, mc, marker);
         }
+    }
+
+    /** Last place of the tracker on the GUI (x, y, width, height): read by the automated layout check. */
+    public static final int[] lastRect = new int[4];
+    private static float shownY = -1;
+
+    /**
+     * Top of the tracker (audit Q04): under the Minecraft toasts (tutorial, advancements, recipes) and under the boss
+     * bars when they would meet it, gliding there instead of jumping. Inside the dungeons it keeps the boss bar room.
+     */
+    private static float trackerY(Minecraft mc, GuiGraphics g, int x, DeltaTracker delta) {
+        int want = mc.level != null && mc.level.dimension().equals(com.cosmocraft.world.dungeon.DungeonManager.DIMENSION) ? 26 : 6;
+        java.util.BitSet slots = ((com.cosmocraft.mixin.ToastComponentAccessor) mc.getToasts()).cosmocraft$occupiedSlots();
+        if (!slots.isEmpty()) {
+            want = Math.max(want, slots.length() * 32 + 4); // a toast slot is 32 GUI pixels high
+        }
+        int bosses = ((com.cosmocraft.mixin.BossHealthOverlayAccessor) mc.gui.getBossOverlay()).cosmocraft$events().size();
+        if (bosses > 0 && x < g.guiWidth() / 2 + 91 + 4) {
+            want = Math.max(want, 12 + Math.min(bosses - 1, (g.guiHeight() / 3 - 12) / 19) * 19 + 9);
+        }
+        if (shownY < 0 || Math.abs(shownY - want) < 0.5f) {
+            shownY = want;
+        } else {
+            shownY += (want - shownY) * Math.min(1f, 0.35f * Math.max(0.2f, delta.getRealtimeDeltaTicks()));
+        }
+        return shownY;
     }
 
     /** Arrow at the edge of the screen pointing to the destination when it is behind or to the side. */

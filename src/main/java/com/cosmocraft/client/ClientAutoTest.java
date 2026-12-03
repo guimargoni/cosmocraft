@@ -530,6 +530,10 @@ public final class ClientAutoTest {
             add(20, () -> Minecraft.getInstance().stop());
             return;
         }
+        if ("hudlayout".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            hudLayoutSteps();
+            return;
+        }
         if ("hubterrain".equals(System.getProperty("cosmocraft.autotest.only"))) {
             hubTerrainSteps();
             return;
@@ -1758,6 +1762,92 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         }
         add(5, () -> hideHud(false));
         add(10, () -> finish());
+    }
+
+    /**
+     * Q04: the quest tracker never covers the Minecraft toasts (the movement tutorial of a new profile, a second toast
+     * stacked under it) nor a boss bar, at every GUI scale of this window and in the language of the profile.
+     * AUTOTEST_ONLY=hudlayout AUTOTEST_SEED=n AUTOTEST_SIZE=WxH (lang from options.txt)
+     */
+    private static void hudLayoutSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        String size = mc.getWindow().getWidth() + "x" + mc.getWindow().getHeight();
+        String lang = mc.options.languageCode;
+        add(5, () -> server(p -> {
+            p.setInvulnerable(true);
+            p.serverLevel().setDayTime(6000);
+        }));
+        add(20, () -> {
+            if (mc.getToasts().getToast(net.minecraft.client.gui.components.toasts.TutorialToast.class, net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) == null) {
+                // a profile that already did the tutorial: the same toast a new player sees
+                mc.getToasts().addToast(new net.minecraft.client.gui.components.toasts.TutorialToast(net.minecraft.client.gui.components.toasts.TutorialToast.Icons.MOVEMENT_KEYS,
+                        net.minecraft.network.chat.Component.translatable("tutorial.move.title", net.minecraft.client.tutorial.Tutorial.key("forward"),
+                                net.minecraft.client.tutorial.Tutorial.key("left"), net.minecraft.client.tutorial.Tutorial.key("back"), net.minecraft.client.tutorial.Tutorial.key("right")),
+                        net.minecraft.network.chat.Component.translatable("tutorial.move.description", net.minecraft.client.tutorial.Tutorial.key("jump")), true));
+                Cosmocraft.LOGGER.info("[AutoTest] hudlayout: tutorial toast added (profile had no tutorial)");
+            }
+        });
+        int[] scales = {0, 2, 3, 4};
+        for (int scale : scales) {
+            String tag = size + "_" + lang + "_gui" + scale;
+            add(5, () -> {
+                mc.options.guiScale().set(scale);
+                mc.resizeDisplay();
+            });
+            add(40, () -> {
+                checkTrackerClear(tag + " tutorial toast");
+                shot("hud_" + tag + "_toast");
+            });
+        }
+        // two toasts stacked and a boss bar, at the default scale
+        add(5, () -> {
+            mc.options.guiScale().set(0);
+            mc.resizeDisplay();
+            net.minecraft.client.gui.components.toasts.SystemToast.add(mc.getToasts(), net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+                    net.minecraft.network.chat.Component.literal("Cosmocraft"), net.minecraft.network.chat.Component.literal("toast 2"));
+            var boss = new net.minecraft.server.level.ServerBossEvent(net.minecraft.network.chat.Component.translatable("entity.cosmocraft.marina_kraken"),
+                    net.minecraft.world.BossEvent.BossBarColor.BLUE, net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS);
+            mc.gui.getBossOverlay().update(net.minecraft.network.protocol.game.ClientboundBossEventPacket.createAddPacket(boss));
+        });
+        add(40, () -> {
+            checkTrackerClear(size + "_" + lang + " two toasts and a boss bar");
+            shot("hud_" + size + "_" + lang + "_stack");
+        });
+        add(5, () -> {
+            mc.gui.getBossOverlay().reset();
+            mc.getToasts().clear();
+        });
+        add(40, () -> {
+            var r = com.cosmocraft.client.QuestHud.lastRect;
+            check("tracker back at the top without toasts (" + size + "_" + lang + ")", r[1] <= 8, "y " + r[1]);
+            shot("hud_" + size + "_" + lang + "_clear");
+        });
+        add(10, () -> finish());
+    }
+
+    /** The tracker rectangle against every occupied toast slot and every boss bar (GUI pixels). */
+    private static void checkTrackerClear(String what) {
+        Minecraft mc = Minecraft.getInstance();
+        int[] r = com.cosmocraft.client.QuestHud.lastRect;
+        int w = mc.getWindow().getGuiScaledWidth();
+        java.util.BitSet slots = ((com.cosmocraft.mixin.ToastComponentAccessor) mc.getToasts()).cosmocraft$occupiedSlots();
+        boolean ok = r[2] > 0;
+        String detail = "tracker " + r[0] + "," + r[1] + " " + r[2] + "x" + r[3] + " gui " + w + "x" + mc.getWindow().getGuiScaledHeight() + " slots " + slots;
+        for (int s = slots.nextSetBit(0); s >= 0; s = slots.nextSetBit(s + 1)) {
+            // a toast is 160 wide (tutorial) or wider (system toasts up to 200+): take the widest
+            ok &= !overlap(r, w - 240, s * 32, 240, 32);
+        }
+        int bosses = ((com.cosmocraft.mixin.BossHealthOverlayAccessor) mc.gui.getBossOverlay()).cosmocraft$events().size();
+        if (bosses > 0) {
+            ok &= !overlap(r, w / 2 - 91, 2, 182, 12 + (bosses - 1) * 19 + 5);
+            detail += " bosses " + bosses;
+        }
+        ok &= r[0] >= 0 && r[0] + r[2] <= w;
+        check("tracker clear: " + what, ok, detail);
+    }
+
+    private static boolean overlap(int[] r, int x, int y, int w, int h) {
+        return r[0] < x + w && x < r[0] + r[2] && r[1] < y + h && y < r[1] + r[3];
     }
 
     private static void hideHud(boolean hide) {

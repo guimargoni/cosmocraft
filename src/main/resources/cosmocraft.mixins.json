@@ -4,7 +4,9 @@
   "package": "com.cosmocraft.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "HumanoidModelMixin"
+    "HumanoidModelMixin",
+    "ToastComponentAccessor",
+    "BossHealthOverlayAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

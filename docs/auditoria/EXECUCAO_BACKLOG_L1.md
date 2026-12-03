@@ -134,3 +134,48 @@ descartável) no código antigo e no novo; `gradlew build runGameTestServer --of
 - A rampa de 1:1 vira uma encosta larga em seeds montanhosas (8675309); visualmente é uma tigela gramada, não um
   vale natural. Relevo íngreme além de 90 blocos não é tratado.
 - A estrada passa por água como aterro de terra no trecho nivelado.
+
+---
+
+## Q04 — Interface inicial (tutorial × rastreador de missão)
+
+**Estado:** implementado; validado por cliente roteirizado em 1280×720 (inglês) e 1920×1080 (português), escalas de
+interface automática, 2, 3 e 4, com o aviso de tutorial, dois avisos empilhados e barra de chefe. Falta sessão humana
+com perfil realmente novo.
+
+### Problema reproduzido
+Observado no jogo (cenário `hudlayout`, seed 12345, código base `8acb7e6` com instrumentação que só anota a posição
+do quadro): o aviso vanilla "Move with W, A, S and D" (160×32 no canto superior direito) cobre o topo do rastreador,
+que fica sempre em y=6. **5 de 6 verificações falham** nas duas resoluções/idiomas (todas as escalas e a pilha de
+avisos com barra de chefe).
+
+### Causa
+`QuestHud` desenhava sempre no mesmo lugar do canto superior direito, que é a faixa dos avisos (toasts) do Minecraft;
+não sabia que havia avisos nem barras de chefe na tela.
+
+### Correção
+- `QuestHud.trackerY`: o rastreador desce para baixo dos avisos visíveis (32 px por aviso) e, se encostaria na barra
+  de chefe, para baixo das barras; volta ao topo quando eles somem, deslizando em vez de pular. Nada do Minecraft é
+  escondido. Nas dungeons mantém o espaço da barra de chefe como antes.
+- Textos longos (português, escala grande) quebram linha dentro de uma largura máxima (45% da tela, até 200 px), em
+  vez de sair do quadro.
+- Acesso de leitura (mixins `ToastComponentAccessor`, `BossHealthOverlayAccessor`) aos espaços ocupados pelos avisos
+  e às barras de chefe.
+
+### Evidências
+- Antes/depois (esquerda/direita, mesmo cenário): [1280×720 EN escala auto](evidencias/q04/antes_depois_1280x720_en_us_gui0_toast.jpg),
+  [1280×720 EN dois avisos + barra de chefe](evidencias/q04/antes_depois_1280x720_en_us_stack.jpg),
+  [1920×1080 PT escala 2](evidencias/q04/antes_depois_1920x1061_pt_br_gui2_toast.jpg),
+  [1920×1080 PT dois avisos + barra](evidencias/q04/antes_depois_1920x1061_pt_br_stack.jpg); outras escalas e a
+  volta ao topo em `depois_*.jpg`; todas as verificações em [verificacoes.txt](evidencias/q04/verificacoes.txt).
+- Depois: `RESULT PASS (6 checks)` nas duas configurações; o Gradle registrou `Client autotest PASS: checks=6, steps=17/17`.
+
+### Testes executados
+`runClientAutotest` cenário `hudlayout` (`AUTOTEST_SEED=12345`, `AUTOTEST_SIZE=1280x720` com `lang:en_us` e
+`1920x1080` com `lang:pt_br`, diretórios `run/validacao-q04-*`), no código antigo e no novo; `gradlew build`.
+
+### Limitações restantes
+- O perfil de teste já tinha feito o tutorial: o cenário adiciona o mesmo aviso de movimento que um jogador novo vê.
+  Não foi feita sessão com perfil novo de verdade nem com outros mods que desenham no mesmo canto.
+- A janela de 1920×1080 ficou 1920×1061 (barra de título do Windows).
+- Com o aviso na tela, o rastreador fica ~30 px mais baixo; não foi medido se isso cobre algo do jogo naquele ponto.
