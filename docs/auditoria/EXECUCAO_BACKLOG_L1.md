@@ -66,3 +66,71 @@ Coleção (álbum) e troca de armadura foram feitas em etapas diferentes; a troc
   redistribuir continua usando o reroll. Registrado no DESIGN.
 - A tooltip das capturas mostra a posição do mouse real do sistema, não a célula clicada (artefato do roteiro).
 - As capturas também mostram o toast vanilla cobrindo as abas do menu (tratado em Q04).
+
+---
+
+## Q13 — Terreno do Santuário
+
+**Estado:** implementado; medido em 5 seeds (12345, 1, 42, 777, 8675309) antes e depois, com o mesmo cenário e a
+mesma régua. Depois: as 5 seeds passam nas 5 verificações. Falta: visita humana e mundos já existentes (ver limitações).
+
+### Problema reproduzido
+Observado no jogo (cenário roteirizado `hubterrain`, código base `f58f2dc`, seed 12345 e mais 4): o hub era um disco
+plano encaixado no relevo sem transição. Medido no servidor (raio de 54 blocos):
+
+| Seed | Terra/rocha solta no ar | Rocha sobre o gramado | Células de paredão (≥3) | Superfície sem luz do céu | Degraus na estrada (últimos 54 blocos) |
+| --- | --- | --- | --- | --- | --- |
+| 12345 | 61 | 229 | 1184 | 620 | 6 |
+| 1 | 240 | 954 | 1094 | 163 | 1 |
+| 42 | 92 | 1496 | 1179 | 22 | 43 |
+| 777 | 219 | 8885 | 1779 | 0 | 12 |
+| 8675309 | 1653 | 13572 | 1843 | 0 | 38 (+1 buraco sob a escadaria) |
+
+Nas imagens: paredões verticais de pedra cortados ao redor do gramado, fachadas e escadaria das 12 Casas entrando
+na montanha, morros flutuando, a estrada de Rodório com degraus e terra de caminho por cima do arco de mármore.
+
+### Causa
+- `SanctuaryHub.ground` só aplainava um disco e "misturava" a borda com uma faixa estreita; rocha acima do gramado
+  e buracos embaixo ficavam. O resto do relevo (até 90 blocos) não era tratado.
+- A estrada era refeita sobre o relevo natural sem limite de inclinação, e pavimentava por cima de blocos construídos.
+- Ao remover dezenas de milhares de blocos de uma vez, o motor de luz deixava faces a céu aberto com luz do céu 0
+  (encostas pretas atrás da escadaria; confirmado no servidor: `sky=0` sem nenhum bloco acima).
+
+### Correção
+- `world/Terrain` (novo): distingue o que o gerador fez (pedra, terra, areia, plantas, árvores, água) do que foi
+  construído. Só o natural é cortado ou coberto.
+- `SanctuaryHub.ground` reescrito como um lugar planejado: platô na altura da praça até 46 blocos (gramado,
+  preenchido até o chão firme), depois rampa de no máximo 1 bloco por bloco de volta ao relevo até 90 blocos; buracos
+  e marquises sob a superfície da rampa são fechados; coluna com algo construído é deixada como está (registrada no
+  log). Suportes da escadaria e do templo descem até o chão.
+- Estrada de Rodório: no trecho do Santuário é nivelada (no máximo 1 bloco por bloco, cortando/aterrando só o
+  natural) e nunca pavimenta blocos construídos.
+- Ao fim da construção do hub, os chunks são iluminados de novo e reenviados a quem já os vê.
+- Mundos existentes: o hub é construído uma vez (flag `sanctuary_hub`). **Nada muda num mundo onde o hub já existe**;
+  só o comando de administrador `/cosmocraft hub` reconstrói, e mesmo assim não remove blocos construídos.
+
+### Evidências
+- Depois (mesmo cenário, mesmas seeds): 0 blocos soltos, 0 rocha sobre o gramado, 0 degraus de 2+ nos caminhos
+  para os 7 lugares e na estrada, 0 buracos sob a escadaria, 0–1 superfície sem luz; paredões 184–577 (era
+  1094–1843; o que resta é relevo natural íngreme fora da rampa). `RESULT PASS (5 checks)` nas 5 seeds.
+- Custo: 9.662–15.123 colunas tratadas em 295–815 ms, uma vez por mundo, depois que o chão foi gerado em segundo plano.
+- Seed 8675309: uma vila vanilla na encosta foi preservada (o log lista as colunas mantidas: escadas de carvalho,
+  plantações, feno).
+- Imagens (antes à esquerda/depois): [gramado seed 12345](evidencias/q13/comparar_12345_gramado.jpg),
+  [aérea seed 777](evidencias/q13/comparar_777_aereo.jpg); aéreas de cada seed `antes_<seed>_air_nw.jpg` /
+  `depois_<seed>_air_nw.jpg` e outras vistas da 12345 na pasta [q13](evidencias/q13/); números em
+  [metricas.txt](evidencias/q13/metricas.txt).
+- Régua: as medidas de caminho foram corrigidas durante a tarefa (a primeira versão contava arcos e telhados como
+  chão). A linha de base acima foi medida de novo com a régua final, no código antigo (worktree em `f58f2dc`).
+
+### Testes executados
+`bash tools/hub-terrain-seeds.sh <dir> <tag> 12345 1 42 777 8675309` (cenário `hubterrain`, 1280×720, diretório
+descartável) no código antigo e no novo; `gradlew build runGameTestServer --offline`.
+
+### Limitações restantes
+- Não houve visita humana a pé; as imagens são de câmera roteirizada.
+- Mundos já criados mantêm o hub antigo. Reconstruir com `/cosmocraft hub` aplica o terreno novo, mas num mundo de
+  sobrevivência uma construção do jogador feita só de terra/pedra natural seria tratada como relevo.
+- A rampa de 1:1 vira uma encosta larga em seeds montanhosas (8675309); visualmente é uma tigela gramada, não um
+  vale natural. Relevo íngreme além de 90 blocos não é tratado.
+- A estrada passa por água como aterro de terra no trecho nivelado.

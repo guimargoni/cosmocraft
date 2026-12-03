@@ -300,6 +300,8 @@ Ordem sugerida: reproduzir Q01 e corrigir os defeitos visuais Q13/Q14; fechar Q0
 
 ### Q13 — Hub corta construções e deixa terreno exposto na seed 12345
 
+> **Execução (Claude, 02/12/2026):** reproduzido e medido em 5 seeds (12345, 1, 42, 777, 8675309) e corrigido — terreno do hub refeito como platô + rampa de 1:1 até 90 blocos, só relevo natural é cortado, estrada nivelada, luz recalculada. Depois: 0 blocos soltos, 0 rocha sobre o gramado, 0 degraus de 2+ nas 5 seeds. Mundos com hub já construído não mudam. Pendente: visita humana. Detalhes em [Execução do backlog](auditoria/EXECUCAO_BACKLOG_L1.md#q13--terreno-do-santuário).
+
 - **Descrição/evidência:** observado dentro do jogo, cenário `moves` no mundo novo da auditoria: a área em frente aos serviços apresenta um grande corte no terreno; atrás do golpe há fachadas/colunas interrompidas, terra e pedra expostas e pedaços de terreno suspensos. Capturas `pegasus_t1_1p_b` e `pegasus_t1_3p_b`. Não foi usado comando de reconstrução do hub nem mod de terreno.
 - **Impacto:** o centro da experiência parece construção quebrada, prejudica navegação e reduz a credibilidade da apresentação. Não confirmei bloqueio de campanha: tratar como defeito de acabamento/integração, não perda de mundo.
 - **Causa provável:** `SanctuaryHub.ground` altera um anel de raio 19–46 e limpa 22 blocos de altura; mistura com a entrada construída antes e relevo alto. `HomeFinder` avalia biomas, não amplitude do relevo. Atribuição exata ainda precisa de inspeção espacial antes/depois.

@@ -530,6 +530,10 @@ public final class ClientAutoTest {
             add(20, () -> Minecraft.getInstance().stop());
             return;
         }
+        if ("hubterrain".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            hubTerrainSteps();
+            return;
+        }
         if ("collection".equals(System.getProperty("cosmocraft.autotest.only"))) {
             collectionSteps();
             return;
@@ -1712,6 +1716,208 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             check("collection back to Pegasus", data.armor() == CosmoArmors.PEGASUS && data.collection().contains(gold.id()), data.armorId() + " owns Leo " + data.collection().contains(gold.id()));
         }));
         add(20, () -> finish());
+    }
+
+    /**
+     * Q13: how the Sanctuary hub sits on the land of this seed. Measures (server) floating ground, natural ground left
+     * above the lawn, cliff cells and steps on the walks to the seven places and on the road, holes under the stairway;
+     * then pictures from above and from the lawn (HUD off, noon). The hub is not rebuilt: this is the world as made.
+     * AUTOTEST_ONLY=hubterrain AUTOTEST_SEED=n
+     */
+    private static void hubTerrainSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        String seed = System.getProperty("cosmocraft.autotest.seed", "world");
+        waitFor("sanctuary hub", () -> {
+            MinecraftServer s = mc.getSingleplayerServer();
+            return s != null && com.cosmocraft.world.WorldData.get(s).flag(com.cosmocraft.world.SanctuaryHub.FLAG);
+        }, 240);
+        add(300, () -> server(p -> { // 15 s: the light of the reshaped land settles
+            p.setInvulnerable(true);
+            p.serverLevel().setDayTime(6000);
+            p.serverLevel().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server);
+            var c = com.cosmocraft.world.SanctuaryHub.center(p.server);
+            var m = hubTerrainMetrics(p.serverLevel(), c);
+            Cosmocraft.LOGGER.info("[AutoTest] TERRAIN seed {} center {} {}", seed, c, m);
+            check("hub: no floating natural ground", m.get("floating") == 0, m.get("floating"));
+            check("hub: no natural ground over the lawn", m.get("overLawn") == 0, m.get("overLawn"));
+            check("hub: walks to the places without steps of 2+", m.get("walkSteps") == 0, m.get("walkSteps"));
+            check("hub: road into the hub without steps of 2+", m.get("roadSteps") == 0, m.get("roadSteps"));
+            check("hub: stairway of the Houses without holes under it", m.get("stairHoles") == 0, m.get("stairHoles"));
+        }));
+        hideHud(true);
+        // name, eye offset from the center, point looked at (offsets)
+        double[][] views = {{0, 95, 0.01, 0, 0, 0}, {-55, 40, -55, 0, 0, 0}, {55, 40, -55, 0, 0, 0}, {55, 40, 55, 0, 0, 0}, {-55, 40, 55, 0, 0, 0},
+                {-23.5, 1.6, -5.5, -15, 1, 5}};
+        String[] names = {"top", "air_nw", "air_ne", "air_se", "air_sw", "moves_stage"};
+        for (int i = 0; i < views.length; i++) {
+            terrainView(seed + "_" + names[i], views[i]);
+        }
+        for (int a = 0; a < 360; a += 45) {
+            double r = Math.toRadians(a);
+            terrainView(seed + "_lawn_" + a, new double[] {Math.cos(r) * 22, 1.6, Math.sin(r) * 22, Math.cos(r) * 60, 2, Math.sin(r) * 60});
+        }
+        add(5, () -> hideHud(false));
+        add(10, () -> finish());
+    }
+
+    private static void hideHud(boolean hide) {
+        add(1, () -> Minecraft.getInstance().options.hideGui = hide);
+    }
+
+    private static void terrainView(String name, double[] v) {
+        add(10, () -> server(p -> {
+            var s = com.cosmocraft.world.SanctuaryHub.center(p.server);
+            p.getAbilities().mayfly = true;
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            double dx = v[3] - v[0], dy = v[4] - v[1], dz = v[5] - v[2];
+            float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+            float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+            p.teleportTo(p.serverLevel(), s.getX() + 0.5 + v[0], s.getY() + v[1], s.getZ() + 0.5 + v[2], yaw, pitch);
+        }));
+        add(70, () -> shot("terrain_" + name));
+    }
+
+    /** Numbers of the land around the hub (see {@link #hubTerrainSteps}). */
+    public static java.util.Map<String, Integer> hubTerrainMetrics(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos c) {
+        java.util.Map<String, Integer> m = new java.util.LinkedHashMap<>();
+        int cy = c.getY();
+        int dark = 0;
+        int floating = 0, overLawn = 0, cliffs = 0, minH = Integer.MAX_VALUE, maxH = Integer.MIN_VALUE;
+        java.util.Map<String, Integer> what = new java.util.TreeMap<>();
+        int ring = 54;
+        for (int x = -ring; x <= ring; x++) {
+            for (int z = -ring; z <= ring; z++) {
+                double d = Math.sqrt(x * x + z * z);
+                if (d > ring) {
+                    continue;
+                }
+                int wx = c.getX() + x, wz = c.getZ() + z;
+                level.getChunk(wx >> 4, wz >> 4);
+                int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx, wz);
+                boolean stairSector = x >= 14 && Math.abs(z) <= 10; // the temple and the stairway of the Houses
+                for (int y = cy - 12; y <= Math.min(top, cy + 90); y++) {
+                    var p = new net.minecraft.core.BlockPos(wx, y, wz);
+                    var s = level.getBlockState(p);
+                    if (!com.cosmocraft.world.Terrain.isNaturalGround(s) || s.is(net.minecraft.world.level.block.Blocks.AMETHYST_BLOCK) && d <= 46) {
+                        continue; // (amethyst on the lawn is the floor of the Dungeon Gate, not rock)
+                    }
+                    var below = level.getBlockState(p.below());
+                    if (d <= 50 && y >= cy - 1 && (below.isAir() || below.canBeReplaced() && !below.is(net.minecraft.world.level.block.Blocks.WATER))) {
+                        floating++;
+                        what.merge("float " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath() + " @" + x + "," + (y - cy) + "," + z, 1, Integer::sum);
+                    }
+                    if (d <= 46 && y >= cy + 1 && !stairSector) {
+                        overLawn++;
+                        what.merge("over " + net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath() + " @" + (x / 10 * 10) + "," + (z / 10 * 10), 1, Integer::sum);
+                    }
+                }
+                // the surface under open sky must get the light of the sky (a face cut in a hill must not stay black)
+                if (d >= 12 && level.getBrightness(net.minecraft.world.level.LightLayer.SKY, new net.minecraft.core.BlockPos(wx, top, wz)) <= 4) {
+                    dark++;
+                    if (dark <= 6) {
+                        int above = 0;
+                        for (int yy = top; yy < top + 120; yy++) {
+                            if (!level.getBlockState(new net.minecraft.core.BlockPos(wx, yy, wz)).isAir()) {
+                                above++;
+                            }
+                        }
+                        what.merge("dark @" + x + "," + (top - cy) + "," + z + " solidAbove=" + above + " sky=" + level.getBrightness(net.minecraft.world.level.LightLayer.SKY, new net.minecraft.core.BlockPos(wx, top, wz)), 1, Integer::sum);
+                    }
+                }
+                if (d >= 46 && d <= ring) {
+                    minH = Math.min(minH, top);
+                    maxH = Math.max(maxH, top);
+                }
+                if (d >= 12 && d <= ring - 1 && !stairSector) {
+                    int[][] nb = {{1, 0}, {0, 1}};
+                    for (int[] n : nb) {
+                        int t2 = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, wx + n[0], wz + n[1]);
+                        var topState = level.getBlockState(new net.minecraft.core.BlockPos(wx, top - 1, wz));
+                        if (Math.abs(t2 - top) >= 3 && com.cosmocraft.world.Terrain.isNatural(topState)) {
+                            cliffs++;
+                        }
+                    }
+                }
+            }
+        }
+        m.put("floating", floating);
+        m.put("overLawn", overLawn);
+        m.put("cliffCells", cliffs);
+        m.put("darkTops", dark);
+        m.put("edgeMin", minH - cy);
+        m.put("edgeMax", maxH - cy);
+        // the walks: from the plaza to each place, the height of the floor must change by at most 1 per block
+        int walkSteps = 0;
+        for (var area : com.cosmocraft.world.SanctuaryHub.AREAS) {
+            Vec3 out = area.out();
+            int last = Integer.MIN_VALUE;
+            for (double t = 12; t <= 27; t += 1) {
+                int wx = (int) Math.floor(c.getX() + 0.5 + out.x * t), wz = (int) Math.floor(c.getZ() + 0.5 + out.z * t);
+                int h = walkHeight(level, wx, wz, last == Integer.MIN_VALUE ? cy : last);
+                if (last != Integer.MIN_VALUE && Math.abs(h - last) >= 2) {
+                    walkSteps++;
+                    what.merge("walk " + area.id() + " t" + (int) t + " " + (h - cy) + "/" + (last - cy), 1, Integer::sum);
+                }
+                last = h;
+            }
+        }
+        m.put("walkSteps", walkSteps);
+        // the road from Rodorio, its last 60 blocks
+        int roadSteps = 0;
+        var rodorio = com.cosmocraft.world.WorldData.get(level.getServer()).statue(com.cosmocraft.world.PrologueSetup.RODORIO);
+        if (rodorio != null) {
+            Vec3 a = Vec3.atCenterOf(rodorio.pos().pos()), b = Vec3.atCenterOf(c);
+            Vec3 dir = b.subtract(a).multiply(1, 0, 1);
+            double length = dir.length();
+            dir = dir.normalize();
+            Vec3 side = new Vec3(-dir.z, 0, dir.x);
+            int last = Integer.MIN_VALUE;
+            for (double t = length - 70; t < length - 16; t += 1) {
+                Vec3 q = a.add(dir.scale(t)).add(side.scale(Math.sin(t / 23.0) * 4));
+                int h = walkHeight(level, (int) Math.floor(q.x), (int) Math.floor(q.z), last == Integer.MIN_VALUE
+                        ? level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(q.x), (int) Math.floor(q.z)) - 1 : last);
+                if (last != Integer.MIN_VALUE && Math.abs(h - last) >= 2) {
+                    roadSteps++;
+                    what.merge("road t" + (int) (length - t) + " " + (h - cy) + "/" + (last - cy), 1, Integer::sum);
+                }
+                last = h;
+            }
+        }
+        m.put("roadSteps", roadSteps);
+        // the stairway of the Houses: each step stands on something
+        int holes = 0;
+        for (int i = 0; i < 44; i++) {
+            for (int z = -3; z <= 3; z++) {
+                var top = c.offset(18 + i, 3 + i / 2, z);
+                if (level.getBlockState(top.below()).isAir() || level.getBlockState(top.below(2)).isAir()) {
+                    holes++;
+                }
+            }
+        }
+        m.put("stairHoles", holes);
+        Cosmocraft.LOGGER.info("[AutoTest] TERRAIN detail {}", what);
+        return m;
+    }
+
+    /**
+     * Height a walker coming from height {@code from} stands at in this column: the highest floor at most 2 above
+     * {@code from} with 2 free blocks over it. A roof or an arch over the way is not a floor; a wall in the way gives a
+     * floor far below (a step).
+     */
+    private static int walkHeight(net.minecraft.server.level.ServerLevel level, int x, int z, int from) {
+        for (int y = from + 1; y >= from - 40; y--) {
+            var p = new net.minecraft.core.BlockPos(x, y, z);
+            if (solid(level, p) && !solid(level, p.above()) && !solid(level, p.above(2))) {
+                return y + 1;
+            }
+        }
+        return from - 40;
+    }
+
+    private static boolean solid(net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos p) {
+        var s = level.getBlockState(p);
+        return !s.isAir() && !s.canBeReplaced() && s.blocksMotion();
     }
 
     private static void clickAlbum(CosmoArmor armor) {

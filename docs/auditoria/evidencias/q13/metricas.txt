@@ -1,0 +1,75 @@
+antes: TERRAIN seed 12345 center BlockPos{x=-452, y=104, z=430} {floating=61, overLawn=229, cliffCells=1184, darkTops=620, edgeMin=-29, edgeMax=23, walkSteps=0, roadSteps=6, stairHoles=0}
+antes: CHECK FAIL hub: no floating natural ground (61)
+antes: CHECK FAIL hub: no natural ground over the lawn (229)
+antes: CHECK PASS hub: walks to the places without steps of 2+ (0)
+antes: CHECK FAIL hub: road into the hub without steps of 2+ (6)
+antes: CHECK PASS hub: stairway of the Houses without holes under it (0)
+antes: RESULT FAIL (5 checks, 3 failed)
+antes: TERRAIN seed 1 center BlockPos{x=1228, y=68, z=176} {floating=240, overLawn=954, cliffCells=1094, darkTops=163, edgeMin=-18, edgeMax=32, walkSteps=0, roadSteps=1, stairHoles=0}
+antes: CHECK FAIL hub: no floating natural ground (240)
+antes: CHECK FAIL hub: no natural ground over the lawn (954)
+antes: CHECK PASS hub: walks to the places without steps of 2+ (0)
+antes: CHECK FAIL hub: road into the hub without steps of 2+ (1)
+antes: CHECK PASS hub: stairway of the Houses without holes under it (0)
+antes: RESULT FAIL (5 checks, 3 failed)
+antes: TERRAIN seed 42 center BlockPos{x=905, y=113, z=2458} {floating=92, overLawn=1496, cliffCells=1179, darkTops=22, edgeMin=-28, edgeMax=25, walkSteps=0, roadSteps=43, stairHoles=0}
+antes: CHECK FAIL hub: no floating natural ground (92)
+antes: CHECK FAIL hub: no natural ground over the lawn (1496)
+antes: CHECK PASS hub: walks to the places without steps of 2+ (0)
+antes: CHECK FAIL hub: road into the hub without steps of 2+ (43)
+antes: CHECK PASS hub: stairway of the Houses without holes under it (0)
+antes: RESULT FAIL (5 checks, 3 failed)
+antes: TERRAIN seed 777 center BlockPos{x=-880, y=82, z=-654} {floating=219, overLawn=8885, cliffCells=1779, darkTops=0, edgeMin=-19, edgeMax=37, walkSteps=0, roadSteps=12, stairHoles=0}
+antes: CHECK FAIL hub: no floating natural ground (219)
+antes: CHECK FAIL hub: no natural ground over the lawn (8885)
+antes: CHECK PASS hub: walks to the places without steps of 2+ (0)
+antes: CHECK FAIL hub: road into the hub without steps of 2+ (12)
+antes: CHECK PASS hub: stairway of the Houses without holes under it (0)
+antes: RESULT FAIL (5 checks, 3 failed)
+antes: TERRAIN seed 8675309 center BlockPos{x=-414, y=79, z=696} {floating=1653, overLawn=13572, cliffCells=1843, darkTops=0, edgeMin=-16, edgeMax=53, walkSteps=0, roadSteps=38, stairHoles=1}
+antes: CHECK FAIL hub: no floating natural ground (1653)
+antes: CHECK FAIL hub: no natural ground over the lawn (13572)
+antes: CHECK PASS hub: walks to the places without steps of 2+ (0)
+antes: CHECK FAIL hub: road into the hub without steps of 2+ (38)
+antes: CHECK FAIL hub: stairway of the Houses without holes under it (1)
+antes: RESULT FAIL (5 checks, 4 failed)
+depois: TERRAIN seed 12345 center BlockPos{x=-452, y=104, z=430} {floating=0, overLawn=0, cliffCells=210, darkTops=0, edgeMin=-8, edgeMax=23, walkSteps=0, roadSteps=0, stairHoles=0}
+depois: CHECK PASS hub: no floating natural ground (0)
+depois: CHECK PASS hub: no natural ground over the lawn (0)
+depois: CHECK PASS hub: walks to the places without steps of 2+ (0)
+depois: CHECK PASS hub: road into the hub without steps of 2+ (0)
+depois: CHECK PASS hub: stairway of the Houses without holes under it (0)
+depois: RESULT PASS (5 checks, 0 failed)
+depois: TERRAIN seed 1 center BlockPos{x=1228, y=68, z=176} {floating=0, overLawn=0, cliffCells=184, darkTops=0, edgeMin=-7, edgeMax=23, walkSteps=0, roadSteps=0, stairHoles=0}
+depois: CHECK PASS hub: no floating natural ground (0)
+depois: CHECK PASS hub: no natural ground over the lawn (0)
+depois: CHECK PASS hub: walks to the places without steps of 2+ (0)
+depois: CHECK PASS hub: road into the hub without steps of 2+ (0)
+depois: CHECK PASS hub: stairway of the Houses without holes under it (0)
+depois: RESULT PASS (5 checks, 0 failed)
+depois: TERRAIN seed 42 center BlockPos{x=905, y=113, z=2458} {floating=0, overLawn=0, cliffCells=308, darkTops=0, edgeMin=-7, edgeMax=23, walkSteps=0, roadSteps=0, stairHoles=0}
+depois: CHECK PASS hub: no floating natural ground (0)
+depois: CHECK PASS hub: no natural ground over the lawn (0)
+depois: CHECK PASS hub: walks to the places without steps of 2+ (0)
+depois: CHECK PASS hub: road into the hub without steps of 2+ (0)
+depois: CHECK PASS hub: stairway of the Houses without holes under it (0)
+depois: RESULT PASS (5 checks, 0 failed)
+depois: TERRAIN seed 777 center BlockPos{x=-880, y=82, z=-654} {floating=0, overLawn=0, cliffCells=342, darkTops=1, edgeMin=-13, edgeMax=23, walkSteps=0, roadSteps=0, stairHoles=0}
+depois: CHECK PASS hub: no floating natural ground (0)
+depois: CHECK PASS hub: no natural ground over the lawn (0)
+depois: CHECK PASS hub: walks to the places without steps of 2+ (0)
+depois: CHECK PASS hub: road into the hub without steps of 2+ (0)
+depois: CHECK PASS hub: stairway of the Houses without holes under it (0)
+depois: RESULT PASS (5 checks, 0 failed)
+depois: TERRAIN seed 8675309 center BlockPos{x=-414, y=79, z=696} {floating=0, overLawn=0, cliffCells=577, darkTops=0, edgeMin=-14, edgeMax=23, walkSteps=0, roadSteps=0, stairHoles=0}
+depois: CHECK PASS hub: no floating natural ground (0)
+depois: CHECK PASS hub: no natural ground over the lawn (0)
+depois: CHECK PASS hub: walks to the places without steps of 2+ (0)
+depois: CHECK PASS hub: road into the hub without steps of 2+ (0)
+depois: CHECK PASS hub: stairway of the Houses without holes under it (0)
+depois: RESULT PASS (5 checks, 0 failed)
+depois: Sanctuary hub ground: 9662 columns reshaped in 326 ms; columns kept for built blocks: {smooth_quartz=4}
+depois: Sanctuary hub ground: 10129 columns reshaped in 331 ms; columns kept for built blocks: {red_mushroom=11, smooth_quartz=2}
+depois: Sanctuary hub ground: 10277 columns reshaped in 295 ms; columns kept for built blocks: {smooth_quartz=4}
+depois: Sanctuary hub ground: 12649 columns reshaped in 415 ms; columns kept for built blocks: {smooth_quartz=4}
+depois: Sanctuary hub ground: 15123 columns reshaped in 815 ms; columns kept for built blocks: {beetroots=1, carrots=7, composter=1, farmland=1, hay_block=5, oak_planks=1, oak_stairs=58, oak_trapdoor=8, potatoes=9, smooth_quartz=2, wheat=14}

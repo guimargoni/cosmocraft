@@ -260,6 +260,10 @@ public final class PrologueBuilder {
                 level.getChunk(x >> 4, z >> 4);
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
                 BlockPos top = new BlockPos(x, y, z);
+                BlockState under = level.getBlockState(top);
+                if (!Terrain.isNatural(under) && !under.is(Blocks.DIRT_PATH) && !under.is(Blocks.SPRUCE_PLANKS)) {
+                    continue; // never pave over something built (the marble arch of the Sanctuary)
+                }
                 // clear trees over the road
                 for (int up = 1; up <= 8; up++) {
                     BlockState above = level.getBlockState(top.above(up));
@@ -289,6 +293,98 @@ public final class PrologueBuilder {
                 set(level, post.above(2), Blocks.LANTERN.defaultBlockState());
             }
         }
+    }
+
+    /**
+     * The last stretch of the road, laid again on the land after the hub reshaped it (only the part closer than
+     * {@code within} blocks to the Sanctuary, which is the part the hub may have moved).
+     */
+    static void relayRoadEnd(ServerLevel level, BlockPos sanctuary, double within) {
+        WorldData.Statue rodorio = WorldData.get(level.getServer()).statue(PrologueSetup.RODORIO);
+        if (rodorio == null) {
+            return;
+        }
+        BlockPos r = rodorio.pos().pos();
+        double length = Math.sqrt(Math.pow(sanctuary.getX() - r.getX(), 2) + Math.pow(sanctuary.getZ() - r.getZ(), 2));
+        gradeRoad(level, r, sanctuary, Math.max(9, length - within));
+        road(level, r, sanctuary, level.random, Math.max(9, length - within), length);
+    }
+
+    /**
+     * Grades the road between {@code tMin} and the Sanctuary (audit Q13): the surface changes by at most one block per
+     * block, so the way in never has steps of 2 or more. The natural land is cut or filled under the road only; built
+     * blocks (the marble entrance) are never touched and keep their height.
+     */
+    private static void gradeRoad(ServerLevel level, BlockPos from, BlockPos to, double tMin) {
+        Vec3 a = Vec3.atCenterOf(from), b = Vec3.atCenterOf(to);
+        Vec3 dir = b.subtract(a).multiply(1, 0, 1);
+        double length = dir.length();
+        dir = dir.normalize();
+        Vec3 side = new Vec3(-dir.z, 0, dir.x);
+        int n = (int) Math.max(0, Math.ceil(Math.min(length - 13, length) - tMin));
+        if (n < 2) {
+            return;
+        }
+        int[] grade = new int[n];
+        Vec3[] centers = new Vec3[n];
+        for (int i = 0; i < n; i++) {
+            double t = tMin + i;
+            centers[i] = a.add(dir.scale(t)).add(side.scale(Math.sin(t / 23.0) * 4));
+            grade[i] = roadSurface(level, (int) Math.floor(centers[i].x), (int) Math.floor(centers[i].z));
+        }
+        // from the outside in, then from the Sanctuary out: every neighbour differs by one block at most
+        for (int i = 1; i < n; i++) {
+            grade[i] = Math.max(grade[i - 1] - 1, Math.min(grade[i - 1] + 1, grade[i]));
+        }
+        for (int i = n - 2; i >= 0; i--) {
+            grade[i] = Math.max(grade[i + 1] - 1, Math.min(grade[i + 1] + 1, grade[i]));
+        }
+        for (int i = 0; i < n; i++) {
+            for (int w = -2; w <= 2; w++) {
+                int x = (int) Math.floor(centers[i].x + side.x * w), z = (int) Math.floor(centers[i].z + side.z * w);
+                level.getChunk(x >> 4, z >> 4);
+                int y0 = roadSurface(level, x, z);
+                BlockState top = level.getBlockState(new BlockPos(x, y0, z));
+                if (!Terrain.isNatural(top) && !roadFurniture(top)) {
+                    continue; // built: never cut
+                }
+                // cut: natural blocks and old road furniture above the grade (trees included)
+                for (int y = grade[i] + 1; y <= Math.max(y0, grade[i]) + 8; y++) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    BlockState s = level.getBlockState(p);
+                    if (!s.isAir() && (Terrain.isNatural(s) || roadFurniture(s))) {
+                        set(level, p, Blocks.AIR.defaultBlockState());
+                    }
+                }
+                // fill: dirt up to the grade (also over water: the road is a causeway there)
+                for (int y = grade[i]; y > Math.min(y0, grade[i]) - 1 && y > level.getMinBuildHeight(); y--) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    BlockState s = level.getBlockState(p);
+                    if (s.isAir() || s.canBeReplaced() || !s.getFluidState().isEmpty() || roadFurniture(s)
+                            || y == grade[i] && Terrain.isNatural(s) && !Terrain.isNaturalGround(s)) {
+                        set(level, p, y == grade[i] ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.DIRT.defaultBlockState());
+                    }
+                }
+            }
+        }
+    }
+
+    /** Top solid block of a column for the road: ignores leaves, plants and old lamp posts. */
+    private static int roadSurface(ServerLevel level, int x, int z) {
+        int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+        while (y > level.getMinBuildHeight()) {
+            BlockState s = level.getBlockState(new BlockPos(x, y, z));
+            if (!roadFurniture(s) && !s.is(net.minecraft.tags.BlockTags.LOGS) && !(s.canBeReplaced() && s.getFluidState().isEmpty())) {
+                return y;
+            }
+            y--;
+        }
+        return y;
+    }
+
+    private static boolean roadFurniture(BlockState s) {
+        return s.is(Blocks.SPRUCE_FENCE) || s.is(Blocks.LANTERN) || s.is(Blocks.DIRT_PATH) || s.is(Blocks.SPRUCE_PLANKS)
+                || s.is(Blocks.COARSE_DIRT);
     }
 
     // ---------------- bandit camp and the training quest ----------------

@@ -129,41 +129,60 @@ public final class SanctuaryHub {
         }
         people(level, c);
         updateBoards(level, c);
+        relight(level, c, SLOPE_END); // inside the area AreaLoader keeps loaded (96)
+    }
+
+    /**
+     * Lights the reshaped land again (audit Q13): after tens of thousands of blocks are carved in one go, the light
+     * engine left faces under open sky with sky light 0 (black hillsides behind the stairway). Every chunk of the hub is
+     * lit from its sources again, then sent again to the players who already see it.
+     */
+    private static void relight(ServerLevel level, BlockPos c, int radius) {
+        var engine = level.getChunkSource().getLightEngine();
+        for (int cx = (c.getX() - radius) >> 4; cx <= (c.getX() + radius) >> 4; cx++) {
+            for (int cz = (c.getZ() - radius) >> 4; cz <= (c.getZ() + radius) >> 4; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(cx, cz);
+                engine.lightChunk(chunk, false).thenRunAsync(() -> {
+                    for (var player : level.getChunkSource().chunkMap.getPlayers(chunk.getPos(), false)) {
+                        player.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(chunk, engine, null, null));
+                    }
+                }, level.getServer());
+            }
+        }
     }
 
     // ---------------- ground and paths ----------------
 
-    /** A wide lawn around the plaza, flat at the plaza height, sloping back to the land at the edge. */
+    /** Radius of the flat lawn at the plaza height; beyond it the land slopes back at most one block per block. */
+    /** ENTRANCE: radius of the marble entrance flattened by {@code PrologueBuilder.sanctuaryEntrance} (18). */
+    static final int LAWN = 46, SLOPE_END = 90, ENTRANCE = 18;
+
+    /**
+     * The land of the hub as one planned place (audit Q13, 02/12/2026): a plateau at the plaza height out to
+     * {@link #LAWN}, filled down to solid ground (no floating lawn), cleared up to the sky (no floating rock), then a
+     * slope of at most one block per block back to the natural land (no walls of dirt, no cliffs), out to
+     * {@link #SLOPE_END}. Only what the world generator made is removed or covered: marble, quartz and every other
+     * built block stays, so the entrance of the Sanctuary (and an existing hub, if rebuilt by command) is never cut.
+     * The road from Rodorio is laid again on the new ground.
+     */
     private static void ground(ServerLevel level, BlockPos c) {
-        int inner = 19, outer = 46;
-        for (int x = -outer; x <= outer; x++) {
-            for (int z = -outer; z <= outer; z++) {
+        long start = System.currentTimeMillis();
+        int cy = c.getY(), changed = 0;
+        Map<String, Integer> kept = new java.util.TreeMap<>();
+        for (int x = -SLOPE_END; x <= SLOPE_END; x++) {
+            for (int z = -SLOPE_END; z <= SLOPE_END; z++) {
                 double d = Math.sqrt(x * x + z * z);
-                if (d < inner || d > outer) {
+                if (d > SLOPE_END) {
                     continue;
                 }
-                double angle = Math.toDegrees(Math.atan2(z, x));
-                if (Math.abs(angle) < 11 || Math.abs(Math.abs(angle) - 180) < 13) {
-                    continue; // the temple with the stairway, and the road from Rodorio, keep their ground
-                }
-                BlockPos col = c.offset(x, 0, z);
-                level.getChunk(col.getX() >> 4, col.getZ() >> 4);
-                for (int y = -8; y < -1; y++) {
-                    BlockPos p = col.offset(0, y, 0);
-                    BlockState st = level.getBlockState(p);
-                    if (st.isAir() || st.canBeReplaced() || !level.getFluidState(p).isEmpty()) {
-                        set(level, p, Blocks.DIRT.defaultBlockState());
-                    }
-                }
-                set(level, col.offset(0, -1, 0), Blocks.GRASS_BLOCK.defaultBlockState());
-                for (int y = 0; y <= 22; y++) {
-                    if (!level.getBlockState(col.offset(0, y, 0)).isAir()) {
-                        set(level, col.offset(0, y, 0), Blocks.AIR.defaultBlockState());
-                    }
-                }
+                int wx = c.getX() + x, wz = c.getZ() + z;
+                level.getChunk(wx >> 4, wz >> 4);
+                changed += d <= ENTRANCE ? entranceColumn(level, wx, wz, cy) : landColumn(level, wx, wz, cy, d <= LAWN ? 0 : (int) Math.floor(d - LAWN), kept);
             }
         }
-        Act1Builder.blendEdge(level, c, outer, 8);
+        Cosmocraft.LOGGER.info("Sanctuary hub ground: {} columns reshaped in {} ms; columns kept for built blocks: {}", changed, System.currentTimeMillis() - start, kept);
+        PrologueBuilder.relayRoadEnd(level, c, SLOPE_END);
+        int inner = ENTRANCE, outer = LAWN;
         // flowers and short grass on the lawn
         RandomSource random = level.random;
         for (int i = 0; i < 160; i++) {
@@ -179,6 +198,127 @@ public final class SanctuaryHub {
                 set(level, p, plant);
             }
         }
+    }
+
+    /** Road furniture of the first build (lamp posts, path blocks): taken away where the land is reshaped. */
+    private static boolean roadBlock(BlockState s) {
+        return s.is(Blocks.SPRUCE_FENCE) || s.is(Blocks.LANTERN) || s.is(Blocks.DIRT_PATH) || s.is(Blocks.SPRUCE_PLANKS);
+    }
+
+    /** Inside the marble entrance (already flat up to 14 blocks): only rock left higher up goes, and holes under it are filled. */
+    private static int entranceColumn(ServerLevel level, int x, int z, int cy) {
+        int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+        int changed = 0;
+        for (int y = cy + 12; y < top; y++) {
+            BlockPos p = new BlockPos(x, y, z);
+            BlockState s = level.getBlockState(p);
+            if (Terrain.isNaturalGround(s) || s.is(net.minecraft.tags.BlockTags.LOGS) && y >= cy + 10 || s.is(net.minecraft.tags.BlockTags.LEAVES)
+                    && !s.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT) || s.is(Blocks.DIRT_PATH)) {
+                set(level, p, Blocks.AIR.defaultBlockState());
+                changed = 1;
+            }
+        }
+        return changed + fillUnder(level, x, z, cy - 1);
+    }
+
+    /** Fills air and water under a floor block with dirt (stone deeper) down to solid ground. */
+    private static int fillUnder(ServerLevel level, int x, int z, int floorY) {
+        int changed = 0;
+        for (int y = floorY - 1; y > floorY - 64 && y > level.getMinBuildHeight(); y--) {
+            BlockPos p = new BlockPos(x, y, z);
+            BlockState s = level.getBlockState(p);
+            if (!s.isAir() && !s.canBeReplaced() && level.getFluidState(p).isEmpty()) {
+                break;
+            }
+            set(level, p, floorY - y > 4 ? Blocks.STONE.defaultBlockState() : Blocks.DIRT.defaultBlockState());
+            changed = 1;
+        }
+        return changed;
+    }
+
+    /**
+     * Closes the hollows (air or plants, not water) under the surface of a natural column, from just under
+     * {@code surfaceY} down to {@code bottomY}: seen from the side they are rock hanging in the air.
+     */
+    private static int fillPockets(ServerLevel level, int x, int z, int surfaceY, int bottomY) {
+        int changed = 0;
+        for (int y = surfaceY - 1; y >= bottomY; y--) {
+            BlockPos p = new BlockPos(x, y, z);
+            BlockState s = level.getBlockState(p);
+            if ((s.isAir() || s.canBeReplaced()) && level.getFluidState(p).isEmpty()) {
+                set(level, p, surfaceY - y > 3 ? Blocks.STONE.defaultBlockState() : Blocks.DIRT.defaultBlockState());
+                changed = 1;
+            } else if (!Terrain.isNatural(s)) {
+                break; // something built under the ground (a cellar, a tunnel of the mod): leave it
+            }
+        }
+        return changed;
+    }
+
+    /**
+     * One column of the lawn or of the slope: the ground ends at the plaza height give or take {@code allowed} blocks.
+     * Built blocks are never touched; a column with a building over its ground is left as it is.
+     */
+    private static int landColumn(ServerLevel level, int x, int z, int cy, int allowed, Map<String, Integer> kept) {
+        int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+        // natural ground height: first ground block from the top, skipping plants, trees, water and old road furniture
+        int ground = Integer.MIN_VALUE;
+        for (int y = top - 1; y > cy - 72; y--) {
+            BlockState s = level.getBlockState(new BlockPos(x, y, z));
+            if (s.isAir() || roadBlock(s)) {
+                continue;
+            }
+            if (Terrain.isNaturalGround(s)) {
+                ground = y + 1;
+                break;
+            }
+            if (!Terrain.isNatural(s)) {
+                kept.merge(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath(), 1, Integer::sum);
+                if (allowed > 0) {
+                    return 0; // something built stands on the slope: leave the column alone
+                }
+                // on the lawn, next to the entrance: the building stays, the rock left over it and around it goes
+                int removed = 0;
+                for (int yy = cy; yy < top; yy++) {
+                    BlockPos p = new BlockPos(x, yy, z);
+                    BlockState b = level.getBlockState(p);
+                    if (Terrain.isNaturalGround(b) || b.is(net.minecraft.tags.BlockTags.LEAVES) && !b.getValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+                            || b.is(Blocks.DIRT_PATH)) {
+                        set(level, p, Blocks.AIR.defaultBlockState());
+                        removed = 1;
+                    }
+                }
+                return removed;
+            }
+        }
+        if (ground == Integer.MIN_VALUE) {
+            ground = cy - 72;
+        }
+        int target = cy + Math.max(-allowed, Math.min(allowed, ground - cy));
+        if (target == ground && allowed > 0) {
+            // the natural land is already within the slope: only close the hollows under its surface (overhangs, cave mouths)
+            return fillPockets(level, x, z, ground - 1, cy - 4);
+        }
+        // everything natural (and old road furniture) above the new floor goes
+        for (int y = target; y < Math.max(top, target + 1); y++) {
+            BlockPos p = new BlockPos(x, y, z);
+            BlockState s = level.getBlockState(p);
+            if (!s.isAir() && (Terrain.isNatural(s) || roadBlock(s))) {
+                set(level, p, Blocks.AIR.defaultBlockState());
+            }
+        }
+        BlockPos floor = new BlockPos(x, target - 1, z);
+        BlockState f = level.getBlockState(floor);
+        if (f.isAir() || f.canBeReplaced() || Terrain.isNaturalGround(f) || roadBlock(f)) {
+            set(level, floor, Blocks.GRASS_BLOCK.defaultBlockState());
+        }
+        fillUnder(level, x, z, target - 1);
+        fillPockets(level, x, z, target - 1, cy - 4);
+        BlockState under = level.getBlockState(floor.below());
+        if (under.is(Blocks.GRASS_BLOCK)) {
+            set(level, floor.below(), Blocks.DIRT.defaultBlockState());
+        }
+        return 1;
     }
 
     /** A marble path from the plaza ring to a place, with lamps on the way. */
@@ -221,7 +361,7 @@ public final class SanctuaryHub {
                 BlockState step = edge ? Blocks.QUARTZ_BRICKS.defaultBlockState()
                         : i % 2 == 0 ? Blocks.QUARTZ_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.EAST) : Blocks.SMOOTH_QUARTZ.defaultBlockState();
                 set(level, top, step);
-                for (int y = rise - 1; y >= rise - 12; y--) {
+                for (int y = rise - 1; y >= -64; y--) { // down to the ground: the stairway never hangs in the air
                     BlockPos p = c.offset(x, y, z);
                     if (!level.getBlockState(p).isAir() && !level.getBlockState(p).canBeReplaced()) {
                         break;
@@ -243,7 +383,7 @@ public final class SanctuaryHub {
         for (int x = 0; x <= 8; x++) {
             for (int z = -5; z <= 5; z++) {
                 set(level, t.offset(x, -1, z), Blocks.SMOOTH_QUARTZ.defaultBlockState());
-                for (int y = -2; y >= -10; y--) {
+                for (int y = -2; y >= -64; y--) {
                     if (!level.getBlockState(t.offset(x, y, z)).isAir() && !level.getBlockState(t.offset(x, y, z)).canBeReplaced()) {
                         break;
                     }
