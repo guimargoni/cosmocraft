@@ -18,6 +18,17 @@ commits por etapa, sem alterar gameplay (dano, alcance, recarga, custo, duraçõ
 expandir escopo (nada de Poseidon, Hades jogável, Asgard, Divinas usáveis, sistemas novos). Progresso em
 [RELEASE_CHECKLIST](docs/RELEASE_CHECKLIST.md) e [matriz das técnicas](docs/TECHNIQUE_MATRIX.md).
 
+- **Execução contínua (regra permanente do usuário, 06/12/2026):** execute todas as etapas da especificação sem
+  esperar "continue" nem aprovações intermediárias. Ao concluir uma tarefa: atualize o checklist, faça commit e avance
+  na hora. Só pare quando tudo estiver concluído, quando houver decisão que dependa exclusivamente do usuário, quando um
+  bloqueador impedir também as tarefas independentes, ou num limite obrigatório do ambiente. Relatórios curtos.
+- **As 100 técnicas têm a mesma importância:** avalie cada uma individualmente (referência do Saint Seiya Awakening e do
+  anime, comparação com a apresentação real gravada), melhore o necessário, grave as duas câmeras e inspecione.
+  Nenhuma armadura recebe tratamento superficial.
+- **Saint Seiya Awakening é a referência artística central** (silhuetas, poses, composição, materiais, transparência,
+  luz, impacto, dissipação, grandiosidade), com recursos originais em estilo Minecraft; o foco é a qualidade das
+  técnicas e o Hades, sem reformular indiscriminadamente os outros modelos.
+
 ## Evidência e avaliação
 
 - Distinga: observado dentro do jogo, confirmado pelo código, confirmado por teste automatizado, simulado e hipótese que precisa de validação.

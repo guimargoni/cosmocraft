@@ -4,6 +4,18 @@ Resumo fiel da especificação enviada pelo usuário. É a ordem de trabalho atu
 (fases 5–7 continuam suspensas). Progresso e evidências: [RELEASE_CHECKLIST](RELEASE_CHECKLIST.md) e
 [matriz das 100 técnicas](TECHNIQUE_MATRIX.md).
 
+## Correção de 06/12/2026 (usuário)
+- **Execução contínua (regra permanente do usuário, 06/12/2026):** execute todas as etapas da especificação sem
+  esperar "continue" nem aprovações intermediárias. Ao concluir uma tarefa: atualize o checklist, faça commit e avance
+  na hora. Só pare quando tudo estiver concluído, quando houver decisão que dependa exclusivamente do usuário, quando um
+  bloqueador impedir também as tarefas independentes, ou num limite obrigatório do ambiente. Relatórios curtos.
+- **As 100 técnicas têm a mesma importância:** avalie cada uma individualmente (referência do Saint Seiya Awakening e do
+  anime, comparação com a apresentação real gravada), melhore o necessário, grave as duas câmeras e inspecione.
+  Nenhuma armadura recebe tratamento superficial.
+- **Saint Seiya Awakening é a referência artística central** (silhuetas, poses, composição, materiais, transparência,
+  luz, impacto, dissipação, grandiosidade), com recursos originais em estilo Minecraft; o foco é a qualidade das
+  técnicas e o Hades, sem reformular indiscriminadamente os outros modelos.
+
 ## Missão e limites
 - Lançamento 1 = campanha até as 12 Casas e Saga + técnicas muito expressivas + menu cinematográfico com Hades
   levitando diante de um eclipse. Não expandir o escopo.
