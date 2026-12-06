@@ -2,6 +2,11 @@
 
 **Objetivo:** os golpes de **todos** os Cavaleiros ficarem **mais amplos e chamativos**, fiéis ao anime e bons para clipes (TikTok/YouTube), no nível do que já ficou bom (Cólera do Dragão) e das correntes novas do Andrômeda. Este documento é a lista de trabalho; o ROADMAP aponta para cá (fase V.7).
 
+> **06/12/2026:** este plano foi absorvido pela [Operação Lançamento 1](LANCAMENTO_1_SPEC.md). A direção por
+> técnica, o estado (PRESERVAR/REFINAR/REFAZER) e as evidências ficam em [TECHNIQUE_MATRIX.md](TECHNIQUE_MATRIX.md).
+> Regras novas: quatro materiais (sólido, metálico, translúcido, emissivo), fases preparação/execução/impacto/
+> dissipação, escala básica 1–3, intermediária 2–5, suprema 5–12 blocos (visual), e gameplay intocável.
+
 ## Regras de todo golpe
 1. **Quatro camadas** (já é regra do DESIGN): preparação (Cosmo juntando, pose), execução, impacto (tremor, congelamento curto, clarão) e rastro.
 2. **Ser o objeto do anime, não um projétil genérico.** Corrente é corrente de metal, dragão é dragão, pó de diamante são cristais, rosas são rosas, flechas são flechas. Usar os objetos 3D (`client/fx3d`: `Meshes`, `ObjectScripts`, `FxObjects.solid/glow/metal`) e o `FxObjects.metal` (opaco, com profundidade) para coisas de matéria (metal, gelo, pedra), `glow` só para energia.

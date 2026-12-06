@@ -11,7 +11,12 @@
 
 A instrução atual do usuário prevalece. As diretrizes de visão e qualidade são a orientação criativa mais recente: Lançamento 1 completo até Saga, singleplayer e multiplayer privado; expansões não atrasam esse lançamento. Conflitos históricos com o DESIGN e a divulgação devem ser explicitados, sem apagar decisões anteriores silenciosamente.
 
-Nesta primeira etapa de auditoria, altere somente documentação e artefatos de avaliação. Não modifique código de produção, balanceamento, recursos ou funcionamento do jogo sem aprovação. O fluxo autônomo de implementação/commit do CLAUDE.md não autoriza executar o backlog desta auditoria. Não avance para expansões porque o roadmap técnico parece concluído.
+A etapa somente de auditoria terminou. A ordem de trabalho atual é a [Operação Lançamento 1](docs/LANCAMENTO_1_SPEC.md)
+(06/12/2026): menu cinematográfico de Hades, passe artístico das 100 técnicas existentes, gravação automatizada,
+correções críticas, validação da campanha e JAR candidato. Ela autoriza implementar esses itens de forma autônoma, com
+commits por etapa, sem alterar gameplay (dano, alcance, recarga, custo, durações, probabilidades, progressão) e sem
+expandir escopo (nada de Poseidon, Hades jogável, Asgard, Divinas usáveis, sistemas novos). Progresso em
+[RELEASE_CHECKLIST](docs/RELEASE_CHECKLIST.md) e [matriz das técnicas](docs/TECHNIQUE_MATRIX.md).
 
 ## Evidência e avaliação
 

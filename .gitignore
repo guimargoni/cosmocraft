@@ -47,3 +47,6 @@ build-log.txt
 .env
 *.key
 tools/out/
+
+### Lancamento 1: capturas e videos locais ###
+artifacts/

@@ -9,6 +9,13 @@ e técnicas de Cosmo, segue uma campanha e faz dungeons em grupo.
   números, conteúdo, efeitos visuais e interface.
 - `docs/ROADMAP.md`: lista de tarefas em ordem, com o que já foi feito marcado `[x]`.
 
+## Operação Lançamento 1 (prioridade atual, 06/12/2026)
+- A especificação [docs/LANCAMENTO_1_SPEC.md](docs/LANCAMENTO_1_SPEC.md) prevalece sobre o ROADMAP antigo.
+  Ao retomar ("continue"), leia `docs/RELEASE_CHECKLIST.md` e siga o primeiro item aberto; não pare nas tarefas 🎮
+  do ROADMAP antigo enquanto houver itens automatizáveis do checklist.
+- Passe artístico: só visual. Gameplay (dano, alcance, área, recarga, custo, acertos, durações) não muda.
+- Hades é apenas teaser do menu. Vídeos e quadros ficam em `artifacts/` (fora do Git e do JAR).
+
 ## Modo de trabalho autônomo
 O usuário não quer copiar e colar prompts. Quando ele disser "continue", "próximo passo"
 ou algo parecido, ou abrir uma sessão nova sem pedido específico:

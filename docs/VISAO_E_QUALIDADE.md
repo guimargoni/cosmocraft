@@ -240,6 +240,10 @@ Não transforme o endgame inicial em outro projeto gigantesco.
 
 ## 15. Apresentação e gancho futuro
 
+**Decisão de 06/12/2026 ([Operação Lançamento 1](LANCAMENTO_1_SPEC.md)):** o teaser é Hades (verdadeiro corpo) em
+modelo 3D original levitando diante de um eclipse, no menu principal, com "HADES — EM BREVE". Ele substitui a
+sugestão genérica de armadura Divina abaixo. Sem datas, sem conteúdo jogável de Hades.
+
 O menu principal deve possuir identidade própria e qualidade profissional.
 
 Considere um teaser visual com uma armadura Divina, Cosmo pulsante, iluminação e apresentação cinematográfica.
