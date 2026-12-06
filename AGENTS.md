@@ -23,7 +23,7 @@ expandir escopo (nada de Poseidon, Hades jogável, Asgard, Divinas usáveis, sis
   na hora. Só pare quando tudo estiver concluído, quando houver decisão que dependa exclusivamente do usuário, quando um
   bloqueador impedir também as tarefas independentes, ou num limite obrigatório do ambiente. Relatórios curtos.
 - **As 100 técnicas têm a mesma importância:** avalie cada uma individualmente (referência do Saint Seiya Awakening e do
-  anime, comparação com a apresentação real gravada), melhore o necessário, grave as duas câmeras e inspecione.
+  anime, comparação com a apresentação real gravada), melhore o necessário e verifique (gravação de vídeos cancelada pelo usuário em 06/12/2026).
   Nenhuma armadura recebe tratamento superficial.
 - **Saint Seiya Awakening é a referência artística central** (silhuetas, poses, composição, materiais, transparência,
   luz, impacto, dissipação, grandiosidade), com recursos originais em estilo Minecraft; o foco é a qualidade das

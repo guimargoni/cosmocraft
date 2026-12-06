@@ -1,4 +1,4 @@
-# Matriz das 100 técnicas — Lançamento 1
+REFINAR | véus curvos translúcidos girando em alturas distintas (antes esferas de nuvem); anéis de elos translúcidos | código | técnica |REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica |REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco); arcos magenta entre elos e rastro da ponta | código | técnica |REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica |REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica |REFAZER VISUAL | palma aberta 3D de cinco dedos (corpo translúcido âmbar + contornos e vincos emissivos), atravessa o cone em 5 ticks e se desfaz em pó dourado; sem o feixe de chifre | código | técnica |# Matriz das 100 técnicas — Lançamento 1
 
 Gerada por `node tools/technique-matrix.mjs` (as colunas de estado são preservadas). Direção artística de cada técnica:
 [TECHNIQUE_TARGETS.md](TECHNIQUE_TARGETS.md) (seção 8 da especificação do usuário).
@@ -21,11 +21,11 @@ Estados: PRESERVAR, REFINAR, REFAZER VISUAL. Validação: "técnica" (build + co
 | 013 | Cisne | T3 | cygnus_ice_coffin | a avaliar |  |  |  | Esquife de Gelo |
 | 014 | Cisne | T4 | cygnus_ice_hurricane | a avaliar |  |  |  | Furacão de Gelo |
 | 015 | Cisne | T5 | cygnus_aurora_execution | a avaliar |  |  |  | Execução Aurora |
-| 016 | Andrômeda | T1 | andromeda_nebula_chain | a avaliar |  |  |  | Corrente Nebulosa |
-| 017 | Andrômeda | T2 | andromeda_rolling_defense | a avaliar |  |  |  | Defesa Circular |
-| 018 | Andrômeda | T3 | andromeda_thunder_wave | a avaliar |  |  |  | Onda Relâmpago |
-| 019 | Andrômeda | T4 | andromeda_chain_net | a avaliar |  |  |  | Rede de Corrente |
-| 020 | Andrômeda | T5 | andromeda_nebula_storm | a avaliar |  |  |  | Tempestade Nebulosa |
+| 016 | Andrômeda | T1 | andromeda_nebula_chain | REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica | Corrente Nebulosa |
+| 017 | Andrômeda | T2 | andromeda_rolling_defense | REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica | Defesa Circular |
+| 018 | Andrômeda | T3 | andromeda_thunder_wave | REFINAR | elos translúcidos com contorno emissivo; arcos magenta entre elos vizinhos; rastro luminoso da ponta | código | técnica | Onda Relâmpago |
+| 019 | Andrômeda | T4 | andromeda_chain_net | REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica | Rede de Corrente |
+| 020 | Andrômeda | T5 | andromeda_nebula_storm | REFINAR | véus curvos translúcidos girando em alturas e raios distintos (antes esferas de nuvem); anéis de elos translúcidos | código | técnica | Tempestade Nebulosa |
 | 021 | Fênix | T1 | phoenix_phoenix_wing | a avaliar |  |  |  | Ave Fênix |
 | 022 | Fênix | T2 | phoenix_flaming_rush | a avaliar |  |  |  | Investida Flamejante |
 | 023 | Fênix | T3 | phoenix_phantom_fist | a avaliar |  |  |  | Golpe Fantasma |
@@ -71,7 +71,7 @@ Estados: PRESERVAR, REFINAR, REFAZER VISUAL. Validação: "técnica" (build + co
 | 063 | Leão | T3 | leo_lightning_fang | a avaliar |  |  |  | Presa Relâmpago |
 | 064 | Leão | T4 | leo_lightning_plasma | a avaliar |  |  |  | Relâmpago de Plasma |
 | 065 | Leão | T5 | leo_photon_burst | a avaliar |  |  |  | Explosão de Fótons |
-| 066 | Virgem | T1 | virgo_demon_subjugation | a avaliar |  |  |  | Rendição Demoníaca |
+| 066 | Virgem | T1 | virgo_demon_subjugation | REFAZER VISUAL | palma aberta 3D de cinco dedos (corpo translúcido âmbar + contornos e vincos emissivos), cruza o cone em 5 ticks e vira pó dourado; sem o feixe de chifre | autoteste showcase (quadros) | técnica | Rendição Demoníaca |
 | 067 | Virgem | T2 | virgo_khan | a avaliar |  |  |  | Kahn |
 | 068 | Virgem | T3 | virgo_six_paths | a avaliar |  |  |  | Seis Caminhos da Reencarnação |
 | 069 | Virgem | T4 | virgo_spirit_assault | a avaliar |  |  |  | Rendição dos Espíritos |

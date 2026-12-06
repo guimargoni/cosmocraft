@@ -16,7 +16,7 @@ public class VirgoDemonSubjugation extends Technique {
     @Override
     public void execute(TechniqueContext ctx) {
         ctx.player().swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
-        Fx.beam(ctx, ctx.handPos(), ctx.look(), 10, 1.8f, 8, "horn");
+        Fx.beam(ctx, ctx.handPos(), ctx.look(), 10, 1.8f, 8, "palm");
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.BEAM_BIG.get(), 1.0f, 1.4f);
         for (LivingEntity target : Combat.inCone(ctx, 10, 32)) {
             Combat.hit(ctx, target, ctx.damage(), ctx.player().position(), 1.8, 0.3, 2.0f);

@@ -144,7 +144,7 @@ public final class FxObjects {
         org.joml.Vector3f left = camera.getLeftVector(), up = camera.getUpVector();
         int rings = 4, sides = 12;
         for (FxObject o : OBJECTS) {
-            if (!o.glow || o.delay > 0) {
+            if (!o.glow || !o.bloom || o.delay > 0) {
                 continue;
             }
             float alpha = o.currentAlpha(partial);
@@ -180,6 +180,32 @@ public final class FxObjects {
                     vc.addVertex(x + (left.x() * c1 + up.x() * s1) * r0, y + (left.y() * c1 + up.y() * s1) * r0, z + (left.z() * c1 + up.z() * s1) * r0).setColor(r, g, b, a0);
                 }
             }
+        }
+    }
+
+    /** The emissive outlines of the objects that have one, additive, over their bodies. */
+    private static void drawEdges(VertexConsumer vc, Vec3 cam, float partial) {
+        Matrix4f m = new Matrix4f();
+        Quaternionf q = new Quaternionf();
+        for (FxObject o : OBJECTS) {
+            if (o.edge == null || o.delay > 0) {
+                continue;
+            }
+            float alpha = o.currentAlpha(partial) * o.edgeAlpha;
+            double x = Mth.lerp(partial, o.prevPos.x, o.pos.x) - cam.x;
+            double y = Mth.lerp(partial, o.prevPos.y, o.pos.y) - cam.y;
+            double z = Mth.lerp(partial, o.prevPos.z, o.pos.z) - cam.z;
+            double d2 = x * x + y * y + z * z;
+            float scale = Mth.lerp(partial, o.prevScale, o.scale);
+            if (d2 < Math.pow(0.6 + scale * 0.6, 2)) {
+                alpha *= (float) Math.max(0, (Math.sqrt(d2) - 0.4) / (scale * 0.6 + 0.2));
+            }
+            if (alpha <= 0.02f) {
+                continue;
+            }
+            o.prevRot.slerp(o.rot, partial, q);
+            m.identity().translate((float) x, (float) y, (float) z).rotate(q).scale(scale);
+            o.edge.draw(vc, m, o.edgeTint, alpha);
         }
     }
 

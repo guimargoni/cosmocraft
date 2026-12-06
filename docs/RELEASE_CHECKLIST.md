@@ -21,7 +21,7 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 
 ## 2. Passe artístico (ordem da especificação)
 - [ ] Matriz das 100 técnicas com classificação inicial (esqueleto com os 100 IDs feito; classificação pendente) ([TECHNIQUE_MATRIX.md](TECHNIQUE_MATRIX.md))
-- [ ] Referência visual "antes" de cada grupo (autoteste)
+- [~] Referência visual "antes" de cada grupo — cancelada junto com a gravação
 - [ ] Virgem T1 — palma de cinco dedos
 - [ ] Correntes de Andrômeda (T1–T5)
 - [ ] Capricórnio (meia-lua de Excalibur e demais)
@@ -32,15 +32,12 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 - [ ] Gameplay idêntico (contratos de técnica e config comparados antes/depois)
 - [ ] Desempenho medido antes/depois (mediano e p95)
 
-## 3. Gravação
-- [ ] Cenário `showcase` (palco, alvos, fixture identificada, determinístico)
-- [ ] Câmera lateral de observador
+## 3. Gravação — CANCELADA pelo usuário (06/12/2026); ferramenta `showcase` pronta para uso opcional
+- [x] Cenário `showcase` (palco, alvos, fixture identificada, determinístico) — commit 4f3bbda
+- [x] Câmera lateral de observador
 - [x] Captura 1920×1080 de vídeo (FrameCapture + FFmpeg)
-- [ ] Áudio do jogo nos clipes (pendente)
-- [ ] 100/100 clipes em primeira pessoa
-- [ ] 100/100 clipes laterais
-- [ ] Manifesto validado por ffprobe
-- [ ] Vídeos compilados: 100 técnicas, Bronze, Prata, Ouro, menu, antes/depois (0/6)
+- [x] Áudio do jogo nos clipes (OpenAL wave + tools/showcase-mux.mjs)
+- [~] Clipes, manifesto e compilações — cancelados pelo usuário (só o vídeo do menu existe)
 
 ## 4. Correções críticas e campanha
 - [ ] Revisar relatórios de auditoria para bloqueadores abertos
@@ -69,3 +66,5 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 - Decisão: menu tem botão "Mods" (NeoForge) e ícones de idioma/acessibilidade; Realms removido. Linha "mod de fã, sem
   vínculo oficial" mantida sob o subtítulo.
 - Pendência conhecida: em 1280×1024 a linha de copyright da Mojang encosta na linha do NeoForge (layout vanilla).
+- 06/12/2026 — Showcase pronto (2 câmeras, áudio, fim automático do clipe). Usuário cancelou a gravação dos 200 clipes:
+  seguir só com os ajustes do lançamento.

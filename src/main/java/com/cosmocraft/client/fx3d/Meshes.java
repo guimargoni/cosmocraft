@@ -472,4 +472,164 @@ public final class Meshes {
             .quad(new org.joml.Vector3f(-0.03f, 0, -0.06f), new org.joml.Vector3f(0.03f, 0, -0.06f), new org.joml.Vector3f(0.07f, 0.015f, 0.02f), new org.joml.Vector3f(-0.07f, 0.015f, 0.02f), W)
             .quad(new org.joml.Vector3f(-0.07f, 0.015f, 0.02f), new org.joml.Vector3f(0.07f, 0.015f, 0.02f), new org.joml.Vector3f(0.04f, 0.03f, 0.08f), new org.joml.Vector3f(-0.04f, 0.03f, 0.08f), W)
             .build();
+
+    // ------------------------------------------------------------------ Virgo: the open palm (Tenma Kofuku)
+
+    /** Finger layout of the open palm: x of the base, base y, segment lengths (3 phalanges), width, spread angle. */
+    private static final float[][] PALM_FINGERS = {
+            {-0.31f, 0.40f, 0.26f, 0.20f, 0.16f, 0.17f, 7f},   // index
+            {-0.10f, 0.42f, 0.29f, 0.23f, 0.18f, 0.18f, 2f},   // middle
+            {0.11f, 0.41f, 0.27f, 0.21f, 0.16f, 0.17f, -3f},   // ring
+            {0.31f, 0.36f, 0.20f, 0.16f, 0.13f, 0.15f, -9f}};  // little
+
+    /**
+     * Open right palm of light facing +Z (the palm surface looks at the target), fingers up (+Y), centered on the
+     * palm; about 1 block wide. Translucent body: five fingers of three phalanges, a separated thumb, the heel.
+     */
+    public static final Mesh PALM = buildPalm(false);
+
+    /** The outline and inner lines of {@link #PALM} (finger edges, joints, palm creases), drawn as emissive light. */
+    public static final Mesh PALM_LINES = buildPalm(true);
+
+    private static Mesh buildPalm(boolean lines) {
+        Mesh.Builder b = Mesh.builder();
+        float t = 0.075f; // half thickness of the hand
+        float e = 0.022f; // half width of a line
+        float zf = t + 0.012f; // lines sit just in front of the palm surface
+        if (!lines) {
+            b.box(-0.42f, -0.48f, -t, 0.42f, 0.42f, t, W);                 // palm
+            b.box(-0.36f, -0.62f, -t * 0.9f, 0.38f, -0.48f, t * 0.9f, LIGHT); // heel
+            b.box(-0.27f, -0.86f, -t * 0.8f, 0.29f, -0.62f, t * 0.8f, LIGHT); // wrist, fading out of the sleeve of light
+        } else {
+            // outline of the palm
+            b.box(-0.42f - e, -0.48f, zf - e, -0.42f + e, 0.40f, zf + e, W);
+            b.box(0.42f - e, -0.48f, zf - e, 0.42f + e, 0.36f, zf + e, W);
+            b.box(-0.36f, -0.62f - e, zf - e, 0.38f, -0.62f + e, zf + e, W);
+            // creases: heart line, head line, life line (each a few straight strokes)
+            crease(b, zf, e * 0.7f, new float[][] {{0.40f, 0.18f}, {0.12f, 0.24f}, {-0.16f, 0.20f}, {-0.30f, 0.30f}});
+            crease(b, zf, e * 0.7f, new float[][] {{-0.38f, 0.08f}, {-0.12f, 0.02f}, {0.14f, -0.04f}, {0.34f, -0.02f}});
+            crease(b, zf, e * 0.7f, new float[][] {{-0.36f, 0.04f}, {-0.22f, -0.18f}, {-0.16f, -0.38f}, {-0.18f, -0.56f}});
+        }
+        for (float[] f : PALM_FINGERS) {
+            b.push().translate(f[0], f[1], 0).rotateZ(f[6]);
+            float y = 0, w = f[5] / 2;
+            for (int s = 0; s < 3; s++) {
+                float len = f[2 + s];
+                float taper = 1 - s * 0.1f;
+                if (!lines) {
+                    b.box(-w * taper, y, -t * taper, w * taper, y + len - 0.015f, t * taper, s == 2 ? LIGHT : W);
+                } else {
+                    b.box(-w * taper - e, y, zf - e, -w * taper + e, y + len - 0.015f, zf + e, W);
+                    b.box(w * taper - e, y, zf - e, w * taper + e, y + len - 0.015f, zf + e, W);
+                    b.box(-w * taper, y + len - 0.015f - e, zf - e, w * taper, y + len - 0.015f + e, zf + e, s == 2 ? W : LIGHT);
+                }
+                y += len;
+            }
+            b.pop();
+        }
+        // the thumb, separated, opening out to the side and slightly forward
+        b.push().translate(-0.40f, -0.20f, 0.02f).rotateZ(48).rotateX(-12);
+        float y = 0;
+        float[] thumb = {0.26f, 0.22f, 0.17f};
+        for (int s = 0; s < 3; s++) {
+            float w = 0.10f * (1 - s * 0.08f);
+            if (!lines) {
+                b.box(-w, y, -t, w, y + thumb[s] - 0.015f, t, s == 2 ? LIGHT : W);
+            } else {
+                b.box(-w - e, y, zf - e, -w + e, y + thumb[s] - 0.015f, zf + e, W);
+                b.box(w - e, y, zf - e, w + e, y + thumb[s] - 0.015f, zf + e, W);
+                b.box(-w, y + thumb[s] - 0.015f - e, zf - e, w, y + thumb[s] - 0.015f + e, zf + e, LIGHT);
+            }
+            y += thumb[s];
+        }
+        b.pop();
+        return b.build();
+    }
+
+    /** A thin stroke through the points (x, y) on the plane z. */
+    private static void crease(Mesh.Builder b, float z, float e, float[][] pts) {
+        for (int i = 0; i + 1 < pts.length; i++) {
+            float x0 = pts[i][0], y0 = pts[i][1], x1 = pts[i + 1][0], y1 = pts[i + 1][1];
+            float len = (float) Math.hypot(x1 - x0, y1 - y0);
+            float angle = (float) Math.toDegrees(Math.atan2(y1 - y0, x1 - x0));
+            b.push().translate(x0, y0, z).rotateZ(angle).box(0, -e, -e, len, e, e, LIGHT).pop();
+        }
+    }
+
+    // ------------------------------------------------------------------ Andromeda: translucent chains with glowing edges
+
+    /** Glowing outline of {@link #CHAIN_LINK}: the outer and inner rims of the oval link. */
+    public static final Mesh CHAIN_LINK_EDGE = Mesh.builder()
+            .ring(0.20f, 0.32f, 0.028f, 12, W)
+            .ring(0.12f, 0.24f, 0.022f, 12, LIGHT)
+            .build();
+
+    /** Glowing outline of {@link #CHAIN_TIP}: the three edges to the point and the triangle of the base. */
+    public static final Mesh CHAIN_TIP_EDGE = buildTipEdge();
+
+    private static Mesh buildTipEdge() {
+        Mesh.Builder b = Mesh.builder();
+        org.joml.Vector3f apex = new org.joml.Vector3f(0, 0, 0.58f);
+        org.joml.Vector3f[] base = new org.joml.Vector3f[3];
+        for (int i = 0; i < 3; i++) {
+            double a = i * Math.PI * 2 / 3;
+            // the cone of CHAIN_TIP is rotated 90 degrees around X: its base lies in the XY plane at z = 0
+            base[i] = new org.joml.Vector3f((float) Math.cos(a) * 0.30f, (float) -Math.sin(a) * 0.30f, 0);
+        }
+        for (int i = 0; i < 3; i++) {
+            segment(b, base[i], apex, 0.026f, W);
+            segment(b, base[i], base[(i + 1) % 3], 0.022f, LIGHT);
+        }
+        return b.build();
+    }
+
+    /** A thin square bar from a to c (w = half width), for outlines. */
+    static void segment(Mesh.Builder b, org.joml.Vector3f a, org.joml.Vector3f c, float w, int color) {
+        org.joml.Vector3f d = new org.joml.Vector3f(c).sub(a);
+        if (d.lengthSquared() < 1.0E-8f) {
+            return;
+        }
+        d.normalize();
+        org.joml.Vector3f helper = Math.abs(d.y) < 0.9f ? new org.joml.Vector3f(0, 1, 0) : new org.joml.Vector3f(1, 0, 0);
+        org.joml.Vector3f u = new org.joml.Vector3f(d).cross(helper).normalize().mul(w);
+        org.joml.Vector3f v = new org.joml.Vector3f(d).cross(u).normalize().mul(w);
+        org.joml.Vector3f[] p = new org.joml.Vector3f[8];
+        for (int i = 0; i < 8; i++) {
+            org.joml.Vector3f base = i < 4 ? a : c;
+            float su = (i & 1) == 0 ? -1 : 1, sv = (i & 2) == 0 ? -1 : 1;
+            p[i] = new org.joml.Vector3f(base).add(new org.joml.Vector3f(u).mul(su)).add(new org.joml.Vector3f(v).mul(sv));
+        }
+        b.quad(p[0], p[1], p[5], p[4], color);
+        b.quad(p[2], p[6], p[7], p[3], color);
+        b.quad(p[0], p[4], p[6], p[2], color);
+        b.quad(p[1], p[3], p[7], p[5], color);
+        b.quad(p[0], p[2], p[3], p[1], color);
+        b.quad(p[4], p[5], p[7], p[6], color);
+    }
+
+    /**
+     * A veil of energy: a thin curved ribbon on a circle of radius 1 around the origin (centered on +Z, 80 degrees of
+     * arc), taller in the middle, with a gentle wave. Scaled by the radius it turns around a centre (nebulae, auras).
+     */
+    public static final Mesh VEIL = buildVeil();
+
+    private static Mesh buildVeil() {
+        Mesh.Builder b = Mesh.builder();
+        int n = 14;
+        double arc = Math.toRadians(80);
+        for (int i = 0; i < n; i++) {
+            double t0 = i / (double) n, t1 = (i + 1) / (double) n;
+            double a0 = -arc / 2 + arc * t0, a1 = -arc / 2 + arc * t1;
+            float h0 = (float) (0.05 + 0.32 * Math.sin(Math.PI * t0)), h1 = (float) (0.05 + 0.32 * Math.sin(Math.PI * t1));
+            float w0 = (float) (0.06 * Math.sin(a0 * 5)), w1 = (float) (0.06 * Math.sin(a1 * 5));
+            org.joml.Vector3f lo0 = new org.joml.Vector3f((float) Math.sin(a0), w0 - h0, (float) Math.cos(a0));
+            org.joml.Vector3f hi0 = new org.joml.Vector3f((float) Math.sin(a0), w0 + h0, (float) Math.cos(a0));
+            org.joml.Vector3f lo1 = new org.joml.Vector3f((float) Math.sin(a1), w1 - h1, (float) Math.cos(a1));
+            org.joml.Vector3f hi1 = new org.joml.Vector3f((float) Math.sin(a1), w1 + h1, (float) Math.cos(a1));
+            int c = i % 2 == 0 ? W : LIGHT;
+            b.quad(lo0, hi0, hi1, lo1, c);
+            b.quad(lo1, hi1, hi0, lo0, c);
+        }
+        return b.build();
+    }
 }

@@ -45,6 +45,14 @@ public class FxObject {
     public int follow = -1;
     public Vec3 offset = Vec3.ZERO;
 
+    /** Optional emissive outline drawn over the object with the same transform (translucent matter with glowing edges). */
+    /** False for wide shapes (veils, rings) whose centre is not where their light is: no bloom halo around the centre. */
+    public boolean bloom = true;
+
+    public Mesh edge;
+    public int edgeTint = 0xFFFFFF;
+    public float edgeAlpha = 1f;
+
     public Consumer<FxObject> onTick;
     /** Called once when the object dies (shatter, spawn shards...). */
     public Consumer<FxObject> onDeath;
@@ -130,6 +138,14 @@ public class FxObject {
     public FxObject follow(int entityId, Vec3 offset) {
         this.follow = entityId;
         this.offset = offset;
+        return this;
+    }
+
+    /** Glowing outline (see {@link #edge}). */
+    public FxObject edge(Mesh mesh, int tint, float alpha) {
+        this.edge = mesh;
+        this.edgeTint = tint;
+        this.edgeAlpha = alpha;
         return this;
     }
 

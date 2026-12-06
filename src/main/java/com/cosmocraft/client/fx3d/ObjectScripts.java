@@ -770,7 +770,7 @@ public final class ObjectScripts {
                 }
                 final double phase = turn, radius = r;
                 final boolean twisted = i % 2 == 0;
-                FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, e.position()).tint(tint).scale(1.0f).life(life).fade(4, 10).delay(i / 8);
+                FxObject link = chainLink(Meshes.CHAIN_LINK, e.position(), tint).scale(1.0f).life(life).fade(4, 10).delay(i / 8);
                 link.onTick(o -> {
                     Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
                     if (owner == null) {
@@ -786,7 +786,7 @@ public final class ObjectScripts {
             for (int i = 0; i < 26; i++) {
                 final double phase = i * Math.PI * 2 / 26;
                 final boolean twisted = i % 2 == 0;
-                FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, e.position()).tint(tint).scale(1.05f).life(life).fade(4, 10);
+                FxObject link = chainLink(Meshes.CHAIN_LINK, e.position(), tint).scale(1.05f).life(life).fade(4, 10);
                 link.onTick(o -> {
                     Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
                     if (owner == null) {
@@ -806,7 +806,10 @@ public final class ObjectScripts {
                 FxObjects.glow(Meshes.STAR, at).tint(k % 3 == 0 ? 0xFFFFFF : Mesh.lighten(v.color(), 0.5f)).scale(0.14f + (float) R.nextDouble() * 0.12f)
                         .vel(new Vec3(r(0.45), 0.1 + R.nextDouble() * 0.3, r(0.45))).drag(0.82).life(9).fade(0, 5);
             }
-            FxObjects.metal(Meshes.CHAIN_TIP, at).tint(metal(v.color())).face(dir(v)).scale(1.2f).life(6).fade(0, 4);
+            chainLink(Meshes.CHAIN_TIP, at, metal(v.color())).face(dir(v)).scale(1.2f).life(6).fade(0, 4);
+            // a ripple of pink light runs out from the point of contact
+            FxObject ripple = FxObjects.glow(Meshes.RING_THIN, at).tint(v.color()).face(dir(v)).scale(0.2f).growTo(1.3f, 0.35f).life(8).fade(0, 6);
+            ripple.bloom = false;
         });
         // Onda Relâmpago: drawn by the projectile renderer (chain tip and links)
         // Rede de Corrente (named on each target): rings of chain holding the target
@@ -820,7 +823,7 @@ public final class ObjectScripts {
                     final double phase = i * Math.PI * 2 / 10;
                     final double y = 0.3 + ring * target.getBbHeight() * 0.45;
                     final double radius = target.getBbWidth() * 0.8 + 0.2;
-                    FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, target.position()).tint(metal(v.color())).scale(1.0f).life(Math.max(10, v.duration())).fade(2, 6);
+                    FxObject link = chainLink(Meshes.CHAIN_LINK, target.position(), metal(v.color())).scale(1.0f).life(Math.max(10, v.duration())).fade(2, 6);
                     link.onTick(o -> {
                         Entity t = Minecraft.getInstance().level.getEntity(v.entityId());
                         if (t == null) {
@@ -846,7 +849,7 @@ public final class ObjectScripts {
                 Vec3 d = new Vec3(Math.cos(a), 0, Math.sin(a));
                 int links = (int) (radius / 0.5);
                 for (int i = 1; i <= links; i++) {
-                    FxObject link = FxObjects.metal(i == links ? Meshes.CHAIN_TIP : Meshes.CHAIN_LINK, c.add(d.scale(i * 0.5))).tint(tint).scale(1.25f)
+                    FxObject link = chainLink(i == links ? Meshes.CHAIN_TIP : Meshes.CHAIN_LINK, c.add(d.scale(i * 0.5)), tint).scale(1.25f)
                             .life(life).fade(0, 10).delay(i / 2);
                     if (i == links) {
                         link.face(d);
@@ -859,7 +862,7 @@ public final class ObjectScripts {
                 int links = (int) (Math.PI * 2 * ring / 0.55);
                 for (int i = 0; i < links; i++) {
                     double a = i * Math.PI * 2 / links;
-                    FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, c.add(Math.cos(a) * ring, 0, Math.sin(a) * ring)).tint(tint).scale(1.25f)
+                    FxObject link = chainLink(Meshes.CHAIN_LINK, c.add(Math.cos(a) * ring, 0, Math.sin(a) * ring), tint).scale(1.25f)
                             .life(life).fade(0, 10).delay((int) (ring / 0.5) / 2);
                     alongChain(link, new Vec3(-Math.sin(a), 0, Math.cos(a)), i % 2 == 0);
                 }
@@ -876,16 +879,21 @@ public final class ObjectScripts {
             Entity e = entity(v);
             Vec3 center = e != null ? e.position() : pos(v);
             int life = Math.max(60, v.duration());
-            for (int i = 0; i < 14; i++) {
-                final double phase = i * Math.PI * 2 / 14;
-                final double radius = 5.5 + (i % 3) * 1.8;
-                final double y = 2.5 + (i % 4) * 1.1;
-                FxObject cloud = FxObjects.glow(Meshes.SPHERE_LOW, center).tint(i % 2 == 0 ? v.color() : 0xB58CFF)
-                        .scale(1.6f + (float) R.nextDouble() * 1.2f).life(life).fade(10, 14);
-                cloud.alpha = 0.16f;
-                cloud.onTick(o -> {
-                    double a = phase + o.age * 0.09;
-                    o.pos = center.add(Math.cos(a) * radius, y + Math.sin(o.age * 0.08 + phase) * 0.4, Math.sin(a) * radius);
+            // veils of pink and violet nebula turning around the field at different heights and radii: translucent ribbons
+            // with depth, never an opaque cloud
+            for (int i = 0; i < 12; i++) {
+                final double phase = i * Math.PI * 2 / 12 + (i % 2) * 0.4;
+                final float radius = 4.5f + (i % 3) * 1.6f;
+                final double y = 0.8 + (i % 4) * 1.15;
+                final double speed = (i % 2 == 0 ? 0.07 : 0.05) * (i % 3 == 1 ? -1 : 1);
+                FxObject veil = FxObjects.glow(Meshes.VEIL, center.add(0, y, 0)).tint(i % 3 == 0 ? 0xC48CFF : i % 3 == 1 ? v.color() : 0xFF9AD5)
+                        .scale(radius * 0.4f).growTo(radius, 0.08f).life(life).fade(12, 16);
+                veil.alpha = 0.22f;
+                veil.bloom = false;
+                veil.onTick(o -> {
+                    double a = phase + o.age * speed;
+                    o.pos = center.add(0, y + Math.sin(o.age * 0.06 + phase) * 0.35, 0);
+                    o.rot.identity().rotateY((float) a).rotateZ((float) (Math.sin(o.age * 0.05 + phase) * 0.12));
                 });
             }
             for (int i = 0; i < 22; i++) {
@@ -906,7 +914,7 @@ public final class ObjectScripts {
                 for (int i = 0; i < links; i++) {
                     final double phase = i * Math.PI * 2 / links, radius = ring[0], y = ring[1], speed = ring[2];
                     final boolean twisted = i % 2 == 0;
-                    FxObject link = FxObjects.metal(Meshes.CHAIN_LINK, center).tint(tint).scale(1.15f).life(life).fade(6, 10);
+                    FxObject link = chainLink(Meshes.CHAIN_LINK, center, tint).scale(1.15f).life(life).fade(6, 10);
                     link.onTick(o -> {
                         double a = phase + o.age * speed;
                         o.pos = center.add(Math.cos(a) * radius, y + Math.sin(a * 2 + o.age * 0.1) * 0.3, Math.sin(a) * radius);
@@ -1361,10 +1369,45 @@ public final class ObjectScripts {
         // ============================== VIRGO ==============================
 
         // Rendição Demoníaca: a lotus opens in Shaka's palm and a wall of light leaves it
+        // Rendição Demoníaca (Tenma Kofuku): a giant open palm of golden light pushes through the cone of the technique.
+        // The damage is applied at once by the server, so the palm crosses the whole cone in a few ticks.
         SCRIPTS.put("virgo_demon_subjugation", v -> {
             Vec3 d = dir(v);
-            FxObjects.glow(Meshes.LOTUS, hand(v)).tint(v.color()).face(d).rotate(90, 0, 0).scale(0.3f).growTo(1.2f, 0.3f).life(12).fade(2, 6);
-            FxObjects.glow(Meshes.PORTAL_RING, hand(v)).tint(0xFFFFFF).face(d).vel(d.scale(1.2)).scale(0.5f).growTo(3f, 0.25f).life(10).fade(0, 6);
+            Vec3 up = side(d).cross(d).normalize();
+            Vec3 start = hand(v).add(d.scale(0.7));
+            int color = v.color();
+            int travel = 5;
+            double reach = 7.5;
+            float s0 = 0.5f, s1 = 2.9f;
+            // gold of the palm: amber translucent body, light golden outline (not the white of a saturated additive)
+            int bodyColor = 0xFFC24A, lineColor = 0xFFD36A;
+            FxObjects.glow(Meshes.LOTUS, start).tint(lineColor).face(d).rotate(90, 0, 0).scale(0.2f).growTo(0.6f, 0.35f).life(9).fade(1, 6).alpha = 0.7f;
+            for (int layer = 0; layer < 5; layer++) {
+                final int lag = layer < 2 ? 0 : layer - 1; // layers 2..4 are afterimages of the outline, a tick or more behind
+                final boolean body = layer == 0;
+                FxObject palm = body ? FxObjects.solid(Meshes.PALM, start).tint(bodyColor) : FxObjects.glow(Meshes.PALM_LINES, start).tint(lineColor);
+                palm.face(d).scale(s0).life(travel + (lag > 0 ? 3 : 9)).fade(1, lag > 0 ? 3 : 7);
+                palm.alpha = body ? 0.30f : lag == 0 ? 0.8f : 0.35f / lag;
+                palm.onTick(o -> {
+                    float k = Math.max(0, Math.min(1f, (o.age - lag) / (float) travel));
+                    float ease = 1 - (1 - k) * (1 - k);
+                    float s = s0 + (s1 - s0) * ease;
+                    // the palm rises with its size so its heel stays above the ground
+                    o.pos = start.add(d.scale(reach * ease)).add(up.scale(s * 0.18));
+                    o.scale = s;
+                });
+                if (body) {
+                    palm.onDeath(o -> {
+                        Vec3 sd = side(d);
+                        for (int i = 0; i < 26; i++) {
+                            Vec3 at = o.pos.add(sd.scale(r(o.scale * 0.45))).add(up.scale(r(o.scale * 0.55)));
+                            FxObjects.glow(Meshes.STAR, at).tint(i % 3 == 0 ? 0xFFF2C0 : lineColor).scale(0.07f + (float) R.nextDouble() * 0.06f)
+                                    .vel(up.scale(0.03 + R.nextDouble() * 0.04).add(d.scale(0.04))).drag(0.92).spin((float) r(20), (float) r(20), 0)
+                                    .life(12 + R.nextInt(8)).fade(0, 8);
+                        }
+                    });
+                }
+            }
         });
         // Kahn: a golden sphere closes around the Saint
         SCRIPTS.put("virgo_khan", v -> {
@@ -2300,6 +2343,20 @@ public final class ObjectScripts {
     // ---------------- real chains (Andromeda) ----------------
 
     /** Metal of the chains: the Cosmo color mixed with silver, drawn solid (lit), so it reads as metal, not light. */
+    /**
+     * A link (or the tip) of the Andromeda chain: translucent pink-silver matter, so what is behind stays visible, with
+     * glowing pink rims (Lancamento 1 art pass). tint is the metal colour made by {@link #metal(int)}.
+     */
+    private static FxObject chainLink(Mesh mesh, Vec3 pos, int tint) {
+        int r = Math.max(0, Math.min(255, (((tint >> 16) & 0xFF) * 100 - 0xD8 * 65) / 35));
+        int g = Math.max(0, Math.min(255, (((tint >> 8) & 0xFF) * 100 - 0xD4 * 65) / 35));
+        int b = Math.max(0, Math.min(255, ((tint & 0xFF) * 100 - 0xE0 * 65) / 35));
+        int cosmo = (r << 16) | (g << 8) | b;
+        FxObject o = FxObjects.solid(mesh, pos).tint(Mesh.lighten(tint, 0.25f));
+        o.alpha = 0.5f;
+        return o.edge(mesh == Meshes.CHAIN_TIP ? Meshes.CHAIN_TIP_EDGE : Meshes.CHAIN_LINK_EDGE, cosmo, 0.95f);
+    }
+
     private static int metal(int color) {
         int r = ((color >> 16) & 0xFF) * 35 / 100 + 0xD8 * 65 / 100, g = ((color >> 8) & 0xFF) * 35 / 100 + 0xD4 * 65 / 100, b = (color & 0xFF) * 35 / 100 + 0xE0 * 65 / 100;
         return (r << 16) | (g << 8) | b;
@@ -2334,7 +2391,7 @@ public final class ObjectScripts {
         for (int i = 0; i <= links; i++) {
             final int index = i;
             final boolean tip = i == links;
-            FxObject link = FxObjects.metal(tip ? Meshes.CHAIN_TIP : Meshes.CHAIN_LINK, start0).tint(tint).scale(0).life(life).fade(0, 3);
+            FxObject link = chainLink(tip ? Meshes.CHAIN_TIP : Meshes.CHAIN_LINK, start0, tint).scale(0).life(life).fade(0, 3);
             link.onTick(o -> {
                 Vec3 start = startNow.apply((float) o.age);
                 float f = o.age < extend ? o.age / (float) extend : o.age > life - retract ? Math.max(0, (life - o.age) / (float) retract) : 1;
@@ -2359,12 +2416,22 @@ public final class ObjectScripts {
                 }
                 o.prevRot.set(o.rot);
                 if (zigzag && tip && o.age >= extend && o.age < life - retract && o.age % 2 == 0) {
-                    // pink lightning jumping at the corners of the zigzag
+                    // magenta discharges arc between neighbouring links of the zigzag, and a few jump off the corners
                     for (int k = 0; k < 3; k++) {
-                        double corner = (1 + R.nextInt(13)) / 14.0;
+                        double corner = (1 + R.nextInt(12)) / 14.0;
                         Vec3 c = point(start, end, corner, 1, o.age, true);
-                        bolt(c, c.add(r(0.9), r(0.9), r(0.9)), 0xFF7AD8, 3, 0.25);
+                        Vec3 c2 = point(start, end, corner + 1.5 / 14.0, 1, o.age, true);
+                        bolt(c, c2.add(r(0.25), r(0.25), r(0.25)), 0xFF4FD0, 3, 0.18);
                     }
+                    double corner = (1 + R.nextInt(13)) / 14.0;
+                    Vec3 c = point(start, end, corner, 1, o.age, true);
+                    bolt(c, c.add(r(0.8), r(0.8), r(0.8)), 0xFF7AD8, 2, 0.2);
+                }
+                if (zigzag && tip && o.age <= extend && o.age > 0) {
+                    // the luminous trail of the tip while the wave runs out
+                    FxObject trail = FxObjects.glow(Meshes.STREAK, p).tint(color).face(next.subtract(p).lengthSqr() > 1.0E-6 ? p.subtract(next) : start.subtract(end)).scale(0.9f)
+                            .life(6).fade(0, 5);
+                    trail.alpha = 0.6f;
                 }
                 if (tip && o.age == extend) {
                     for (int k = 0; k < 6; k++) {

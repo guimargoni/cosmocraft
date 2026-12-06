@@ -10,11 +10,15 @@ Resumo fiel da especificação enviada pelo usuário. É a ordem de trabalho atu
   na hora. Só pare quando tudo estiver concluído, quando houver decisão que dependa exclusivamente do usuário, quando um
   bloqueador impedir também as tarefas independentes, ou num limite obrigatório do ambiente. Relatórios curtos.
 - **As 100 técnicas têm a mesma importância:** avalie cada uma individualmente (referência do Saint Seiya Awakening e do
-  anime, comparação com a apresentação real gravada), melhore o necessário, grave as duas câmeras e inspecione.
+  anime, comparação com a apresentação real gravada), melhore o necessário e verifique (gravação de vídeos cancelada pelo usuário em 06/12/2026).
   Nenhuma armadura recebe tratamento superficial.
 - **Saint Seiya Awakening é a referência artística central** (silhuetas, poses, composição, materiais, transparência,
   luz, impacto, dissipação, grandiosidade), com recursos originais em estilo Minecraft; o foco é a qualidade das
   técnicas e o Hades, sem reformular indiscriminadamente os outros modelos.
+
+- **Decisão do usuário (06/12/2026, depois):** não gravar mais os vídeos (200 clipes, compilações e referência
+  "antes"): dá trabalho demais. Seção "Gravação automatizada" fica **cancelada**; a ferramenta `showcase` permanece
+  para uso opcional. Prioridade: terminar os ajustes propostos para o lançamento (passe visual, correções, JAR, textos).
 
 ## Missão e limites
 - Lançamento 1 = campanha até as 12 Casas e Saga + técnicas muito expressivas + menu cinematográfico com Hades
