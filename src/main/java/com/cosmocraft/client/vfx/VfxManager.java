@@ -695,7 +695,7 @@ public final class VfxManager {
                 default -> v.color();
             };
             float width = "phantom".equals(v.text()) ? 0.3f : v.scale();
-            if (!"horn".equals(v.text()) && !"frost".equals(v.text()) && !"palm".equals(v.text())) {
+            if (!"horn".equals(v.text()) && !"frost".equals(v.text()) && !"palm".equals(v.text()) && !"blade".equals(v.text())) {
                 BeamRenderer.add(start, end, width, color, v.duration() + 2, true);
             }
             if ("aurora".equals(v.text())) {
@@ -752,8 +752,8 @@ public final class VfxManager {
                             P.add(ParticleTypes.WITCH, p);
                         }
                     }
-                    case "palm" -> {
-                        // Virgo T1: the palm (3D object) is the effect; only a light golden dust marks the cone
+                    case "palm", "blade" -> {
+                        // Virgo T1 palm, Capricorn half-moons: the 3D object is the effect; only a light golden dust marks the path
                         if (i % 2 == 0) {
                             P.add(P.glow(v.color(), 0.9f), P.jitter(p, width * (0.3 + d / length)), dir.scale(0.15));
                         }

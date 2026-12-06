@@ -22,12 +22,12 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 ## 2. Passe artístico (ordem da especificação)
 - [ ] Matriz das 100 técnicas com classificação inicial (esqueleto com os 100 IDs feito; classificação pendente) ([TECHNIQUE_MATRIX.md](TECHNIQUE_MATRIX.md))
 - [~] Referência visual "antes" de cada grupo — cancelada junto com a gravação
-- [ ] Virgem T1 — palma de cinco dedos
-- [ ] Correntes de Andrômeda (T1–T5)
-- [ ] Capricórnio (meia-lua de Excalibur e demais)
-- [ ] Esquife de Gelo (Aquário T2, Cisne T3)
+- [x] Virgem T1 — palma de cinco dedos (6c6032d)
+- [x] Correntes de Andrômeda (T1–T5) (6c6032d)
+- [x] Capricórnio (meia-lua de Excalibur, Corte em Cruz, Espada Sagrada, Excalibur Sagrada)
+- [x] Esquife de Gelo (Aquário T2, Cisne T3): bloco translúcido que sobe do chão e estilhaça
 - [ ] Demais Bronze
-- [ ] Prata
+- [~] Prata (Barreira de Ar, Agilidade, Voo da Águia, Mergulho, Voo do Corvo, Tempestade de Corvos feitos; resto a avaliar)
 - [ ] Demais Ouro
 - [ ] Gameplay idêntico (contratos de técnica e config comparados antes/depois)
 - [ ] Desempenho medido antes/depois (mediano e p95)
@@ -41,7 +41,7 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 
 ## 4. Correções críticas e campanha
 - [ ] Revisar relatórios de auditoria para bloqueadores abertos
-- [ ] Troca de armadura sem perda de Vida/Cosmo e sem acúmulo de buffs
+- [x] Troca de armadura sem perda de Vida/Cosmo e sem acúmulo de buffs (GameTest armorSwapKeepsVitals; 44/44)
 - [ ] Campanha em lote: prólogo → primeira armadura → Guerra Galáctica → Fortaleza Negra → Prata → Ilha da Rainha da
       Morte → Ruínas → 12 Casas → Relógio de Fogo → Sétimo Sentido → Saga → recompensa → morte/retomada → reconexão
 - [ ] Servidor dedicado
@@ -68,3 +68,6 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 - Pendência conhecida: em 1280×1024 a linha de copyright da Mojang encosta na linha do NeoForge (layout vanilla).
 - 06/12/2026 — Showcase pronto (2 câmeras, áudio, fim automático do clipe). Usuário cancelou a gravação dos 200 clipes:
   seguir só com os ajustes do lançamento.
+- 06/12/2026 — Capricórnio (meias-luas 3D de luz dourada), Esquife de Gelo (bloco translúcido que sobe e estilhaça),
+  6 técnicas de Prata e troca de armadura (mantém a fração de Vida/Cosmo, limpa buffs exceto Sétimo Sentido e Armas de
+  Libra). Build + GameTests 44/44. Gameplay das técnicas inalterado (só Fx/estilo de feixe).

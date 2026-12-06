@@ -1,4 +1,4 @@
-REFINAR | véus curvos translúcidos girando em alturas distintas (antes esferas de nuvem); anéis de elos translúcidos | código | técnica |REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica |REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco); arcos magenta entre elos e rastro da ponta | código | técnica |REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica |REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica |REFAZER VISUAL | palma aberta 3D de cinco dedos (corpo translúcido âmbar + contornos e vincos emissivos), atravessa o cone em 5 ticks e se desfaz em pó dourado; sem o feixe de chifre | código | técnica |# Matriz das 100 técnicas — Lançamento 1
+# Matriz das 100 técnicas — Lançamento 1
 
 Gerada por `node tools/technique-matrix.mjs` (as colunas de estado são preservadas). Direção artística de cada técnica:
 [TECHNIQUE_TARGETS.md](TECHNIQUE_TARGETS.md) (seção 8 da especificação do usuário).
@@ -18,7 +18,7 @@ Estados: PRESERVAR, REFINAR, REFAZER VISUAL. Validação: "técnica" (build + co
 | 010 | Dragão | T5 | dragon_hundred_dragons | a avaliar |  |  |  | Cem Dragões de Rozan |
 | 011 | Cisne | T1 | cygnus_diamond_dust | a avaliar |  |  |  | Pó de Diamante |
 | 012 | Cisne | T2 | cygnus_aurora_thunder | a avaliar |  |  |  | Trovão Aurora |
-| 013 | Cisne | T3 | cygnus_ice_coffin | a avaliar |  |  |  | Esquife de Gelo |
+| 013 | Cisne | T3 | cygnus_ice_coffin | REFAZER VISUAL | bloco de gelo translúcido com moldura e rachaduras que sobe do chão; cristais ao redor menores; estilhaça ao fim | código | técnica | Esquife de Gelo |
 | 014 | Cisne | T4 | cygnus_ice_hurricane | a avaliar |  |  |  | Furacão de Gelo |
 | 015 | Cisne | T5 | cygnus_aurora_execution | a avaliar |  |  |  | Execução Aurora |
 | 016 | Andrômeda | T1 | andromeda_nebula_chain | REFINAR | elos translúcidos rosa-prateados com contorno rosa emissivo (antes metal opaco) | código | técnica | Corrente Nebulosa |
@@ -32,20 +32,20 @@ Estados: PRESERVAR, REFINAR, REFAZER VISUAL. Validação: "técnica" (build + co
 | 024 | Fênix | T4 | phoenix_phoenix_flames | a avaliar |  |  |  | Chamas da Fênix |
 | 025 | Fênix | T5 | phoenix_rebirth | a avaliar |  |  |  | Renascer das Cinzas |
 | 026 | Lagarto | T1 | lizard_wind_blade | a avaliar |  |  |  | Lâmina de Vento |
-| 027 | Lagarto | T2 | lizard_air_barrier | a avaliar |  |  |  | Barreira de Ar |
-| 028 | Lagarto | T3 | lizard_agility | a avaliar |  |  |  | Agilidade do Lagarto |
+| 027 | Lagarto | T2 | lizard_air_barrier | REFINAR | seis véus de ar translúcidos girando em volta do usuário | código | técnica | Barreira de Ar |
+| 028 | Lagarto | T3 | lizard_agility | REFINAR | imagens residuais esverdeadas e traços de velocidade | código | técnica | Agilidade do Lagarto |
 | 029 | Lagarto | T4 | lizard_marble_tripper | a avaliar |  |  |  | Marble Tripper |
 | 030 | Lagarto | T5 | lizard_marble_tornado | a avaliar |  |  |  | Tornado de Mármore |
 | 031 | Águia | T1 | eagle_claw | a avaliar |  |  |  | Garras da Águia |
 | 032 | Águia | T2 | eagle_toe_flash | a avaliar |  |  |  | Eagle Toe Flash |
-| 033 | Águia | T3 | eagle_flight | a avaliar |  |  |  | Voo da Águia |
-| 034 | Águia | T4 | eagle_dive | a avaliar |  |  |  | Mergulho da Águia |
+| 033 | Águia | T3 | eagle_flight | REFINAR | asas de luz, penas soltas e linhas de vento | código | técnica | Voo da Águia |
+| 034 | Águia | T4 | eagle_dive | REFINAR | ave de luz no mergulho, asas abertas e anel no impacto | código | técnica | Mergulho da Águia |
 | 035 | Águia | T5 | eagle_meteor | a avaliar |  |  |  | Meteoro da Águia |
 | 036 | Corvo | T1 | crow_black_feathers | a avaliar |  |  |  | Penas Negras |
 | 037 | Corvo | T2 | crow_flock | a avaliar |  |  |  | Bando de Corvos |
-| 038 | Corvo | T3 | crow_flight | a avaliar |  |  |  | Voo do Corvo |
+| 038 | Corvo | T3 | crow_flight | REFINAR | asas escuras e explosão de penas negras | código | técnica | Voo do Corvo |
 | 039 | Corvo | T4 | crow_black_wing_shaft | a avaliar |  |  |  | Black Wing Shaft |
-| 040 | Corvo | T5 | crow_storm | a avaliar |  |  |  | Tempestade de Corvos |
+| 040 | Corvo | T5 | crow_storm | REFINAR | 14 corvos de sombra orbitando + véus violeta | código | técnica | Tempestade de Corvos |
 | 041 | Áries | T1 | aries_stardust_revolution | a avaliar |  |  |  | Revolução da Poeira Estelar |
 | 042 | Áries | T2 | aries_crystal_wall | a avaliar |  |  |  | Parede de Cristal |
 | 043 | Áries | T3 | aries_teleport | a avaliar |  |  |  | Teletransporte |
@@ -91,13 +91,13 @@ Estados: PRESERVAR, REFINAR, REFAZER VISUAL. Validação: "técnica" (build + co
 | 083 | Sagitário | T3 | sagittarius_atomic_thunderbolt | a avaliar |  |  |  | Trovão Atômico |
 | 084 | Sagitário | T4 | sagittarius_arrow_rain | a avaliar |  |  |  | Chuva de Flechas |
 | 085 | Sagitário | T5 | sagittarius_arrow_of_justice | a avaliar |  |  |  | Flecha da Justiça |
-| 086 | Capricórnio | T1 | capricorn_excalibur | a avaliar |  |  |  | Excalibur |
+| 086 | Capricórnio | T1 | capricorn_excalibur | REFAZER VISUAL | meia-lua de luz dourada 3D (corpo translúcido + fio emissivo + núcleo) voa à frente do braço-lâmina e deixa um corte no chão; feixe de chifre trocado por pó dourado | autoteste (quadros) | técnica | Excalibur |
 | 087 | Capricórnio | T2 | capricorn_jumping_stone | a avaliar |  |  |  | Pedra Saltitante |
-| 088 | Capricórnio | T3 | capricorn_sacred_sword | a avaliar |  |  |  | Espada Sagrada |
-| 089 | Capricórnio | T4 | capricorn_cross_cut | a avaliar |  |  |  | Corte em Cruz |
-| 090 | Capricórnio | T5 | capricorn_holy_excalibur | a avaliar |  |  |  | Excalibur Sagrada |
+| 088 | Capricórnio | T3 | capricorn_sacred_sword | REFINAR | lâmina dourada no braço + pequena meia-lua de luz | código | técnica | Espada Sagrada |
+| 089 | Capricórnio | T4 | capricorn_cross_cut | REFAZER VISUAL | duas meias-luas cruzadas em X (±45°) voando em ±22°; estilo de feixe 'blade' (sem chifre) | autoteste (quadros) | técnica | Corte em Cruz |
+| 090 | Capricórnio | T5 | capricorn_holy_excalibur | REFINAR | meia-lua grande + duas meias-luas residuais cruzadas (±28°) | código | técnica | Excalibur Sagrada |
 | 091 | Aquário | T1 | aquarius_diamond_dust | a avaliar |  |  |  | Pó de Diamante |
-| 092 | Aquário | T2 | aquarius_freezing_coffin | a avaliar |  |  |  | Esquife de Gelo |
+| 092 | Aquário | T2 | aquarius_freezing_coffin | REFAZER VISUAL | bloco de gelo translúcido sobe do chão em volta do alvo, moldura, rachaduras finas e cristais nos cantos; estilhaça ao fim | autoteste (quadros) | técnica | Esquife de Gelo |
 | 093 | Aquário | T3 | aquarius_cold_tornado | a avaliar |  |  |  | Tornado Frio |
 | 094 | Aquário | T4 | aquarius_ice_ring | a avaliar |  |  |  | Anel de Gelo |
 | 095 | Aquário | T5 | aquarius_aurora_execution | a avaliar |  |  |  | Execução Aurora |

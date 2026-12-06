@@ -77,6 +77,7 @@ public final class FxObjects {
             o.prevPos = o.pos;
             o.prevRot.set(o.rot);
             o.prevScale = o.scale;
+            o.prevStretchY = o.stretchY;
             o.age++;
             if (o.follow >= 0) {
                 Entity e = mc.level.getEntity(o.follow);
@@ -204,7 +205,7 @@ public final class FxObjects {
                 continue;
             }
             o.prevRot.slerp(o.rot, partial, q);
-            m.identity().translate((float) x, (float) y, (float) z).rotate(q).scale(scale);
+            m.identity().translate((float) x, (float) y, (float) z).rotate(q).scale(scale, scale * Mth.lerp(partial, o.prevStretchY, o.stretchY), scale);
             o.edge.draw(vc, m, o.edgeTint, alpha);
         }
     }
@@ -233,7 +234,7 @@ public final class FxObjects {
                 }
             }
             o.prevRot.slerp(o.rot, partial, q);
-            m.identity().translate((float) x, (float) y, (float) z).rotate(q).scale(scale);
+            m.identity().translate((float) x, (float) y, (float) z).rotate(q).scale(scale, scale * Mth.lerp(partial, o.prevStretchY, o.stretchY), scale);
             o.mesh.draw(vc, m, o.tint, alpha);
         }
     }

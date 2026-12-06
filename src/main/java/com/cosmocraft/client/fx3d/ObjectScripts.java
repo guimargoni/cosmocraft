@@ -19,6 +19,8 @@ import net.minecraft.world.phys.Vec3;
 public final class ObjectScripts {
     private static final Map<String, Consumer<Payloads.Vfx>> SCRIPTS = new HashMap<>();
     private static final RandomSource R = RandomSource.create();
+    /** Colours of the half-moon of Capricorn: amber body, light golden rim, warm white core. */
+    private static final int BLADE_BODY = 0xFFB040, BLADE_RIM = 0xFFE08A, BLADE_CORE = 0xFFF6E0;
 
     private ObjectScripts() {}
 
@@ -593,23 +595,10 @@ public final class ObjectScripts {
                 double a = i * Math.PI * 2 / 7 + r(0.2);
                 Vec3 at = base.add(Math.cos(a) * 1.1 * size, 0, Math.sin(a) * 1.1 * size);
                 FxObjects.solid(Meshes.CRYSTAL, at).tint(i % 2 == 0 ? 0xE6FAFF : 0xBFEFFF).face(new Vec3(-Math.cos(a) * 0.35, 1, -Math.sin(a) * 0.35))
-                        .rotate(90, 0, 0).scale(0.1f).growTo((0.8f + (float) R.nextDouble() * 0.5f) * size, 0.3f).life(life).fade(1, 2).delay(i % 3);
+                        .rotate(90, 0, 0).scale(0.1f).growTo((0.4f + (float) R.nextDouble() * 0.3f) * size, 0.3f).life(life).fade(1, 2).delay(i % 3);
             }
-            FxObject coffin = FxObjects.solid(Meshes.ICE_COFFIN, base).tint(0xFFFFFF).follow(target.getId(), new Vec3(0, -0.1, 0))
-                    .scale(size * 0.1f).growTo(size, 0.25f).life(life).fade(2, 1).delay(3);
-            coffin.alpha = 0.75f;
-            FxObjects.glow(Meshes.SPHERE, base.add(0, 1, 0)).tint(0xFFFFFF).scale(0.3f).growTo(1.6f * size, 0.5f).life(5).fade(0, 4).delay(3);
-            coffin.onDeath(o -> {
-                Vec3 c = o.pos.add(0, 1, 0);
-                shards(c, 26, 0xE6FAFF, 0.55);
-                for (int i = 0; i < 6; i++) {
-                    Vec3 vel = new Vec3(r(1), 0.5 + R.nextDouble() * 0.5, r(1)).normalize().scale(0.3 + R.nextDouble() * 0.2);
-                    FxObjects.solid(Meshes.CRYSTAL, c.add(r(0.4), r(0.6), r(0.4))).tint(0xCFF4FF).rotate((float) r(180), (float) r(180), (float) r(180))
-                            .vel(vel).gravity(0.04).drag(0.97).spin((float) r(20), (float) r(20), (float) r(20)).scale(0.6f * size).life(24).fade(0, 8);
-                }
-                FxObjects.glow(Meshes.SPHERE, c).tint(0xFFFFFF).scale(0.5f).growTo(2.0f * size, 0.5f).life(6).fade(0, 5);
-                FxObjects.glow(Meshes.RING_THIN, o.pos.add(0, 0.1, 0)).tint(0xCFF4FF).rotate(90, 0, 0).scale(0.5f).growTo(3.0f * size, 0.3f).life(12).fade(0, 8);
-            });
+            iceBlock(target, life, v.scale(), false);
+            FxObjects.glow(Meshes.SPHERE, base.add(0, 1, 0)).tint(0xFFFFFF).scale(0.3f).growTo(1.2f * size, 0.5f).life(5).fade(0, 4).delay(2);
         });
         // Furacão de Gelo: a tall white tornado around the knight, wind lines and ice crystals turning in it; a ring of frost
         // on the ground marks how far it pulls
@@ -925,6 +914,126 @@ public final class ObjectScripts {
         });
 
         // ============================== SILVER ==============================
+
+        // Barreira de Ar (Lizard T2): curved sheets of compressed wind turn around the knight for the whole buff
+        SCRIPTS.put("lizard_air_barrier", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            int life = 100;
+            boolean own = ownFirstPerson(v.entityId());
+            for (int i = 0; i < 6; i++) {
+                final double phase = i * Math.PI * 2 / 6;
+                final double y = 0.35 + (i % 3) * 0.6;
+                final double speed = i % 2 == 0 ? 0.16 : -0.12;
+                FxObject veil = FxObjects.glow(Meshes.VEIL, e.position()).tint(i % 2 == 0 ? 0xE8FFF6 : v.color()).scale(0.4f).growTo(own ? 2.2f : 1.45f, 0.25f)
+                        .life(life).fade(4, 12);
+                veil.alpha = own ? 0.14f : 0.3f;
+                veil.bloom = false;
+                veil.onTick(o -> {
+                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                    if (owner == null) {
+                        return;
+                    }
+                    o.pos = owner.position().add(0, y, 0);
+                    o.rot.identity().rotateY((float) (phase + o.age * speed)).rotateZ((float) (Math.sin(o.age * 0.1 + phase) * 0.15));
+                });
+            }
+        });
+        // Agilidade do Lagarto (T3): pale afterimages left along the real path and ribbons of wind around the body
+        SCRIPTS.put("lizard_agility", v -> afterimages(v, 0xD8FFF0, 7, 0.32f));
+        // Voo da Aguia (Eagle T3): wings of light open on the back for the whole flight; light feathers float down
+        SCRIPTS.put("eagle_flight", v -> {
+            wings(v, 0xFFF0C8, 160, 1.15f);
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObject driver = FxObjects.glow(Meshes.SPHERE_LOW, e.position()).scale(0).life(160);
+            driver.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null || o.age % 5 != 0) {
+                    return;
+                }
+                Vec3 back = flat(owner.getLookAngle()).scale(-0.5);
+                FxObjects.solid(Meshes.FEATHER, owner.position().add(back).add(r(0.8), 1.2 + R.nextDouble() * 0.6, r(0.8))).tint(0xFFF6E0)
+                        .rotate((float) r(60), (float) r(180), (float) r(60)).vel(new Vec3(r(0.02), -0.015, r(0.02))).spin((float) r(6), (float) r(6), 0)
+                        .scale(0.8f).life(30).fade(2, 12);
+                if (owner.getDeltaMovement().lengthSqr() > 0.04) {
+                    FxObject line = FxObjects.glow(Meshes.STREAK, owner.position().add(r(0.6), 0.5 + R.nextDouble() * 1.4, r(0.6))).tint(0xFFFFFF)
+                            .face(owner.getDeltaMovement().scale(-1)).scale(0.7f).life(5).fade(0, 4);
+                    line.alpha = 0.45f;
+                }
+            });
+        });
+        // Mergulho da Aguia (T4): a spirit eagle with folded wings rides the leap and the dive; at the landing (18 ticks,
+        // the real impact of the technique) it opens its wings over the shock wave
+        SCRIPTS.put("eagle_dive", v -> {
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            bird(v.entityId(), e.position(), flat(dir(v)), 0xFFF0C0, 18, 1.6f, Vec3.ZERO, 0, true);
+            FxObject open = FxObjects.glow(Meshes.SPHERE_LOW, e.position()).scale(0).life(1).delay(18);
+            open.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null) {
+                    return;
+                }
+                Vec3 at = owner.position();
+                Vec3 f = flat(owner.getLookAngle());
+                for (int s = -1; s <= 1; s += 2) {
+                    FxObject wing = FxObjects.glow(Meshes.WING_BACK, at.add(0, 0.6, 0)).tint(0xFFF0C0).scale(1.0f).growTo(3.2f, 0.35f).life(12).fade(0, 8);
+                    wing.alpha = 0.6f;
+                    float yaw = (float) Math.atan2(f.x, f.z);
+                    wing.rot.identity().rotateY(yaw + (s > 0 ? (float) Math.PI : 0)).rotateZ(0.15f);
+                    wing.prevRot.set(wing.rot);
+                }
+                FxObject ring = FxObjects.glow(Meshes.RING_THIN, at.add(0, 0.1, 0)).tint(0xFFF0C0).rotate(90, 0, 0).scale(0.5f).growTo(4.5f, 0.35f).life(10).fade(0, 7);
+                ring.bloom = false;
+            });
+        });
+        // Voo do Corvo (Crow T3): dark wings open during the dash and break into black feathers at its end
+        SCRIPTS.put("crow_flight", v -> {
+            wings(v, 0x1A1622, 9, 1.3f, true);
+            Entity e = entity(v);
+            if (e == null) {
+                return;
+            }
+            FxObject end = FxObjects.glow(Meshes.SPHERE_LOW, e.position()).scale(0).life(1).delay(8);
+            end.onTick(o -> {
+                Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                if (owner == null) {
+                    return;
+                }
+                for (int i = 0; i < 16; i++) {
+                    FxObjects.solid(Meshes.FEATHER, owner.position().add(r(0.9), 0.8 + R.nextDouble() * 1.0, r(0.9))).tint(i % 4 == 0 ? 0x4A3A66 : 0x1A1622)
+                            .rotate((float) r(90), (float) r(180), (float) r(90)).vel(new Vec3(r(0.08), 0.02 + R.nextDouble() * 0.05, r(0.08))).gravity(0.004)
+                            .drag(0.93).spin((float) r(10), (float) r(10), (float) r(10)).scale(0.9f).life(26 + R.nextInt(10)).fade(0, 10);
+                }
+            });
+        });
+        // Tempestade de Corvos (Crow T5): a flock of crows circles the field at different heights and speeds (the far ones
+        // are simpler), with veils of violet wind turning in the centre, for the real duration
+        SCRIPTS.put("crow_storm", v -> {
+            Entity e = entity(v);
+            Vec3 c = e != null ? e.position() : pos(v);
+            int life = 70;
+            for (int i = 0; i < 14; i++) {
+                double radius = 3 + (i % 4) * 1.6;
+                orbitCrow(c, radius, 0.8 + (i % 5) * 0.7, i * Math.PI * 2 / 14, (i % 2 == 0 ? 0.11 : 0.08) * (6 / radius), life, i % 4 < 2, i % 7);
+            }
+            for (int i = 0; i < 5; i++) {
+                final double phase = i * Math.PI * 2 / 5;
+                final double y = 0.4 + i * 0.7;
+                FxObject veil = FxObjects.glow(Meshes.VEIL, c.add(0, y, 0)).tint(i % 2 == 0 ? 0x9A7AE8 : 0x5A3E9A).scale(1f).growTo(2.4f + i * 0.4f, 0.12f)
+                        .life(life).fade(6, 14);
+                veil.alpha = 0.25f;
+                veil.bloom = false;
+                veil.onTick(o -> o.rot.identity().rotateY((float) (phase + o.age * 0.18)));
+            }
+        });
 
         // Marble Tripper: a circle of wind marks the ground in front, then a column of wind blades spirals up out of it
         SCRIPTS.put("lizard_marble_tripper", v -> {
@@ -1655,19 +1764,36 @@ public final class ObjectScripts {
         SCRIPTS.put("capricorn_sacred_sword", v -> {
             Entity e = entity(v);
             if (e != null) {
-                FxObjects.glow(Meshes.SWORD, e.position()).tint(0xE8F4FF).follow(e.getId(), flat(dir(v)).scale(1.0).add(0, 1.0, 0)).face(flat(dir(v)))
+                // a golden blade along the arm during the dash, then a small half-moon where the dash ends
+                FxObjects.glow(Meshes.SWORD, e.position()).tint(BLADE_RIM).follow(e.getId(), flat(dir(v)).scale(1.0).add(0, 1.0, 0)).face(flat(dir(v)))
                         .scale(2.0f).life(10).fade(1, 4);
+                FxObject end = FxObjects.glow(Meshes.STAR, e.position()).scale(0).life(1).delay(6);
+                end.onTick(o -> {
+                    Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+                    if (owner != null) {
+                        flyingCrescent(owner.position().add(0, 1.1, 0).add(flat(dir(v)).scale(0.8)), flat(dir(v)), 90f, 1.0f, 0, 4, 2.5);
+                    }
+                });
             }
         });
+        // Corte em Cruz: two half-moons, rolled to make an X, fly along the two real lines of the cut (22 degrees apart)
         SCRIPTS.put("capricorn_cross_cut", v -> {
-            Vec3 d = dir(v);
+            Vec3 d = flat(dir(v));
             for (int k = -1; k <= 1; k += 2) {
-                FxObject blade = FxObjects.glow(Meshes.SWORD, hand(v).add(d.scale(2))).tint(0xE8F4FF).face(d).rotate(0, 0, k * 45f).scale(2.6f).life(10).fade(0, 5);
-                blade.spin(0, 0, k * 10);
+                double a = Math.toRadians(k * 22);
+                Vec3 line = new Vec3(d.x * Math.cos(a) - d.z * Math.sin(a), 0, d.x * Math.sin(a) + d.z * Math.cos(a));
+                flyingCrescent(hand(v).add(d.scale(0.6)), line, k * 45f, 1.5f, 0, 6, 10);
             }
         });
+        // Excalibur Sagrada: the monumental stroke, followed by two thinner residual cuts
         SCRIPTS.put("capricorn_holy_excalibur", v -> {
             excalibur(v, 26, 2.2f, 4);
+            Entity e = entity(v);
+            Vec3 d = flat(dir(v));
+            Vec3 feet = e != null ? e.position() : pos(v).add(0, -1.6, 0);
+            for (int k = -1; k <= 1; k += 2) {
+                flyingCrescent(feet.add(d.scale(1.5)).add(0, 2.4, 0), d, k * 28f, 2.2f, 4 + 2 + (k + 1), 7, 22);
+            }
         });
 
         // ============================== AQUARIUS ==============================
@@ -1681,6 +1807,16 @@ public final class ObjectScripts {
             }
         });
         SCRIPTS.put("aquarius_freezing_coffin", v -> {});
+        // Esquife de Gelo de Aquario (named on the target): the finer coffin, on a wide frost patch
+        SCRIPTS.put("ice_coffin_refined", v -> {
+            Entity target = entity(v);
+            if (target == null) {
+                return;
+            }
+            int life = Math.max(10, v.duration());
+            frostPatch(target.position().add(0, 0.02, 0), 2.0f * Math.max(0.8f, target.getBbHeight() / 2.1f), life + 30, 0);
+            iceBlock(target, life, v.scale(), true);
+        });
         SCRIPTS.put("aquarius_cold_tornado", v -> {
             Entity e = entity(v);
             Vec3 c = e != null ? e.position() : pos(v);
@@ -2106,6 +2242,113 @@ public final class ObjectScripts {
     }
 
     /** A patch of frost on the ground: a flat hexagon of ice with little spikes, appearing after a delay. */
+    /**
+     * The ice coffin: a translucent block of ice with six clear faces fitted to the body it holds, frosted (whiter,
+     * more opaque) edges and fine inner cracks. It grows from the ground up, lasts the real immobilization (life) and
+     * breaks into pieces of ice when it ends. refined: the finer coffin of Aquarius (more cracks, ice crystals on the
+     * corners, a cold glint).
+     */
+    private static void iceBlock(Entity target, int life, float scale, boolean refined) {
+        float w = (target.getBbWidth() + (refined ? 0.6f : 0.45f)) * scale;
+        float h = (target.getBbHeight() + (refined ? 0.45f : 0.35f)) * scale;
+        int grow = refined ? 9 : 6;
+        float full = h / w;
+        java.util.function.Consumer<FxObject> rise = o -> {
+            float k = Math.min(1f, o.age / (float) grow);
+            o.stretchY = Math.max(0.02f, full * (1 - (1 - k) * (1 - k) * (1 - k)));
+        };
+        Vec3 offset = new Vec3(0, -0.05, 0);
+        FxObject body = FxObjects.solid(Meshes.ICE_BLOCK, target.position()).tint(refined ? 0xC8ECFF : 0xD8F4FF).follow(target.getId(), offset).scale(w)
+                .life(life).fade(2, 1).edge(refined ? Meshes.ICE_BLOCK_CRACKS_FINE : Meshes.ICE_BLOCK_CRACKS, 0xE8FAFF, refined ? 0.45f : 0.35f);
+        body.alpha = refined ? 0.36f : 0.42f;
+        FxObject frame = FxObjects.solid(Meshes.ICE_BLOCK_FRAME, target.position()).tint(0xF2FBFF).follow(target.getId(), offset).scale(w).life(life).fade(2, 1);
+        frame.alpha = refined ? 0.9f : 0.8f;
+        for (FxObject o : new FxObject[] {body, frame}) {
+            o.stretchY = o.prevStretchY = 0.02f;
+            o.onTick(rise);
+        }
+        if (refined) {
+            // crystals of ice growing on the four top corners, and a cold glint running up the block
+            for (int i = 0; i < 4; i++) {
+                double cx = (i % 2 == 0 ? -0.5 : 0.5) * w, cz = (i < 2 ? -0.5 : 0.5) * w;
+                FxObject crystal = FxObjects.solid(Meshes.CRYSTAL, target.position()).tint(0xE6FAFF).follow(target.getId(), new Vec3(cx, h - 0.1, cz))
+                        .face(new Vec3(cx, w * 0.9, cz)).rotate(90, 0, 0).scale(0.05f).growTo(0.45f * scale, 0.3f).life(life).fade(1, 1).delay(grow);
+                crystal.alpha = 0.85f;
+            }
+            FxObject glint = FxObjects.glow(Meshes.RING_THIN, target.position()).tint(0xE6FAFF).follow(target.getId(), Vec3.ZERO).rotate(90, 0, 0)
+                    .scale(w * 0.75f).life(grow + 6).fade(0, 4);
+            glint.bloom = false;
+            glint.onTick(o -> o.offset = new Vec3(0, h * Math.min(1, o.age / (double) (grow + 4)), 0));
+        }
+        body.onDeath(o -> {
+            // the block breaks into pieces of ice, flying out and falling
+            Vec3 c = o.pos.add(0, h / 2, 0);
+            int pieces = refined ? 12 : 9;
+            for (int i = 0; i < pieces; i++) {
+                Vec3 at = o.pos.add(r(w * 0.4), R.nextDouble() * h, r(w * 0.4));
+                Vec3 vel = at.subtract(c).add(0, 0.6, 0).normalize().scale(0.18 + R.nextDouble() * 0.18);
+                FxObject chunk = FxObjects.solid(Meshes.ICE_BLOCK, at).tint(0xD8F4FF).rotate((float) r(180), (float) r(180), (float) r(180)).vel(vel)
+                        .gravity(0.045).drag(0.97).spin((float) r(18), (float) r(18), (float) r(18)).scale(w * (0.18f + (float) R.nextDouble() * 0.14f))
+                        .life(22 + R.nextInt(8)).fade(0, 8).edge(Meshes.ICE_BLOCK_FRAME, 0xE8FAFF, 0.5f);
+                chunk.alpha = 0.6f;
+                chunk.stretchY = chunk.prevStretchY = 0.6f + (float) R.nextDouble() * 0.9f;
+            }
+            shards(c, refined ? 22 : 16, 0xE6FAFF, 0.5);
+            FxObject ring = FxObjects.glow(Meshes.RING_THIN, o.pos.add(0, 0.1, 0)).tint(0xCFF4FF).rotate(90, 0, 0).scale(0.5f).growTo(2.6f * w, 0.3f).life(12).fade(0, 8);
+            ring.bloom = false;
+        });
+    }
+
+    /** Afterimages of the caster left along its real path for some ticks, with ribbons of wind (dashes). */
+    private static void afterimages(Payloads.Vfx v, int color, int ticks, float alpha) {
+        Entity e = entity(v);
+        if (e == null) {
+            return;
+        }
+        FxObject driver = FxObjects.glow(Meshes.SPHERE_LOW, e.position()).scale(0).life(ticks);
+        driver.onTick(o -> {
+            Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
+            if (owner == null) {
+                return;
+            }
+            Vec3 f = flat(owner.getLookAngle());
+            FxObject ghost = FxObjects.solid(SILHOUETTE, owner.position()).tint(color).face(f).scale(1f).life(8).fade(0, 8);
+            ghost.alpha = ownFirstPerson(v.entityId()) ? 0 : alpha;
+            Vec3 m = owner.getDeltaMovement();
+            if (m.lengthSqr() > 1.0E-3) {
+                for (int k = 0; k < 2; k++) {
+                    FxObject wind = FxObjects.glow(Meshes.STREAK, owner.position().add(r(0.5), 0.3 + R.nextDouble() * 1.4, r(0.5))).tint(0xF2FFFA).face(m.scale(-1))
+                            .scale(0.9f).life(6).fade(0, 5);
+                    wind.alpha = 0.5f;
+                }
+            }
+        });
+    }
+
+    /** One crow circling a centre (Crow Storm); simple = body only (far, many crows), else with beating wings. */
+    private static void orbitCrow(Vec3 c, double radius, double y, double phase, double speed, int life, boolean simple, int delay) {
+        FxObject body = FxObjects.solid(Meshes.BIRD_BODY, c).tint(0x1A1622).scale(0.8f).life(life).fade(4, 10).delay(delay);
+        body.onTick(o -> {
+            double a = phase + o.age * speed;
+            o.pos = c.add(Math.cos(a) * radius, y + Math.sin(o.age * 0.2 + phase) * 0.3, Math.sin(a) * radius);
+            o.face(new Vec3(-Math.sin(a), 0, Math.cos(a)).scale(Math.signum(speed)));
+        });
+        if (simple) {
+            return;
+        }
+        for (int s = -1; s <= 1; s += 2) {
+            final int sideSign = s;
+            FxObject wing = FxObjects.solid(Meshes.WING_BACK, c).tint(0x241C30).scale(0.75f).life(life).fade(4, 10).delay(delay);
+            wing.onTick(o -> {
+                o.pos = body.pos;
+                o.prevPos = body.prevPos;
+                float flap = (float) Math.sin(o.age * 0.9 + phase * 3) * 0.7f;
+                o.rot.set(body.rot).rotateZ(sideSign > 0 ? flap : (float) Math.PI - flap).rotateX((float) Math.toRadians(90));
+                o.prevRot.set(o.rot);
+            });
+        }
+    }
+
     private static void frostPatch(Vec3 at, float size, int life, int delay) {
         FxObject patch = FxObjects.solid(Meshes.FROST_PATCH, at).tint(0xE6FAFF).rotate(0, (float) r(180), 0).scale(size * 0.3f).growTo(size, 0.35f)
                 .life(life).fade(1, 15).delay(delay);
@@ -2443,6 +2686,36 @@ public final class ObjectScripts {
     }
 
     /**
+     * A half-moon of Excalibur flying forward: translucent amber blade with a light golden rim and a thin warm-white
+     * core, leaving a translucent amber trail. roll turns it around its flight (0 = vertical cut, 90 = horizontal).
+     * The server applies the damage at once, so the blade crosses its distance in a few ticks.
+     */
+    private static void flyingCrescent(Vec3 start, Vec3 d, float roll, float size, int delay, int travel, double distance) {
+        Vec3 dir = d.normalize();
+        java.util.function.Consumer<FxObject> fly = o -> {
+            float k = Math.min(1f, o.age / (float) travel);
+            o.pos = start.add(dir.scale(distance * (1 - (1 - k) * (1 - k))));
+        };
+        FxObject body = FxObjects.solid(Meshes.BLADE_CRESCENT, start).tint(BLADE_BODY).face(dir).rotate(0, 0, roll).scale(size * 0.7f).growTo(size, 0.6f)
+                .life(travel + 5).fade(0, 5).delay(delay).edge(Meshes.BLADE_CRESCENT_EDGE, BLADE_RIM, 0.9f);
+        body.alpha = 0.55f;
+        FxObject core = FxObjects.glow(Meshes.BLADE_CRESCENT_CORE, start).tint(BLADE_CORE).face(dir).rotate(0, 0, roll).scale(size * 0.7f).growTo(size, 0.6f)
+                .life(travel + 5).fade(0, 5).delay(delay);
+        core.bloom = false;
+        core.onTick(fly);
+        body.onTick(o -> {
+            fly.accept(o);
+            if (o.age <= travel) {
+                // the trail: ghosts of the blade left behind, fading fast
+                FxObject ghost = FxObjects.solid(Meshes.BLADE_CRESCENT, o.pos).tint(BLADE_BODY).scale(o.scale * 0.96f).life(6).fade(0, 6);
+                ghost.rot.set(o.rot);
+                ghost.prevRot.set(o.rot);
+                ghost.alpha = 0.22f;
+            }
+        });
+    }
+
+    /**
      * The stroke of Excalibur: blade of light on the raised arm during the windup, the fall of the blade, a crescent in
      * the air and a crack opening along the ground up to the range, with light and stones bursting out of it.
      */
@@ -2451,7 +2724,7 @@ public final class ObjectScripts {
         Vec3 d = flat(dir(v)), s = side(dir(v));
         Vec3 feet = e != null ? e.position() : pos(v).add(0, -1.6, 0);
         // the blade on the right arm, pointing at the sky, then falling forward
-        FxObject blade = FxObjects.glow(Meshes.SWORD, feet).tint(0xF4FAFF).scale(0.4f * size).growTo(2.0f * size, 0.3f).life(windup + 5).fade(1, 3);
+        FxObject blade = FxObjects.glow(Meshes.SWORD, feet).tint(BLADE_RIM).scale(0.4f * size).growTo(2.0f * size, 0.3f).life(windup + 5).fade(1, 3);
         blade.onTick(o -> {
             Entity owner = v.entityId() >= 0 ? Minecraft.getInstance().level.getEntity(v.entityId()) : null;
             Vec3 base = (owner != null ? owner.position() : feet).add(s.scale(0.45)).add(0, 1.55, 0);
@@ -2463,10 +2736,9 @@ public final class ObjectScripts {
         });
         FxObjects.glow(Meshes.STAR, feet.add(s.scale(0.45)).add(0, 3.4 * size, 0)).tint(0xFFFFFF).spin(0, 0, 14).scale(0.1f).growTo(0.5f * size, 0.4f)
                 .life(windup).fade(1, 2);
-        // the crescent of the stroke, in the vertical plane of the look
-        FxObject crescent = FxObjects.glow(Meshes.CRESCENT, feet.add(d.scale(0.8)).add(0, 1.2, 0)).tint(0xEAF6FF).face(d).scale(1.2f * size)
-                .growTo(3.2f * size, 0.45f).life(9).fade(0, 6).delay(windup);
-        crescent.alpha = 0.85f;
+        // the signature: a golden half-moon leaves the falling blade and flies along the real line of the cut
+        float moon = 1.7f * size;
+        flyingCrescent(feet.add(d.scale(1.0)).add(0, Math.max(1.3, moon * 0.85), 0), d, 0, moon, windup, 6, range - 1.0);
         // the crack: it runs fast along the ground, light bursting up from it, stones flying
         double ground = feet.y + 0.18; // a little above the grass: lower, the far part of the crack sinks into it
         double step = 0.75 * Math.sqrt(size); // fewer, bigger pieces for the giant stroke (the objects have a cap)
@@ -2481,9 +2753,9 @@ public final class ObjectScripts {
                 FxObjects.metal(Meshes.STONE_CHUNK, at.add(s.scale(lip * (0.3 + R.nextDouble() * 0.15) * size))).spin(0, 0, 0)
                         .rotate((float) r(40), (float) r(180), (float) r(40)).scale((0.25f + (float) R.nextDouble() * 0.2f) * size).life(60).fade(0, 20).delay(delay);
             }
-            FxObject seam = FxObjects.glow(Meshes.SWORD, at.add(0, -0.4, 0)).tint(0xF4FAFF).face(new Vec3(r(0.15), 1, r(0.15))).scale(0.5f * size)
+            FxObject seam = FxObjects.glow(Meshes.SWORD, at.add(0, -0.4, 0)).tint(BLADE_RIM).face(new Vec3(r(0.15), 1, r(0.15))).scale(0.5f * size)
                     .growTo((1.2f + (float) R.nextDouble() * 0.8f) * size, 0.5f).life(14).fade(0, 9).delay(delay);
-            seam.alpha = 0.8f;
+            seam.alpha = 0.45f; // the crack is a complement, never the main element
             if (((int) (t / step)) % 2 == 0) {
                 final Vec3 burst = at;
                 final boolean[] done = {false};
@@ -2498,7 +2770,8 @@ public final class ObjectScripts {
         // at the end of the line, the cut opens in a burst
         Vec3 end = new Vec3(feet.x, ground, feet.z).add(d.scale(range));
         int endDelay = windup + 1 + (int) (range / 2.2);
-        FxObjects.glow(Meshes.CRESCENT, end.add(0, 0.8, 0)).tint(0xFFFFFF).face(d).scale(0.6f * size).growTo(2.4f * size, 0.5f).life(8).fade(0, 6).delay(endDelay);
+        FxObject flash = FxObjects.glow(Meshes.RING_THIN, end.add(0, 0.8, 0)).tint(BLADE_RIM).face(d).scale(0.4f * size).growTo(1.8f * size, 0.5f).life(7).fade(0, 6).delay(endDelay);
+        flash.bloom = false;
     }
 
     /** The Scorpion on a body: x across (-1..1 of the half width), y up (0..1 of the height); index 14 is Antares (heart). */

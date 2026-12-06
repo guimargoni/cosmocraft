@@ -57,8 +57,10 @@ public final class ArmorManager {
             }
             player.setItemSlot(slot, ClothArmorItem.piece(pieceFor(slot), armor));
         }
+        float[] kept = keepRatios(player, data);
         data.setArmorEquipped(true);
         PlayerProgress.applyModifiers(player);
+        restoreRatios(player, data, kept);
         PlayerProgress.sync(player);
         VfxSender.of(VfxType.ARMOR_EQUIP).entity(player).color(armor.color()).duration(30).text(armor.id()).send(player.serverLevel());
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0f, 0.8f);
@@ -67,9 +69,13 @@ public final class ArmorManager {
 
     public static void unequip(ServerPlayer player, boolean effects) {
         PlayerData data = PlayerProgress.data(player);
+        float[] kept = keepRatios(player, data);
         removePieces(player);
         data.setArmorEquipped(false);
+        // the buffs of the techniques belong to the cloth: they end with it (no shield or power carried to another cloth)
+        data.buffs.keySet().removeIf(b -> b != com.cosmocraft.player.Buff.SEVENTH_SENSE && b != com.cosmocraft.player.Buff.LIBRA_WEAPONS);
         PlayerProgress.applyModifiers(player);
+        restoreRatios(player, data, kept);
         PlayerProgress.sync(player);
         CosmoArmor armor = data.armor();
         if (effects && armor != null) {
@@ -77,6 +83,22 @@ public final class ArmorManager {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.PLAYERS, 1.0f, 0.7f);
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.cosmocraft.core.ModSounds.ARMOR_REMOVE.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         }
+    }
+
+    /**
+     * Vida and Cosmo as fractions of their maximum before the cloth changes: the cloth changes the maximum, the
+     * fraction stays (no Vida or Cosmo lost, nothing gained by taking the cloth off and on again).
+     */
+    private static float[] keepRatios(ServerPlayer player, PlayerData data) {
+        float max = player.getMaxHealth(), cosmoMax = PlayerProgress.maxCosmo(data);
+        return new float[] {max > 0 ? player.getHealth() / max : 1, cosmoMax > 0 ? data.cosmo() / cosmoMax : 1};
+    }
+
+    private static void restoreRatios(ServerPlayer player, PlayerData data, float[] kept) {
+        if (player.isAlive() && player.getHealth() > 0) {
+            player.setHealth(Math.max(1, Math.min(player.getMaxHealth(), kept[0] * player.getMaxHealth())));
+        }
+        data.setCosmo(Math.min(PlayerProgress.maxCosmo(data), kept[1] * PlayerProgress.maxCosmo(data)));
     }
 
     private static void removePieces(ServerPlayer player) {

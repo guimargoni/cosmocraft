@@ -632,4 +632,114 @@ public final class Meshes {
         }
         return b.build();
     }
+
+    // ------------------------------------------------------------------ Capricorn: the half-moon of Excalibur
+
+    /**
+     * The half-moon of Excalibur: a curved blade standing across the flight (+Z), shaped like ")" on a circle of radius 1,
+     * its middle bent a little forward; sharp at both ends, thicker in the middle, with a ridge (a diamond cross-section),
+     * so it reads as a solid edge of light. Centered on the arc, so two of them rolled +-45 degrees cross in an X.
+     */
+    public static final Mesh BLADE_CRESCENT = buildBladeCrescent(0);
+    /** Light golden rim of {@link #BLADE_CRESCENT} (outer cutting edge and inner edge). */
+    public static final Mesh BLADE_CRESCENT_EDGE = buildBladeCrescent(1);
+    /** Thin warm-white core along the ridge of {@link #BLADE_CRESCENT}. */
+    public static final Mesh BLADE_CRESCENT_CORE = buildBladeCrescent(2);
+
+    private static Mesh buildBladeCrescent(int part) {
+        Mesh.Builder b = Mesh.builder();
+        int n = 22;
+        double from = Math.toRadians(100), to = Math.toRadians(-75);
+        org.joml.Vector3f[] outer = new org.joml.Vector3f[n + 1], inner = new org.joml.Vector3f[n + 1], front = new org.joml.Vector3f[n + 1],
+                back = new org.joml.Vector3f[n + 1], mid = new org.joml.Vector3f[n + 1];
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n, a = from + (to - from) * t;
+            float w = (float) (Math.pow(Math.sin(Math.PI * t), 0.8) * 0.26), th = (float) (Math.sin(Math.PI * t) * 0.07);
+            float y = (float) Math.sin(a), x = (float) Math.cos(a), bulge = (float) (Math.sin(Math.PI * t) * 0.3), shift = 0.72f;
+            outer[i] = new org.joml.Vector3f(x - shift, y, bulge);
+            inner[i] = new org.joml.Vector3f(x * (1 - w) - shift, y * (1 - w), bulge);
+            mid[i] = new org.joml.Vector3f(x * (1 - w * 0.45f) - shift, y * (1 - w * 0.45f), bulge);
+            front[i] = new org.joml.Vector3f(mid[i]).add(0, 0, th);
+            back[i] = new org.joml.Vector3f(mid[i]).add(0, 0, -th);
+        }
+        for (int i = 0; i < n; i++) {
+            switch (part) {
+                case 0 -> {
+                    b.quad(outer[i], front[i], front[i + 1], outer[i + 1], W);
+                    b.quad(front[i], inner[i], inner[i + 1], front[i + 1], LIGHT);
+                    b.quad(inner[i], back[i], back[i + 1], inner[i + 1], LIGHT);
+                    b.quad(back[i], outer[i], outer[i + 1], back[i + 1], W);
+                }
+                case 1 -> {
+                    segment(b, outer[i], outer[i + 1], 0.03f * (float) Math.sin(Math.PI * (i + 0.5) / n) + 0.008f, W);
+                    segment(b, inner[i], inner[i + 1], 0.018f, LIGHT);
+                }
+                default -> segment(b, mid[i], mid[i + 1], 0.02f * (float) Math.sin(Math.PI * (i + 0.5) / n) + 0.004f, W);
+            }
+        }
+        return b.build();
+    }
+
+    // ------------------------------------------------------------------ Ice coffin (Cygnus T3, Aquarius T2)
+
+    /** The block of the ice coffin: a box 1 wide and 1 tall standing on y = 0 (stretched to the body it holds). */
+    public static final Mesh ICE_BLOCK = Mesh.builder().box(-0.5f, 0, -0.5f, 0.5f, 1, 0.5f, 0xD8F4FF).build();
+
+    /** The frosted edges of {@link #ICE_BLOCK}: twelve thicker, whiter bars (more opaque than the faces). */
+    public static final Mesh ICE_BLOCK_FRAME = buildIceFrame(0.045f);
+
+    /** Fine cracks and inner lines on the faces of {@link #ICE_BLOCK} (drawn as a faint glow). */
+    public static final Mesh ICE_BLOCK_CRACKS = buildIceCracks(new Random(7), 3);
+
+    /** More cracks, for the finer coffin of Aquarius. */
+    public static final Mesh ICE_BLOCK_CRACKS_FINE = buildIceCracks(new Random(11), 5);
+
+    private static Mesh buildIceFrame(float w) {
+        Mesh.Builder b = Mesh.builder();
+        float h = 0.5f;
+        float[] xs = {-h, h};
+        for (float x : xs) {
+            for (float z : xs) {
+                b.box(x - w, 0, z - w, x + w, 1, z + w, W);                          // vertical edges
+            }
+        }
+        for (float y : new float[] {0, 1}) {
+            for (float z : xs) {
+                b.box(-h - w, y - w, z - w, h + w, y + w, z + w, LIGHT);            // edges along X
+            }
+            for (float x : xs) {
+                b.box(x - w, y - w, -h - w, x + w, y + w, h + w, LIGHT);            // edges along Z
+            }
+        }
+        return b.build();
+    }
+
+    private static Mesh buildIceCracks(Random rnd, int perFace) {
+        Mesh.Builder b = Mesh.builder();
+        float out = 0.505f;
+        for (int face = 0; face < 4; face++) {
+            for (int k = 0; k < perFace; k++) {
+                // a crack: a few short strokes wandering across the face
+                float u = (rnd.nextFloat() - 0.5f) * 0.8f, v = 0.1f + rnd.nextFloat() * 0.8f;
+                for (int s = 0; s < 3; s++) {
+                    float du = (rnd.nextFloat() - 0.5f) * 0.3f, dv = (rnd.nextFloat() - 0.5f) * 0.3f;
+                    float u2 = Math.max(-0.48f, Math.min(0.48f, u + du)), v2 = Math.max(0.02f, Math.min(0.98f, v + dv));
+                    org.joml.Vector3f a = facePoint(face, u, v, out), c = facePoint(face, u2, v2, out);
+                    segment(b, a, c, 0.008f, s == 0 ? W : LIGHT);
+                    u = u2;
+                    v = v2;
+                }
+            }
+        }
+        return b.build();
+    }
+
+    private static org.joml.Vector3f facePoint(int face, float u, float v, float out) {
+        return switch (face) {
+            case 0 -> new org.joml.Vector3f(u, v, out);
+            case 1 -> new org.joml.Vector3f(u, v, -out);
+            case 2 -> new org.joml.Vector3f(out, v, u);
+            default -> new org.joml.Vector3f(-out, v, u);
+        };
+    }
 }

@@ -461,6 +461,37 @@ public final class SelfTests {
     }
 
     /**
+     * Lancamento 1: changing or taking off the cloth keeps Vida and Cosmo as the same fraction of the maximum (no loss
+     * from the lower maximum in between) and ends the buffs of the old cloth (no shield carried to the next one).
+     */
+    @GameTest(template = TEMPLATE)
+    public static void armorSwapKeepsVitals(GameTestHelper helper) {
+        FakePlayer fp = player(helper, "cosmo_swap");
+        PlayerData data = PlayerProgress.data(fp);
+        data.reset();
+        ArmorManager.switchArmor(fp, CosmoArmors.PEGASUS, true);
+        PlayerProgress.setLevel(fp, 20, false);
+        CosmoArmor gold = CosmoArmors.get("leo");
+        fp.setHealth(fp.getMaxHealth() * 0.8f);
+        data.setCosmo(PlayerProgress.maxCosmo(data) * 0.6f);
+        long now = fp.level().getGameTime();
+        data.buffs.put(com.cosmocraft.player.Buff.REFLECT_SHIELD, now + 400);
+        data.buffs.put(com.cosmocraft.player.Buff.SEVENTH_SENSE, now + 400);
+        ArmorManager.switchArmor(fp, gold, true);
+        float hp = fp.getHealth() / fp.getMaxHealth(), cosmo = data.cosmo() / PlayerProgress.maxCosmo(data);
+        helper.assertTrue(Math.abs(hp - 0.8f) < 0.02f, "Vida fraction changed on the swap: " + hp);
+        helper.assertTrue(Math.abs(cosmo - 0.6f) < 0.02f, "Cosmo fraction changed on the swap: " + cosmo);
+        helper.assertTrue(!data.hasBuff(com.cosmocraft.player.Buff.REFLECT_SHIELD, now), "buff of the old cloth carried over");
+        helper.assertTrue(data.hasBuff(com.cosmocraft.player.Buff.SEVENTH_SENSE, now), "Seventh Sense is not a cloth buff");
+        // off and on again: back to the same fraction, never more
+        ArmorManager.unequip(fp, false);
+        ArmorManager.equip(fp);
+        hp = fp.getHealth() / fp.getMaxHealth();
+        helper.assertTrue(Math.abs(hp - 0.8f) < 0.02f, "Vida fraction changed taking the cloth off and on: " + hp);
+        helper.succeed();
+    }
+
+    /**
      * Q01, collection: a cloth won earlier can be worn again without a Destiny Stone; level, points, attributes, mastery
      * and ownership are kept; a cloth not owned is refused; outside the Sanctuary the request is refused; the choice
      * survives a save/load of the player data (relog).

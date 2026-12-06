@@ -30,6 +30,8 @@ public class FxObject {
     public float spinX, spinY, spinZ;
 
     public float scale = 1, prevScale = 1;
+    /** Extra stretch along the local Y axis (1 = none): blocks of ice that grow upwards. */
+    public float stretchY = 1, prevStretchY = 1;
     /** Scale goes towards this value: scale += (target - scale) * grow. */
     public float scaleTarget = 1;
     public float grow = 0;

@@ -25,7 +25,7 @@ public class CapricornCrossCut extends Technique {
         for (int k = -1; k <= 1; k += 2) {
             double a = Math.toRadians(k * 22);
             Vec3 dir = new Vec3(look.x * Math.cos(a) - look.z * Math.sin(a), 0, look.x * Math.sin(a) + look.z * Math.cos(a));
-            Fx.beam(ctx, ctx.handPos(), dir, RANGE, 0.5f, 6, "horn");
+            Fx.beam(ctx, ctx.handPos(), dir, RANGE, 0.5f, 6, "blade");
             for (LivingEntity target : Combat.alongLine(ctx, ctx.handPos(), dir, RANGE, 1.2)) {
                 Combat.hit(ctx, target, ctx.damage(0.6), ctx.player().position(), 0.6, 0.2, 1.6f);
             }

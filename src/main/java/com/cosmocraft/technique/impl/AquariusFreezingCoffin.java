@@ -26,6 +26,7 @@ public class AquariusFreezingCoffin extends Technique {
         }
         Combat.lock(target, 70);
         Fx.icePrison(ctx, target, 70);
+        Fx.object(ctx, "ice_coffin_refined", target, target.position(), ctx.look(), 70, 1.0f); // visual: the block of ice
         Combat.hit(ctx, target, ctx.damage(), ctx.player().position(), 0, 0, 1.6f);
     }
 }
