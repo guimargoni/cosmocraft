@@ -33,7 +33,7 @@ if (n !== 100) throw new Error(`${n} techniques`);
 writeFileSync(file, `# Matriz das 100 técnicas — Lançamento 1
 
 Gerada por \`node tools/technique-matrix.mjs\` (as colunas de estado são preservadas). Direção artística de cada técnica:
-seção 8 da especificação do usuário, resumida em [LANCAMENTO_1_SPEC.md](LANCAMENTO_1_SPEC.md).
+[TECHNIQUE_TARGETS.md](TECHNIQUE_TARGETS.md) (seção 8 da especificação do usuário).
 Estados: PRESERVAR, REFINAR, REFAZER VISUAL. Validação: "técnica" (build + contratos) e "humana" (vídeo aprovado pelo usuário).
 
 | # | Armadura | Slot | ID | Estado inicial | Alteração | Evidência | Validação | Nome (PT) |

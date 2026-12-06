@@ -384,6 +384,10 @@ public final class ClientAutoTest {
             p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
         }));
         add(60, () -> shot("first_join"));
+        if ("showcase".equals(System.getProperty("cosmocraft.autotest.only"))) {
+            showcaseSteps();
+            return;
+        }
         if ("marker".equals(System.getProperty("cosmocraft.autotest.only"))) {
             markerSteps();
             return;
@@ -3612,8 +3616,310 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         check("title buttons do not overlap", overlaps == 0, overlaps);
     }
 
+    // ---------------- Lancamento 1: showcase recording (docs/LANCAMENTO_1_SPEC.md, "Gravacao automatizada") ----------------
+
+    private static final String SHOWCASE_TAG = "cosmocraft_showcase_target";
+    private static volatile String showcaseClip;
+    private static volatile double showcaseCast = -1, showcaseContact = -1;
+    private static volatile long showcaseCastTick = -1, showcaseContactTick = -1;
+    private static final java.util.concurrent.atomic.AtomicInteger showcaseHits = new java.util.concurrent.atomic.AtomicInteger();
+    private static String showcaseFixture = "";
+    private static int showcaseParticles;
+
+    private static int particleCount(Minecraft mc) {
+        try {
+            return Integer.parseInt(mc.particleEngine.countParticles().trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /** Real hits on the showcase targets (or on the player, for defences): the first one is the contact time of the clip. */
+    private static void onShowcaseDamage(net.neoforged.neoforge.event.entity.living.LivingDamageEvent.Post event) {
+        if (showcaseClip == null || event.getEntity().level().isClientSide()) {
+            return;
+        }
+        boolean target = event.getEntity().getTags().contains(SHOWCASE_TAG);
+        boolean player = event.getEntity() instanceof ServerPlayer;
+        if (!target && !player) {
+            return;
+        }
+        showcaseHits.incrementAndGet();
+        if (showcaseContact < 0) {
+            showcaseContact = FrameCapture.elapsed();
+            showcaseContactTick = event.getEntity().level().getGameTime();
+        }
+    }
+
+    /**
+     * Records every technique of the chosen cloths twice, with the same stage, targets and timing: first person (HUD,
+     * FOV 75) and a fixed observer at the side (no HUD, FOV 65, the player on the left firing to the right).
+     * AUTOTEST_ONLY=showcase AUTOTEST_ARMOR=pegasus|a,b|all [AUTOTEST_SLOTS=0,1] CAPTURE_DIR=... [SHOWCASE_SET=raw|before]
+     * Clips already on disk are skipped (resumable) unless SHOWCASE_OVERWRITE=1. Times go to showcase_events.csv.
+     */
+    private static void showcaseSteps() {
+        Minecraft mc = Minecraft.getInstance();
+        String set = System.getProperty("cosmocraft.showcase.set", "raw");
+        boolean overwrite = Boolean.getBoolean("cosmocraft.showcase.overwrite");
+        String armorProp = System.getProperty("cosmocraft.autotest.armor", "pegasus");
+        List<CosmoArmor> armors = "all".equals(armorProp) ? CosmoArmors.all()
+                : java.util.Arrays.stream(armorProp.split(",")).map(String::trim).map(CosmoArmors::get).toList();
+        String slots = System.getProperty("cosmocraft.autotest.slots", "0,1,2,3,4");
+        Vec3[] stage = new Vec3[1];
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(ClientAutoTest::onShowcaseDamage);
+        add(1, () -> check("showcase capture enabled", FrameCapture.enabled(), FrameCapture.DIR));
+        add(5, () -> server(p -> stage[0] = showcaseStage(p)));
+        add(5, () -> server(p -> p.getInventory().clearContent())); // empty hands, as in the clips
+        add(40, () -> {
+            mc.options.tutorialStep = net.minecraft.client.tutorial.TutorialSteps.NONE;
+            mc.getTutorial().setStep(net.minecraft.client.tutorial.TutorialSteps.NONE);
+            mc.getToasts().clear();
+            mc.options.fovEffectScale().set(0.0);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(0.0);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.AMBIENT).set(0.0);
+            mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.WEATHER).set(0.0);
+            mc.getSoundManager().stop();
+        });
+        for (CosmoArmor armor : armors) {
+            add(5, () -> setupArmor(armor));
+            for (String slotText : slots.split(",")) {
+                int slot = Integer.parseInt(slotText.trim());
+                var technique = com.cosmocraft.technique.TechniqueRegistry.of(armor, slot);
+                for (String view : new String[] {"1p", "side"}) {
+                    String rel = set + "/" + armor.id() + "/" + armor.id() + "_t" + String.format("%02d", slot + 1) + "_" + view + ".mp4";
+                    if (!overwrite && FrameCapture.enabled() && new java.io.File(FrameCapture.DIR, rel).isFile()) {
+                        Cosmocraft.LOGGER.info("[Showcase] skip {} (already recorded)", rel);
+                        continue;
+                    }
+                    showcaseClip(mc, stage, armor, slot, technique, view, rel);
+                }
+            }
+        }
+        add(10, ShowcaseCamera::end);
+        add(20, () -> mc.stop());
+    }
+
+    private static void showcaseClip(Minecraft mc, Vec3[] stage, CosmoArmor armor, int slot, com.cosmocraft.technique.Technique technique, String view,
+            String rel) {
+        boolean side = view.equals("side");
+        boolean buff = technique instanceof com.cosmocraft.technique.kind.BuffTechnique;
+        int buffTicks = buff ? ((com.cosmocraft.technique.kind.BuffTechnique) technique).durationTicks() : 0;
+        int windup = technique.windup();
+        // the clip runs until the effects are gone: at least this long after the cast, at most the cap
+        int minTail = technique.isPassive() ? 90 : windup + (buff ? buffTicks + 20 : 40);
+        int cap = technique.isPassive() ? 160 : windup + (buff ? buffTicks + 60 : 180);
+        add(10, () -> server(p -> showcaseReset(p, stage[0], technique, slot)));
+        add(25, () -> {
+            mc.options.fov().set(side ? 65 : 75);
+            mc.options.hideGui = side;
+            mc.gui.getChat().clearMessages(false);
+            mc.getToasts().clear();
+            if (side) {
+                // larger techniques get a wider, higher view (visual framing only)
+                boolean big = technique.isUltimate();
+                double dist = big ? 15 : 10, height = big ? 3.6 : 2.6, center = big ? 5 : 3.5;
+                ShowcaseCamera.begin(stage[0].x + center, stage[0].y + height, stage[0].z + dist, 180f, 9f);
+            } else {
+                ShowcaseCamera.end();
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            }
+        });
+        add(5, () -> {
+            showcaseCast = -1;
+            showcaseContact = -1;
+            showcaseCastTick = -1;
+            showcaseContactTick = -1;
+            showcaseHits.set(0);
+            check("capture " + rel, FrameCapture.start(rel), FrameCapture.DIR);
+            showcaseParticles = particleCount(mc);
+            showcaseClip = rel;
+        });
+        // a little more than one second before the activation
+        add(26, () -> server(p -> {
+            showcaseCast = FrameCapture.elapsed();
+            showcaseCastTick = p.level().getGameTime();
+            if (technique.isPassive()) {
+                // Phoenix rebirth: a real lethal blow; the passive must bring the player back
+                p.setInvulnerable(false);
+                p.hurt(p.damageSources().generic(), 1.0e6f);
+            } else {
+                com.cosmocraft.technique.TechniqueManager.tryUse(p, slot);
+            }
+        }));
+        int[] ticks = {0};
+        int[] quiet = {0};
+        int[] baseline = {-1};
+        boolean[] attacker = {false};
+        add(5, () -> {
+            ticks[0] += 5;
+            if (buff && !attacker[0] && ticks[0] >= windup + 10) {
+                attacker[0] = true;
+                server(p -> showcaseAttacker(p, stage[0]));
+            }
+            if (buff && ticks[0] > windup + 20 && ticks[0] % 20 == 0) {
+                showcaseSwing(mc);
+            }
+            if (buff || technique.isPassive()) {
+                server(p -> {
+                    if (p.getHealth() < p.getMaxHealth() * 0.5f) {
+                        p.setHealth(p.getMaxHealth());
+                    }
+                });
+            }
+            // dissipation is over when no 3D object is left and the particles are down to a few
+            int particles = particleCount(mc);
+            if (baseline[0] < 0) {
+                baseline[0] = showcaseParticles; // the ambient particles of the stage, counted before the cast
+            }
+            quiet[0] = com.cosmocraft.client.fx3d.FxObjects.count() == 0 && particles <= baseline[0] * 1.05 + 15 ? quiet[0] + 5 : 0;
+            boolean done = ticks[0] >= cap || (ticks[0] >= minTail && quiet[0] >= 25);
+            if (ticks[0] % 40 == 0) {
+                Cosmocraft.LOGGER.info("[Showcase] {} t={} fx={} particles={}/{}", rel, ticks[0], com.cosmocraft.client.fx3d.FxObjects.count(), particles, baseline[0]);
+            }
+            if (!done) {
+                repeat = true;
+            }
+        });
+        add(1, () -> {
+            String clip = showcaseClip;
+            showcaseClip = null;
+            double fps = FrameCapture.stop();
+            if (technique.isPassive()) {
+                check("rebirth brought the player back (" + rel + ")", mc.player != null && mc.player.isAlive(), mc.player == null ? "-" : mc.player.getHealth());
+            }
+            showcaseEvent(String.join(",", clip, armor.id(), String.valueOf(slot + 1), technique.id(), view,
+                    String.format(java.util.Locale.ROOT, "%.3f", showcaseCast), String.format(java.util.Locale.ROOT, "%.3f", showcaseContact),
+                    String.valueOf(showcaseCastTick), String.valueOf(showcaseContactTick), String.valueOf(showcaseHits.get()), String.valueOf(ticks[0]),
+                    String.format(java.util.Locale.ROOT, "%.1f", fps), showcaseFixture));
+        });
+    }
+
+    /** A neutral open floor high in the sky, fixed noon, no rain, no natural mobs; returns where the player stands. */
+    private static Vec3 showcaseStage(ServerPlayer p) {
+        var level = p.serverLevel();
+        var rules = level.getGameRules();
+        rules.getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(false, p.server);
+        rules.getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(false, p.server);
+        rules.getRule(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING).set(false, p.server);
+        level.setDayTime(6000);
+        level.setWeatherParameters(1_000_000, 0, false, false);
+        net.minecraft.core.BlockPos c = net.minecraft.core.BlockPos.containing(p.getX(), 200, p.getZ());
+        var floor = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
+        var line = net.minecraft.world.level.block.Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
+        var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+        for (int dx = -18; dx <= 40; dx++) {
+            for (int dz = -28; dz <= 28; dz++) {
+                // a line every 4 blocks gives the scale of the effects in the videos
+                level.setBlock(c.offset(dx, 0, dz), Math.floorMod(dx, 4) == 0 || Math.floorMod(dz, 4) == 0 ? line : floor, 2);
+                for (int dy = 1; dy <= 16; dy++) {
+                    level.setBlock(c.offset(dx, dy, dz), air, 2);
+                }
+            }
+        }
+        Vec3 at = new Vec3(c.getX() + 0.5, c.getY() + 1, c.getZ() + 0.5);
+        p.teleportTo(level, at.x, at.y, at.z, -90, 3);
+        Cosmocraft.LOGGER.info("[Showcase] stage at {}", at);
+        return at;
+    }
+
+    /** Same state before every clip: full Vida and Cosmo, no cooldowns, the same targets in the same places. */
+    private static void showcaseReset(ServerPlayer p, Vec3 at, com.cosmocraft.technique.Technique technique, int slot) {
+        var level = p.serverLevel();
+        level.getEntities(p, p.getBoundingBox().inflate(64), e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(e -> e.discard());
+        level.setDayTime(6000);
+        p.setInvulnerable(false);
+        p.removeAllEffects();
+        p.clearFire();
+        p.getAbilities().flying = false;
+        p.onUpdateAbilities();
+        p.teleportTo(level, at.x, at.y, at.z, -90, 3);
+        p.setDeltaMovement(Vec3.ZERO);
+        p.setHealth(p.getMaxHealth());
+        PlayerData data = PlayerProgress.data(p);
+        data.setCosmo(PlayerProgress.maxCosmo(data));
+        data.clearCooldowns();
+        PlayerProgress.sync(p);
+        // the fourth technique is often a grab or a close strike: then the first target stands close
+        double[][] spots = slot == 3 ? new double[][] {{2.6, 0}, {8, 2.4}, {8, -2.4}} : new double[][] {{6.5, 0}, {9.5, 2.4}, {9.5, -2.4}};
+        Zombie first = null;
+        for (double[] s : spots) {
+            Zombie z = showcaseTarget(p, at.add(s[0], 0, s[1]));
+            z.setNoAi(true);
+            if (first == null) {
+                first = z;
+            }
+        }
+        showcaseFixture = "";
+        if (technique.id().equals("scorpio_antares")) {
+            // fixture: the target already carries the marks of five Scarlet Needles, as in a real fight
+            for (int i = 0; i < 5; i++) {
+                com.cosmocraft.technique.impl.ScarletMarks.add(first);
+            }
+            showcaseFixture = "5 scarlet marks on the first target";
+        } else if (technique.isPassive()) {
+            showcaseFixture = "lethal generic damage to trigger the passive";
+        } else if (technique instanceof com.cosmocraft.technique.kind.BuffTechnique) {
+            showcaseFixture = "a hostile zombie attacks during the buff";
+        }
+    }
+
+    private static Zombie showcaseTarget(ServerPlayer p, Vec3 at) {
+        Zombie z = EntityType.ZOMBIE.create(p.serverLevel());
+        com.cosmocraft.entity.MobLevels.mark(z, 1);
+        z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.LEATHER_HELMET));
+        z.getAttribute(Attributes.MAX_HEALTH).setBaseValue(500);
+        z.setHealth(500);
+        z.setSilent(true);
+        z.setPersistenceRequired();
+        z.addTag(SHOWCASE_TAG);
+        z.moveTo(at.x, at.y, at.z, 90, 0); // facing the player (west)
+        z.setYHeadRot(90);
+        p.serverLevel().addFreshEntity(z);
+        return z;
+    }
+
+    /** During a buff a real enemy attacks the player, so defences and counters show working. */
+    private static void showcaseAttacker(ServerPlayer p, Vec3 at) {
+        Zombie z = showcaseTarget(p, at.add(3.2, 0, 0.6));
+        z.setSilent(false);
+        z.setNoAi(false);
+        z.setTarget(p);
+        z.setAggressive(true);
+    }
+
+    /** The player strikes back at the closest enemy within reach (a normal attack, as a player would click). */
+    private static void showcaseSwing(Minecraft mc) {
+        if (mc.player == null || mc.level == null || mc.gameMode == null) {
+            return;
+        }
+        mc.level.getEntitiesOfClass(Zombie.class, mc.player.getBoundingBox().inflate(3.0)).stream()
+                .min(java.util.Comparator.comparingDouble(z -> z.distanceToSqr(mc.player))).ifPresent(z -> {
+                    mc.gameMode.attack(mc.player, z);
+                    mc.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                });
+    }
+
+    private static void showcaseEvent(String line) {
+        try {
+            java.nio.file.Path file = new java.io.File(FrameCapture.DIR, "showcase_events.csv").toPath();
+            if (!java.nio.file.Files.exists(file)) {
+                java.nio.file.Files.writeString(file, "clip,armor,slot,id,view,cast_s,contact_s,cast_tick,contact_tick,hits,ticks,real_fps,fixture\n");
+            }
+            java.nio.file.Files.writeString(file, line + "\n", java.nio.file.StandardOpenOption.APPEND);
+        } catch (java.io.IOException e) {
+            Cosmocraft.LOGGER.error("[Showcase] could not write the events", e);
+        }
+    }
+
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
+        if (ENABLED && mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) {
+            // a brand new game directory first asks about the narrator: answer "no" as a player would and go on
+            mc.options.onboardAccessibility = false;
+            mc.options.save();
+            mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen());
+            return;
+        }
         if (ENABLED && "title".equals(System.getProperty("cosmocraft.autotest.only")) && mc.level == null && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
             titleTicks++;
             installResult();

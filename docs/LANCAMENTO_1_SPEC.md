@@ -75,7 +75,7 @@ funcionamento e encerramento (sem explosão forçada).
   desligar a animação mantendo a pose.
 
 ## Direção individual das 100 técnicas
-Ver a seção 8 da especificação original reproduzida em [TECHNIQUE_MATRIX.md](TECHNIQUE_MATRIX.md) (coluna "Alvo").
+Ver [TECHNIQUE_TARGETS.md](TECHNIQUE_TARGETS.md) (seção 8 original, transcrita) e a [matriz](TECHNIQUE_MATRIX.md).
 Destaques obrigatórios: palma gigante de cinco dedos (Virgem T1), correntes semitransparentes de elos definidos
 (Andrômeda), meia-lua afiada a partir da malha CRESCENT (Capricórnio T1), prisma de gelo de seis faces crescendo de
 baixo para cima e fragmentando na expiração (Aquário T2, refinado; Cisne T3).

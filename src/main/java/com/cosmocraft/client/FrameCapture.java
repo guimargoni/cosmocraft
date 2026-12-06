@@ -34,7 +34,10 @@ import net.neoforged.neoforge.client.event.RenderFrameEvent;
 public final class FrameCapture {
     public static final String DIR = System.getProperty("cosmocraft.capture.dir", "");
     private static final String FFMPEG = System.getProperty("cosmocraft.capture.ffmpeg", "ffmpeg");
-    private static final int QUEUE = 6;
+    /** The game audio (OpenAL Soft wave writer, set up by build.gradle when CAPTURE_AUDIO=1); clips keep byte offsets into it. */
+    public static final String AUDIO = System.getProperty("cosmocraft.capture.audio", "");
+    private static final int QUEUE = 24;
+    private static long audioStart;
 
     private static Process process;
     private static Thread writer;
@@ -114,6 +117,7 @@ public final class FrameCapture {
         writer.start();
         current = relativePath;
         startNanos = System.nanoTime();
+        audioStart = audioBytes();
         Cosmocraft.LOGGER.info("[Capture] START {} {}x{}", relativePath, width, height);
         return true;
     }
@@ -135,6 +139,7 @@ public final class FrameCapture {
             return 0;
         }
         double seconds = (System.nanoTime() - startNanos) / 1.0e9;
+        long audioEnd = audioBytes();
         String name = current;
         current = null;
         try {
@@ -156,7 +161,32 @@ public final class FrameCapture {
         double fps = captured / Math.max(0.001, seconds);
         Cosmocraft.LOGGER.info("[Capture] STOP {} seconds={} frames={} written={} dropped={} realFps={} exit={}", name, String.format("%.2f", seconds), captured,
                 written.get(), dropped.get(), String.format("%.1f", fps), process.isAlive() ? -1 : process.exitValue());
+        log(String.join(",", name, String.format(java.util.Locale.ROOT, "%.3f", seconds), String.valueOf(captured), String.valueOf(written.get()),
+                String.valueOf(dropped.get()), String.format(java.util.Locale.ROOT, "%.2f", fps), String.valueOf(process.isAlive() ? -1 : process.exitValue()), AUDIO,
+                String.valueOf(audioStart), String.valueOf(audioEnd)));
         return fps;
+    }
+
+    /** Seconds since the current clip started (0 when not recording): event times inside the video. */
+    public static double elapsed() {
+        return current == null ? 0 : (System.nanoTime() - startNanos) / 1.0e9;
+    }
+
+    private static long audioBytes() {
+        return AUDIO.isEmpty() ? -1 : new File(AUDIO).length();
+    }
+
+    /** One line per clip in DIR/capture_log.csv (clip, seconds, frames, written, dropped, real fps, exit, audio file, audio byte range). */
+    private static void log(String line) {
+        try {
+            java.nio.file.Path file = new File(DIR, "capture_log.csv").toPath();
+            if (!java.nio.file.Files.exists(file)) {
+                java.nio.file.Files.writeString(file, "clip,seconds,frames,written,dropped,real_fps,exit,audio,audio_start,audio_end\n");
+            }
+            java.nio.file.Files.writeString(file, line + "\n", java.nio.file.StandardOpenOption.APPEND);
+        } catch (IOException e) {
+            Cosmocraft.LOGGER.error("[Capture] could not write the capture log", e);
+        }
     }
 
     @SubscribeEvent

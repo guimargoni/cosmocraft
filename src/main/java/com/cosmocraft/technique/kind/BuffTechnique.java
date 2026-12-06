@@ -23,6 +23,11 @@ public abstract class BuffTechnique extends Technique {
         this.duration = durationTicks;
     }
 
+    /** How long the buff lasts, in ticks (read by the development showcase recorder to frame the whole buff). */
+    public int durationTicks() {
+        return duration;
+    }
+
     @Override
     public void execute(TechniqueContext ctx) {
         long end = ctx.time() + duration;

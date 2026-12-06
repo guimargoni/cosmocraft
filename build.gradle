@@ -78,6 +78,15 @@ neoForge {
             systemProperty 'cosmocraft.capture.dir', System.getenv('CAPTURE_DIR') ?: ''
             systemProperty 'cosmocraft.capture.ffmpeg', System.getenv('FFMPEG') ?: 'ffmpeg'
             systemProperty 'cosmocraft.autotest.hold', System.getenv('AUTOTEST_HOLD') ?: '0'
+            systemProperty 'cosmocraft.showcase.set', System.getenv('SHOWCASE_SET') ?: 'raw'
+            systemProperty 'cosmocraft.showcase.overwrite', System.getenv('SHOWCASE_OVERWRITE') == '1' ? 'true' : 'false'
+            // game audio (tools/showcase-run.sh): OpenAL Soft writes the mixed output to a WAV file (no sound on the speakers
+            // meanwhile); each clip logs its byte range and tools/showcase-mux.mjs joins it to the video
+            systemProperty 'cosmocraft.capture.audio', System.getenv('CAPTURE_AUDIO_FILE') ?: ''
+            if (System.getenv('CAPTURE_AUDIO_FILE') && System.getenv('ALSOFT_CONF')) {
+                environment 'ALSOFT_DRIVERS', 'wave'
+                environment 'ALSOFT_CONF', System.getenv('ALSOFT_CONF')
+            }
             if (System.getenv('AUTOTEST_SEED')) {
                 // a brand new world with this seed (as a new player would make)
                 systemProperty 'cosmocraft.autotest.seed', System.getenv('AUTOTEST_SEED')
