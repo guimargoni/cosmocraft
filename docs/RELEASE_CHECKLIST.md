@@ -9,18 +9,18 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 - [x] AGENTS.md, CLAUDE.md, VISAO_E_QUALIDADE.md e VISUAL_PLAN.md apontam para a especificação.
 
 ## 1. Hades e menu cinematográfico
-- [ ] Modelo 3D original de Hades (corpo, cabelo, rosto, Sapuri por peças, asas segmentadas, espada) + fontes editáveis
-- [ ] Textura 512×512 + máscara emissiva
-- [ ] Idle de 8 s em laço (flutuação, respiração, asas, cabelo, espada, pulsação 2,5 s)
-- [ ] Aura (véus, filamentos, partículas orbitando, rastros nas asas, brilho na espada)
-- [ ] Eclipse e cenário do Submundo
-- [ ] Layout 42/58, botões, textos PT/EN, rodapé com versão, sem splash, links só se configurados
-- [ ] Opção gráfica para reduzir/desligar a animação
-- [ ] Autoteste do título (PT/EN, 1920×1080 e tela estreita) sem sobreposição
-- [ ] Vídeo `COSMOCRAFT_HADES_MENU_IDLE.mp4` (30 s)
+- [x] Modelo 3D original de Hades (corpo, cabelo, rosto, Sapuri por peças, asas segmentadas, espada) + fontes editáveis
+- [x] Textura 512×512 + máscara emissiva
+- [x] Idle de 8 s em laço (flutuação, respiração, asas, cabelo, espada, pulsação 2,5 s)
+- [x] Aura (véus, filamentos, partículas orbitando, rastros nas asas, brilho na espada)
+- [x] Eclipse e cenário do Submundo
+- [x] Layout 42/58, botões, textos PT/EN, rodapé com versão, sem splash, links só se configurados
+- [x] Opção gráfica para reduzir/desligar a animação
+- [x] Autoteste do título (PT/EN, 1920×1080 e tela estreita) sem sobreposição
+- [x] Vídeo `COSMOCRAFT_HADES_MENU_IDLE.mp4` (30 s)
 
 ## 2. Passe artístico (ordem da especificação)
-- [ ] Matriz das 100 técnicas com classificação inicial ([TECHNIQUE_MATRIX.md](TECHNIQUE_MATRIX.md))
+- [ ] Matriz das 100 técnicas com classificação inicial (esqueleto com os 100 IDs feito; classificação pendente) ([TECHNIQUE_MATRIX.md](TECHNIQUE_MATRIX.md))
 - [ ] Referência visual "antes" de cada grupo (autoteste)
 - [ ] Virgem T1 — palma de cinco dedos
 - [ ] Correntes de Andrômeda (T1–T5)
@@ -35,7 +35,8 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 ## 3. Gravação
 - [ ] Cenário `showcase` (palco, alvos, fixture identificada, determinístico)
 - [ ] Câmera lateral de observador
-- [ ] Captura 1920×1080 (exportação de quadros ou janela) + áudio quando possível
+- [x] Captura 1920×1080 de vídeo (FrameCapture + FFmpeg)
+- [ ] Áudio do jogo nos clipes (pendente)
 - [ ] 100/100 clipes em primeira pessoa
 - [ ] 100/100 clipes laterais
 - [ ] Manifesto validado por ffprobe
@@ -57,3 +58,14 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 
 ## Registro
 - 06/12/2026 — especificação registrada; checklist criado.
+- 06/12/2026 — Hades e menu: modelo original (tools/GenHades.java → geo/animação/textura/glowmask, 223 cubos, 20 ossos),
+  refinado com a referência visual do Hades do Saint Seiya Awakening a pedido do usuário (asas de penas em camadas,
+  metal preto com reflexo prateado, saia de placas, crista para trás, espada larga), sem copiar recursos. Renderizador
+  próprio do cliente (GeoMenuModel, formato GeckoLib 4), cena HadesTitleScene, tela 42/58. Autoteste `title`: PASS em
+  PT 1920×1080 e EN 1280×1024. Evidências: docs/evidencias-l1/menu/.
+- 06/12/2026 — Captura: FrameCapture (lê o framebuffer, envia ao FFmpeg; inerte sem CAPTURE_DIR). Janela 1920×1061
+  (barra de título) completada com faixas pretas para 1920×1080, sem escala. Menu: 32 s, 59,5 FPS reais, 0 quadros
+  perdidos. **Sem áudio** (o jogo toca no OpenAL; captura de áudio ainda não implementada — pendência).
+- Decisão: menu tem botão "Mods" (NeoForge) e ícones de idioma/acessibilidade; Realms removido. Linha "mod de fã, sem
+  vínculo oficial" mantida sob o subtítulo.
+- Pendência conhecida: em 1280×1024 a linha de copyright da Mojang encosta na linha do NeoForge (layout vanilla).

@@ -177,7 +177,7 @@ public final class HadesTitleScene {
         }
 
         // 3. glow along the blade of the sword
-        Vector3f h0 = m.point("sword", -6.0f, 8.6f, 0), h1 = m.point("sword", -6.0f, -16.4f, 0);
+        Vector3f h0 = m.point("sword", -6.0f, 8.6f, 0), h1 = m.point("sword", -6.0f, -18.4f, 0);
         Vector3f side = new Vector3f(h1).sub(h0).cross(new Vector3f(right).cross(up)).normalize();
         ribbon(vc, pose, h0, h1, side, 0.14f, 0.16f + 0.14f * pulse, 0x9E57E8);
         ribbon(vc, pose, h0, h1, side, 0.035f, 0.35f + 0.3f * pulse, 0xE5D2FF);

@@ -3617,6 +3617,19 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         if (ENABLED && "title".equals(System.getProperty("cosmocraft.autotest.only")) && mc.level == null && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
             titleTicks++;
             installResult();
+            int hold = Integer.getInteger("cosmocraft.autotest.hold", 0);
+            if (hold > 0) {
+                // Lancamento 1: record the real title screen for hold ticks, untouched (no mouse movement)
+                if (titleTicks == 60) {
+                    check("menu capture started", FrameCapture.start("menu/COSMOCRAFT_HADES_MENU_IDLE.mp4"), FrameCapture.DIR);
+                } else if (titleTicks == 60 + hold) {
+                    double fps = FrameCapture.stop();
+                    Cosmocraft.LOGGER.info("[AutoTest] menu capture real fps {}", fps);
+                    completed = true;
+                    mc.stop();
+                }
+                return;
+            }
             if (titleTicks == 80) {
                 Cosmocraft.LOGGER.info("[AutoTest] title screen {}", mc.screen.getClass().getName());
                 // Q03: the line on the menu describes the campaign; no official server, events or prizes are promised

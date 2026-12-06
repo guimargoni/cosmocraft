@@ -154,7 +154,9 @@ public class GenHades {
         // the waist: belt, buckle and the long plates of the skirt
         f = CUBES.size();
         c("body", -4.7, 11.0, -2.75, 4.7, 1.8, 5.5, Mat.METAL).trim();
-        c("body", -4.0, 5.2, -3.1, 3.7, 6.2, 0.8, Mat.METAL).rot(-2.2, 11.2, -2.7, -10, 0, 3); // front tasset
+        c("body", -1.9, 4.0, -3.1, 1.7, 7.4, 0.7, Mat.METAL).rot(-1.05, 11.2, -2.7, -8, 0, 2); // front slats of the skirt
+        c("body", -3.6, 4.6, -3.0, 1.6, 6.8, 0.7, Mat.METAL).rot(-2.8, 11.2, -2.6, -8, 0, 6);
+        c("body", -5.1, 5.3, -2.7, 1.5, 6.0, 0.7, Mat.METAL).rot(-4.3, 11.2, -2.3, -6, 12, 10);
         c("body", -5.4, 5.6, -2.2, 0.9, 5.8, 4.6, Mat.METAL).rot(-5, 11.2, 0, 0, 0, 9); // side tasset
         c("body", -4.2, 3.4, 2.4, 4.2, 8.0, 0.8, Mat.METAL).rot(-2, 11.2, 2.8, 9, 0, 0); // back tasset (long)
         mirrorFrom(f);
@@ -202,8 +204,8 @@ public class GenHades {
         c("sword", -11.6, 10.0, -0.4, 0.8, 1.9, 0.8, Mat.METAL).rot(-11.2, 10, 0, 0, 0, 20); // guard tips
         c("sword", -1.2, 10.0, -0.4, 0.8, 1.9, 0.8, Mat.METAL).rot(-0.8, 10, 0, 0, 0, -20);
         c("sword", -6.5, 8.6, -1.15, 1.0, 1.0, 0.5, Mat.GEM).spin(0, 0, 45);
-        c("sword", -7.0, -15.0, -0.25, 2.0, 24.0, 0.5, Mat.BLADE); // blade
-        c("sword", -6.9, -16.3, -0.2, 1.8, 1.8, 0.4, Mat.BLADE).spin(0, 0, 45); // point
+        c("sword", -7.5, -17.0, -0.3, 3.0, 26.0, 0.6, Mat.BLADE); // broad blade
+        c("sword", -7.12, -18.7, -0.25, 2.24, 2.24, 0.5, Mat.BLADE).spin(0, 0, 45); // point
         c("sword", -7.35, 6.0, -0.35, 2.7, 3.0, 0.7, Mat.METAL).trim(); // ricasso collar
 
         // the head: face, long black hair, side locks and fringe
@@ -221,33 +223,50 @@ public class GenHades {
         c("head", -4.3, 30.6, -3.2, 2.2, 1.6, 7.6, Mat.HAIR).rot(-3.2, 31, 0, 0, 0, 10);
         mirrorFrom(f);
         c("head", -2.4, 31.6, -4.9, 4.8, 0.7, 0.6, Mat.METAL).trim(); // thin circlet over the brow
+        f = CUBES.size();
+        c("head", -1.6, 31.4, -4.4, 0.9, 5.2, 0.9, Mat.METAL).rot(-1.15, 31.6, -4.0, -58, 0, 16); // crest spikes swept back
+        c("head", -3.4, 30.8, -3.6, 0.8, 4.4, 0.8, Mat.METAL).rot(-3.0, 31.0, -3.2, -62, 0, 26);
+        c("head", -4.6, 30.0, -2.0, 0.9, 3.6, 0.9, Mat.HAIR).rot(-4.2, 30.4, -1.6, -66, 0, 34); // hair spikes
+        mirrorFrom(f);
+        c("head", -0.5, 31.6, -4.6, 1.0, 5.4, 1.0, Mat.METAL).rot(0, 31.8, -4.1, -52, 0, 0);
         c("head", -0.45, 31.5, -5.3, 0.9, 0.9, 0.5, Mat.GEM).spin(0, 0, 45);
 
-        // the wings: a spar of three segments with long plates hanging from it, fanning outward
+        // the wings (inspired by the feathered wings of Hades in Saint Seiya Awakening): a curved arm of three segments,
+        // a row of short coverts over long tapered flight feathers whose tips curve outward
         f = CUBES.size();
         c("wing_r", -4.5, 19.2, 2.6, 3.0, 4.6, 2.2, Mat.METAL).trim(); // root on the back
-        c("wing_r", -17.2, 20.8, 2.9, 14.0, 1.6, 1.4, Mat.METAL).trim(); // spar 1
+        c("wing_r", -17.2, 20.6, 2.9, 14.0, 2.0, 1.6, Mat.METAL).trim(); // arm 1
+        for (int i = 0; i < 5; i++) {
+            feather("wing_r", -5.2 - i * 2.7, 21.0, 3.25, 8 + i * 1.3, 3.4, -14 + i * 2.5);
+            feather("wing_r", -4.6 - i * 2.7, 21.6, 2.75, 4.6, 3.4, -10 + i * 2); // covert in front
+        }
+        c("wing_r_mid", -31.0, 20.8, 3.0, 14.2, 1.8, 1.4, Mat.METAL).trim(); // arm 2
         for (int i = 0; i < 6; i++) {
-            double x = -4.6 - i * 2.2, len = 7 + i * 1.5;
-            c("wing_r", x - 1.3, 21.2 - len, 3.0 + i * 0.06, 2.6, len, 0.55, Mat.FEATHER).rot(x, 21.2, 3.3, 0, 0, -20 + i * 3.4);
+            feather("wing_r_mid", -18.0 - i * 2.3, 21.0, 3.25 + i * 0.03, 13 + i * 1.6, 3.4, -20 + i * 2.6);
+            if (i % 2 == 0) {
+                feather("wing_r_mid", -18.4 - i * 2.3, 21.6, 2.75, 5.4, 3.6, -16 + i * 2);
+            }
         }
-        for (int i = 0; i < 4; i++) {
-            c("wing_r", -6 - i * 3.2, 22.0, 3.1, 1.0, 1.8, 1.0, Mat.METAL).rot(-5.5 - i * 3.2, 22.0, 3.6, 0, 0, -30); // spikes on top
-        }
-        c("wing_r_mid", -31.0, 20.9, 3.0, 14.2, 1.4, 1.2, Mat.METAL).trim(); // spar 2
-        for (int i = 0; i < 6; i++) {
-            double x = -17.6 - i * 2.3, len = 15 + i * 1.8;
-            c("wing_r_mid", x - 1.35, 21.2 - len, 3.0 + i * 0.06, 2.7, len, 0.55, Mat.FEATHER).rot(x, 21.2, 3.3, 0, 0, -24 + i * 4.2);
-        }
-        c("wing_r_mid", -18.5, 21.8, 3.1, 1.1, 2.2, 1.0, Mat.METAL).rot(-18, 21.8, 3.6, 0, 0, -26);
-        c("wing_r_mid", -24.5, 21.8, 3.1, 1.1, 2.2, 1.0, Mat.METAL).rot(-24, 21.8, 3.6, 0, 0, -26);
-        c("wing_r_tip", -40.0, 21.0, 3.0, 9.4, 1.2, 1.1, Mat.METAL).trim(); // spar 3
-        c("wing_r_tip", -43.8, 20.6, 3.05, 4.4, 1.0, 1.0, Mat.METAL).rot(-40, 21.1, 3.5, 0, 0, -16); // claw
-        for (int i = 0; i < 4; i++) {
-            double x = -31.6 - i * 2.4, len = 24 + i * 1.5;
-            c("wing_r_tip", x - 1.4, 21.2 - len, 3.0 + i * 0.06, 2.8, len, 0.55, Mat.FEATHER).rot(x, 21.2, 3.3, 0, 0, -22 + i * 9.0);
+        c("wing_r_mid", -18.5, 21.8, 3.1, 1.1, 2.6, 1.0, Mat.METAL).rot(-18, 21.8, 3.6, 0, 0, -26);
+        c("wing_r_tip", -40.0, 20.9, 3.0, 9.4, 1.4, 1.2, Mat.METAL).trim(); // arm 3
+        c("wing_r_tip", -44.0, 20.6, 3.05, 4.6, 1.0, 1.0, Mat.METAL).rot(-40, 21.1, 3.5, 0, 0, -16); // claw
+        for (int i = 0; i < 5; i++) {
+            feather("wing_r_tip", -31.8 - i * 2.0, 21.0, 3.25 + i * 0.03, 22 + i * 1.6, 3.4, -24 + i * 6.5);
         }
         mirrorFrom(f);
+    }
+
+    /**
+     * A tapered feather hanging from (x, y): a wide base and a narrower tip whose angle bends a little further out,
+     * so the feather curves. angle in degrees, positive = the tip goes outward (to -X on the right wing).
+     */
+    static void feather(String bone, double x, double y, double z, double len, double w, double angle) {
+        double lb = len * 0.62, lt = len * 0.45;
+        c(bone, x - w / 2, y - lb, z, w, lb, 0.5, Mat.FEATHER).rot(x, y, z + 0.25, 0, 0, angle);
+        double a = Math.toRadians(angle);
+        double px = x - Math.sin(a) * (lb - 0.3), py = y - Math.cos(a) * (lb - 0.3);
+        double wt = w * 0.62;
+        c(bone, px - wt / 2, py - lt, z + 0.02, wt, lt, 0.45, Mat.FEATHER).rot(px, py, z + 0.25, 0, 0, angle + 9);
     }
 
     /** The legs are posed differently, so the left leg is mirrored into its own bones (leg_l, shin_l). */
@@ -374,7 +393,7 @@ public class GenHades {
                         double t = side ? v : 0.25;
                         int base;
                         if (t < 0.38) {
-                            base = lerp(0x4E4866, METAL, t / 0.38);
+                            base = lerp(0x7E7A98, METAL, t / 0.38); // bright sky reflection: the armour stays black but reads as polished metal
                         } else if (t < 0.55) {
                             base = lerp(METAL, BLACK, (t - 0.38) / 0.17);
                         } else {
@@ -382,14 +401,14 @@ public class GenHades {
                         }
                         c = mul(base, 0.96 + n * 0.08);
                         if (edge) {
-                            c = edgeTL ? SHINE : BLACK;
+                            c = edgeTL ? 0xB4B0CA : BLACK;
                         } else if (w >= 10 && h >= 10 && (i == 2 || j == 2 || i == w - 3 || j == h - 3)) {
                             c = lerp(c, BLACK, 0.55); // engraved inner line
                         } else if (w >= 10 && h >= 10 && (i == 3 || j == 3) && i < w - 3 && j < h - 3) {
                             c = lerp(c, SHINE, 0.35); // its lit lip
                         }
                         if (side && Math.abs(v - 0.18) < 0.05 && !edge) {
-                            c = lerp(c, 0x9A94B4, 0.45); // sharp highlight band near the top
+                            c = lerp(c, 0xD0CCE2, 0.6); // sharp silver highlight band near the top
                         }
                         if (k.trim && !edge && w >= 6 && h >= 6 && (i == 1 || j == 1 || i == w - 2 || j == h - 2)) {
                             c = lerp(c, VIOLET, 0.5); // violet trim along the edges (emissive)
@@ -399,10 +418,10 @@ public class GenHades {
                     case FEATHER -> {
                         // long plate of the wing: dark metal with a central ridge, lit edge, violet glint at the tip
                         double ridge = 1 - Math.min(1, Math.abs(u - 0.5) * 4);
-                        int base = lerp(0x1C1928, 0x3A3550, ridge * 0.8 + (side ? (1 - v) * 0.25 : 0));
+                        int base = lerp(0x16141F, 0x4A4562, ridge * 0.85 + (side ? (1 - v) * 0.3 : 0)); // dark feather, lit shaft
                         c = mul(base, 0.95 + n * 0.1);
                         if (side && (i == 0 || i == w - 1)) {
-                            c = SHINE;
+                            c = 0x9A96B4;
                         }
                         if (side && j % 7 == 6 && i > 0 && i < w - 1) {
                             c = lerp(c, BLACK, 0.7); // segments of the plate
