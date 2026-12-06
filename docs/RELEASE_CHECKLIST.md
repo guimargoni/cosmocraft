@@ -44,14 +44,14 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 - [x] Troca de armadura sem perda de Vida/Cosmo e sem acúmulo de buffs (GameTest armorSwapKeepsVitals; 44/44)
 - [ ] Campanha em lote: prólogo → primeira armadura → Guerra Galáctica → Fortaleza Negra → Prata → Ilha da Rainha da
       Morte → Ruínas → 12 Casas → Relógio de Fogo → Sétimo Sentido → Saga → recompensa → morte/retomada → reconexão
-- [ ] Servidor dedicado
+- [x] Servidor dedicado: sobe em pasta descartável (modo Aventura, offline), carrega o mod e as dimensões (inclusive dungeons), desliga limpo, sem erros
 
 ## 5. Distribuição
-- [ ] JAR candidato sem ferramentas de desenvolvimento (conteúdo verificado)
+- [x] JAR candidato sem ferramentas de desenvolvimento (conteúdo verificado: 1009 entradas, 0 classes de autoteste/captura/vitrine; Playtest Bridge e vídeos fora)
 - [ ] Teste em perfil limpo (singleplayer) e servidor dedicado
-- [ ] Changelog, requisitos, controles, instalação
-- [ ] Materiais CurseForge/Modrinth PT/EN (sem publicar)
-- [ ] Procedência dos recursos e pendências de direitos
+- [x] Changelog, requisitos, controles, instalação (CHANGELOG.md; docs/release/PAGINA_PT.md e PAGE_EN.md)
+- [x] Materiais CurseForge/Modrinth PT/EN (sem publicar): docs/release/
+- [x] Procedência dos recursos e pendências de direitos (docs/release/PROCEDENCIA.md)
 
 ## Registro
 - 06/12/2026 — especificação registrada; checklist criado.

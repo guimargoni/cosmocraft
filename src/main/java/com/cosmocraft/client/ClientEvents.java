@@ -23,6 +23,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Client game events: keys, universal movements input, camera shake, vanilla HUD hiding. */
 @EventBusSubscriber(modid = Cosmocraft.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
+    /** Development only (ClientAutoTest, left out of the release JAR): never touch that class unless this is set. */
+    private static final boolean DEV_AUTOTEST = Boolean.getBoolean("cosmocraft.autotest");
     private static boolean jumpWasDown = false;
     private static boolean sneakWasDown = false;
     private static int lastSneakTap = -100;
@@ -45,7 +47,7 @@ public final class ClientEvents {
         if (travel != null && event.getNewScreen() instanceof net.minecraft.client.gui.screens.ReceivingLevelScreen) {
             event.setNewScreen(travel);
         }
-        if (ClientAutoTest.ENABLED && event.getNewScreen() != null) {
+        if (DEV_AUTOTEST && event.getNewScreen() != null) {
             com.cosmocraft.Cosmocraft.LOGGER.info("[AutoTest] screen {} '{}'", event.getNewScreen().getClass().getName(), event.getNewScreen().getTitle().getString());
             // the one-time "experimental settings" warning of worlds with the dungeon dimension: accept it alone
             if (event.getNewScreen() instanceof net.minecraft.client.gui.screens.BackupConfirmScreen backup) {
@@ -76,12 +78,14 @@ public final class ClientEvents {
         if (ClientData.pendingAssembly != null && mc.player != null && mc.screen == null) {
             var cloth = com.cosmocraft.armor.CosmoArmors.get(ClientData.pendingAssembly);
             ClientData.pendingAssembly = null;
-            if (cloth != null && com.cosmocraft.core.ClientConfig.ARMOR_CUTSCENE.get() && (!ClientAutoTest.ENABLED || "assembly".equals(System.getProperty("cosmocraft.autotest.only")))) {
+            if (cloth != null && com.cosmocraft.core.ClientConfig.ARMOR_CUTSCENE.get() && (!DEV_AUTOTEST || "assembly".equals(System.getProperty("cosmocraft.autotest.only")))) {
                 mc.setScreen(new com.cosmocraft.client.screen.ClothAssemblyScreen(cloth));
             }
         }
         CameraShake.tick();
-        ClientAutoTest.tick();
+        if (DEV_AUTOTEST) {
+            ClientAutoTest.tick(); // development only: the class is left out of the release JAR
+        }
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
             return;

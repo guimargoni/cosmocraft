@@ -13,6 +13,23 @@
 - Prata: lâminas de vento e tornado do Lagarto, águia de luz, garras e chute da Águia, penas, corvos e asa negra do Corvo.
 - Primeira pessoa: os golpes não cobrem mais a tela de branco nem com formas gigantes no rosto.
 
+### Acabamento do Lançamento 1
+- **Menu novo:** Hades no trono, em cena animada (pode ser reduzida ou desligada nas opções gráficas).
+- **Golpes redesenhados** (só a aparência; dano, alcance, recarga e custo não mudaram):
+  - Virgem: a Rendição Demoníaca agora é uma palma aberta de luz dourada.
+  - Andrômeda: correntes translúcidas com brilho rosa, arcos elétricos e véus na Tempestade Nebular.
+  - Capricórnio: Excalibur lança uma meia-lua de luz; o Corte em Cruz lança duas, cruzadas em X.
+  - Esquife de Gelo (Cisne e Aquário): um bloco de gelo translúcido sobe do chão e estilhaça no fim.
+  - Prata: Barreira de Ar, Agilidade do Lagarto, Voo e Mergulho da Águia, Voo e Tempestade do Corvo.
+- **Correção:** trocar de armadura não tira mais Vida nem Cosmo e não deixa efeitos temporários acumulados (o Sétimo Sentido e as Armas de Libra continuam).
+- O arquivo do mod não leva mais ferramentas de teste.
+
+### Release 1 polish (EN)
+- New title screen: Hades on his throne, animated (can be reduced or turned off in the graphics options).
+- Redesigned techniques, visuals only: Virgo's open golden palm, translucent Andromeda chains, Capricorn's flying
+  crescents of light, the rising Ice Coffin, and six Silver techniques.
+- Fix: swapping cloths no longer costs Health or Cosmo nor stacks temporary buffs.
+
 ## 1.0.0-beta.1 — Lançamento 1 (beta)
 
 Primeira versão pública: do Prólogo à Batalha das 12 Casas.

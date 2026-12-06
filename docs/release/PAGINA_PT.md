@@ -77,5 +77,8 @@ Cosmocraft é feito por fã, de graça, para jogar sozinho ou com amigos. O apoi
 
 Nenhum apoio dá vantagem no jogo, e nada é vendido.
 
+## Créditos da arte
+Modelos, texturas, sons e músicas feitos para o mod (gerados por código). Retratos e ícones das técnicas foram criados com ajuda de IA. Detalhes em PROCEDENCIA.md.
+
 ---
 *Saint Seiya (Os Cavaleiros do Zodíaco) © Masami Kurumada / Toei Animation. Cosmocraft é um mod de fã gratuito, sem ligação com os detentores dos direitos e sem o apoio deles.*

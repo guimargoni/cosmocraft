@@ -253,3 +253,12 @@ tasks.matching { it.name == 'runClientAutotest' }.configureEach {
         logger.lifecycle("Client autotest ${verdict}: ${text.readLines().findAll { it.startsWith('checks=') || it.startsWith('steps=') }.join(', ')}")
     }
 }
+
+// Lancamento 1: the release JAR carries no development tools. The scripted client session, the frame capture and the
+// showcase camera run from the class folders (runClientAutotest), never from the JAR; ClientEvents only touches
+// ClientAutoTest when -Dcosmocraft.autotest=true.
+tasks.named('jar', Jar).configure {
+    exclude 'com/cosmocraft/client/ClientAutoTest*.class'
+    exclude 'com/cosmocraft/client/FrameCapture*.class'
+    exclude 'com/cosmocraft/client/ShowcaseCamera*.class'
+}
