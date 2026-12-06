@@ -70,6 +70,12 @@ public final class ClientConfig {
     public static final ModConfigSpec.BooleanValue CUSTOM_TITLE = B
             .comment("The Cosmocraft title screen (the Sanctuary at night and the golden logo)")
             .define("customTitle", true);
+    /** Lancamento 1: the Hades scene of the title screen (FULL, REDUCED: less aura, OFF: Hades still in his pose). */
+    public enum TitleAnimation { FULL, REDUCED, OFF }
+
+    public static final ModConfigSpec.EnumValue<TitleAnimation> TITLE_ANIMATION = B
+            .comment("Animation of Hades on the title screen: FULL, REDUCED (less aura) or OFF (still, in his presentation pose)")
+            .defineEnum("titleAnimation", TitleAnimation.FULL);
     public static final ModConfigSpec.ConfigValue<String> SUPPORT_URL = B
             .comment("Link of the \"Support the mod\" button on the title screen (Ko-fi, Patreon...); empty hides it")
             .define("supportUrl", "");

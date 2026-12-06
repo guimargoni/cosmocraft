@@ -1083,8 +1083,8 @@
   "dialog.cosmocraft.villager.spectator.2": "Dizem que o prêmio do torneio é uma Armadura de Ouro. Será verdade?",
   "dialog.cosmocraft.villager.spectator.3": "Eu aposto em você! Não me faça perder minhas Dracmas.",
   "dialog.cosmocraft.villager.spectator.4": "Quando eu crescer, quero lutar nessa arena também!",
-  "title.cosmocraft.subtitle": "Um mod de fã de Cavaleiros do Zodíaco",
-  "title.cosmocraft.support": "Apoie o mod",
+  "title.cosmocraft.subtitle": "DESPERTE O SEU COSMO",
+  "title.cosmocraft.support": "Apoie o projeto",
   "title.cosmocraft.discord": "Discord",
   "title.cosmocraft.notice": "Campanha completa até a Batalha das 12 Casas • Sozinho ou com amigos",
   "cosmocraft.configuration.customTitle": "Tela de título do Cosmocraft",
@@ -1145,5 +1145,16 @@
   "dialog.cosmocraft.villager.hub_arena_master.2": "Os melhores duelistas ficam no quadro da praça. Seu nome merece estar lá?",
   "subtitles.cosmocraft.cloth_lock": "Armadura encaixa",
   "subtitles.cosmocraft.cosmo_aura": "Cosmo queima",
-  "subtitles.cosmocraft.urn_land": "Caixa de Pandora cai"
+  "subtitles.cosmocraft.urn_land": "Caixa de Pandora cai",
+  "title.cosmocraft.fanmod": "Mod de fã de Cavaleiros do Zodíaco, sem vínculo oficial",
+  "title.cosmocraft.play": "Jogar",
+  "title.cosmocraft.multiplayer": "Multijogador",
+  "title.cosmocraft.options": "Opções",
+  "title.cosmocraft.quit": "Sair",
+  "title.cosmocraft.mods": "Mods",
+  "title.cosmocraft.teaser_name": "HADES",
+  "title.cosmocraft.teaser_soon": "EM BREVE",
+  "title.cosmocraft.release": "Lançamento I — A Saga do Santuário",
+  "cosmocraft.configuration.titleAnimation": "Animação do menu principal",
+  "cosmocraft.configuration.titleAnimation.tooltip": "Completa, reduzida (menos aura) ou desligada (Hades parado na pose de apresentação)"
 }

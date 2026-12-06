@@ -34,6 +34,9 @@ public class CosmocraftClient {
         modBus.addListener(CosmocraftClient::onGuiLayers);
         modBus.addListener(CosmocraftClient::onItemColors);
         modBus.addListener(CosmocraftClient::onParticles);
+        // the Hades model of the title screen is read again after the resources reload
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent e) -> e.registerReloadListener(
+                (net.minecraft.server.packs.resources.ResourceManagerReloadListener) rm -> com.cosmocraft.client.title.HadesTitleScene.invalidate()));
     }
 
     private static void onSetup(FMLClientSetupEvent event) {

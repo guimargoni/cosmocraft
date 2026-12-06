@@ -1083,8 +1083,8 @@
   "dialog.cosmocraft.villager.spectator.2": "They say the prize of the tournament is a Gold Cloth. Can it be true?",
   "dialog.cosmocraft.villager.spectator.3": "I am betting on you! Do not make me lose my Drachmas.",
   "dialog.cosmocraft.villager.spectator.4": "When I grow up, I want to fight in this arena too!",
-  "title.cosmocraft.subtitle": "A Saint Seiya fan mod",
-  "title.cosmocraft.support": "Support the mod",
+  "title.cosmocraft.subtitle": "AWAKEN YOUR COSMO",
+  "title.cosmocraft.support": "Support the project",
   "title.cosmocraft.discord": "Discord",
   "title.cosmocraft.notice": "Full campaign up to the Battle of the 12 Houses • Solo or with friends",
   "cosmocraft.configuration.customTitle": "Cosmocraft title screen",
@@ -1145,5 +1145,16 @@
   "dialog.cosmocraft.villager.hub_arena_master.2": "The best duelists are on the plaza board. Does your name deserve to be there?",
   "subtitles.cosmocraft.cloth_lock": "Cloth locks on",
   "subtitles.cosmocraft.cosmo_aura": "Cosmo burns",
-  "subtitles.cosmocraft.urn_land": "Pandora box lands"
+  "subtitles.cosmocraft.urn_land": "Pandora box lands",
+  "title.cosmocraft.fanmod": "A Saint Seiya fan mod, not affiliated with the official franchise",
+  "title.cosmocraft.play": "Play",
+  "title.cosmocraft.multiplayer": "Multiplayer",
+  "title.cosmocraft.options": "Options",
+  "title.cosmocraft.quit": "Quit",
+  "title.cosmocraft.mods": "Mods",
+  "title.cosmocraft.teaser_name": "HADES",
+  "title.cosmocraft.teaser_soon": "COMING SOON",
+  "title.cosmocraft.release": "Release I — The Sanctuary Saga",
+  "cosmocraft.configuration.titleAnimation": "Title screen animation",
+  "cosmocraft.configuration.titleAnimation.tooltip": "Full, reduced (less aura) or off (Hades still, in his presentation pose)"
 }

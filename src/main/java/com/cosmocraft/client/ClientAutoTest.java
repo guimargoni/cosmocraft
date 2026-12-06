@@ -3568,6 +3568,50 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
                 net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, mc.screen);
     }
 
+    /** Lancamento 1 menu: Hades loaded, no splash, the menu in the left 42% without overlaps, links only when set. */
+    private static void titleLayoutChecks(Minecraft mc) {
+        var screen = mc.screen;
+        int w = screen.width, h = screen.height, col = Math.round(w * 0.42f);
+        Object splash = net.neoforged.fml.util.ObfuscationReflectionHelper.getPrivateValue(net.minecraft.client.gui.screens.TitleScreen.class,
+                (net.minecraft.client.gui.screens.TitleScreen) screen, "splash");
+        check("no splash text on the title", splash == null, splash);
+        check("Hades model drawn", com.cosmocraft.client.title.HadesTitleScene.scale > 0, "scale " + com.cosmocraft.client.title.HadesTitleScene.scale);
+        java.util.List<net.minecraft.client.gui.components.AbstractWidget> ws = new java.util.ArrayList<>();
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        for (var l : screen.children()) {
+            if (l instanceof net.minecraft.client.gui.components.AbstractWidget aw && aw.visible) {
+                ws.add(aw);
+                labels.add(aw.getMessage().getString());
+            }
+        }
+        Cosmocraft.LOGGER.info("[AutoTest] title widgets {}", labels);
+        for (String k : new String[] {"title.cosmocraft.play", "title.cosmocraft.multiplayer", "title.cosmocraft.options", "title.cosmocraft.quit"}) {
+            String label = net.minecraft.network.chat.Component.translatable(k).getString();
+            check("title button " + label, labels.contains(label), labels);
+        }
+        boolean discord = !com.cosmocraft.core.ClientConfig.DISCORD_URL.get().isBlank();
+        check("Discord button only when its link is set", labels.contains(net.minecraft.network.chat.Component.translatable("title.cosmocraft.discord").getString()) == discord, labels);
+        check("Realms button removed", !labels.contains(net.minecraft.network.chat.Component.translatable("menu.online").getString()), labels);
+        int overlaps = 0, outside = 0;
+        for (int i = 0; i < ws.size(); i++) {
+            var a = ws.get(i);
+            boolean copyright = a instanceof net.minecraft.client.gui.components.PlainTextButton;
+            if (!copyright && (a.getX() < 0 || a.getX() + a.getWidth() > col || a.getY() < 0 || a.getY() + a.getHeight() > h - 30)) {
+                outside++;
+                Cosmocraft.LOGGER.error("[AutoTest] widget outside the menu column: {} {},{} {}x{}", a.getMessage().getString(), a.getX(), a.getY(), a.getWidth(), a.getHeight());
+            }
+            for (int j = i + 1; j < ws.size(); j++) {
+                var b = ws.get(j);
+                if (a.getX() < b.getX() + b.getWidth() && b.getX() < a.getX() + a.getWidth() && a.getY() < b.getY() + b.getHeight() && b.getY() < a.getY() + a.getHeight()) {
+                    overlaps++;
+                    Cosmocraft.LOGGER.error("[AutoTest] widgets overlap: {} / {}", a.getMessage().getString(), b.getMessage().getString());
+                }
+            }
+        }
+        check("title buttons inside the left column (" + w + "x" + h + ")", outside == 0, outside);
+        check("title buttons do not overlap", overlaps == 0, overlaps);
+    }
+
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (ENABLED && "title".equals(System.getProperty("cosmocraft.autotest.only")) && mc.level == null && mc.screen instanceof net.minecraft.client.gui.screens.TitleScreen) {
@@ -3583,8 +3627,11 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
                         !low.contains("servidor") && !low.contains("server") && !low.contains("doa") && !low.contains("donation")
                                 && !low.contains("prêmio") && !low.contains("prize"), notice);
                 check("title notice shown", com.cosmocraft.core.ClientConfig.SHOW_TITLE_NOTICE.get(), "showTitleNotice");
+                titleLayoutChecks(mc);
                 shot("title_screen");
-            } else if (titleTicks == 90) {
+            } else if (titleTicks == 130 || titleTicks == 180) {
+                shot(titleTicks == 130 ? "title_screen_b" : "title_screen_c"); // the idle loop at other moments
+            } else if (titleTicks == 190) {
                 mc.setScreen(new net.minecraft.client.gui.screens.TitleScreen() {
                     @Override
                     protected void init() {}
@@ -3598,9 +3645,9 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
                         new com.cosmocraft.client.screen.CosmoTitleScreen.Logo().renderLogo(g, width, 1.0f, height * 62 / 100);
                     }
                 });
-            } else if (titleTicks == 110) {
+            } else if (titleTicks == 210) {
                 shot("logo_clean");
-            } else if (titleTicks == 130) {
+            } else if (titleTicks == 230) {
                 completed = true; // this scenario runs on the title screen, outside the list of steps
                 mc.stop();
             }
