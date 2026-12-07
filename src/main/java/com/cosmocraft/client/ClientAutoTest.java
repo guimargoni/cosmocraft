@@ -3432,6 +3432,11 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
             com.cosmocraft.quest.QuestManager.start(p, com.cosmocraft.quest.Quests.ACT1_JOURNEY);
             PlayerProgress.sync(p);
         }));
+        // in a brand new world the Colosseum is built when its ground is generated (AreaLoader)
+        waitFor("colosseum", () -> {
+            MinecraftServer s = mc.getSingleplayerServer();
+            return s != null && com.cosmocraft.world.WorldData.get(s).anchor("colosseum") != null && com.cosmocraft.world.WorldData.get(s).anchor("host") != null;
+        }, 180);
         add(40, () -> server(p -> {
             var col = com.cosmocraft.world.WorldData.get(p.server).anchor("colosseum").pos();
             p.teleportTo(p.serverLevel(), col.getX() + 0.5, col.getY() + 9, col.getZ() + 20.5, 180, 25);

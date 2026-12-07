@@ -68,6 +68,11 @@ public final class CommonEvents {
     }
 
     @SubscribeEvent
+    static void onServerStopping(net.neoforged.neoforge.event.server.ServerStoppingEvent event) {
+        com.cosmocraft.world.AreaLoader.cancelAll();
+    }
+
+    @SubscribeEvent
     static void onServerStopped(ServerStoppedEvent event) {
         ServerScheduler.clear();
         com.cosmocraft.world.AreaLoader.clear();

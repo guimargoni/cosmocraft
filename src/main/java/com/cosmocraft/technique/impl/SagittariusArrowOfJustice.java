@@ -17,7 +17,7 @@ public class SagittariusArrowOfJustice extends Technique {
 
     @Override
     public void execute(TechniqueContext ctx) {
-        Fx.beam(ctx, ctx.handPos(), ctx.look(), RANGE, 2.4f, 12, "horn");
+        Fx.beam(ctx, ctx.handPos(), ctx.look(), RANGE, 2.4f, 12, "blade"); // visual only: the bow and the great arrow (ObjectScripts), not the horn beam
         Fx.sound(ctx, com.cosmocraft.core.ModSounds.BEAM_BIG.get(), 1.6f, 0.8f);
         Fx.sound(ctx, net.minecraft.sounds.SoundEvents.ARROW_SHOOT, 1.6f, 0.5f);
         for (LivingEntity target : Combat.alongLine(ctx, ctx.handPos(), ctx.look(), RANGE, 2.0)) {

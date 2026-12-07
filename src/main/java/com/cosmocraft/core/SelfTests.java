@@ -723,6 +723,31 @@ public final class SelfTests {
         helper.succeed();
     }
 
+    /**
+     * Audit E01: rebuilding the Sanctuary (/cosmocraft hub confirm) replaces the hub area but never a block with contents:
+     * chests on the plaza floor, the plaza and a stair step keep their blocks and items.
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 400)
+    public static void hubRebuildKeepsContainers(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos c = new BlockPos(40000, 80, 0);
+        BlockPos[] spots = {c.below(), c.offset(3, 0, 2), c.offset(18, 4, 0)};
+        for (BlockPos p : spots) {
+            level.setBlock(p, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 2);
+            if (level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+                chest.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 7));
+            }
+        }
+        int kept = com.cosmocraft.world.SanctuaryHub.buildKeepingContents(level, c);
+        helper.assertTrue(kept > 0, "the rebuild did not reach any of the chests");
+        for (BlockPos p : spots) {
+            helper.assertTrue(level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.CHEST), "chest replaced at " + p);
+            helper.assertTrue(level.getBlockEntity(p) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest
+                    && chest.getItem(0).getCount() == 7, "chest emptied at " + p);
+        }
+        helper.succeed();
+    }
+
     /** The boss scales with the group, goes through its phases and hurts its target without errors. */
     @GameTest(template = TEMPLATE, timeoutTicks = 500)
     public static void blackLeader(GameTestHelper helper) {

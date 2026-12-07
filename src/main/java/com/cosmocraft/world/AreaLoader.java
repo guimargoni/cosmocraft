@@ -51,6 +51,9 @@ public final class AreaLoader {
      * everything is already there, it is built right away.
      */
     public static void whenLoaded(String key, ServerLevel level, Runnable build, Area... areas) {
+        if (stopping || level.getServer().isStopped() || !level.getServer().isRunning()) {
+            return;
+        }
         if (!PENDING.add(key)) {
             return;
         }
@@ -83,7 +86,7 @@ public final class AreaLoader {
 
     /** Every server tick: builds the places whose ground is ready. */
     public static void tick() {
-        if (JOBS.isEmpty()) {
+        if (JOBS.isEmpty() || stopping) {
             return;
         }
         // finishing a job may queue another one: work on a copy
@@ -120,8 +123,31 @@ public final class AreaLoader {
                 (System.nanoTime() - t0) / 1000000);
     }
 
+    /** True from the moment the server starts stopping: no new place is asked or built. */
+    private static boolean stopping;
+
+    /**
+     * The server is stopping: drop the places still waiting for their ground and give back their chunk tickets, so the
+     * save does not wait for (or trigger) any generation of ours. Their flags stay unset, so they are built at the next
+     * start. (Seen once: quitting a minute after a big build left the "Saving world" screen spinning forever.)
+     */
+    public static void cancelAll() {
+        stopping = true;
+        for (Job job : JOBS) {
+            for (ChunkPos p : job.chunks()) {
+                job.level().getChunkSource().removeRegionTicket(TICKET, p, 0, p);
+            }
+        }
+        if (!JOBS.isEmpty()) {
+            Cosmocraft.LOGGER.info("Server stopping: {} place(s) not built yet, they will be built at the next start", JOBS.size());
+        }
+        JOBS.clear();
+        PENDING.clear();
+    }
+
     public static void clear() {
         JOBS.clear();
         PENDING.clear();
+        stopping = false;
     }
 }

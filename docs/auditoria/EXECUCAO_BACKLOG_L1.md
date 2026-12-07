@@ -122,7 +122,7 @@ na montanha, morros flutuando, a estrada de Rodório com degraus e terra de cami
   natural) e nunca pavimenta blocos construídos.
 - Ao fim da construção do hub, os chunks são iluminados de novo e reenviados a quem já os vê.
 - Mundos existentes: o hub é construído uma vez (flag `sanctuary_hub`). **Nada muda num mundo onde o hub já existe**;
-  só o comando de administrador `/cosmocraft hub` reconstrói, e mesmo assim não remove blocos construídos.
+  só o comando de administrador `/cosmocraft hub` reconstrói. **Correção (06/12/2026, auditoria E01):** a frase anterior dizia que ele não remove blocos construídos, o que não era garantido; agora `/cosmocraft hub` só explica o escopo e pede backup, `/cosmocraft hub confirm` reconstrói substituindo os blocos da área, mas nunca blocos com conteúdo (baús, barris, fornalhas, placas); GameTest `hubRebuildKeepsContainers`.
 
 ### Evidências
 - Depois (mesmo cenário, mesmas seeds): 0 blocos soltos, 0 rocha sobre o gramado, 0 degraus de 2+ nos caminhos

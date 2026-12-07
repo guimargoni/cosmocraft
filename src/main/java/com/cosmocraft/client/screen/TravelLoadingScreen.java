@@ -316,7 +316,10 @@ public class TravelLoadingScreen extends Screen {
     }
 
     private void drawModel(GuiGraphics g, LivingEntity e, float x, float feetY, float scale, float tilt) {
-        if (e == null) {
+        // While the game changes worlds it draws this screen from inside a network task. A GeckoLib armor drawn then
+        // for the first time loads its glow texture by asking the render thread and waiting for it: the render thread is
+        // the one waiting, and the game froze for good (seen entering the Silver Ruins). Those frames go without models.
+        if (e == null || ((com.cosmocraft.mixin.EventLoopAccessor) Minecraft.getInstance()).cosmocraft$runningTask()) {
             return;
         }
         float half = e.getBbHeight() / 2f;

@@ -774,13 +774,36 @@ public final class SanctuaryHub {
         }
     }
 
-    /** Rebuilds the hub where it stands (command and autotest). */
-    public static void rebuild(MinecraftServer server) {
+    /** While rebuilding an existing hub: blocks that hold contents (chests, barrels, furnaces, signs...) are never replaced. */
+    private static boolean keepContents;
+    private static int keptContents;
+
+    /**
+     * Rebuilds the hub where it stands (admin command after confirmation, and autotest). Replaces the blocks of the hub
+     * area (about 80 blocks around the plaza) but never a block with contents; returns how many were kept, or -1 when
+     * this world has no Sanctuary yet.
+     */
+    public static int rebuild(MinecraftServer server) {
         BlockPos s = WorldData.get(server).statue(PrologueSetup.SANCTUARY) != null ? WorldData.get(server).statue(PrologueSetup.SANCTUARY).pos().pos() : null;
-        if (s != null) {
-            build(server.overworld(), s, server.overworld().random);
-            WorldData.get(server).setFlag(FLAG);
+        if (s == null) {
+            return -1;
         }
+        int kept = buildKeepingContents(server.overworld(), s);
+        WorldData.get(server).setFlag(FLAG);
+        Cosmocraft.LOGGER.info("Sanctuary hub rebuilt around {} ({} blocks with contents kept)", s, kept);
+        return kept;
+    }
+
+    /** Builds the hub around c without replacing any block with contents; returns how many were kept. */
+    public static int buildKeepingContents(ServerLevel level, BlockPos c) {
+        keepContents = true;
+        keptContents = 0;
+        try {
+            build(level, c, level.random);
+        } finally {
+            keepContents = false;
+        }
+        return keptContents;
     }
 
     /** A beam of gold over the colossus, seen from the whole hub, when anyone draws a Gold cloth. */
@@ -841,6 +864,10 @@ public final class SanctuaryHub {
     }
 
     private static void set(ServerLevel level, BlockPos p, BlockState s) {
+        if (keepContents && level.getBlockEntity(p) != null) {
+            keptContents++;
+            return;
+        }
         level.setBlock(p, s, 2);
     }
 }

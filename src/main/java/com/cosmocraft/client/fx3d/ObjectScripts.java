@@ -75,6 +75,42 @@ public final class ObjectScripts {
         }
     }
 
+    /** A thin glowing thread from a to b (nets, webs, constellation lines). */
+    private static FxObject thread(Vec3 a, Vec3 b, int tint, int life, int delay) {
+        Vec3 d = b.subtract(a);
+        FxObject t = FxObjects.glow(Meshes.THREAD, a).tint(tint).face(d).rotate(90, 0, 0).life(life).fade(2, 6).delay(delay);
+        t.stretchY = t.prevStretchY = (float) d.length();
+        t.bloom = false;
+        return t;
+    }
+
+    /** A bow of golden light: curved limbs bending back toward the archer and a bright string (Sagittarius). */
+    private static void bowOfLight(Vec3 at, Vec3 d, int color, float size, int life) {
+        FxObject limbs = FxObjects.glow(Meshes.BLADE_CRESCENT_EDGE, at).tint(color).face(d).rotate(0, -90, 0).scale(size * 0.6f).growTo(size, 0.5f)
+                .life(life).fade(1, 5);
+        limbs.bloom = false;
+        FxObjects.glow(Meshes.BLADE_CRESCENT_CORE, at).tint(0xFFF6E0).face(d).rotate(0, -90, 0).scale(size * 0.6f).growTo(size, 0.5f)
+                .life(life).fade(1, 5);
+        Vec3 up = new Vec3(0, 1, 0);
+        thread(at.add(up.scale(size * 0.97)).subtract(d.scale(size * 0.7)), at.subtract(up.scale(size * 0.97)).subtract(d.scale(size * 0.5)), 0xFFFFFF, life, 0);
+    }
+
+    /** A jagged bolt of electricity from a along d (length blocks), with short forks; flickers for life ticks. */
+    private static void boltOfLight(Vec3 a, Vec3 d, double length, int color, int life) {
+        Vec3 dir = d.normalize(), s = side(dir), u = s.cross(dir).normalize();
+        Vec3 prev = a;
+        int steps = 9;
+        for (int i = 1; i <= steps; i++) {
+            Vec3 next = a.add(dir.scale(length * i / steps)).add(s.scale(i < steps ? r(0.6) : 0)).add(u.scale(i < steps ? r(0.6) : 0));
+            thread(prev, next, i % 3 == 0 ? 0xFFFFFF : color, life, i / 3);
+            if (i % 3 == 1 && i < steps) {
+                Vec3 fork = next.add(dir.scale(length * 0.12)).add(s.scale(r(1.4))).add(u.scale(r(1.4)));
+                thread(next, fork, color, life - 2, i / 3 + 1);
+            }
+            prev = next;
+        }
+    }
+
     private static void rocks(Vec3 at, int count, double speed) {
         for (int i = 0; i < count; i++) {
             Vec3 velocity = new Vec3(r(1), 0.6 + R.nextDouble() * 0.6, r(1)).normalize().scale(speed * (0.6 + R.nextDouble() * 0.6));
@@ -1278,6 +1314,25 @@ public final class ObjectScripts {
                         .face(off.scale(-1).add(0, 1.2, 0)).rotate(90, 0, 0).scale(0.2f).growTo(1.0f, 0.3f).life(Math.max(10, v.duration())).fade(2, 6);
                 spike.alpha = 0.7f;
             }
+            // the net: prismatic and golden threads in two rings and a zigzag between them, wrapping the body
+            int life = Math.max(10, v.duration());
+            Vec3 base = target.position();
+            double rad = Math.max(0.9, target.getBbWidth() * 1.1), top = target.getBbHeight() * 0.9;
+            Vec3[] low = new Vec3[6], high = new Vec3[6];
+            for (int i = 0; i < 6; i++) {
+                double a = i * Math.PI * 2 / 6, b = a + Math.PI / 6;
+                low[i] = base.add(Math.cos(a) * rad, 0.25, Math.sin(a) * rad);
+                high[i] = base.add(Math.cos(b) * rad * 0.8, top, Math.sin(b) * rad * 0.8);
+            }
+            Vec3 crown = base.add(0, top + 0.5, 0);
+            for (int i = 0; i < 6; i++) {
+                int gold = 0xFFD86A, prism = i % 2 == 0 ? 0xE6D8FF : 0xBFF4FF;
+                thread(low[i], low[(i + 1) % 6], gold, life, 2);
+                thread(high[i], high[(i + 1) % 6], gold, life, 4);
+                thread(low[i], high[i], prism, life, 3 + i % 3);
+                thread(high[i], low[(i + 1) % 6], prism, life, 3 + i % 3);
+                thread(high[i], crown, gold, life, 6);
+            }
         });
         SCRIPTS.put("aries_crystal_net", v -> {});
         // Extinção Estelar (named at the point): a giant star and a dome of starlight
@@ -1285,6 +1340,18 @@ public final class ObjectScripts {
             Vec3 at = pos(v);
             FxObjects.glow(Meshes.STAR, at.add(0, 3, 0)).tint(v.color()).spin(0, 6, 0).scale(1f).growTo(6f, 0.2f).life(28).fade(4, 10);
             FxObjects.glow(Meshes.SPHERE, at).tint(0xFFF6D0).scale(1f).growTo(v.scale() * 2.2f, 0.25f).life(20).fade(2, 12).alpha = 0.5f;
+            // the cosmic expansion: tilted orbits growing out, stars thrown along them and a wave of light on the ground
+            for (int i = 0; i < 3; i++) {
+                FxObjects.glow(Meshes.RING_THIN, at.add(0, 1.2, 0)).tint(i == 1 ? 0xE6D8FF : v.color()).rotate(90 + (i - 1) * 35, i * 60, 0).spin(0, 3, 0)
+                        .scale(0.5f).growTo(v.scale() * (1.2f + i * 0.4f), 0.12f).life(30).fade(2, 14).delay(i * 2);
+            }
+            for (int i = 0; i < 18; i++) {
+                double a = i * Math.PI * 2 / 18, up = r(0.4);
+                Vec3 out = new Vec3(Math.cos(a), up, Math.sin(a)).normalize().scale(v.scale() * 0.09);
+                FxObjects.glow(Meshes.STAR, at.add(0, 1.2, 0)).tint(i % 3 == 0 ? 0xFFFFFF : v.color()).spin(0, 0, 10).scale(0.25f).vel(out).drag(0.92f).life(26).fade(2, 12)
+                        .delay(2 + i % 4);
+            }
+            FxObjects.glow(Meshes.RING_THIN, at.add(0, 0.1, 0)).tint(0xFFF6D0).rotate(90, 0, 0).scale(0.5f).growTo(v.scale() * 2.4f, 0.1f).life(22).fade(0, 16);
         });
         SCRIPTS.put("aries_starlight_extinction", v -> {});
         // Explosão de Cosmo: a sphere of Cosmo bursts out of the body and a star of light spins over it
@@ -1425,6 +1492,8 @@ public final class ObjectScripts {
         SCRIPTS.put("leo_lightning_bolt", v -> {
             Vec3 d = dir(v);
             FxObjects.glow(Meshes.LION_HEAD, hand(v)).tint(v.color()).face(d).vel(d.scale(1.8)).scale(0.6f).growTo(1.4f, 0.3f).life(10).fade(0, 4);
+            // a branched golden bolt leaps from the fist along the line (irregular, not a cylinder)
+            boltOfLight(hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 1.2 : 0.4)), d, 12, v.color(), 6);
         });
         // Coração de Leão: the spirit of the lion stands behind Aiolia
         SCRIPTS.put("leo_lions_heart", v -> {
@@ -1537,7 +1606,17 @@ public final class ObjectScripts {
             int[] worlds = {0xFFF4C0, 0xFF5A5A, 0x9A6AFF, 0x5BE0B0, 0xFFA040, 0x6FA9FF};
             for (int i = 0; i < 6; i++) {
                 final double phase = i * Math.PI * 2 / 6;
-                FxObject ring = FxObjects.glow(Meshes.PORTAL_RING, c).tint(worlds[i]).scale(0.3f).growTo(1.2f, 0.2f).life(v.duration()).fade(4, 8);
+                // a spirit panel for each world (translucent, outlined in its colour) with its own symbol before it
+                FxObject ring = FxObjects.solid(Meshes.MIRROR, c).tint(worlds[i]).scale(0.3f).growTo(0.75f, 0.2f).life(v.duration()).fade(4, 8)
+                        .edge(Meshes.MIRROR, worlds[i], 0.6f);
+                ring.alpha = 0.3f;
+                Mesh symbol = new Mesh[] {Meshes.LOTUS, Meshes.FLAME, Meshes.SOUL_FACE, Meshes.CRYSTAL, Meshes.STAR, Meshes.WHEEL}[i];
+                FxObject sign = FxObjects.glow(symbol, c).tint(worlds[i]).scale(0.1f).growTo(0.4f, 0.2f).life(v.duration()).fade(4, 8).delay(3);
+                sign.onTick(o -> {
+                    o.pos = ring.pos.add(0, 0.8, 0);
+                    o.rot.set(ring.rot);
+                    o.prevRot.set(o.rot);
+                });
                 ring.onTick(o -> {
                     double a = phase + o.age * 0.12;
                     o.pos = c.add(Math.cos(a) * v.scale() * 0.6, Math.sin(o.age * 0.15 + phase) * 0.6, Math.sin(a) * v.scale() * 0.6);
@@ -1546,16 +1625,38 @@ public final class ObjectScripts {
             }
             FxObjects.glow(Meshes.WHEEL, c.add(0, 2.5, 0)).tint(v.color()).rotate(90, 0, 0).spin(0, 0, 8).scale(0.5f).growTo(v.scale() * 0.6f, 0.2f)
                     .life(v.duration()).fade(4, 8);
+            // the mandala under the panels
+            FxObjects.glow(Meshes.LOTUS, c.add(0, -1.4, 0)).tint(v.color()).spin(0, 2, 0).scale(0.3f).growTo(v.scale() * 0.35f, 0.2f).life(v.duration()).fade(4, 8);
+            FxObjects.glow(Meshes.RING_THIN, c.add(0, -1.4, 0)).tint(0xFFF4C0).rotate(90, 0, 0).spin(0, 0, -3).scale(0.5f).growTo(v.scale() * 0.65f, 0.2f)
+                    .life(v.duration()).fade(4, 8);
         });
         SCRIPTS.put("virgo_spirit_assault", v -> {});
         // Rendição dos Espíritos (named on the caster): spirits of light spiral out and strike
         SCRIPTS.put("spirits", v -> {
             Entity e = entity(v);
             Vec3 c = e != null ? e.position().add(0, 1, 0) : pos(v);
-            for (int i = 0; i < 16; i++) {
-                final double phase = i * Math.PI * 2 / 16;
-                FxObject spirit = FxObjects.glow(Meshes.SPHERE_LOW, c).tint(i % 2 == 0 ? 0xFFFFFF : v.color()).scale(0.4f).life(v.duration()).fade(2, 8);
+            // humanoid spirits of light (translucent bodies, golden outline) rise around Shaka, circle and then rush in
+            int life = Math.max(20, v.duration());
+            for (int i = 0; i < 8; i++) {
+                final double phase = i * Math.PI * 2 / 8;
+                FxObject spirit = FxObjects.solid(SILHOUETTE, c.add(0, -1, 0)).tint(0xFFE6A0).scale(0.7f).growTo(0.95f, 0.2f).life(life).fade(3, 8).delay(i)
+                        .edge(SILHOUETTE, 0xFFD36A, 0.55f);
+                spirit.alpha = 0.28f;
                 spirit.onTick(o -> {
+                    double a = phase + o.age * 0.12;
+                    float k = Math.min(1f, Math.max(0f, (o.age - life * 0.55f) / (life * 0.3f)));
+                    double rad = Math.min(v.scale(), 0.6 + o.age * 0.25) * (1 - k * 0.9);
+                    o.pos = c.add(Math.cos(a) * rad, -1 + Math.sin(o.age * 0.2 + phase) * 0.4 + (1 - k) * 0.6, Math.sin(a) * rad);
+                    o.face(new Vec3(-Math.cos(a), 0, -Math.sin(a)));
+                    if (o.age % 3 == 0) {
+                        FxObjects.glow(Meshes.STREAK, o.pos.add(0, 1.0, 0)).tint(0xFFD36A).face(new Vec3(-Math.sin(a), 0, Math.cos(a))).scale(0.5f).life(8).fade(0, 6);
+                    }
+                });
+            }
+            for (int i = 0; i < 8; i++) {
+                final double phase = i * Math.PI * 2 / 8 + 0.4;
+                FxObject mote = FxObjects.glow(Meshes.SPHERE_LOW, c).tint(i % 2 == 0 ? 0xFFFFFF : v.color()).scale(0.18f).life(life).fade(2, 8);
+                mote.onTick(o -> {
                     double a = phase + o.age * 0.2;
                     double rad = Math.min(v.scale(), 0.5 + o.age * 0.3);
                     o.pos = c.add(Math.cos(a) * rad, Math.sin(o.age * 0.3 + phase) * 0.8, Math.sin(a) * rad);
@@ -1667,6 +1768,21 @@ public final class ObjectScripts {
                 FxObjects.glow(Meshes.PORTAL_RING, target.position()).tint(0xFF3A4A).follow(target.getId(), new Vec3(0, 0.4 + i * 0.6, 0)).rotate(90, 0, 0)
                         .spin(0, 0, 8 - i * 5).scale(1.2f).growTo(0.55f, 0.2f).life(Math.max(10, v.duration())).fade(2, 8).delay(i * 2);
             }
+            // scarlet lines like the legs of a scorpion: four bent legs on each side close over the body
+            int life = Math.max(10, v.duration());
+            Vec3 base = target.position();
+            double top = target.getBbHeight() + 0.6, w = Math.max(0.5, target.getBbWidth() * 0.6);
+            Vec3 spine = base.add(0, top, 0);
+            for (int side = -1; side <= 1; side += 2) {
+                for (int k = 0; k < 4; k++) {
+                    double a = Math.toRadians(-60 + k * 40);
+                    Vec3 out = new Vec3(Math.sin(a), 0, Math.cos(a) * side);
+                    Vec3 knee = spine.add(out.scale(w + 0.9)).add(0, 0.25, 0);
+                    Vec3 foot = base.add(out.scale(w * 0.9)).add(0, 0.25 + k * 0.15, 0);
+                    thread(spine, knee, 0xFF3A4A, life, 2 + k);
+                    thread(knee, foot, 0xC81E32, life, 5 + k);
+                }
+            }
         });
         // Ferrão Veloz: a scarlet scorpion tail of needles trails behind
         SCRIPTS.put("scorpio_stinger_dash", v -> {
@@ -1708,6 +1824,7 @@ public final class ObjectScripts {
         SCRIPTS.put("sagittarius_golden_arrow", v -> {
             Vec3 d = dir(v);
             FxObjects.glow(Meshes.ARROW, hand(v)).tint(v.color()).face(d).vel(d.scale(2.8)).scale(1.4f).life(10).fade(0, 3);
+            bowOfLight(hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 1.6 : 0.6)), d, v.color(), 1.0f, 10);
         });
         // Asas de Sagitário: the golden wings open on the back
         SCRIPTS.put("sagittarius_wings", v -> {
@@ -1738,15 +1855,31 @@ public final class ObjectScripts {
             Vec3 c = pos(v);
             for (int i = 0; i < 24; i++) {
                 Vec3 at = c.add(r(v.scale()), 12 + R.nextDouble() * 4, r(v.scale()));
-                FxObjects.glow(Meshes.ARROW, at).tint(i % 3 == 0 ? 0xFFFFFF : v.color()).face(new Vec3(0, -1, 0.001)).vel(new Vec3(0, -1.4, 0))
+                // each arrow on its own slant, and a small ring where it lands
+                Vec3 fall = new Vec3(r(0.25), -1.4, r(0.25));
+                FxObjects.glow(Meshes.ARROW, at).tint(i % 3 == 0 ? 0xFFFFFF : v.color()).face(fall).vel(fall)
                         .scale(1.0f).life(10).fade(0, 2).delay(i);
+                Vec3 land = at.add(fall.scale(at.y - c.y > 0 ? (at.y - c.y) / 1.4 : 9)).add(0, 0.1, 0);
+                FxObjects.glow(Meshes.RING_THIN, new Vec3(land.x, c.y + 0.1, land.z)).tint(v.color()).rotate(90, 0, 0).scale(0.2f).growTo(0.9f, 0.3f).life(10).fade(0, 8)
+                        .delay(i + (int) Math.min(10, (at.y - c.y) / 1.4));
             }
         });
         // Flecha da Justiça: a giant golden arrow crosses the field
         SCRIPTS.put("sagittarius_arrow_of_justice", v -> {
             Vec3 d = dir(v);
-            FxObjects.glow(Meshes.ARROW, hand(v)).tint(v.color()).face(d).vel(d.scale(3.0)).scale(5f).life(12).fade(0, 4);
-            FxObjects.glow(Meshes.WING, hand(v).add(0, 1.4, 0)).tint(v.color()).face(d).scale(0.6f).growTo(2.4f, 0.2f).life(16).fade(2, 8).alpha = 0.5f;
+            // a monumental bow of Cosmo stands before Aiolos, the great arrow leaves it with a long trail, and the field
+            // lights in a radial burst where the line ends
+            Vec3 h = hand(v);
+            bowOfLight(h.add(d.scale(1.2)), d, v.color(), 3.0f, 18);
+            FxObject arrow = FxObjects.glow(Meshes.ARROW, h).tint(0xFFF2C0).face(d).vel(d.scale(3.0)).scale(5f).life(12).fade(0, 4);
+            arrow.onTick(o -> {
+                FxObject ghost = FxObjects.glow(Meshes.STREAK, o.pos).tint(v.color()).face(d).scale(2.2f).life(10).fade(0, 10);
+                ghost.bloom = false;
+            });
+            FxObjects.glow(Meshes.WING, h.add(0, 1.4, 0)).tint(v.color()).face(d).scale(0.6f).growTo(2.4f, 0.2f).life(16).fade(2, 8).alpha = 0.5f;
+            Vec3 end = h.add(d.scale(26));
+            FxObjects.glow(Meshes.RING_THIN, end).tint(v.color()).face(d).scale(0.5f).growTo(4.5f, 0.25f).life(14).fade(0, 10).delay(8);
+            FxObjects.glow(Meshes.STAR, end).tint(0xFFFFFF).spin(0, 0, 12).scale(0.5f).growTo(3.0f, 0.3f).life(12).fade(0, 8).delay(8);
         });
 
         // ============================== CAPRICORN ==============================
@@ -2057,6 +2190,16 @@ public final class ObjectScripts {
                     .life(Math.max(20, v.duration())).fade(6, 10);
             FxObjects.glow(Meshes.TRIANGLE, at.add(0, 1.6, 0)).tint(0xFFF2C0).spin(0, 5, 0).scale(0.5f).growTo(v.scale() * 0.5f, 0.15f)
                     .life(Math.max(20, v.duration())).fade(6, 10);
+            // the dark inside of the triangle: a flat lens of the void, with faint stars sinking into it
+            FxObject voidLens = FxObjects.solid(Meshes.SPHERE, at.add(0, 0.25, 0)).tint(0x0C0618).scale(0.3f).growTo(v.scale() * 0.42f, 0.15f)
+                    .life(Math.max(20, v.duration())).fade(6, 10);
+            voidLens.stretchY = voidLens.prevStretchY = 0.06f;
+            voidLens.alpha = 0.8f;
+            for (int i = 0; i < 10; i++) {
+                double a = R.nextDouble() * Math.PI * 2, rr = v.scale() * (0.15 + R.nextDouble() * 0.3);
+                FxObjects.glow(Meshes.STAR, at.add(Math.cos(a) * rr, 0.3, Math.sin(a) * rr)).tint(0xD8C8FF).scale(0.12f).vel(new Vec3(-Math.cos(a) * rr * 0.02, -0.01, -Math.sin(a) * rr * 0.02))
+                        .life(24).fade(2, 10).delay(4 + i * 2);
+            }
         });
         SCRIPTS.put("gemini_golden_triangle", v -> {});
         // Explosão Galáctica: planets gather between the raised hands and fly with the galaxy
@@ -2442,20 +2585,37 @@ public final class ObjectScripts {
         double h = p != null ? p.getBbHeight() * 0.5 : 0;
         switch (style) {
             case com.cosmocraft.entity.CosmoProjectile.WIND_BLADE -> {
-                // a flat white crescent cutting the air, lying across the flight
-                FxObject blade = FxObjects.glow(Meshes.CRESCENT, at).tint(0xF0F8FF).scale(0.9f * size).life(200).fade(1, 4).delay(delay).follow(followId, new Vec3(0, h, 0));
-                blade.alpha = 0.75f;
-                blade.onTick(o -> {
+                // a thin crescent of compressed air standing across the flight: translucent white body, silver edge, a
+                // bright thin core, and curved ghosts of wind left behind
+                Vec3 v0 = vel.lengthSqr() > 1.0E-6 ? vel : new Vec3(0, 0, 1);
+                FxObject blade = FxObjects.solid(Meshes.BLADE_CRESCENT, at).tint(0xE8F4FF).face(v0).scale(0.85f * size).life(200).fade(1, 4).delay(delay)
+                        .follow(followId, new Vec3(0, h, 0)).edge(Meshes.BLADE_CRESCENT_EDGE, 0xC8DCEC, 0.85f);
+                blade.alpha = 0.32f;
+                FxObject core = FxObjects.glow(Meshes.BLADE_CRESCENT_CORE, at).tint(0xF4FFF8).face(v0).scale(0.85f * size).life(200).fade(1, 4).delay(delay)
+                        .follow(followId, new Vec3(0, h, 0));
+                core.bloom = false;
+                core.alpha = 0.7f;
+                java.util.function.Consumer<FxObject> aim = o -> {
                     Entity t = Minecraft.getInstance().level.getEntity(followId);
                     if (t != null && t.getDeltaMovement().lengthSqr() > 1.0E-4) {
                         o.face(t.getDeltaMovement());
-                        o.rot.rotateZ((float) Math.PI / 2);
                         o.prevRot.set(o.rot);
+                    }
+                };
+                core.onTick(aim);
+                blade.onTick(o -> {
+                    aim.accept(o);
+                    if (o.age % 2 == 0) {
+                        FxObject ghost = FxObjects.solid(Meshes.BLADE_CRESCENT, o.pos).tint(0xDDF2E8).scale(o.scale * 0.9f).life(7).fade(0, 7);
+                        ghost.rot.set(o.rot);
+                        ghost.prevRot.set(o.rot);
+                        ghost.alpha = 0.16f;
                     }
                 });
             }
             case com.cosmocraft.entity.CosmoProjectile.FEATHER -> {
-                FxObject feather = FxObjects.solid(Meshes.FEATHER, at).tint(0x1E1A26).scale(2.4f * size).life(200).fade(1, 4).delay(delay).follow(followId, new Vec3(0, h, 0));
+                FxObject feather = FxObjects.solid(Meshes.FEATHER, at).tint(0x1E1A26).scale(2.4f * size).life(200).fade(1, 4).delay(delay).follow(followId, new Vec3(0, h, 0))
+                        .edge(Meshes.FEATHER, 0x7A4AB0, 0.35f); // a discreet violet outline
                 feather.onTick(o -> {
                     Entity t = Minecraft.getInstance().level.getEntity(followId);
                     if (t != null && t.getDeltaMovement().lengthSqr() > 1.0E-4) {
@@ -2496,7 +2656,8 @@ public final class ObjectScripts {
             wing.onTick(o -> {
                 o.pos = body.pos;
                 o.prevPos = body.prevPos;
-                float flap = (float) Math.sin(o.age * (light ? 0.45 : 0.9)) * (light ? 0.4f : 0.7f);
+                // each bird beats its wings at its own phase (a flock never flaps in step)
+                float flap = (float) Math.sin(o.age * (light ? 0.45 : 0.9) + (followId % 7) * 0.9) * (light ? 0.4f : 0.7f);
                 o.rot.set(body.rot).rotateZ(sideSign > 0 ? flap : (float) Math.PI - flap).rotateX((float) Math.toRadians(90));
                 o.prevRot.set(o.rot);
             });

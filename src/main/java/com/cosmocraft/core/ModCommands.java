@@ -86,10 +86,19 @@ public final class ModCommands {
                     }
                     return 1;
                 }))
+                // rebuilding replaces blocks around the plaza: the plain command only explains it, "confirm" does it
                 .then(Commands.literal("hub").executes(ctx -> {
-                    com.cosmocraft.world.SanctuaryHub.rebuild(ctx.getSource().getServer());
+                    ctx.getSource().sendSuccess(() -> Component.translatable("command.cosmocraft.hub_warning"), false);
                     return 1;
-                }))
+                }).then(Commands.literal("confirm").executes(ctx -> {
+                    int kept = com.cosmocraft.world.SanctuaryHub.rebuild(ctx.getSource().getServer());
+                    if (kept < 0) {
+                        ctx.getSource().sendFailure(Component.translatable("command.cosmocraft.hub_none"));
+                        return 0;
+                    }
+                    ctx.getSource().sendSuccess(() -> Component.translatable("command.cosmocraft.hub_done", kept), true);
+                    return 1;
+                })))
                 .then(Commands.literal("master").executes(ctx -> {
                     CommonEvents.spawnMasterNear(ctx.getSource().getPlayerOrException());
                     return 1;

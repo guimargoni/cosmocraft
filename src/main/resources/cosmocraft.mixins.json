@@ -6,7 +6,8 @@
   "client": [
     "HumanoidModelMixin",
     "ToastComponentAccessor",
-    "BossHealthOverlayAccessor"
+    "BossHealthOverlayAccessor",
+    "EventLoopAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

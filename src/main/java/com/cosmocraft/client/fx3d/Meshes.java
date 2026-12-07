@@ -682,6 +682,9 @@ public final class Meshes {
 
     // ------------------------------------------------------------------ Ice coffin (Cygnus T3, Aquarius T2)
 
+    /** A thin bar one block long along +Y, for threads and nets (orient with face(dir).rotate(90, 0, 0), length with stretchY). */
+    public static final Mesh THREAD = Mesh.builder().box(-0.03f, 0, -0.03f, 0.03f, 1, 0.03f, W).build();
+
     /** The block of the ice coffin: a box 1 wide and 1 tall standing on y = 0 (stretched to the body it holds). */
     public static final Mesh ICE_BLOCK = Mesh.builder().box(-0.5f, 0, -0.5f, 0.5f, 1, 0.5f, 0xD8F4FF).build();
 
