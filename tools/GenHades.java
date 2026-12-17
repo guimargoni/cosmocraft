@@ -191,6 +191,10 @@ public class GenHades {
         c("arm_r", -9.0, 24.0, -0.8, 1.6, 4.8, 1.6, Mat.METAL).rot(-8.2, 24, 0, 0, 0, -24); // pauldron horn
         c("arm_r", -10.9, 22.2, -0.65, 1.3, 3.8, 1.3, Mat.METAL).rot(-10.2, 22.2, 0, 0, 0, -50);
         c("arm_r", -8.0, 23.2, -3.9, 1.4, 1.4, 0.6, Mat.GEM).spin(0, 0, 45);
+        // swept-up blades over the pauldron (the spiky shoulders of the Surplice)
+        c("arm_r", -10.6, 23.4, -2.2, 1.2, 6.6, 3.6, Mat.METAL).trim().rot(-9.6, 23.4, -0.4, 0, 0, -32);
+        c("arm_r", -11.6, 22.4, -1.4, 1.0, 5.0, 2.6, Mat.METAL).rot(-10.8, 22.4, -0.1, 0, 0, -52);
+        c("arm_r", -9.4, 24.6, -3.0, 0.9, 4.0, 2.0, Mat.METAL).rot(-8.8, 24.6, -2.0, 0, 0, -14);
         int armRight = CUBES.size();
         mirrorFrom(f);
 
@@ -208,50 +212,68 @@ public class GenHades {
         c("sword", -7.12, -18.7, -0.25, 2.24, 2.24, 0.5, Mat.BLADE).spin(0, 0, 45); // point
         c("sword", -7.35, 6.0, -0.35, 2.7, 3.0, 0.7, Mat.METAL).trim(); // ricasso collar
 
-        // the head: face, long black hair, side locks and fringe
+        // the head (after the true body of Hades in Saint Seiya Awakening): a stern face, a mane of long black hair,
+        // spiky and full on top, pointed locks over the brow, thick strands down the chest and a long back of hair
         c("head", -4, 24, -4, 8, 8, 8, Mat.FACE);
-        c("head", -4.5, 29.3, -4.5, 9, 3.2, 9, Mat.HAIR); // crown of the hair
-        c("head", -4.6, 24.6, -1.6, 9.2, 5.2, 6.1, Mat.HAIR); // back of the head
-        c("hair_back", -4.9, 14.8, 3.2, 9.8, 15.6, 1.8, Mat.HAIR);
-        c("hair_back_low", -4.4, 5.2, 3.4, 8.8, 9.8, 1.5, Mat.HAIR);
-        c("hair_back_low", -1.5, 3.6, 3.5, 3.0, 2.0, 1.3, Mat.HAIR);
+        c("head", -4.6, 29.2, -4.6, 9.2, 3.4, 9.2, Mat.HAIR); // crown of the hair
+        c("head", -4.7, 24.4, -1.8, 9.4, 5.4, 6.5, Mat.HAIR); // back of the head
+        // spikes swept up and back over the crown, the middle ones the tallest
+        for (int i = -2; i <= 2; i++) {
+            double len = 4.8 - Math.abs(i) * 0.5;
+            c("head", i * 1.7 - 0.9, 31.4, -2.6 + Math.abs(i) * 0.5, 1.8, len, 1.8, Mat.HAIR).rot(i * 1.7, 31.8, -1.7 + Math.abs(i) * 0.5, -72 + Math.abs(i) * 4, 0, -i * 22);
+            c("head", i * 1.9 - 0.8, 31.0, 1.0, 1.6, len - 1.2, 1.6, Mat.HAIR).rot(i * 1.9, 31.4, 1.8, -78, 0, -i * 18);
+        }
+        c("hair_back", -5.3, 14.2, 3.2, 10.6, 16.2, 1.9, Mat.HAIR);
+        c("hair_back_low", -4.9, 5.6, 3.4, 9.8, 9.6, 1.6, Mat.HAIR);
         f = CUBES.size();
-        c("hair_side_r", -5.0, 17.0, -3.6, 1.3, 12.4, 3.4, Mat.HAIR); // lock along the face to the chest
-        c("hair_side_r", -4.9, 16.0, -3.0, 1.1, 1.8, 2.2, Mat.HAIR);
-        c("head", -4.4, 29.5, -4.7, 4.1, 1.3, 1.2, Mat.HAIR).rot(-0.3, 30.2, -4.1, 0, 0, -8); // fringe parted in the middle
-        c("head", -4.6, 25.4, -4.6, 1.2, 4.6, 1.1, Mat.HAIR);
-        c("head", -4.3, 30.6, -3.2, 2.2, 1.6, 7.6, Mat.HAIR).rot(-3.2, 31, 0, 0, 0, 10);
+        // pointed strands at the end of the back hair, of different lengths, spreading a little
+        c("hair_back_low", -4.8, 1.6, 3.45, 2.4, 4.4, 1.4, Mat.HAIR).rot(-3.6, 6, 4.1, 0, 0, -9);
+        c("hair_back_low", -2.6, -0.6, 3.5, 2.4, 6.4, 1.4, Mat.HAIR).rot(-1.4, 6, 4.1, 0, 0, -4);
+        c("hair_back", -6.4, 15.6, 3.0, 1.8, 12.0, 1.6, Mat.HAIR).rot(-5.5, 27, 3.8, 0, 0, -10); // outer strand flaring out
+        c("hair_back", -6.0, 22.0, 2.6, 1.6, 6.0, 1.4, Mat.HAIR).rot(-5.2, 28, 3.3, 0, 0, -26);
+        // the locks in front of the shoulders: two thick strands from the temple down to the chest, pointed ends
+        c("hair_side_r", -5.1, 16.4, -3.7, 1.5, 13.0, 2.6, Mat.HAIR).rot(-4.4, 29, -2.4, 0, 0, 3);
+        c("hair_side_r", -4.6, 13.6, -3.3, 1.1, 3.4, 1.8, Mat.HAIR).rot(-4.4, 16.4, -2.4, 0, 0, -8);
+        c("hair_side_r", -5.6, 18.6, -1.6, 1.4, 10.6, 2.8, Mat.HAIR).rot(-5.0, 29, -0.4, 0, 0, -6);
+        c("hair_side_r", -5.9, 15.6, -1.2, 1.0, 3.4, 1.8, Mat.HAIR).rot(-5.4, 18.6, -0.4, 0, 0, -16);
+        // the fringe: pointed locks hanging over the brow, parted off the centre
+        c("head", -4.6, 25.0, -4.7, 1.3, 5.0, 1.2, Mat.HAIR).rot(-4.0, 30, -4.1, 0, 0, -4);
+        c("head", -3.4, 29.3, -4.75, 1.4, 2.0, 0.7, Mat.HAIR).rot(-2.7, 30.6, -4.4, 0, 0, -10);
+        c("head", -2.0, 29.6, -4.8, 1.3, 1.6, 0.7, Mat.HAIR).rot(-1.4, 30.6, -4.4, 0, 0, 6);
+        c("head", -4.4, 29.4, -4.9, 4.2, 1.6, 1.2, Mat.HAIR).rot(-0.3, 30.2, -4.1, 0, 0, -8);
         mirrorFrom(f);
-        c("head", -2.4, 31.6, -4.9, 4.8, 0.7, 0.6, Mat.METAL).trim(); // thin circlet over the brow
-        f = CUBES.size();
-        c("head", -1.6, 31.4, -4.4, 0.9, 5.2, 0.9, Mat.METAL).rot(-1.15, 31.6, -4.0, -58, 0, 16); // crest spikes swept back
-        c("head", -3.4, 30.8, -3.6, 0.8, 4.4, 0.8, Mat.METAL).rot(-3.0, 31.0, -3.2, -62, 0, 26);
-        c("head", -4.6, 30.0, -2.0, 0.9, 3.6, 0.9, Mat.HAIR).rot(-4.2, 30.4, -1.6, -66, 0, 34); // hair spikes
-        mirrorFrom(f);
-        c("head", -0.5, 31.6, -4.6, 1.0, 5.4, 1.0, Mat.METAL).rot(0, 31.8, -4.1, -52, 0, 0);
-        c("head", -0.45, 31.5, -5.3, 0.9, 0.9, 0.5, Mat.GEM).spin(0, 0, 45);
+        c("head", -0.7, 27.4, -4.85, 0.9, 3.6, 0.7, Mat.HAIR).rot(-0.3, 30.6, -4.4, 0, 0, 6); // the long lock between the eyes
+        c("head", -2.2, 31.7, -5.0, 4.4, 0.6, 0.5, Mat.METAL).trim(); // thin circlet under the fringe
+        c("head", -0.45, 31.55, -5.4, 0.9, 0.9, 0.5, Mat.GEM).spin(0, 0, 45);
 
         // the wings (inspired by the feathered wings of Hades in Saint Seiya Awakening): a curved arm of three segments,
         // a row of short coverts over long tapered flight feathers whose tips curve outward
         f = CUBES.size();
         c("wing_r", -4.5, 19.2, 2.6, 3.0, 4.6, 2.2, Mat.METAL).trim(); // root on the back
         c("wing_r", -17.2, 20.6, 2.9, 14.0, 2.0, 1.6, Mat.METAL).trim(); // arm 1
+        // broad overlapping feathers in three rows (long flight feathers, coverts, short marginals on the arm), each
+        // feather a little behind its neighbour so they layer like the wings of Hades in Saint Seiya Awakening
         for (int i = 0; i < 5; i++) {
-            feather("wing_r", -5.2 - i * 2.7, 21.0, 3.25, 8 + i * 1.3, 3.4, -14 + i * 2.5);
-            feather("wing_r", -4.6 - i * 2.7, 21.6, 2.75, 4.6, 3.4, -10 + i * 2); // covert in front
+            feather("wing_r", -5.2 - i * 2.7, 21.0, 3.3 + (i % 2) * 0.09, 8 + i * 1.3, 4.8, -14 + i * 2.5);
+            feather("wing_r", -4.8 - i * 2.7, 21.6, 2.75 + (i % 2) * 0.09, 5.2, 4.6, -10 + i * 2); // covert in front
+            if (i % 2 == 0) {
+                feather("wing_r", -4.4 - i * 2.7, 22.2, 2.25, 2.8, 3.8, -6 + i * 2); // marginal
+            }
         }
         c("wing_r_mid", -31.0, 20.8, 3.0, 14.2, 1.8, 1.4, Mat.METAL).trim(); // arm 2
         for (int i = 0; i < 6; i++) {
-            feather("wing_r_mid", -18.0 - i * 2.3, 21.0, 3.25 + i * 0.03, 13 + i * 1.6, 3.4, -20 + i * 2.6);
+            feather("wing_r_mid", -18.0 - i * 2.3, 21.0, 3.3 + (i % 2) * 0.09, 13 + i * 1.6, 4.8, -20 + i * 2.6);
+            feather("wing_r_mid", -18.4 - i * 2.3, 21.6, 2.75 + (i % 2) * 0.09, 6.2, 4.4, -16 + i * 2);
             if (i % 2 == 0) {
-                feather("wing_r_mid", -18.4 - i * 2.3, 21.6, 2.75, 5.4, 3.6, -16 + i * 2);
+                feather("wing_r_mid", -18.2 - i * 2.3, 22.2, 2.25, 3.0, 4.0, -10 + i * 2);
             }
         }
         c("wing_r_mid", -18.5, 21.8, 3.1, 1.1, 2.6, 1.0, Mat.METAL).rot(-18, 21.8, 3.6, 0, 0, -26);
         c("wing_r_tip", -40.0, 20.9, 3.0, 9.4, 1.4, 1.2, Mat.METAL).trim(); // arm 3
         c("wing_r_tip", -44.0, 20.6, 3.05, 4.6, 1.0, 1.0, Mat.METAL).rot(-40, 21.1, 3.5, 0, 0, -16); // claw
         for (int i = 0; i < 5; i++) {
-            feather("wing_r_tip", -31.8 - i * 2.0, 21.0, 3.25 + i * 0.03, 22 + i * 1.6, 3.4, -24 + i * 6.5);
+            feather("wing_r_tip", -31.8 - i * 2.0, 21.0, 3.3 + (i % 2) * 0.09, 22 + i * 1.6, 5.2, -24 + i * 6.5);
+            feather("wing_r_tip", -32.2 - i * 2.0, 21.6, 2.75 + (i % 2) * 0.09, 7.0, 4.4, -18 + i * 5);
         }
         mirrorFrom(f);
     }
@@ -265,7 +287,7 @@ public class GenHades {
         c(bone, x - w / 2, y - lb, z, w, lb, 0.5, Mat.FEATHER).rot(x, y, z + 0.25, 0, 0, angle);
         double a = Math.toRadians(angle);
         double px = x - Math.sin(a) * (lb - 0.3), py = y - Math.cos(a) * (lb - 0.3);
-        double wt = w * 0.62;
+        double wt = w * 0.48;
         c(bone, px - wt / 2, py - lt, z + 0.02, wt, lt, 0.45, Mat.FEATHER).rot(px, py, z + 0.25, 0, 0, angle + 9);
     }
 
@@ -393,7 +415,7 @@ public class GenHades {
                         double t = side ? v : 0.25;
                         int base;
                         if (t < 0.38) {
-                            base = lerp(0x7E7A98, METAL, t / 0.38); // bright sky reflection: the armour stays black but reads as polished metal
+                            base = lerp(0xA6A2C2, METAL, t / 0.38); // bright sky reflection: the armour stays black but reads as polished metal
                         } else if (t < 0.55) {
                             base = lerp(METAL, BLACK, (t - 0.38) / 0.17);
                         } else {
@@ -408,7 +430,7 @@ public class GenHades {
                             c = lerp(c, SHINE, 0.35); // its lit lip
                         }
                         if (side && Math.abs(v - 0.18) < 0.05 && !edge) {
-                            c = lerp(c, 0xD0CCE2, 0.6); // sharp silver highlight band near the top
+                            c = lerp(c, 0xE6E4F4, 0.75); // sharp silver highlight band near the top
                         }
                         if (k.trim && !edge && w >= 6 && h >= 6 && (i == 1 || j == 1 || i == w - 2 || j == h - 2)) {
                             c = lerp(c, VIOLET, 0.5); // violet trim along the edges (emissive)
@@ -420,11 +442,13 @@ public class GenHades {
                         double ridge = 1 - Math.min(1, Math.abs(u - 0.5) * 4);
                         int base = lerp(0x16141F, 0x4A4562, ridge * 0.85 + (side ? (1 - v) * 0.3 : 0)); // dark feather, lit shaft
                         c = mul(base, 0.95 + n * 0.1);
-                        if (side && (i == 0 || i == w - 1)) {
-                            c = 0x9A96B4;
+                        if (side && i == 0) {
+                            c = 0xA8A4C6; // lit leading edge
+                        } else if (side && i == w - 1) {
+                            c = lerp(c, BLACK, 0.6); // shadowed trailing edge, so neighbours separate
                         }
-                        if (side && j % 7 == 6 && i > 0 && i < w - 1) {
-                            c = lerp(c, BLACK, 0.7); // segments of the plate
+                        if (side && ((i * 2 + j) % 9 == 0) && i > 0 && i < w - 1) {
+                            c = lerp(c, 0x6C7AA8, 0.25); // faint slanted barbs with a cold sheen
                         }
                         if (side && v > 0.93) {
                             c = lerp(c, LILAC, (v - 0.93) / 0.07 * 0.4);
@@ -469,57 +493,82 @@ public class GenHades {
         }
     }
 
-    /** The face of Hades, cold and serene: pale skin, thin brows, pale blue-green eyes looking down, a closed mouth. */
+    /**
+     * The face of Hades, a young god, cold and stern (after the true body in Saint Seiya Awakening): pale skin with an
+     * angular jaw shaded in, pointed locks of the fringe over the brow, thick straight brows lowered toward the nose,
+     * narrow sharp eyes with green irises under heavy lids, a long nose and a flat, closed mouth.
+     */
     static int face(double u, double v) {
-        int skin = 0xE8D8CC;
-        int c = skin;
-        // soft shade under the fringe and along the sides of the jaw
-        c = lerp(c, 0xC9B4A8, Math.max(0, 0.22 - v) * 3.2);
-        c = lerp(c, 0xD3BFB2, Math.max(0, Math.abs(u - 0.5) - 0.34) * 3);
-        double eyeY = 0.48;
+        int c = 0xE4D4CA;
+        double off = Math.abs(u - 0.5);
+        // angular jaw: the cheeks are shaded in a V from the cheekbones to the chin, and the temples under the hair
+        double jaw = off - (0.40 - Math.max(0, v - 0.52) * 0.55);
+        if (jaw > 0) {
+            c = lerp(c, 0xB7A197, Math.min(0.75, 0.35 + jaw * 6));
+        }
+        if (v > 0.58 && v < 0.66 && off > 0.25 && off < 0.37) {
+            c = lerp(c, 0xC9B4A9, 0.5); // under the cheekbone
+        }
+        // the fringe: pointed locks of black hair over the forehead, one longer lock between the eyes
+        double saw = (u * 6.0 + 0.25) % 1.0, spike = 1 - Math.abs(saw - 0.5) * 2;
+        double fringe = 0.13 + 0.15 * spike * spike;
+        if (Math.abs(u - 0.46) < 0.035 - (v - 0.25) * 0.12) {
+            fringe = Math.max(fringe, 0.44);
+        }
+        if (v < fringe) {
+            double sheen = Math.abs(v - fringe * 0.45) < 0.03 ? 0.4 : 0;
+            return lerp(lerp(0x0D0B13, 0x262035, 0.3 + 0.3 * Math.sin(u * 60)), 0x5C6A94, sheen);
+        }
+        if (v < fringe + 0.05) {
+            c = lerp(c, 0x8E7A78, 0.55); // shadow cast by the hair
+        }
+        double eyeY = 0.5;
         for (int s = -1; s <= 1; s += 2) {
-            double ex = 0.5 + s * 0.2;
-            double dx = (u - ex) / 0.13, dy = (v - eyeY) / 0.055;
-            // brow: thin, straight, slightly lifted at the outer end
-            double by = 0.355 - s * (u - ex) * 0.12;
-            if (Math.abs(u - ex) < 0.14 && Math.abs(v - by) < 0.018) {
-                c = 0x221C2A;
+            double ex = 0.5 + s * 0.19, t = (u - ex) * s; // t > 0 toward the outer corner
+            // brow: thick and straight, the inner end lowered toward the nose (a stern look)
+            double by = 0.392 - t * 0.17;
+            if (Math.abs(t) < 0.13 && Math.abs(v - by) < 0.022 + (0.13 - Math.abs(t)) * 0.06) {
+                c = 0x1A1520;
             }
+            // the eye: narrow almond, the outer corner lifted
+            double ey = eyeY - t * 0.16;
+            double dx = (u - ex) / 0.12, dy = (v - ey) / 0.036;
             if (dx * dx + dy * dy < 1) {
-                c = 0xF4F0F4; // white of the eye
-                double ix = (u - (ex + s * -0.01)) / 0.062, iy = (v - (eyeY + 0.006)) / 0.05;
+                c = 0xEDE9EE;
+                double ix = (u - (ex - s * 0.012)) / 0.05, iy = (v - ey) / 0.06;
                 double ir = ix * ix + iy * iy;
                 if (ir < 1) {
-                    c = lerp(0xB8E4EA, 0x5E9AA8, Math.sqrt(ir)); // pale cold iris
-                    if (ir < 0.18) {
-                        c = 0x23404A;
+                    c = lerp(0x8FE2C8, 0x1F6E62, Math.sqrt(ir) * 0.9 + (v < ey ? 0.25 : 0)); // green iris, darker under the lid
+                    if (ir < 0.16) {
+                        c = 0x0F2A28;
                     }
-                    double hx = (u - (ex - 0.025)) / 0.022, hy = (v - (eyeY - 0.018)) / 0.018;
+                    double hx = (u - (ex - s * 0.03)) / 0.016, hy = (v - (ey - 0.012)) / 0.014;
                     if (hx * hx + hy * hy < 1) {
-                        c = 0xFFFFFF; // shine
+                        c = 0xFFFFFF;
                     }
                 }
-                if (v < eyeY - 0.032) {
-                    c = lerp(c, 0x2A2030, 0.85); // heavy upper lid: calm, half closed look
-                }
             }
-            if (Math.abs(dy - (-1.05)) < 0.35 && Math.abs(dx) < 1.1) {
-                c = 0x1C1622; // upper lash line
+            // heavy upper lid line, extended past the outer corner; a faint lower line
+            if (dy > -1.55 && dy < -0.7 && dx > -1.05 && dx < 1.35) {
+                c = 0x15111B;
+            }
+            if (Math.abs(dy - 1.0) < 0.25 && dx > -0.4 && dx < 1.0) {
+                c = lerp(c, 0x9A8582, 0.6);
             }
         }
-        // nose: a light shadow line
-        if (Math.abs(u - 0.515) < 0.018 && v > 0.53 && v < 0.67) {
-            c = lerp(c, 0xBFA89C, 0.6);
+        // nose: long bridge shaded on one side, a short shadow under it
+        if (u > 0.515 && u < 0.545 && v > 0.47 && v < 0.67) {
+            c = lerp(c, 0xBCA69B, 0.55);
         }
-        if (Math.abs(v - 0.675) < 0.012 && Math.abs(u - 0.5) < 0.045) {
-            c = lerp(c, 0xAE968A, 0.7);
+        if (Math.abs(v - 0.678) < 0.012 && Math.abs(u - 0.505) < 0.05) {
+            c = lerp(c, 0xA48C82, 0.75);
         }
-        // mouth: thin, closed, a darker line
-        if (Math.abs(v - 0.785) < 0.013 && Math.abs(u - 0.5) < 0.095) {
-            c = 0x9C6E70;
+        // mouth: flat and closed, a shadow under the lip and on the chin
+        if (Math.abs(v - 0.79) < 0.011 && off < 0.08) {
+            c = 0x7E6260;
         }
-        if (Math.abs(v - 0.81) < 0.01 && Math.abs(u - 0.5) < 0.06) {
-            c = lerp(c, 0xD8BFB4, 0.5);
+        if (Math.abs(v - 0.835) < 0.01 && off < 0.04) {
+            c = lerp(c, 0xB8A096, 0.6);
         }
         return c;
     }
