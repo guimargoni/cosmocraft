@@ -1353,7 +1353,14 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         }
         // ultimates seen from behind, at dusk, on a few dummies
         Object[][] ultimates = {{CosmoArmors.PEGASUS, 0, "promo_pegasus_meteor", 24}, {CosmoArmors.GEMINI, 4, "promo_galaxian_explosion", 30},
-                {CosmoArmors.CROW, 4, "promo_crow_storm", 30}, {CosmoArmors.DRAGON, 0, "promo_rising_dragon", 12}};
+                {CosmoArmors.CROW, 4, "promo_crow_storm", 30}, {CosmoArmors.DRAGON, 0, "promo_rising_dragon", 12},
+                {CosmoArmors.DRAGON, 4, "promo_hundred_dragons", 22}, {CosmoArmors.PHOENIX, 0, "promo_phoenix_wing", 14},
+                {CosmoArmors.ANDROMEDA, 4, "promo_nebula_storm", 26}, {CosmoArmors.CYGNUS, 4, "promo_aurora_execution", 20},
+                {CosmoArmors.SAGITTARIUS, 4, "promo_arrow_of_justice", 12}, {CosmoArmors.LEO, 3, "promo_lightning_plasma", 14},
+                {CosmoArmors.CANCER, 4, "promo_underworld_waves", 22}, {CosmoArmors.VIRGO, 4, "promo_treasure_of_heaven", 26},
+                {CosmoArmors.LIBRA, 4, "promo_rozan_hundred_dragons", 22}, {CosmoArmors.CAPRICORN, 0, "promo_excalibur", 10},
+                {CosmoArmors.AQUARIUS, 3, "promo_ice_ring", 22}, {CosmoArmors.PISCES, 3, "promo_rose_garden", 30},
+                {CosmoArmors.SCORPIO, 4, "promo_antares", 16}, {CosmoArmors.ARIES, 4, "promo_starlight_extinction", 20}};
         for (Object[] u : ultimates) {
             add(5, () -> setupArmor((CosmoArmor) u[0]));
             add(10, () -> server(p -> {
