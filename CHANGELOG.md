@@ -22,6 +22,11 @@
   - Esquife de Gelo (Cisne e Aquário): um bloco de gelo translúcido sobe do chão e estilhaça no fim.
   - Prata: Barreira de Ar, Agilidade do Lagarto, Voo e Mergulho da Águia, Voo e Tempestade do Corvo.
 - **Correção:** trocar de armadura não tira mais Vida nem Cosmo e não deixa efeitos temporários acumulados (o Sétimo Sentido e as Armas de Libra continuam).
+- **Correção:** o jogo não congela mais ao entrar nas Ruínas de Prata (tela de viagem).
+- **Correção:** fechar o servidor durante a construção de uma área não trava mais o salvamento.
+- **Segurança:** `/cosmocraft hub` agora só avisa; a reconstrução do Santuário pede `/cosmocraft hub confirm` e preserva baús e outros blocos com conteúdo.
+- **Álbum:** clicar numa armadura do álbum mostra uma resposta na tela (vestida ou ainda não obtida), com som.
+- **Mais golpes refinados** em todas as armaduras (só a aparência): Cem Dragões com vários dragões, Parede de Cristal prismática, touro e leão translúcidos, Tesouro do Céu, escudo de Libra, Asas e Flecha da Justiça de Sagitário sem cobrir a tela, entre outros.
 - O arquivo do mod não leva mais ferramentas de teste.
 
 ### Release 1 polish (EN)
@@ -29,6 +34,10 @@
 - Redesigned techniques, visuals only: Virgo's open golden palm, translucent Andromeda chains, Capricorn's flying
   crescents of light, the rising Ice Coffin, and six Silver techniques.
 - Fix: swapping cloths no longer costs Health or Cosmo nor stacks temporary buffs.
+- Fix: no more freeze when travelling into the Silver Ruins; stopping the server while an area builds no longer hangs the save.
+- Safety: `/cosmocraft hub` only warns now; `/cosmocraft hub confirm` rebuilds the Sanctuary and keeps chests and other containers.
+- Cloth album: clicking a cloth now shows an on-screen answer with a sound.
+- More visual refinements across every cloth (looks only).
 
 ## 1.0.0-beta.1 — Lançamento 1 (beta)
 

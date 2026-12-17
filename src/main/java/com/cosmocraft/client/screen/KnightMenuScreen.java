@@ -286,9 +286,11 @@ public class KnightMenuScreen extends Screen {
             CosmoArmor clicked = albumAt(mouseX, mouseY);
             PlayerData data = ClientData.get();
             if (clicked != null && data.collection().contains(clicked.id()) && !clicked.id().equals(data.armorId())) {
-                // the server checks ownership and the place (Sanctuary) and answers in the chat
+                // the server checks ownership and the place (Sanctuary); its answer shows here (see onCollectionAnswer)
                 PacketDistributor.sendToServer(new Payloads.WearCollected(clicked.id()));
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ARMOR_EQUIP_NETHERITE.value(), 1.0f));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f));
+                albumStatus = Component.translatable("screen.cosmocraft.album.asking").withStyle(ChatFormatting.YELLOW);
+                albumStatusTime = System.currentTimeMillis();
                 return true;
             }
         }
@@ -296,6 +298,18 @@ public class KnightMenuScreen extends Screen {
     }
 
     private static final int ALBUM_CELL = 40, ALBUM_COLS = 6;
+
+    /** The last answer of the server to a click in the album (audit E03), shown under the portraits for a few seconds. */
+    private static Component albumStatus;
+    private static long albumStatusTime;
+
+    /** The server answered a wear request (worn, or the reason it was refused): show it in the album, with its sound. */
+    public static void onCollectionAnswer(Component message, boolean worn) {
+        albumStatus = message.copy().withStyle(worn ? ChatFormatting.GREEN : ChatFormatting.RED);
+        albumStatusTime = System.currentTimeMillis();
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(
+                worn ? SoundEvents.ARMOR_EQUIP_NETHERITE.value() : SoundEvents.VILLAGER_NO, 1.0f));
+    }
 
     /** Center of the album cell of a cloth, in screen coordinates (used by the automated client test to click it). */
     public double[] albumCenterOf(CosmoArmor armor) {
@@ -396,6 +410,13 @@ public class KnightMenuScreen extends Screen {
         long owned = all.stream().filter(a -> data.collection().contains(a.id())).count();
         Component count = Component.translatable("screen.cosmocraft.album.count", owned, all.size());
         g.drawString(font, count, left + W - 14 - font.width(count), top + 194, 0xFF9AA6BD, false);
+        if (albumStatus != null && System.currentTimeMillis() - albumStatusTime < 7000) {
+            int maxW = W - 124 - font.width(count) - 8;
+            java.util.List<net.minecraft.util.FormattedCharSequence> rows = font.split(albumStatus, maxW);
+            for (int r = 0; r < Math.min(2, rows.size()); r++) {
+                g.drawString(font, rows.get(r), left + 110, top + 189 + r * 10 - (rows.size() > 1 ? 5 : 0), 0xFFFFFFFF, false);
+            }
+        }
         if (hovered != null) {
             boolean has = data.collection().contains(hovered.id());
             java.util.List<Component> lines = new java.util.ArrayList<>();

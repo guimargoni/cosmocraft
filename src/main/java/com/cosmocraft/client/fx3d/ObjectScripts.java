@@ -489,6 +489,14 @@ public final class ObjectScripts {
             Vec3 knight = pos(v).add(d.scale(-2)).add(0, 7, 0);
             dragonAlong(t -> start.add(knight.subtract(start).scale(t)).add(0, Math.sin(t * Math.PI) * 6, 0).add(s.scale(Math.sin(t * 7) * 1.5)),
                     v.color(), 36, 2.2f, 14, 4, true);
+            // the hundred dragons: five more rise behind the knight and snake forward, each on its own path
+            for (int k = 0; k < 5; k++) {
+                final double lane = (k - 2) * 2.2, phase = k * 1.3, lift = 2.5 + (k % 2) * 1.5;
+                Vec3 from = pos(v).add(d.scale(-3)).add(s.scale(lane * 0.6)).add(0, lift, 0);
+                Vec3 to = pos(v).add(d.scale(16)).add(s.scale(lane)).add(0, -0.5, 0);
+                dragonAlong(t -> from.add(to.subtract(from).scale(t)).add(0, Math.sin(t * Math.PI) * 2.5, 0).add(s.scale(Math.sin(t * 9 + phase) * 1.1)),
+                        Mesh.lighten(v.color(), 0.1f * (k % 3)), 24, 1.1f, 9, 2 + k * 3, true);
+            }
         });
 
         // ============================== CYGNUS ==============================
@@ -1100,11 +1108,11 @@ public final class ObjectScripts {
         SCRIPTS.put("eagle_claw", v -> {
             Vec3 d = dir(v);
             Vec3 at = hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 1.8 : 0.8));
-            for (int k = -1; k <= 1; k += 2) {
-                FxObject cut = FxObjects.glow(Meshes.CRESCENT, at).tint(0xFFF0C0).face(d).scale(0.8f).growTo(2.2f, 0.5f).vel(d.scale(0.8)).life(10).fade(0, 6);
-                cut.rot.rotateZ((float) Math.toRadians(90 + k * 45));
-                cut.prevRot.set(cut.rot);
-                cut.alpha = 0.85f;
+            Vec3 sd = side(d);
+            for (int k = -1; k <= 1; k++) {
+                FxObject cut = FxObjects.solid(Meshes.BLADE_CRESCENT, at.add(sd.scale(k * 0.45))).tint(0xFFF6DA).face(d).rotate(0, 0, 25).scale(0.5f).growTo(1.3f, 0.5f)
+                        .vel(d.scale(0.8)).life(10).fade(0, 6).delay(1 + k).edge(Meshes.BLADE_CRESCENT_EDGE, 0xFFE08A, 0.9f);
+                cut.alpha = 0.45f;
             }
         });
         // Eagle Toe Flash: the body becomes an eagle of light for the kick
@@ -1188,6 +1196,12 @@ public final class ObjectScripts {
             }
             double head = target.getBbHeight() * 0.88;
             starBurst(target.position().add(0, head, 0), 0xC08CFF, 8, 0.3f);
+            Vec3 vd = dir(v), behind = target.position().add(vd.x * 0.9, 0, vd.z * 0.9);
+            FxObject ghost = FxObjects.solid(SILHOUETTE, behind).tint(0x8A5AD0).face(new Vec3(-vd.x, 0, -vd.z)).scale(target.getBbHeight() / 1.8f * 0.9f)
+                    .growTo(target.getBbHeight() / 1.8f * 1.15f, 0.08f).life(26).fade(2, 14).edge(SILHOUETTE, 0xE0402A, 0.45f);
+            ghost.alpha = 0.3f;
+            ghost.vel(new Vec3(vd.x * 0.03, 0.01, vd.z * 0.03));
+            ghost.onTick(o -> o.pos = o.pos.add(Math.sin(o.age * 1.7) * 0.03, 0, Math.cos(o.age * 1.3) * 0.03));
             FxObjects.glow(Meshes.SPHERE_LOW, target.position().add(0, head, 0)).tint(0xFFFFFF).scale(0.2f).growTo(0.8f, 0.6f).life(5).fade(0, 4);
             FxObject ring = FxObjects.glow(Meshes.RING_THIN, target.position()).tint(0xB37BFF).follow(target.getId(), new Vec3(0, target.getBbHeight() + 0.25, 0))
                     .rotate(90, 0, 0).scale(0.45f).life(100).fade(4, 10);
@@ -1290,9 +1304,10 @@ public final class ObjectScripts {
             for (int row = 0; row < 3; row++) {
                 for (int col = -2; col <= 2; col++) {
                     Vec3 off = d.scale(1.6).add(s.scale(col * 0.95 + (row % 2) * 0.47)).add(0, 0.35 + row * 0.82, 0);
-                    FxObject panel = FxObjects.solid(Meshes.CRYSTAL_PANEL, e.position()).tint(0xFFFFFF).follow(e.getId(), off).face(d)
-                            .scale(0.1f).growTo(1.0f, 0.3f).life(120).fade(2, 10).delay(Math.abs(col) + row);
-                    panel.alpha = 0.55f;
+                    int prism = new int[] {0xF4EEFF, 0xE6F6FF, 0xFFF4E6}[(col + 2 + row) % 3];
+                    FxObject panel = FxObjects.solid(Meshes.CRYSTAL_PANEL, e.position()).tint(prism).follow(e.getId(), off).face(d)
+                            .scale(0.1f).growTo(1.0f, 0.3f).life(120).fade(2, 10).delay(Math.abs(col) + row).edge(Meshes.CRYSTAL_PANEL, 0xFFD86A, 0.22f);
+                    panel.alpha = ownFirstPerson(v.entityId()) ? 0.16f : 0.28f;
                 }
             }
         });
@@ -1372,9 +1387,10 @@ public final class ObjectScripts {
             if (e == null) {
                 return;
             }
-            FxObject spirit = FxObjects.glow(Meshes.BULL, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(-0.6).add(0, 2.0, 0))
-                    .face(flat(dir(v))).scale(0.5f).growTo(1.5f, 0.15f).life(120).fade(6, 20);
-            spirit.alpha = 0.5f;
+            FxObject spirit = FxObjects.solid(Meshes.BULL, e.position()).tint(0xFFE7A0).follow(e.getId(), flat(dir(v)).scale(-1.4).add(0, 1.6, 0))
+                    .face(flat(dir(v))).scale(0.5f).growTo(1.7f, 0.15f).life(120).fade(6, 20).edge(Meshes.BULL, v.color(), 0.35f);
+            spirit.alpha = 0.22f;
+            spirit.bloom = false;
         });
         // Investida do Touro: a bull of light runs with Aldebaran
         SCRIPTS.put("taurus_bull_charge", v -> {
@@ -1383,11 +1399,9 @@ public final class ObjectScripts {
                 return;
             }
             boolean eyes = ownFirstPerson(v.entityId());
-            FxObject bull = FxObjects.glow(Meshes.BULL, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(eyes ? 3.0 : 0.6)).face(flat(dir(v)))
-                    .scale(1.3f).life(14).fade(2, 6);
-            if (eyes) {
-                bull.alpha = 0.45f;
-            }
+            FxObject bull = FxObjects.solid(Meshes.BULL, e.position()).tint(0xFFE7A0).follow(e.getId(), flat(dir(v)).scale(eyes ? 3.0 : 0.9)).face(flat(dir(v)))
+                    .scale(1.3f).life(14).fade(2, 6).edge(Meshes.BULL, v.color(), eyes ? 0.3f : 0.5f);
+            bull.alpha = eyes ? 0.18f : 0.3f;
         });
         // Nova Titânica: a giant golden fist falls from the sky and the ground bursts into rocks
         SCRIPTS.put("taurus_titans_nova", v -> {
@@ -1395,7 +1409,7 @@ public final class ObjectScripts {
             FxObject fist = FxObjects.glow(Meshes.GIANT_FIST, ground.add(0, 9, 0)).tint(v.color()).vel(new Vec3(0, -1.6, 0)).scale(4.5f)
                     .life(6).fade(1, 1);
             // through your own eyes the rocks burst a little ahead, or one of them fills the screen
-            Vec3 burst = ownFirstPerson(v.entityId()) ? ground.add(flat(dir(v)).scale(2.5)) : ground;
+            Vec3 burst = ownFirstPerson(v.entityId()) ? ground.add(flat(dir(v)).scale(5.0)) : ground;
             fist.onDeath(o -> rocks(burst, 14, 0.9));
         });
         // Grande Chifre Supremo: three bulls stampede
@@ -1501,9 +1515,17 @@ public final class ObjectScripts {
             if (e == null) {
                 return;
             }
-            FxObject spirit = FxObjects.glow(Meshes.LION_HEAD, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(-0.7).add(0, 2.3, 0))
-                    .face(flat(dir(v))).scale(0.5f).growTo(1.8f, 0.15f).life(160).fade(6, 20);
-            spirit.alpha = 0.5f;
+            FxObject spirit = FxObjects.solid(Meshes.LION_HEAD, e.position()).tint(0xFFE9A8).follow(e.getId(), flat(dir(v)).scale(-1.3).add(0, 2.2, 0))
+                    .face(flat(dir(v))).scale(0.5f).growTo(1.8f, 0.15f).life(160).fade(6, 20).edge(Meshes.LION_HEAD, v.color(), 0.4f);
+            spirit.alpha = 0.22f;
+            spirit.bloom = false;
+            spirit.onTick(o -> {
+                if (o.age > 10 && o.age % 9 == 0 && o.age < 140) {
+                    // the mane turns into small golden sparks of electricity
+                    Vec3 at = o.pos.add(r(0.9), 0.3 + r(0.6), r(0.9));
+                    boltOfLight(at, new Vec3(r(1), -0.6, r(1)), 1.2, 0xFFE066, 3);
+                }
+            });
         });
         // Presa Relâmpago: the lion runs ahead with the Saint
         SCRIPTS.put("leo_lightning_fang", v -> {
@@ -1668,16 +1690,18 @@ public final class ObjectScripts {
         SCRIPTS.put("treasure_of_heaven", v -> {
             Entity e = entity(v);
             Vec3 c = e != null ? e.position() : pos(v);
-            FxObjects.glow(Meshes.LOTUS, c.add(0, 0.05, 0)).tint(v.color()).spin(0, 1, 0).scale(0.5f).growTo(4f, 0.15f).life(v.duration()).fade(6, 12).alpha =
-                    ownFirstPerson(v.entityId()) ? 0.3f : 1f; // Shaka sits in it: the petals rise around the camera
+            FxObject lotus = FxObjects.solid(Meshes.LOTUS, c.add(0, 0.05, 0)).tint(0xFFE4A0).spin(0, 1, 0).scale(0.5f).growTo(4f, 0.06f).life(v.duration())
+                    .fade(6, 12).edge(Meshes.LOTUS, v.color(), ownFirstPerson(v.entityId()) ? 0.25f : 0.55f);
+            lotus.alpha = ownFirstPerson(v.entityId()) ? 0.12f : 0.3f; // Shaka sits in it: the petals rise around the camera
+            lotus.bloom = false;
             FxObjects.glow(Meshes.WHEEL, c.add(0, 6, 0)).tint(v.color()).rotate(90, 0, 0).spin(0, 0, 4).scale(0.5f).growTo(v.scale() * 0.8f, 0.1f)
                     .life(v.duration()).fade(6, 12);
             FxObject dome = FxObjects.glow(Meshes.SPHERE, c).tint(0xFFF6D0).scale(1f).growTo(v.scale() * 2f, 0.1f).life(v.duration()).fade(6, 16);
             dome.alpha = 0.18f;
             for (int i = 0; i < 8; i++) {
                 double a = i * Math.PI * 2 / 8;
-                FxObjects.glow(Meshes.LOTUS, c.add(Math.cos(a) * v.scale() * 0.8, 0.1, Math.sin(a) * v.scale() * 0.8)).tint(0xFFFFFF)
-                        .scale(0.2f).growTo(1f, 0.2f).life(v.duration()).fade(6, 12).delay(i * 3).alpha = 0.7f;
+                FxObjects.glow(Meshes.LOTUS, c.add(Math.cos(a) * v.scale() * 0.8, 0.1, Math.sin(a) * v.scale() * 0.8)).tint(i % 2 == 0 ? 0xFFE8A8 : 0xFFC8D8)
+                        .scale(0.2f).growTo(1f, 0.2f).life(v.duration()).fade(6, 12).delay(i * 3).alpha = 0.55f;
             }
         });
 
@@ -1703,11 +1727,13 @@ public final class ObjectScripts {
             if (e == null) {
                 return;
             }
-            FxObjects.glow(Meshes.PORTAL_RING, e.position()).tint(v.color()).follow(e.getId(), flat(dir(v)).scale(1.0).add(0, 1.2, 0)).face(flat(dir(v)))
-                    .spin(0, 0, 6).scale(0.3f).growTo(1.1f, 0.3f).life(100).fade(4, 10);
-            FxObject disc = FxObjects.solid(Meshes.SPHERE_LOW, e.position()).tint(0xFFE08A).follow(e.getId(), flat(dir(v)).scale(1.05).add(0, 1.2, 0))
-                    .scale(0.3f).growTo(1.6f, 0.3f).life(100).fade(4, 10);
-            disc.alpha = 0.25f;
+            boolean eyes = ownFirstPerson(v.entityId());
+            Vec3 at = flat(dir(v)).scale(eyes ? 1.6 : 1.0).add(0, eyes ? 0.6 : 1.2, 0);
+            FxObject shield = FxObjects.solid(Meshes.ROUND_SHIELD, e.position()).tint(0xE8B848).follow(e.getId(), at).face(flat(dir(v)))
+                    .scale(0.3f).growTo(eyes ? 0.7f : 1.1f, 0.3f).life(100).fade(4, 10).edge(Meshes.ROUND_SHIELD, 0xFFE08A, eyes ? 0.25f : 0.5f);
+            shield.alpha = eyes ? 0.25f : 0.7f;
+            FxObjects.glow(Meshes.RING_THIN, e.position()).tint(v.color()).follow(e.getId(), at.add(flat(dir(v)).scale(0.05))).face(flat(dir(v)))
+                    .spin(0, 0, 6).scale(0.3f).growTo(eyes ? 0.75f : 1.2f, 0.3f).life(100).fade(4, 10);
         });
         // Tridente de Libra: the trident flies straight ahead
         SCRIPTS.put("libra_trident", v -> {
@@ -1735,6 +1761,17 @@ public final class ObjectScripts {
             var dragons = SCRIPTS.get("dragon_hundred_dragons");
             if (dragons != null) {
                 dragons.accept(v);
+            }
+            Vec3 d = flat(dir(v)), sd = side(dir(v)), sky = pos(v).add(d.scale(6)).add(0, 6, 0);
+            double[][] stars = {{0, 2.2}, {0, 1.2}, {-1.6, 1.0}, {1.6, 1.0}, {-2.0, -0.2}, {2.0, -0.2}, {0, -0.4}};
+            Vec3[] p = new Vec3[stars.length];
+            for (int i = 0; i < stars.length; i++) {
+                p[i] = sky.add(sd.scale(stars[i][0])).add(0, stars[i][1], 0);
+                FxObjects.glow(Meshes.STAR, p[i]).tint(0xFFF2C0).spin(0, 0, 6).scale(0.1f).growTo(0.45f, 0.3f).life(50).fade(4, 14).delay(i * 2);
+            }
+            int[][] lines = {{0, 1}, {1, 2}, {1, 3}, {2, 4}, {3, 5}, {1, 6}};
+            for (int[] l : lines) {
+                thread(p[l[0]], p[l[1]], 0xFFD86A, 46, 8);
             }
         });
 
@@ -1835,10 +1872,11 @@ public final class ObjectScripts {
             Vec3 back = flat(dir(v)).scale(-0.4);
             for (int i = -1; i <= 1; i += 2) {
                 FxObject wing = FxObjects.glow(Meshes.WING, e.position()).tint(v.color()).follow(e.getId(), back.add(side(dir(v)).scale(i * 0.5)).add(0, 1.3, 0))
-                        .face(side(dir(v)).scale(i)).scale(0.4f).growTo(1.6f, 0.2f).life(200).fade(6, 20);
-                wing.alpha = 0.6f;
+                        .face(side(dir(v)).scale(i)).scale(0.3f).growTo(1.05f, 0.2f).life(200).fade(6, 20);
+                wing.alpha = 0.32f;
+                wing.bloom = false;
                 // the wings are on your back: through your own eyes they would only hide the field
-                wing.onTick(o -> o.alpha = ownFirstPerson(v.entityId()) ? 0 : 0.6f);
+                wing.onTick(o -> o.alpha = ownFirstPerson(v.entityId()) ? 0 : 0.32f);
             }
         });
         // Trovão Atômico: golden flashes in front of the fists
@@ -1869,9 +1907,10 @@ public final class ObjectScripts {
             Vec3 d = dir(v);
             // a monumental bow of Cosmo stands before Aiolos, the great arrow leaves it with a long trail, and the field
             // lights in a radial burst where the line ends
-            Vec3 h = hand(v);
-            bowOfLight(h.add(d.scale(1.2)), d, v.color(), 3.0f, 18);
-            FxObject arrow = FxObjects.glow(Meshes.ARROW, h).tint(0xFFF2C0).face(d).vel(d.scale(3.0)).scale(5f).life(12).fade(0, 4);
+            boolean eyes = ownFirstPerson(v.entityId());
+            Vec3 h = eyes ? hand(v).add(d.scale(3.5)) : hand(v);
+            bowOfLight(h.add(d.scale(eyes ? 2.5 : 1.2)), d, v.color(), eyes ? 2.2f : 3.0f, 18);
+            FxObject arrow = FxObjects.glow(Meshes.ARROW, h).tint(0xFFF2C0).face(d).vel(d.scale(3.0)).scale(eyes ? 3f : 5f).life(12).fade(0, 4);
             arrow.onTick(o -> {
                 FxObject ghost = FxObjects.glow(Meshes.STREAK, o.pos).tint(v.color()).face(d).scale(2.2f).life(10).fade(0, 10);
                 ghost.bloom = false;
@@ -1937,6 +1976,13 @@ public final class ObjectScripts {
             for (int i = 0; i < 14; i++) {
                 FxObjects.solid(Meshes.SHARD, hand(v)).tint(0xE6FAFF).vel(d.scale(1.2).add(r(0.3), r(0.3), r(0.3))).spin((float) r(30), (float) r(30), (float) r(30))
                         .scale(1.4f).life(12).fade(0, 4).delay(i % 5);
+            }
+            Vec3 gust = hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 2.0 : 0.6));
+            FxObject ring = FxObjects.solid(Meshes.RING_THIN, gust).tint(0xCFF4FF).face(d).scale(0.2f).growTo(1.1f, 0.35f).life(8).fade(0, 6);
+            ring.alpha = 0.6f;
+            for (int i = 0; i < 6; i++) {
+                FxObjects.glow(Meshes.STAR, gust.add(d.scale(1 + i * 0.9)).add(side(d).scale(r(0.8))).add(0, r(0.6), 0)).tint(0xFFFFFF).spin(0, 0, 20)
+                        .scale(0.08f).growTo(0.22f, 0.4f).life(6).fade(0, 4).delay(1 + i);
             }
         });
         SCRIPTS.put("aquarius_freezing_coffin", v -> {});
@@ -2005,7 +2051,12 @@ public final class ObjectScripts {
         // Execução Aurora: the jar of Aquarius over the joined hands
         SCRIPTS.put("aquarius_aurora_execution", v -> {
             Vec3 at = hand(v).add(0, 1.6, 0).add(dir(v).scale(ownFirstPerson(v.entityId()) ? 3.0 : 0));
-            FxObjects.glow(Meshes.SPHERE, at).tint(0xCFF4FF).scale(0.3f).growTo(1.6f, 0.1f).life(26).fade(2, 6);
+            FxObject jar = FxObjects.solid(Meshes.SPHERE, at).tint(0xCFF4FF).scale(0.3f).growTo(1.1f, 0.1f).life(26).fade(2, 6).edge(Meshes.SPHERE, 0x7FFFD4, 0.55f);
+            jar.alpha = 0.35f;
+            for (int i = 0; i < 8; i++) {
+                FxObjects.solid(Meshes.SHARD, at.add(r(0.3), -0.4, r(0.3))).tint(i % 2 == 0 ? 0xE6FAFF : 0x9FE8FF).vel(dir(v).scale(0.9).add(0, -0.15, 0))
+                        .spin((float) r(30), (float) r(30), (float) r(30)).scale(1.1f).life(12).fade(0, 4).delay(4 + i * 2);
+            }
             FxObjects.glow(Meshes.PORTAL_RING, at).tint(0x7FFFD4).face(dir(v)).spin(0, 0, 10).scale(0.5f).growTo(2.4f, 0.1f).life(26).fade(2, 6);
         });
 
@@ -2015,7 +2066,7 @@ public final class ObjectScripts {
         SCRIPTS.put("pisces_royal_demon_rose", v -> {
             Vec3 d = dir(v);
             for (int i = 0; i < 6; i++) {
-                flyingRose(v, d.add(r(0.12), r(0.1), r(0.12)).normalize(), 0xC8102A, 1.4, 1.2f, 14, i * 2);
+                flyingRose(v, d.add(r(0.12), r(0.1), r(0.12)).normalize(), 0xC8102A, 1.4, 1.7f, 14, i * 2);
             }
         });
         // Espinhos da Rosa: petals whirl around the Saint
@@ -2038,7 +2089,8 @@ public final class ObjectScripts {
         SCRIPTS.put("pisces_piranha_rose", v -> {
             Vec3 d = dir(v);
             for (int i = 0; i < 8; i++) {
-                flyingRose(v, d.add(r(0.08), r(0.08), r(0.08)).normalize(), 0x22202A, 2.2, 1.1f, 10, i).spin(0, 0, 30);
+                flyingRose(v, d.add(r(0.08), r(0.08), r(0.08)).normalize(), 0x22202A, 2.2, 1.6f, 10, i).spin(0, 0, 30)
+                        .edge(Meshes.ROSE, 0x8A1030, 0.5f);
             }
         });
         SCRIPTS.put("pisces_rose_garden", v -> {});

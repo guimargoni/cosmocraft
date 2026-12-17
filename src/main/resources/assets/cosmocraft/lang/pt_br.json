@@ -1031,6 +1031,7 @@
   "screen.cosmocraft.album.worn": "Vestindo agora",
   "screen.cosmocraft.album.wear": "Clique para vestir (no Santuário, sem gastar Pedra do Destino)",
   "screen.cosmocraft.album.how": "Conquiste na roleta ou vencendo seu dono nas dungeons",
+  "screen.cosmocraft.album.asking": "Pedindo ao Santuário...",
   "message.cosmocraft.collection.worn": "Você vestiu a armadura de %s. Nível %s, pontos, técnicas e maestria foram mantidos.",
   "message.cosmocraft.collection.not_in_sanctuary": "Só dá para trocar de armadura no Santuário. Viaje até lá pela estátua de Atena.",
   "message.cosmocraft.collection.not_owned": "Você ainda não conquistou essa armadura.",

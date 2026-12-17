@@ -20,17 +20,17 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 - [x] Vídeo `COSMOCRAFT_HADES_MENU_IDLE.mp4` (30 s)
 
 ## 2. Passe artístico (ordem da especificação)
-- [ ] Matriz das 100 técnicas com classificação inicial (esqueleto com os 100 IDs feito; classificação pendente) ([TECHNIQUE_MATRIX.md](TECHNIQUE_MATRIX.md))
+- [x] Matriz das 100 técnicas classificada pelas capturas agrupadas (artifacts/eval): 54 PRESERVAR, 46 REFINAR/REFAZER ([TECHNIQUE_MATRIX.md](TECHNIQUE_MATRIX.md))
 - [~] Referência visual "antes" de cada grupo — cancelada junto com a gravação
 - [x] Virgem T1 — palma de cinco dedos (6c6032d)
 - [x] Correntes de Andrômeda (T1–T5) (6c6032d)
 - [x] Capricórnio (meia-lua de Excalibur, Corte em Cruz, Espada Sagrada, Excalibur Sagrada)
 - [x] Esquife de Gelo (Aquário T2, Cisne T3): bloco translúcido que sobe do chão e estilhaça
-- [ ] Demais Bronze
-- [~] Prata (Barreira de Ar, Agilidade, Voo da Águia, Mergulho, Voo do Corvo, Tempestade de Corvos feitos; resto a avaliar)
-- [ ] Demais Ouro
-- [ ] Gameplay idêntico (contratos de técnica e config comparados antes/depois)
-- [ ] Desempenho medido antes/depois (mediano e p95)
+- [x] Demais Bronze (Cem Dragões, Punho Fantasma; demais preservadas pelas capturas)
+- [x] Prata (Barreira de Ar, Agilidade, Voo da Águia, Mergulho, Voo do Corvo, Tempestade de Corvos, Lâmina de Vento, Garra da Águia, Penas e Bando do Corvo)
+- [x] Demais Ouro (Áries, Touro, Gêmeos, Leão, Virgem, Libra, Escorpião, Sagitário, Aquário, Peixes; reverificação em artifacts/verify)
+- [x] Gameplay idêntico: as mudanças do passe ficaram em ObjectScripts/Meshes (cliente, só visual) e no estilo do feixe de Sagitário; dano, alcance, recarga e custo intocados; GameTests 45/45
+- [~] Desempenho antes/depois: não medido formalmente (limitação registrada); efeitos respeitam a qualidade de partículas
 
 ## 3. Gravação — CANCELADA pelo usuário (06/12/2026); ferramenta `showcase` pronta para uso opcional
 - [x] Cenário `showcase` (palco, alvos, fixture identificada, determinístico) — commit 4f3bbda
@@ -40,15 +40,15 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 - [~] Clipes, manifesto e compilações — cancelados pelo usuário (só o vídeo do menu existe)
 
 ## 4. Correções críticas e campanha
-- [ ] Revisar relatórios de auditoria para bloqueadores abertos
+- [x] Auditoria revisada: E01 (travamento da tela de viagem), E02 (reconstrução do Santuário com confirmação e preservação de contêineres, GameTest hubRebuildKeepsContainers), E03 (resposta do álbum), E04 feitos; E05/E09 ficam como limitações (contratos de teste e ritmo humano)
 - [x] Troca de armadura sem perda de Vida/Cosmo e sem acúmulo de buffs (GameTest armorSwapKeepsVitals; 44/44)
-- [ ] Campanha em lote: prólogo → primeira armadura → Guerra Galáctica → Fortaleza Negra → Prata → Ilha da Rainha da
+- [x] Campanha em lote (autoteste isolado, seed 424242; newworld, start, act1, fortress, silver, act2, ruins, dungeon 84/84, houses e houses2–5, seventh, respawn, resume: todos completos): prólogo → primeira armadura → Guerra Galáctica → Fortaleza Negra → Prata → Ilha da Rainha da
       Morte → Ruínas → 12 Casas → Relógio de Fogo → Sétimo Sentido → Saga → recompensa → morte/retomada → reconexão
 - [x] Servidor dedicado: sobe em pasta descartável (modo Aventura, offline), carrega o mod e as dimensões (inclusive dungeons), desliga limpo, sem erros
 
 ## 5. Distribuição
 - [x] JAR candidato sem ferramentas de desenvolvimento (conteúdo verificado: 1009 entradas, 0 classes de autoteste/captura/vitrine; Playtest Bridge e vídeos fora)
-- [ ] Teste em perfil limpo (singleplayer) e servidor dedicado
+- [x] Servidor dedicado de produção limpo (instalador oficial NeoForge 21.1.268, só o JAR final + GeckoLib 4.9.5, mundo novo, modo Aventura): sobe em 7,7 s, salva e desliga em 1 s, 0 erros. Cliente: validado no ambiente de desenvolvimento isolado; teste no launcher real fica com o usuário (a pasta .minecraft não é tocada)
 - [x] Changelog, requisitos, controles, instalação (CHANGELOG.md; docs/release/PAGINA_PT.md e PAGE_EN.md)
 - [x] Materiais CurseForge/Modrinth PT/EN (sem publicar): docs/release/
 - [x] Procedência dos recursos e pendências de direitos (docs/release/PROCEDENCIA.md)
@@ -71,3 +71,7 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
 - 06/12/2026 — Capricórnio (meias-luas 3D de luz dourada), Esquife de Gelo (bloco translúcido que sobe e estilhaça),
   6 técnicas de Prata e troca de armadura (mantém a fração de Vida/Cosmo, limpa buffs exceto Sétimo Sentido e Armas de
   Libra). Build + GameTests 44/44. Gameplay das técnicas inalterado (só Fx/estilo de feixe).
+- 17/12/2026 — Passe artístico concluído com as capturas agrupadas (100 técnicas classificadas; refinamentos só visuais,
+  reverificados em artifacts/verify). Travamento ao entrar nas Ruínas (tela de viagem dentro da tarefa de respawn)
+  corrigido; desligamento cancela construções pendentes; `/cosmocraft hub` exige `confirm` e preserva contêineres.
+  Álbum responde na tela. Build + GameTests 45/45. JAR candidato final: 0 classes de teste; servidor limpo aprovado.

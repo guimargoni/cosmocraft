@@ -1031,6 +1031,7 @@
   "screen.cosmocraft.album.worn": "Wearing now",
   "screen.cosmocraft.album.wear": "Click to wear (in the Sanctuary, no Destiny Stone spent)",
   "screen.cosmocraft.album.how": "Win it in the roulette or by beating its owner in the dungeons",
+  "screen.cosmocraft.album.asking": "Asking the Sanctuary...",
   "message.cosmocraft.collection.worn": "You are wearing the %s cloth. Level %s, points, techniques and mastery were kept.",
   "message.cosmocraft.collection.not_in_sanctuary": "Cloths can only be changed in the Sanctuary. Travel there through an Athena statue.",
   "message.cosmocraft.collection.not_owned": "You have not won this cloth yet.",

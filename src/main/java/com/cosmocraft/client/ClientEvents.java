@@ -23,6 +23,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Client game events: keys, universal movements input, camera shake, vanilla HUD hiding. */
 @EventBusSubscriber(modid = Cosmocraft.MODID, value = Dist.CLIENT)
 public final class ClientEvents {
+    /** Answers of the server to the album (message.cosmocraft.collection.*) also show inside the open menu (audit E03). */
+    @SubscribeEvent
+    static void onSystemChat(net.neoforged.neoforge.client.event.ClientChatReceivedEvent.System event) {
+        if (event.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().startsWith("message.cosmocraft.collection.")) {
+            com.cosmocraft.client.screen.KnightMenuScreen.onCollectionAnswer(event.getMessage(), t.getKey().endsWith(".worn"));
+        }
+    }
+
     /** Development only (ClientAutoTest, left out of the release JAR): never touch that class unless this is set. */
     private static final boolean DEV_AUTOTEST = Boolean.getBoolean("cosmocraft.autotest");
     private static boolean jumpWasDown = false;
