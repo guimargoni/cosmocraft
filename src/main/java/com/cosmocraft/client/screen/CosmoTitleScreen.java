@@ -52,9 +52,13 @@ public class CosmoTitleScreen extends TitleScreen {
         }
         Button single = null, multi = null, options = null, quit = null, mods = null;
         SpriteIconButton language = null, accessibility = null;
+        net.minecraft.client.gui.components.PlainTextButton copyright = null;
         List<GuiEventListener> remove = new ArrayList<>();
         for (GuiEventListener l : children()) {
-            if (l instanceof SpriteIconButton sb) {
+            if (l instanceof net.minecraft.client.gui.components.PlainTextButton pt) {
+                copyright = pt;
+                remove.add(pt);
+            } else if (l instanceof SpriteIconButton sb) {
                 if (key(sb).equals("options.language")) {
                     language = sb;
                 } else if (key(sb).equals("options.accessibility")) {
@@ -108,13 +112,25 @@ public class CosmoTitleScreen extends TitleScreen {
         // small row: language, accessibility (icons of Minecraft) and the list of mods
         int icon = 20;
         int rowX = x;
-        if (language != null) {
-            language.setPosition(rowX, y);
+        // the icons of Minecraft in golden frames (same actions and tooltips)
+        for (SpriteIconButton original : new SpriteIconButton[] {language, accessibility}) {
+            if (original == null) {
+                continue;
+            }
+            removeWidget(original);
+            String sprite = original == language ? "icon/language" : "icon/accessibility";
+            GoldIconButton b = new GoldIconButton(rowX, y, icon, Math.min(20, bh), original.getMessage(),
+                    net.minecraft.resources.ResourceLocation.withDefaultNamespace(sprite), p -> original.onPress());
+            b.setTooltip(original.getTooltip());
+            addRenderableWidget(b);
             rowX += icon + 4;
         }
-        if (accessibility != null) {
-            accessibility.setPosition(rowX, y);
-            rowX += icon + 4;
+        // the copyright line of Mojang (kept, it opens the credits) in the soft lilac of the menu
+        if (copyright != null) {
+            var target = copyright;
+            Component text = copyright.getMessage();
+            int cw = font.width(text);
+            addRenderableWidget(new FooterLink(width - cw - 2, height - 10, cw, 10, text, p -> target.onPress()));
         }
         if (mods != null) {
             Button target = mods;
@@ -221,6 +237,12 @@ public class CosmoTitleScreen extends TitleScreen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         super.render(g, mouseX, mouseY, partial);
+        // the brand lines of Minecraft and NeoForge (hidden from the vanilla drawing by TitleScreenBrandingMixin), in the
+        // colours of the menu: the version of the game in soft lilac, the loader line a little dimmer
+        net.neoforged.neoforge.internal.BrandingControl.forEachLine(true, true, (line, text) ->
+                g.drawString(font, text, 2, height - (10 + line * (font.lineHeight + 1)), line == 0 ? 0xFF9A90B8 : 0xFFB8AED0));
+        net.neoforged.neoforge.internal.BrandingControl.forEachAboveCopyrightLine((line, text) ->
+                g.drawString(font, text, width - font.width(text) - 2, height - (10 + (line + 1) * (font.lineHeight + 1)), 0xFF9A90B8));
         int colW = Math.round(width * 0.42f);
         int y = Logo.subtitleBottom(width, height) + 3;
         float ns = noticeScale(), fs = fanScale();
@@ -245,6 +267,42 @@ public class CosmoTitleScreen extends TitleScreen {
         g.pose().popPose();
     }
 
+    /** A small square button of the menu (golden frame) with an icon sprite of Minecraft in the middle. */
+    public static class GoldIconButton extends GoldButton {
+        private final net.minecraft.resources.ResourceLocation sprite;
+
+        public GoldIconButton(int x, int y, int w, int h, Component narration, net.minecraft.resources.ResourceLocation sprite, OnPress onPress) {
+            super(x, y, w, h, narration, onPress, false);
+            this.sprite = sprite;
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            renderFrame(g);
+            int s = Math.min(15, getHeight() - 4);
+            g.setColor(1f, 1f, 1f, alpha);
+            g.blitSprite(sprite, getX() + (getWidth() - s) / 2, getY() + (getHeight() - s) / 2, s, s);
+            g.setColor(1f, 1f, 1f, 1f);
+        }
+    }
+
+    /** A line of small text that can be clicked (the copyright of Mojang): lilac, golden and underlined under the mouse. */
+    public static class FooterLink extends Button {
+        public FooterLink(int x, int y, int w, int h, Component message, OnPress onPress) {
+            super(x, y, w, h, message, onPress, DEFAULT_NARRATION);
+        }
+
+        @Override
+        protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            boolean hot = isHoveredOrFocused();
+            g.drawString(font, getMessage(), getX(), getY(), hot ? 0xFFF0CC70 : 0xFF9A90B8);
+            if (hot) {
+                g.fill(getX(), getY() + 9, getX() + font.width(getMessage()), getY() + 10, 0xFFF0CC70);
+            }
+        }
+    }
+
     /** Dark translucent button with a thin golden border that lights up under the mouse. */
     public static class GoldButton extends Button {
         private final boolean big;
@@ -256,6 +314,17 @@ public class CosmoTitleScreen extends TitleScreen {
 
         @Override
         protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
+            renderFrame(g);
+            int a = Mth.clamp(Math.round(alpha * 255), 0, 255);
+            boolean hot = isHoveredOrFocused() && active;
+            int x = getX(), y = getY(), w = getWidth(), h = getHeight();
+            var font = net.minecraft.client.Minecraft.getInstance().font;
+            int color = !active ? 0xFF8A8494 : hot ? 0xFFFFF0C0 : big ? 0xFFEDE6F6 : 0xFFD8D0E6;
+            g.drawCenteredString(font, getMessage(), x + w / 2, y + (h - 8) / 2, scaleAlpha(color, a));
+        }
+
+        /** The dark body and the golden border, lit under the mouse. */
+        protected void renderFrame(GuiGraphics g) {
             int a = Mth.clamp(Math.round(alpha * 255), 0, 255);
             boolean hot = isHoveredOrFocused() && active;
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
@@ -269,9 +338,6 @@ public class CosmoTitleScreen extends TitleScreen {
                 g.fill(x + 1, y + 1, x + 3, y + h - 1, scaleAlpha(0xFFF0CC70, a));
                 g.fillGradient(x + 1, y + 1, x + w - 1, y + h / 2, scaleAlpha(0x30F0CC70, a), 0);
             }
-            var font = net.minecraft.client.Minecraft.getInstance().font;
-            int color = !active ? 0xFF8A8494 : hot ? 0xFFFFF0C0 : big ? 0xFFEDE6F6 : 0xFFD8D0E6;
-            g.drawCenteredString(font, getMessage(), x + w / 2, y + (h - 8) / 2, scaleAlpha(color, a));
         }
 
         private static int scaleAlpha(int argb, int a) {

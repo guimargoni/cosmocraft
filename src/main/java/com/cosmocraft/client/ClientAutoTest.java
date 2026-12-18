@@ -3611,7 +3611,7 @@ private static void housesGo(ServerPlayer p, net.minecraft.core.BlockPos rel, fl
         int overlaps = 0, outside = 0;
         for (int i = 0; i < ws.size(); i++) {
             var a = ws.get(i);
-            boolean copyright = a instanceof net.minecraft.client.gui.components.PlainTextButton;
+            boolean copyright = a instanceof net.minecraft.client.gui.components.PlainTextButton || a instanceof com.cosmocraft.client.screen.CosmoTitleScreen.FooterLink;
             if (!copyright && (a.getX() < 0 || a.getX() + a.getWidth() > col || a.getY() < 0 || a.getY() + a.getHeight() > h - 30)) {
                 outside++;
                 Cosmocraft.LOGGER.error("[AutoTest] widget outside the menu column: {} {},{} {}x{}", a.getMessage().getString(), a.getX(), a.getY(), a.getWidth(), a.getHeight());

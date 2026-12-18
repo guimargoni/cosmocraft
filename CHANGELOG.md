@@ -1,5 +1,10 @@
 # Changelog
 
+## Próxima versão (não lançada)
+- Menu: ícones de idioma e acessibilidade com moldura dourada; versão do jogo e linha de direitos da Mojang nas cores do menu.
+- Hades da tela de título redesenhado (rosto, cabelo, ombreiras e asas).
+- Next version (EN): golden-framed language/accessibility icons, footer text in the menu colours, redesigned Hades on the title screen.
+
 ## 1.0.0-beta.2 — Rumo ao 1.0
 
 ### Novo
