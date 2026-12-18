@@ -1,0 +1,17 @@
+// Opt-in development mod. Never adds sources to main or to the release jar.
+gradle.projectsEvaluated {
+    def p = rootProject
+    if (!p.hasProperty('playtestBridge')) return
+    def bridge = p.sourceSets.create('playtestBridge') {
+        java.srcDir p.file('tools/playtest-bridge/src')
+        resources.srcDir p.file('tools/playtest-bridge/resources')
+        compileClasspath = p.sourceSets.main.output + p.sourceSets.main.compileClasspath
+        runtimeClasspath = output + compileClasspath + p.sourceSets.main.runtimeClasspath
+    }
+    p.neoForge.mods.create('cosmocraft_playtest_bridge') { sourceSet bridge }
+    p.neoForge.runs.named('client') {
+        gameDirectory = p.file('run/playtest-prototype-20261203')
+        systemProperty 'cosmocraft.playtestBridge', 'true'
+        programArguments.addAll '--width', '1280', '--height', '720', '--quickPlaySingleplayer', 'Bridge Natural'
+    }
+}

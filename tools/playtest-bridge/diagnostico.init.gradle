@@ -1,0 +1,6 @@
+gradle.projectsEvaluated {
+    rootProject.neoForge.runs.named('client') {
+        gameDirectory = rootProject.file('run/playtest-bridge-20261203')
+        programArguments.addAll '--width', '1280', '--height', '720', '--quickPlaySingleplayer', 'Bridge Natural'
+    }
+}

@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+[[mods]]
+modId="cosmocraft_playtest_bridge"
+version="0.0.1-dev"
+displayName="Cosmocraft Playtest Bridge (development only)"
+description="Isolated input and observation prototype. No server actions or networking."
+[[dependencies.cosmocraft_playtest_bridge]]
+modId="cosmocraft"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="CLIENT"
