@@ -75,3 +75,8 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
   reverificados em artifacts/verify). Travamento ao entrar nas Ruínas (tela de viagem dentro da tarefa de respawn)
   corrigido; desligamento cancela construções pendentes; `/cosmocraft hub` exige `confirm` e preserva contêineres.
   Álbum responde na tela. Build + GameTests 45/45. JAR candidato final: 0 classes de teste; servidor limpo aprovado.
+- 18/12/2026 — Nova modelagem de ataques no cliente. Geometria curva, contornos luminosos, feixes e chamas.
+  [Escopo e evidências](TECHNIQUE_MATRIX.md#remodelagem-de-18122026). Cenário visual preparado de Pégaso, Virgem e
+  Fênix em duas câmeras, com revisão de nove técnicas. Um cliente de revisão falhou ao carregar ToastComponentAccessor
+  durante builds simultâneos. Repetição sequencial concluída. Sem mudança de regras. Aprovação individual das 100,
+  desempenho e legibilidade em grupo continuam em aberto. As validações de 17/12 referem-se ao JAR anterior.

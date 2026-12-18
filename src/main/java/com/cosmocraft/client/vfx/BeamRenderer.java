@@ -92,8 +92,8 @@ public final class BeamRenderer {
             }
             Vec3 mid = a.add(b).scale(0.5);
             Vec3 side = dir.cross(mid).normalize();
-            if (!Double.isFinite(side.x)) {
-                continue;
+            if (side.lengthSqr() < 1.0E-6) {
+                side = dir.cross(Math.abs(dir.normalize().y) > 0.95 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
             }
             // a gentle pulse makes the beam feel alive
             float pulse = 1 + 0.12f * (float) Math.sin((beam.age + partial) * 1.7f);
@@ -102,7 +102,27 @@ public final class BeamRenderer {
             int outerAlpha = (int) (200 * fade);
             int coreAlpha = (int) (255 * fade);
             ribbon(vc, m, a, b, side.scale(w), r, g, bl, outerAlpha);
-            ribbon(vc, m, a, b, side.scale(w * 0.35), 255, 255, 255, coreAlpha);
+            ribbon(vc, m, a, b, side.scale(w * 0.21), 255, 255, 255, coreAlpha);
+            // Counterposed filaments reveal depth even for a caster looking straight down the axis.
+            if (w > 0.04f && dir.lengthSqr() > 1) {
+                Vec3 up = dir.cross(side).normalize();
+                int steps = Math.min(28, 10 + (int) dir.length());
+                double phase = (beam.age + partial) * -0.54;
+                for (int sign = -1; sign <= 1; sign += 2) {
+                    Vec3 prev = a;
+                    for (int i = 1; i <= steps; i++) {
+                        double u = i / (double) steps;
+                        double angle = phase + u * Math.PI * 3;
+                        double envelope = Math.sin(Math.PI * u);
+                        double radius = sign * w * (0.46 + 0.53 * envelope) * Math.min(1, envelope * 4);
+                        Vec3 next = a.lerp(b, u).add(side.scale(Math.cos(angle) * radius)).add(up.scale(Math.sin(angle) * radius));
+                        Vec3 normal = next.subtract(prev).cross(prev).normalize();
+                        ribbon(vc, m, prev, next, normal.scale(w * (0.05 + 0.13 * envelope)),
+                                r, g, bl, (int) (outerAlpha * envelope * 0.78));
+                        prev = next;
+                    }
+                }
+            }
         }
         buffers.endBatch(RenderType.lightning());
     }

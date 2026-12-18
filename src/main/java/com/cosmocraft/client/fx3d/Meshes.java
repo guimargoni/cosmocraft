@@ -15,34 +15,12 @@ public final class Meshes {
     // ------------------------------------------------------------------ fist of Cosmo
 
     /** Closed fist punching towards +Z, centered on the knuckles. */
-    public static final Mesh FIST = Mesh.builder()
-            .box(-0.28f, -0.22f, -0.30f, 0.28f, 0.22f, 0.10f, W)            // back of the hand
-            .box(-0.30f, -0.16f, 0.10f, 0.30f, 0.20f, 0.30f, LIGHT)         // knuckle row
-            .box(-0.30f, 0.06f, 0.10f, -0.15f, 0.22f, 0.32f, W)             // fingers
-            .box(-0.14f, 0.06f, 0.10f, 0.00f, 0.22f, 0.34f, W)
-            .box(0.01f, 0.06f, 0.10f, 0.15f, 0.22f, 0.34f, W)
-            .box(0.16f, 0.06f, 0.10f, 0.30f, 0.22f, 0.31f, W)
-            .box(-0.36f, -0.20f, -0.05f, -0.24f, 0.02f, 0.24f, LIGHT)       // thumb
-            .box(-0.20f, -0.18f, -0.70f, 0.20f, 0.16f, -0.30f, 0xC8D2FF)    // wrist
-            .build();
+    public static final Mesh FIST = CosmoForms.fist(false);
 
     // ------------------------------------------------------------------ dragon
 
     /** Chinese dragon head facing +Z: snout, jaw, horns, mane, eyes. */
-    public static final Mesh DRAGON_HEAD = Mesh.builder()
-            .box(-0.35f, -0.25f, -0.40f, 0.35f, 0.30f, 0.20f, W)            // skull
-            .box(-0.25f, -0.15f, 0.20f, 0.25f, 0.15f, 0.75f, W)             // snout
-            .box(-0.22f, -0.35f, 0.10f, 0.22f, -0.20f, 0.65f, LIGHT)        // jaw
-            .box(-0.27f, 0.10f, 0.55f, -0.12f, 0.20f, 0.75f, LIGHT)         // nostrils
-            .box(0.12f, 0.10f, 0.55f, 0.27f, 0.20f, 0.75f, LIGHT)
-            .box(-0.30f, 0.12f, 0.05f, -0.16f, 0.24f, 0.18f, 0xFFF6B0)      // eyes
-            .box(0.16f, 0.12f, 0.05f, 0.30f, 0.24f, 0.18f, 0xFFF6B0)
-            .push().translate(-0.22f, 0.28f, -0.25f).rotateX(-55).rotateZ(15).cone(4, 0.08f, 0.6f, LIGHT).pop()   // horns
-            .push().translate(0.22f, 0.28f, -0.25f).rotateX(-55).rotateZ(-15).cone(4, 0.08f, 0.6f, LIGHT).pop()
-            .box(-0.30f, 0.25f, -0.45f, 0.30f, 0.40f, -0.10f, 0xD8FFE8)    // mane
-            .push().translate(-0.33f, -0.05f, 0.60f).rotateY(-60).rotateZ(20).box(0, -0.03f, 0, 0.5f, 0.03f, 0.06f, W).pop() // whiskers
-            .push().translate(0.33f, -0.05f, 0.60f).rotateY(240).rotateZ(-20).box(0, -0.03f, 0, 0.5f, 0.03f, 0.06f, W).pop()
-            .build();
+    public static final Mesh DRAGON_HEAD = CosmoForms.beast(false);
 
     /** The round shield of the Dragon cloth, facing +Z: green metal with a golden rim and a raised boss (white tint). */
     public static final Mesh ROUND_SHIELD = Mesh.builder()
@@ -53,29 +31,12 @@ public final class Meshes {
             .build();
 
     /** One body segment with a spike on the back. */
-    public static final Mesh DRAGON_SEGMENT = Mesh.builder()
-            .box(-0.26f, -0.22f, -0.22f, 0.26f, 0.22f, 0.22f, W)
-            .push().translate(0, 0.2f, 0).cone(4, 0.1f, 0.25f, LIGHT).pop()
-            .build();
+    public static final Mesh DRAGON_SEGMENT = CosmoForms.dragonScale();
 
     // ------------------------------------------------------------------ bull
 
     /** Charging bull of light facing +Z, about 2 blocks long. */
-    public static final Mesh BULL = Mesh.builder()
-            .box(-0.50f, 0.65f, -0.90f, 0.50f, 1.45f, 0.70f, W)             // body
-            .box(-0.55f, 0.80f, 0.30f, 0.55f, 1.55f, 0.80f, LIGHT)          // shoulders hump
-            .box(-0.30f, 0.80f, 0.75f, 0.30f, 1.35f, 1.30f, W)              // head
-            .box(-0.22f, 0.80f, 1.25f, 0.22f, 1.10f, 1.45f, LIGHT)          // muzzle
-            .push().translate(-0.30f, 1.30f, 1.0f).rotateZ(70).rotateX(20).cone(5, 0.09f, 0.5f, 0xFFF2C0).pop()   // horns
-            .push().translate(-0.62f, 1.45f, 1.05f).rotateZ(10).rotateX(30).cone(5, 0.06f, 0.35f, 0xFFF2C0).pop()
-            .push().translate(0.30f, 1.30f, 1.0f).rotateZ(-70).rotateX(20).cone(5, 0.09f, 0.5f, 0xFFF2C0).pop()
-            .push().translate(0.62f, 1.45f, 1.05f).rotateZ(-10).rotateX(30).cone(5, 0.06f, 0.35f, 0xFFF2C0).pop()
-            .box(-0.45f, 0.0f, 0.35f, -0.22f, 0.70f, 0.58f, W)              // legs
-            .box(0.22f, 0.0f, 0.35f, 0.45f, 0.70f, 0.58f, W)
-            .box(-0.45f, 0.0f, -0.80f, -0.22f, 0.70f, -0.57f, W)
-            .box(0.22f, 0.0f, -0.80f, 0.45f, 0.70f, -0.57f, W)
-            .push().translate(0, 1.25f, -0.9f).rotateX(-140).box(-0.04f, 0, -0.04f, 0.04f, 0.6f, 0.04f, W).pop() // tail
-            .build();
+    public static final Mesh BULL = CosmoForms.charge(true);
 
     // ------------------------------------------------------------------ ice and crystal
 
@@ -141,7 +102,8 @@ public final class Meshes {
     public static final Mesh SPHERE = Mesh.builder().sphere(0.5f, 4, W).build();
     public static final Mesh SPHERE_LOW = Mesh.builder().sphere(0.5f, 2, W).build();
 
-    public static final Mesh STAR = Mesh.builder().star(0.5f, 0.22f, 0.12f, W).build();
+    public static final Mesh STAR = CosmoForms.star();
+    public static final Mesh SNOW = CosmoForms.snow();
 
     // ------------------------------------------------------------------ chains
 
@@ -156,63 +118,12 @@ public final class Meshes {
     // ------------------------------------------------------------------ birds and wings
 
     /** Body of the phoenix (head, beak, tail), facing +Z; wings are separate to flap. */
-    public static final Mesh BIRD_BODY = Mesh.builder()
-            .box(-0.25f, -0.22f, -0.55f, 0.25f, 0.22f, 0.40f, W)
-            .box(-0.17f, 0.0f, 0.35f, 0.17f, 0.32f, 0.70f, LIGHT)                    // head
-            .push().translate(0, 0.12f, 0.70f).rotateX(90).cone(4, 0.08f, 0.3f, 0xFFF0A0).pop() // beak
-            .push().translate(0, 0.32f, 0.5f).rotateX(-35).cone(4, 0.07f, 0.45f, LIGHT).pop()  // crest
-            .push().translate(0, 0, -0.5f).rotateX(-100).cone(5, 0.25f, 1.3f, W).pop()        // tail
-            .push().translate(-0.15f, 0.05f, -0.55f).rotateX(-115).rotateZ(15).cone(4, 0.1f, 1.1f, LIGHT).pop()
-            .push().translate(0.15f, 0.05f, -0.55f).rotateX(-115).rotateZ(-15).cone(4, 0.1f, 1.1f, LIGHT).pop()
-            .build();
+    public static final Mesh BIRD_BODY = CosmoForms.bird();
 
     /** Wing extending along +X from the origin (mirror with scale -1 on X for the other side). */
-    public static final Mesh WING = buildWing(0xFFFFFF);
+    public static final Mesh WING = CosmoForms.wing(false);
+    public static final Mesh WING_BACK = CosmoForms.wing(true);
 
-    private static Mesh buildWing(int color) {
-        Mesh.Builder b = Mesh.builder();
-        b.box(0, -0.05f, -0.25f, 0.6f, 0.05f, 0.25f, color);
-        for (int i = 0; i < 6; i++) {
-            float x = 0.45f + i * 0.22f;
-            float len = 0.55f + i * 0.08f - Math.max(0, i - 3) * 0.12f;
-            b.push().translate(x, 0, 0.15f).rotateY(-8 - i * 6).box(-0.09f, -0.03f, -len, 0.09f, 0.03f, 0.05f, Mesh.lighten(color, 0.1f)).pop();
-        }
-        return b.build();
-    }
-
-    /**
-     * Feathered wing seen from behind (Pegasus, Phoenix opening their wings on the back): in the XY plane, the arm
-     * rises from the origin outwards along +X and the long feathers hang down, the outer ones the longest.
-     */
-    public static final Mesh WING_BACK = buildBackWing();
-
-    private static Mesh buildBackWing() {
-        Mesh.Builder b = Mesh.builder();
-        // the arm: three bones curving up and out
-        float[][] bones = {{0, 0, 0.55f, 0.35f}, {0.55f, 0.35f, 1.25f, 0.6f}, {1.25f, 0.6f, 1.95f, 0.5f}};
-        for (float[] bone : bones) {
-            float dx = bone[2] - bone[0], dy = bone[3] - bone[1];
-            float len = (float) Math.sqrt(dx * dx + dy * dy);
-            float ang = (float) Math.toDegrees(Math.atan2(dy, dx));
-            b.push().translate(bone[0], bone[1], 0).rotateZ(ang).box(0, -0.09f, -0.05f, len, 0.09f, 0.05f, W).pop();
-        }
-        // covert feathers (short, two rows) and primaries (long, outer)
-        for (int i = 0; i < 9; i++) {
-            float t = i / 8f;
-            float x = 0.15f + t * 1.75f;
-            float y = 0.3f + (float) Math.sin(t * Math.PI * 0.85) * 0.3f;
-            float len = 0.55f + t * 1.15f;
-            float tilt = -8 - t * 26;
-            b.push().translate(x, y, 0.01f).rotateZ(tilt).box(-0.09f, -len, -0.025f, 0.09f, 0, 0.025f, W).pop();
-            b.push().translate(x, y, 0.01f).rotateZ(tilt).translate(0, -len, 0).rotateZ(180).cone(4, 0.09f, 0.22f, LIGHT).pop();
-            if (i < 7) {
-                b.push().translate(x + 0.08f, y + 0.02f, -0.02f).rotateZ(tilt + 4).box(-0.08f, -len * 0.45f, -0.02f, 0.08f, 0, 0.02f, LIGHT).pop();
-            }
-        }
-        return b.build();
-    }
-
-    /** Thin ring of light, radius 1 in the XY plane (shockwaves, craters, bursts). */
     public static final Mesh RING_THIN = Mesh.builder().ring(1.0f, 1.0f, 0.045f, 32, W).build();
 
     /** Streak of a meteor of light, along +Z (tail at -Z, point at +Z), about 1.8 long. */
@@ -220,25 +131,10 @@ public final class Meshes {
             .push().rotateX(90).translate(0, 0.0f, 0).crystal(5, 0.08f, 0.0f, 0.3f, true, W).pop().build();
 
     /** One feather of light along +Z (quill at -Z), lying in the XZ plane. */
-    public static final Mesh FEATHER = Mesh.builder()
-            .box(-0.015f, -0.015f, -0.42f, 0.015f, 0.015f, 0.34f, LIGHT)
-            .box(-0.13f, -0.01f, -0.18f, 0.13f, 0.01f, 0.26f, W)
-            .box(-0.08f, -0.01f, 0.26f, 0.08f, 0.01f, 0.38f, W)
-            .box(-0.09f, -0.01f, -0.3f, 0.09f, 0.01f, -0.18f, W)
-            .build();
+    public static final Mesh FEATHER = CosmoForms.feather();
 
     /** Winged horse of light (Pegasus spirit), facing +Z, about 2 blocks long; wings separate. */
-    public static final Mesh HORSE = Mesh.builder()
-            .box(-0.35f, 0.9f, -0.8f, 0.35f, 1.45f, 0.6f, W)                           // body
-            .push().translate(0, 1.35f, 0.55f).rotateX(-35).box(-0.18f, 0, -0.18f, 0.18f, 0.75f, 0.18f, W).pop() // neck
-            .push().translate(0, 1.95f, 0.95f).rotateX(55).box(-0.16f, -0.15f, -0.2f, 0.16f, 0.15f, 0.45f, LIGHT).pop() // head
-            .box(-0.06f, 1.95f, 0.75f, 0.06f, 2.2f, 1.0f, LIGHT)                       // mane
-            .box(-0.32f, 0, 0.3f, -0.14f, 0.95f, 0.48f, W)                             // legs
-            .box(0.14f, 0, 0.3f, 0.32f, 0.95f, 0.48f, W)
-            .box(-0.32f, 0, -0.7f, -0.14f, 0.95f, -0.52f, W)
-            .box(0.14f, 0, -0.7f, 0.32f, 0.95f, -0.52f, W)
-            .push().translate(0, 1.35f, -0.8f).rotateX(-150).box(-0.08f, 0, -0.08f, 0.08f, 0.8f, 0.08f, LIGHT).pop() // tail
-            .build();
+    public static final Mesh HORSE = CosmoForms.charge(false);
 
     // ------------------------------------------------------------------ shapes
 
@@ -262,51 +158,14 @@ public final class Meshes {
     /** Small flame tongue along +Y. */
     public static final Mesh FLAME = Mesh.builder().crystal(4, 0.14f, 0.2f, 0.45f, false, W).build();
 
-    /**
-     * A blocky tongue of fire along +Y, like Minecraft fire in 3D: a wide dark-red base, orange in the middle, yellow
-     * licks at the top, a little off-center so it does not look like a pyramid (draw with a white tint).
-     */
-    public static final Mesh FIRE = buildFire();
-
-    private static Mesh buildFire() {
-        Mesh.Builder b = Mesh.builder();
-        float c = 0.09f; // half size of one block of flame
-        int[] colors = {0xD8200A, 0xFF4A10, 0xFF7A1A, 0xFFA22A, 0xFFD040, 0xFFF0A0};
-        // {x, z, level} of each block; levels go up by 1.6 c
-        float[][] cells = {
-                {0, 0, 0}, {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {1, 1, 0}, {-1, -1, 0},
-                {0, 0, 1}, {1, 0, 1}, {-1, 0, 1}, {0, 1, 1}, {0, -1, 1}, {-1, 1, 1},
-                {0, 0, 2}, {0.5f, 0, 2}, {-0.5f, 0.5f, 2}, {0, -0.6f, 2},
-                {0.2f, 0, 3}, {-0.5f, 0.3f, 3},
-                {0.3f, 0.1f, 4}, {-0.6f, 0.4f, 4.3f},
-                {0.4f, 0.1f, 5},
-        };
-        for (float[] cell : cells) {
-            float x = cell[0] * c * 1.6f, z = cell[1] * c * 1.6f, y = cell[2] * c * 1.6f;
-            float shrink = 1 - cell[2] * 0.11f;
-            int color = colors[Math.min(colors.length - 1, Math.round(cell[2]))];
-            b.cube(x, y + c, z, c * shrink, c * 1.1f, c * shrink, color);
-        }
-        return b.build();
-    }
+    public static final Mesh FIRE = CosmoForms.fire();
 
     /** Big golden fist seen from above, punching down (-Y): Titan's Nova. */
-    public static final Mesh GIANT_FIST = Mesh.builder().rotateX(90).box(-0.28f, -0.22f, -0.30f, 0.28f, 0.22f, 0.10f, W)
-            .box(-0.30f, -0.16f, 0.10f, 0.30f, 0.20f, 0.30f, LIGHT)
-            .box(-0.30f, 0.06f, 0.10f, 0.30f, 0.22f, 0.34f, W)
-            .box(-0.36f, -0.20f, -0.05f, -0.24f, 0.02f, 0.24f, LIGHT)
-            .box(-0.20f, -0.18f, -0.70f, 0.20f, 0.16f, -0.30f, 0xFFF2C0)
-            .build();
+    public static final Mesh GIANT_FIST = CosmoForms.fist(true);
 // ------------------------------------------------------------------ Cancer, Leo, Virgo
 
     /** A face of the dead (Cancer): pale head with empty eyes and an open mouth, a wisp tail below. Faces +Z. */
-    public static final Mesh SOUL_FACE = Mesh.builder()
-            .box(-0.25f, -0.28f, -0.2f, 0.25f, 0.26f, 0.2f, W)
-            .box(-0.18f, -0.02f, 0.2f, -0.05f, 0.11f, 0.23f, 0x0A1412)
-            .box(0.05f, -0.02f, 0.2f, 0.18f, 0.11f, 0.23f, 0x0A1412)
-            .box(-0.08f, -0.22f, 0.2f, 0.08f, -0.08f, 0.23f, 0x0A1412)
-            .push().translate(0, -0.28f, 0).rotateX(180).cone(6, 0.2f, 0.55f, LIGHT).pop()
-            .build();
+    public static final Mesh SOUL_FACE = CosmoForms.spirit(true);
 
     /** A thin hand of the dead reaching up (+Y). */
     public static final Mesh DEAD_HAND = Mesh.builder()
@@ -320,51 +179,18 @@ public final class Meshes {
             .build();
 
     /** The golden lion of Leo: head with a mane, facing +Z. */
-    public static final Mesh LION_HEAD = Mesh.builder()
-            .ring(0.55f, 0.55f, 0.22f, 14, LIGHT)
-            .box(-0.3f, -0.3f, -0.15f, 0.3f, 0.3f, 0.35f, W)
-            .box(-0.17f, -0.25f, 0.35f, 0.17f, -0.02f, 0.58f, LIGHT)
-            .box(-0.2f, 0.12f, 0.35f, -0.08f, 0.2f, 0.37f, 0x402000)
-            .box(0.08f, 0.12f, 0.35f, 0.2f, 0.2f, 0.37f, 0x402000)
-            .box(-0.32f, 0.3f, -0.05f, -0.18f, 0.45f, 0.1f, W)
-            .box(0.18f, 0.3f, -0.05f, 0.32f, 0.45f, 0.1f, W)
-            .push().translate(0, -0.25f, 0.5f).rotateX(-70).cone(5, 0.03f, 0.12f, 0xFFFFFF).pop()
-            .build();
+    public static final Mesh LION_HEAD = CosmoForms.beast(true);
 
     /** The lotus of Shaka: eight petals opening around +Y. */
-    public static final Mesh LOTUS = buildLotus();
+    public static final Mesh LOTUS = CosmoForms.lotus();
 
     /** The wheel of heaven (Tenbu Horin): a ring with eight spokes, lying on XZ... built facing +Z. */
-    public static final Mesh WHEEL = buildWheel();
-
-    private static Mesh buildLotus() {
-        Mesh.Builder b = Mesh.builder();
-        for (int layer = 0; layer < 2; layer++) {
-            for (int i = 0; i < 8; i++) {
-                b.push().rotateY(i * 45 + layer * 22.5f).rotateX(layer == 0 ? 62 : 38)
-                        .crystal(4, 0.16f, 0.15f, 0.6f, false, layer == 0 ? LIGHT : W).pop();
-            }
-        }
-        return b.sphere(0.14f, 2, 0xFFF2C0).build();
-    }
-
-    private static Mesh buildWheel() {
-        Mesh.Builder b = Mesh.builder().ring(1.0f, 1.0f, 0.08f, 24, W).ring(0.2f, 0.2f, 0.08f, 10, LIGHT);
-        for (int i = 0; i < 8; i++) {
-            b.push().rotateZ(i * 45).box(-0.03f, 0.2f, -0.03f, 0.03f, 1.0f, 0.03f, LIGHT).pop();
-        }
-        return b.build();
-    }
+    public static final Mesh WHEEL = CosmoForms.wheel();
 
     // ------------------------------------------------------------------ Libra, Scorpio, Sagittarius
 
     /** Straight sword of Libra along +Z (guard at 0). */
-    public static final Mesh SWORD = Mesh.builder()
-            .box(-0.05f, -0.02f, 0.05f, 0.05f, 0.02f, 1.5f, W)
-            .push().translate(0, 0, 1.5f).rotateX(90).cone(4, 0.05f, 0.2f, W).pop()
-            .box(-0.22f, -0.04f, -0.02f, 0.22f, 0.04f, 0.06f, LIGHT)
-            .box(-0.04f, -0.04f, -0.4f, 0.04f, 0.04f, -0.02f, 0x806020)
-            .build();
+    public static final Mesh SWORD = CosmoForms.sword();
 
 /** A crescent of a slash in the YZ plane (forward +Z, up +Y), thick in the middle and sharp at the ends, radius 1. */
     public static final Mesh CRESCENT = buildCrescent();
@@ -393,28 +219,16 @@ public final class Meshes {
             .build();
 
     /** Trident of Libra along +Z. */
-    public static final Mesh TRIDENT = Mesh.builder()
-            .box(-0.03f, -0.03f, -1.0f, 0.03f, 0.03f, 1.0f, LIGHT)
-            .box(-0.25f, -0.03f, 0.95f, 0.25f, 0.03f, 1.02f, W)
-            .push().translate(0, 0, 1.0f).rotateX(90).cone(4, 0.05f, 0.45f, W).pop()
-            .push().translate(-0.24f, 0, 1.0f).rotateX(90).cone(4, 0.04f, 0.3f, W).pop()
-            .push().translate(0.24f, 0, 1.0f).rotateX(90).cone(4, 0.04f, 0.3f, W).pop()
-            .build();
+    public static final Mesh TRIDENT = CosmoForms.trident();
 
     /** One section of the three-section staff (+Y). */
-    public static final Mesh STAFF = Mesh.builder().box(-0.04f, -0.7f, -0.04f, 0.04f, 0.7f, 0.04f, W)
-            .box(-0.06f, 0.6f, -0.06f, 0.06f, 0.7f, 0.06f, LIGHT).box(-0.06f, -0.7f, -0.06f, 0.06f, -0.6f, 0.06f, LIGHT).build();
+    public static final Mesh STAFF = CosmoForms.staff();
 
     /** Golden arrow of Sagittarius along +Z. */
-    public static final Mesh ARROW = Mesh.builder()
-            .box(-0.03f, -0.03f, -0.9f, 0.03f, 0.03f, 0.8f, W)
-            .push().translate(0, 0, 0.8f).rotateX(90).cone(4, 0.09f, 0.35f, LIGHT).pop()
-            .box(-0.12f, -0.01f, -0.95f, 0.12f, 0.01f, -0.6f, LIGHT)
-            .box(-0.01f, -0.12f, -0.95f, 0.01f, 0.12f, -0.6f, LIGHT)
-            .build();
+    public static final Mesh ARROW = CosmoForms.arrow();
 
     /** Scarlet needle of Scorpio: a thin red sting along +Z. */
-    public static final Mesh NEEDLE = Mesh.builder().push().rotateX(90).cone(5, 0.05f, 0.7f, W).pop().build();
+    public static final Mesh NEEDLE = CosmoForms.needle();
 
     // ------------------------------------------------------------------ Capricorn, Aquarius, Pisces
 
@@ -475,86 +289,10 @@ public final class Meshes {
 
     // ------------------------------------------------------------------ Virgo: the open palm (Tenma Kofuku)
 
-    /** Finger layout of the open palm: x of the base, base y, segment lengths (3 phalanges), width, spread angle. */
-    private static final float[][] PALM_FINGERS = {
-            {-0.31f, 0.40f, 0.26f, 0.20f, 0.16f, 0.17f, 7f},   // index
-            {-0.10f, 0.42f, 0.29f, 0.23f, 0.18f, 0.18f, 2f},   // middle
-            {0.11f, 0.41f, 0.27f, 0.21f, 0.16f, 0.17f, -3f},   // ring
-            {0.31f, 0.36f, 0.20f, 0.16f, 0.13f, 0.15f, -9f}};  // little
-
-    /**
-     * Open right palm of light facing +Z (the palm surface looks at the target), fingers up (+Y), centered on the
-     * palm; about 1 block wide. Translucent body: five fingers of three phalanges, a separated thumb, the heel.
-     */
-    public static final Mesh PALM = buildPalm(false);
-
-    /** The outline and inner lines of {@link #PALM} (finger edges, joints, palm creases), drawn as emissive light. */
-    public static final Mesh PALM_LINES = buildPalm(true);
-
-    private static Mesh buildPalm(boolean lines) {
-        Mesh.Builder b = Mesh.builder();
-        float t = 0.075f; // half thickness of the hand
-        float e = 0.022f; // half width of a line
-        float zf = t + 0.012f; // lines sit just in front of the palm surface
-        if (!lines) {
-            b.box(-0.42f, -0.48f, -t, 0.42f, 0.42f, t, W);                 // palm
-            b.box(-0.36f, -0.62f, -t * 0.9f, 0.38f, -0.48f, t * 0.9f, LIGHT); // heel
-            b.box(-0.27f, -0.86f, -t * 0.8f, 0.29f, -0.62f, t * 0.8f, LIGHT); // wrist, fading out of the sleeve of light
-        } else {
-            // outline of the palm
-            b.box(-0.42f - e, -0.48f, zf - e, -0.42f + e, 0.40f, zf + e, W);
-            b.box(0.42f - e, -0.48f, zf - e, 0.42f + e, 0.36f, zf + e, W);
-            b.box(-0.36f, -0.62f - e, zf - e, 0.38f, -0.62f + e, zf + e, W);
-            // creases: heart line, head line, life line (each a few straight strokes)
-            crease(b, zf, e * 0.7f, new float[][] {{0.40f, 0.18f}, {0.12f, 0.24f}, {-0.16f, 0.20f}, {-0.30f, 0.30f}});
-            crease(b, zf, e * 0.7f, new float[][] {{-0.38f, 0.08f}, {-0.12f, 0.02f}, {0.14f, -0.04f}, {0.34f, -0.02f}});
-            crease(b, zf, e * 0.7f, new float[][] {{-0.36f, 0.04f}, {-0.22f, -0.18f}, {-0.16f, -0.38f}, {-0.18f, -0.56f}});
-        }
-        for (float[] f : PALM_FINGERS) {
-            b.push().translate(f[0], f[1], 0).rotateZ(f[6]);
-            float y = 0, w = f[5] / 2;
-            for (int s = 0; s < 3; s++) {
-                float len = f[2 + s];
-                float taper = 1 - s * 0.1f;
-                if (!lines) {
-                    b.box(-w * taper, y, -t * taper, w * taper, y + len - 0.015f, t * taper, s == 2 ? LIGHT : W);
-                } else {
-                    b.box(-w * taper - e, y, zf - e, -w * taper + e, y + len - 0.015f, zf + e, W);
-                    b.box(w * taper - e, y, zf - e, w * taper + e, y + len - 0.015f, zf + e, W);
-                    b.box(-w * taper, y + len - 0.015f - e, zf - e, w * taper, y + len - 0.015f + e, zf + e, s == 2 ? W : LIGHT);
-                }
-                y += len;
-            }
-            b.pop();
-        }
-        // the thumb, separated, opening out to the side and slightly forward
-        b.push().translate(-0.40f, -0.20f, 0.02f).rotateZ(48).rotateX(-12);
-        float y = 0;
-        float[] thumb = {0.26f, 0.22f, 0.17f};
-        for (int s = 0; s < 3; s++) {
-            float w = 0.10f * (1 - s * 0.08f);
-            if (!lines) {
-                b.box(-w, y, -t, w, y + thumb[s] - 0.015f, t, s == 2 ? LIGHT : W);
-            } else {
-                b.box(-w - e, y, zf - e, -w + e, y + thumb[s] - 0.015f, zf + e, W);
-                b.box(w - e, y, zf - e, w + e, y + thumb[s] - 0.015f, zf + e, W);
-                b.box(-w, y + thumb[s] - 0.015f - e, zf - e, w, y + thumb[s] - 0.015f + e, zf + e, LIGHT);
-            }
-            y += thumb[s];
-        }
-        b.pop();
-        return b.build();
-    }
-
-    /** A thin stroke through the points (x, y) on the plane z. */
-    private static void crease(Mesh.Builder b, float z, float e, float[][] pts) {
-        for (int i = 0; i + 1 < pts.length; i++) {
-            float x0 = pts[i][0], y0 = pts[i][1], x1 = pts[i + 1][0], y1 = pts[i + 1][1];
-            float len = (float) Math.hypot(x1 - x0, y1 - y0);
-            float angle = (float) Math.toDegrees(Math.atan2(y1 - y0, x1 - x0));
-            b.push().translate(x0, y0, z).rotateZ(angle).box(0, -e, -e, len, e, e, LIGHT).pop();
-        }
-    }
+    public static final Mesh PALM = CosmoForms.palm(false);
+    public static final Mesh PALM_LINES = CosmoForms.palm(true);
+    public static final Mesh HALO = CosmoForms.halo();
+    public static final Mesh METEOR = CosmoForms.meteor();
 
     // ------------------------------------------------------------------ Andromeda: translucent chains with glowing edges
 

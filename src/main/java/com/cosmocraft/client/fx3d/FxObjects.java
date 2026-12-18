@@ -130,6 +130,7 @@ public final class FxObjects {
         draw(buffers.getBuffer(FxRenderTypes.SOLID), false, false, cam, partial, mc);
         buffers.endBatch(FxRenderTypes.SOLID);
         draw(buffers.getBuffer(FxRenderTypes.GLOW), true, false, cam, partial, mc);
+        drawEdges(buffers.getBuffer(FxRenderTypes.GLOW), cam, partial);
         buffers.endBatch(FxRenderTypes.GLOW);
         if (com.cosmocraft.core.ClientConfig.COSMO_BLOOM.get()) {
             bloom(buffers.getBuffer(FxRenderTypes.GLOW), cam, partial, event.getCamera());
@@ -192,7 +193,7 @@ public final class FxObjects {
             if (o.edge == null || o.delay > 0) {
                 continue;
             }
-            float alpha = o.currentAlpha(partial) * o.edgeAlpha;
+            float alpha = o.currentAlpha(partial) * o.edgeAlpha * (o.edge == o.mesh ? 0.28f : 1f);
             double x = Mth.lerp(partial, o.prevPos.x, o.pos.x) - cam.x;
             double y = Mth.lerp(partial, o.prevPos.y, o.pos.y) - cam.y;
             double z = Mth.lerp(partial, o.prevPos.z, o.pos.z) - cam.z;

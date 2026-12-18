@@ -132,9 +132,8 @@ public final class ObjectScripts {
             float segScale = k == 0 ? size : size * (1 - k / (float) (segments + 3));
             FxObject part = (solid ? FxObjects.solid(mesh, path.apply(0f)).tint(Mesh.lighten(color, 0.15f)) : FxObjects.glow(mesh, path.apply(0f)).tint(color))
                     .scale(segScale).life(life).fade(3, 8).delay(delay);
-            if (solid) {
-                part.alpha = 0.85f;
-            }
+            part.alpha = solid ? .85f : k == 0 ? .47f : .35f;
+            part.bloom = k == 0;
             part.onTick(o -> {
                 float t = Math.max(0, (o.age - index * 1.4f) / (float) life);
                 Vec3 here = path.apply(t);
@@ -152,14 +151,7 @@ public final class ObjectScripts {
             .build();
 
     /** Humanoid afterimage (Aries teleport). */
-    private static final Mesh SILHOUETTE = Mesh.builder()
-            .box(-0.25f, 1.4f, -0.25f, 0.25f, 1.9f, 0.25f, 0xFFFFFF)
-            .box(-0.25f, 0.7f, -0.13f, 0.25f, 1.4f, 0.13f, 0xFFFFFF)
-            .box(-0.45f, 0.7f, -0.12f, -0.25f, 1.4f, 0.12f, 0xFFFFFF)
-            .box(0.25f, 0.7f, -0.12f, 0.45f, 1.4f, 0.12f, 0xFFFFFF)
-            .box(-0.24f, 0f, -0.12f, -0.01f, 0.7f, 0.12f, 0xFFFFFF)
-            .box(0.01f, 0f, -0.12f, 0.24f, 0.7f, 0.12f, 0xFFFFFF)
-            .build();
+    private static final Mesh SILHOUETTE = CosmoForms.spirit(false);
 
     static {
         // ============================== PEGASUS ==============================
@@ -199,8 +191,10 @@ public final class ObjectScripts {
                     FxObjects.glow(Meshes.FIST, start).tint(v.color()).face(d).vel(vel.scale(0.8)).scale(0.45f).growTo(0.75f, 0.3f)
                             .life(5).fade(1, 3).delay(i / 3);
                 }
-                FxObject m = FxObjects.glow(Meshes.STREAK, start).tint(i % 4 == 0 ? 0xFFFFFF : v.color()).face(d)
+                FxObject m = FxObjects.glow(Meshes.METEOR, start).tint(i % 4 == 0 ? 0xFFFFFF : v.color()).face(d)
                         .vel(vel).scale((own ? 0.7f : 1.2f) + (float) R.nextDouble() * 0.5f).life(myLife).fade(1, 3).delay(i / 3);
+                m.bloom = false;
+                m.alpha = own ? 0.54f : 0.82f;
                 // a round glowing head: seen from behind (third person) a streak alone is only a line
                 FxObject head = FxObjects.glow(Meshes.SPHERE_LOW, start).tint(i % 6 == 0 ? 0xFFFFFF : light).vel(vel).scale(own ? 0.24f : 0.42f)
                         .life(myLife).fade(1, 3).delay(i / 3);
@@ -308,13 +302,14 @@ public final class ObjectScripts {
             Vec3 f = flat(dir(v));
             // the spirit appears over the battlefield, in profile, rearing: seen in first and in third person
             Vec3 spirit = e.position().add(f.scale(6)).add(side(f).scale(1.8)).add(0, 1.8, 0);
-            FxObject horse = FxObjects.glow(Meshes.HORSE, spirit).tint(v.color()).face(side(f).scale(-1)).scale(0.6f).growTo(1.9f, 0.12f).life(60).fade(6, 16);
-            horse.alpha = 0.5f;
+            FxObject horse = FxObjects.solid(Meshes.HORSE, spirit).tint(Mesh.lighten(v.color(), .48f)).edge(Meshes.HORSE, v.color(), .65f).face(side(f).scale(-1)).scale(0.6f).growTo(1.9f, 0.12f).life(60).fade(6, 16);
+            horse.alpha = .68f;
             horse.rotate(-30, 0, 0);
             // the wing rises from its back, seen from the side
             FxObject horseWing = FxObjects.glow(Meshes.WING_BACK, spirit.add(0, 2.4, 0)).tint(v.color()).face(f).scale(0.3f).growTo(1.3f, 0.12f)
                     .life(60).fade(6, 16);
-            horseWing.alpha = 0.45f;
+            horseWing.alpha = .37f;
+            horseWing.bloom = false;
             horseWing.rotate(0, 0, 55);
             wings(v, v.color(), 60, 1.0f);
             FxObject driver = FxObjects.glow(Meshes.SPHERE_LOW, e.position()).scale(0).life(50);
@@ -329,7 +324,8 @@ public final class ObjectScripts {
                     FxObject flame = FxObjects.glow(Meshes.FLAME, owner.position().add(Math.cos(a) * rad, R.nextDouble() * 0.4, Math.sin(a) * rad))
                             .tint(k == 0 ? v.color() : Mesh.lighten(v.color(), 0.5f)).vel(new Vec3(0, 0.12 + R.nextDouble() * 0.06, 0)).drag(0.97)
                             .scale(0.5f + (float) R.nextDouble() * 0.4f).growTo(0.1f, 0.06f).life(16).fade(2, 8);
-                    flame.alpha = 0.65f;
+                    flame.alpha = .34f;
+                    flame.bloom = false;
                 }
             });
         });
@@ -527,12 +523,13 @@ public final class ObjectScripts {
                 final double speed = 0.85 + R.nextDouble() * 0.35;
                 boolean sparkle = i % 3 == 0;
                 FxObject c = sparkle
-                        ? FxObjects.glow(Meshes.STAR, origin).tint(i % 2 == 0 ? 0xFFFFFF : v.color()).scale((own ? 0.1f : 0.17f) + (float) R.nextDouble() * 0.08f)
+                        ? FxObjects.glow(i % 9 == 0 ? Meshes.SNOW : Meshes.STAR, origin).face(dd).spin(0, 0, 9).tint(i % 2 == 0 ? 0xFFFFFF : v.color()).scale((own ? 0.1f : 0.17f) + (float) R.nextDouble() * 0.08f)
                         : FxObjects.solid(Meshes.SHARD, origin).tint(i % 4 == 1 ? 0xFFFFFF : 0xD8F6FF).scale((own ? 0.9f : 1.5f) + (float) R.nextDouble() * 0.8f)
                                 .spin((float) r(30), (float) r(30), (float) r(30));
                 c.life(13 + R.nextInt(4)).fade(1, 5).delay(i / 6);
                 if (sparkle) {
                     c.alpha = 0.7f;
+                    if (i % 9 == 0) c.scale(own ? .24f : .42f);
                 }
                 // the gust turns around its axis while it opens like a cone
                 c.onTick(o -> {
@@ -1575,25 +1572,30 @@ public final class ObjectScripts {
             Vec3 d = dir(v);
             Vec3 up = side(d).cross(d).normalize();
             Vec3 start = hand(v).add(d.scale(0.7));
-            int color = v.color();
             int travel = 5;
             double reach = 7.5;
             float s0 = 0.5f, s1 = 2.9f;
             // gold of the palm: amber translucent body, light golden outline (not the white of a saturated additive)
             int bodyColor = 0xFFC24A, lineColor = 0xFFD36A;
-            FxObjects.glow(Meshes.LOTUS, start).tint(lineColor).face(d).rotate(90, 0, 0).scale(0.2f).growTo(0.6f, 0.35f).life(9).fade(1, 6).alpha = 0.7f;
-            for (int layer = 0; layer < 5; layer++) {
-                final int lag = layer < 2 ? 0 : layer - 1; // layers 2..4 are afterimages of the outline, a tick or more behind
+            Vec3 seal = start.add(d.scale(reach + 0.26)).add(up.scale(s1 * 0.38));
+            FxObject halo = FxObjects.glow(Meshes.HALO, seal).face(d).tint(0xFFB549).scale(.36f)
+                    .growTo(2.78f, .32f).spin(0, 0, 1.6f).delay(3).life(17).fade(3, 10);
+            halo.bloom = false;
+            halo.alpha = .84f;
+            for (int layer = 0; layer < 2; layer++) {
+                final int lag = layer * 2;
                 final boolean body = layer == 0;
-                FxObject palm = body ? FxObjects.solid(Meshes.PALM, start).tint(bodyColor) : FxObjects.glow(Meshes.PALM_LINES, start).tint(lineColor);
-                palm.face(d).scale(s0).life(travel + (lag > 0 ? 3 : 9)).fade(1, lag > 0 ? 3 : 7);
-                palm.alpha = body ? 0.30f : lag == 0 ? 0.8f : 0.35f / lag;
+                FxObject palm = body ? FxObjects.solid(Meshes.PALM, start).tint(bodyColor).edge(Meshes.PALM_LINES, 0xFFDE86, 1.75f)
+                        : FxObjects.glow(Meshes.PALM_LINES, start).tint(lineColor);
+                palm.face(d).scale(s0).life(body ? 14 : 8).fade(1, body ? 7 : 4);
+                palm.alpha = body ? .55f : .19f;
+                palm.bloom = false;
                 palm.onTick(o -> {
                     float k = Math.max(0, Math.min(1f, (o.age - lag) / (float) travel));
                     float ease = 1 - (1 - k) * (1 - k);
                     float s = s0 + (s1 - s0) * ease;
                     // the palm rises with its size so its heel stays above the ground
-                    o.pos = start.add(d.scale(reach * ease)).add(up.scale(s * 0.18));
+                    o.pos = start.add(d.scale(reach * ease)).add(up.scale(s * 0.35));
                     o.scale = s;
                 });
                 if (body) {
@@ -1617,9 +1619,10 @@ public final class ObjectScripts {
             }
             FxObject sphere = FxObjects.glow(Meshes.SPHERE, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 1.0, 0)).scale(0.5f)
                     .growTo(3.2f, 0.3f).life(80).fade(4, 12);
-            sphere.alpha = 0.28f;
-            FxObjects.glow(Meshes.LOTUS, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 0.05, 0)).scale(0.5f).growTo(2.2f, 0.2f)
-                    .spin(0, 2, 0).life(80).fade(4, 12).alpha = 0.6f;
+            sphere.alpha = 0.16f;
+            sphere.bloom = false;
+            FxObjects.solid(Meshes.LOTUS, e.position()).tint(v.color()).follow(e.getId(), new Vec3(0, 0.05, 0)).scale(0.5f).growTo(2.2f, 0.2f)
+                    .spin(0, 2, 0).life(80).fade(4, 12).edge(Meshes.LOTUS, 0xFFC677, .64f).alpha = .55f;
         });
         SCRIPTS.put("virgo_six_paths", v -> {});
         // Seis Caminhos (named at the point): six rings, one for each world, turn around the enemies
@@ -1646,9 +1649,9 @@ public final class ObjectScripts {
                 });
             }
             FxObjects.glow(Meshes.WHEEL, c.add(0, 2.5, 0)).tint(v.color()).rotate(90, 0, 0).spin(0, 0, 8).scale(0.5f).growTo(v.scale() * 0.6f, 0.2f)
-                    .life(v.duration()).fade(4, 8);
+                    .life(v.duration()).fade(4, 8).bloom = false;
             // the mandala under the panels
-            FxObjects.glow(Meshes.LOTUS, c.add(0, -1.4, 0)).tint(v.color()).spin(0, 2, 0).scale(0.3f).growTo(v.scale() * 0.35f, 0.2f).life(v.duration()).fade(4, 8);
+            FxObjects.solid(Meshes.LOTUS, c.add(0, -1.4, 0)).edge(Meshes.LOTUS, 0xFFB443, .5f).tint(v.color()).spin(0, 2, 0).scale(0.3f).growTo(v.scale() * 0.35f, 0.2f).life(v.duration()).fade(4, 8).alpha = .46f;
             FxObjects.glow(Meshes.RING_THIN, c.add(0, -1.4, 0)).tint(0xFFF4C0).rotate(90, 0, 0).spin(0, 0, -3).scale(0.5f).growTo(v.scale() * 0.65f, 0.2f)
                     .life(v.duration()).fade(4, 8);
         });
@@ -1978,7 +1981,7 @@ public final class ObjectScripts {
                         .scale(1.4f).life(12).fade(0, 4).delay(i % 5);
             }
             Vec3 gust = hand(v).add(d.scale(ownFirstPerson(v.entityId()) ? 2.0 : 0.6));
-            FxObject ring = FxObjects.solid(Meshes.RING_THIN, gust).tint(0xCFF4FF).face(d).scale(0.2f).growTo(1.1f, 0.35f).life(8).fade(0, 6);
+            FxObject ring = FxObjects.solid(Meshes.SNOW, gust).spin(0, 0, 4).edge(Meshes.SNOW, 0x96EDFF, .8f).tint(0xCFF4FF).face(d).scale(0.2f).growTo(1.1f, 0.35f).life(8).fade(0, 6);
             ring.alpha = 0.6f;
             for (int i = 0; i < 6; i++) {
                 FxObjects.glow(Meshes.STAR, gust.add(d.scale(1 + i * 0.9)).add(side(d).scale(r(0.8))).add(0, r(0.6), 0)).tint(0xFFFFFF).spin(0, 0, 20)
@@ -2360,7 +2363,8 @@ public final class ObjectScripts {
             final float sideSign = s;
             FxObject wing = (solid ? FxObjects.solid(Meshes.WING_BACK, e.position()) : FxObjects.glow(Meshes.WING_BACK, e.position())).tint(color)
                     .scale(0.3f).growTo(size, 0.25f).life(life).fade(2, 8);
-            wing.alpha = solid ? 0.75f : 0.6f;
+            wing.alpha = solid ? .75f : .39f;
+            wing.bloom = false;
             wing.onTick(o -> {
                 Entity owner = Minecraft.getInstance().level.getEntity(v.entityId());
                 if (owner == null) {

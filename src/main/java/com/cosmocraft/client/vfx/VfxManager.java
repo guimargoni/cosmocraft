@@ -171,11 +171,15 @@ public final class VfxManager {
             }
             case AURA -> {
                 switch (v.text()) {
+                    case "burning" -> {
+                        WorldFx.aura(v.entityId(), pos, c, 2.3f, .28f, v.duration());
+                        com.cosmocraft.client.render.CosmoGlow.flare(v.entityId(), c, .56f, v.duration());
+                    }
                     case "shield" -> WorldFx.disc(v.entityId(), c, 0.95f, false, v.duration());
                     case "crystal" -> WorldFx.disc(v.entityId(), 0xE6D2FF, 1.6f, true, v.duration());
                     default -> {
                         WorldFx.aura(v.entityId(), pos, c, 2.3f, 0.55f, v.duration());
-                        com.cosmocraft.client.render.CosmoGlow.flare(v.entityId(), c, "burning".equals(v.text()) || v.scale() >= 2f ? 1.0f : 0.6f, v.duration());
+                        com.cosmocraft.client.render.CosmoGlow.flare(v.entityId(), c, v.scale() >= 2f ? 1.0f : 0.6f, v.duration());
                     }
                 }
             }
@@ -560,9 +564,9 @@ public final class VfxManager {
                         }
                     }
                     case "fire" -> {
-                        P.add(ParticleTypes.FLAME, P.jitter(p, 0.4), new Vec3(0, 0.03, 0));
+                        P.add(P.spark(0xFFAD42, .7f), P.jitter(p, 0.4), new Vec3(0, 0.03, 0));
                         if (i % 2 == 0) {
-                            P.add(ParticleTypes.LAVA, P.jitter(p, 0.3));
+                            P.add(P.glow(0xFF5816, .82f), P.jitter(p, 0.3));
                         }
                     }
                     case "bull" -> {
@@ -605,11 +609,12 @@ public final class VfxManager {
             double h = e.getBbHeight();
             switch (v.text()) {
                 case "burning" -> {
-                    for (int i = 0; i < n(6); i++) {
-                        double a = P.R.nextDouble() * Math.PI * 2;
-                        Vec3 p = base.add(Math.cos(a) * 0.55, P.R.nextDouble() * h * 1.3, Math.sin(a) * 0.55);
-                        P.add(P.glow(v.color(), 1.6f), p);
-                        P.add(P.spark(0xFFFFFF, 0.6f), p, new Vec3(0, 0.12, 0));
+                    // Two rising streams leave the armour visible between the wings.
+                    for (int i = 0; i < n(2); i++) {
+                        double a = t * .24 + i * Math.PI;
+                        Vec3 p = base.add(Math.cos(a) * .89, P.R.nextDouble() * h * .88, Math.sin(a) * .89);
+                        P.add(P.glow(v.color(), .67f), p, new Vec3(0, .09, 0));
+                        P.add(P.spark(0xC1F7FF, .38f), p, new Vec3(0, .16, 0));
                     }
                 }
                 case "shield" -> {
@@ -650,7 +655,7 @@ public final class VfxManager {
                         double r = 0.4 + P.R.nextDouble() * 2.6;
                         P.add(P.flame(v.color(), 1.2f), base.add(Math.cos(a) * r, 0.1, Math.sin(a) * r), new Vec3(0, 0.04, 0));
                     }
-                    P.add(ParticleTypes.SMALL_FLAME, base.add(P.r(0.4), P.R.nextDouble() * h, P.r(0.4)), new Vec3(0, 0.04, 0));
+                    P.add(P.spark(0xFFDB70, .62f), base.add(P.r(0.4), P.R.nextDouble() * h, P.r(0.4)), new Vec3(0, 0.04, 0));
                 }
                 case "crystal" -> {
                     Vec3 look = e.getLookAngle();
@@ -1033,9 +1038,9 @@ public final class VfxManager {
                 Vec3 p = pos().add(Math.cos(a) * d, 0.1, Math.sin(a) * d);
                 switch (v.text()) {
                     case "fire" -> {
-                        P.add(ParticleTypes.FLAME, p, new Vec3(0, 0.03, 0));
+                        P.add(P.spark(0xFFBB55, .62f), p, new Vec3(0, 0.06, 0));
                         if (i % 2 == 0) {
-                            P.add(ParticleTypes.SMOKE, p, new Vec3(0, 0.04, 0));
+                            P.add(P.glow(0xFF5719, .75f), p, new Vec3(0, 0.04, 0));
                         }
                     }
                     case "ice" -> {
@@ -1076,8 +1081,8 @@ public final class VfxManager {
                 P.flash(base.add(0, 1, 0));
                 for (int i = 0; i < n(80); i++) {
                     Vec3 off = P.onSphere(1);
-                    P.add(ParticleTypes.FLAME, base.add(0, 1, 0), off.scale(0.4));
-                    P.add(P.glow(v.color(), 2.0f), base.add(0, 1, 0).add(off.scale(2)));
+                    P.add(P.spark(0xFFC353, .85f), base.add(0, 1, 0), off.scale(0.4));
+                    P.add(P.glow(v.color(), .88f), base.add(0, 1, 0).add(off.scale(2)));
                 }
                 shakeAt(base, 0.7f, 20);
             } else if (false) {

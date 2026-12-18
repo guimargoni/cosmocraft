@@ -106,3 +106,23 @@ Estados: PRESERVAR, REFINAR, REFAZER VISUAL. Validação: "técnica" (build + co
 | 098 | Peixes | T3 | pisces_piranha_rose | REFINAR | rosas negras maiores com contorno escuro | capturas agrupadas (artifacts/eval) + reverificação (artifacts/verify) | técnica + captura | Rosas Piranhas |
 | 099 | Peixes | T4 | pisces_rose_garden | PRESERVAR | sem mudança; captura obstruída por um morador (rosas no chão não visíveis no quadro) | capturas agrupadas (artifacts/eval) | técnica (captura inconclusiva) | Jardim de Rosas |
 | 100 | Peixes | T5 | pisces_bloody_rose | PRESERVAR | já expressiva nas capturas; sem mudança | capturas agrupadas (artifacts/eval) | técnica + captura | Rosa Sangrenta |
+
+## Remodelagem de 18/12/2026
+
+A tabela acima conserva as decisões do passe de 17/12. A revisão abaixo substitui “sem mudança” nos recursos atingidos. Uma malha compartilhada afeta várias técnicas. A lista identifica o que foi alterado e separa as amostras vistas no cliente das demais mudanças.
+
+| Grupo | Modelagem e movimento |
+|---|---|
+| Pégaso | T1 com punhos arredondados e três caudas curvas por meteoro, T2 com duas camadas de penas e T5 com silhueta equina em galope e luz reduzida |
+| Virgem | T1 com dedos contínuos, selo e auréola giratória, T2 com pétalas curvas e esfera mais transparente, T3 com roda ornamentada e lótus de luz contida, T4 com espíritos de cauda fluida, T5 com nova roda e lótus |
+| Fênix | Corpo com bico recurvado, crista e cauda de cinco penas, asas em camadas, fogo com núcleo amarelo e bordas curvas. Faíscas e brasas nos efeitos de fogo |
+| Dragão, Touro e Leão | Focinhos, presas, juba e chifres modelados por perfis, segmentos de dragão afilados e pernas de touro em passada |
+| Cisne e Aquário | Flocos ramificados de seis pontas no Pó de Diamante. Contornos de gelo reativados |
+| Libra, Escorpião e Sagitário | Lâmina com nervura, tridente curvo, bastão com ponteiras, agulha com farpas e flecha com aletas |
+| Demais usos compartilhados | Penas e pássaros, máscaras e espíritos, estrelas de pontas finas, filamentos helicoidais nos feixes largos. O passe de luz volta a desenhar bordas já definidas em correntes, cortes, cristais e outros objetos |
+
+### Evidência e limites
+
+As imagens locais em `artifacts/vfx-20261218/estudo` vêm do cenário preparado `moves` de ClientAutoTest, com as cinco técnicas de Pégaso, Virgem e Fênix em duas câmeras. A pasta `revisao` guarda a repetição de um subconjunto após ajustes. Essas capturas usam preparação artificial, alvos estáticos e HUD oculto. Não integram a sessão natural de [Playtest Bridge](PLAYTEST_BRIDGE.md). O veredito NO_CHECKS significa execução para imagens sem asserções visuais. Não houve gravação de vídeo.
+
+O carregamento das 61 malhas públicas de Meshes produziu 7.121 quadriláteros com coordenadas finitas. Esse número soma as definições, sem medir custo por quadro. A revisão individual das 100 técnicas continua aberta, assim como a legibilidade em combate multiplayer e a medição de desempenho. Conferir em especial a sobreposição de luz em ataques simultâneos e o recorte das formas grandes perto do solo.
