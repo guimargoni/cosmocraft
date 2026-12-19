@@ -80,3 +80,5 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
   Fênix em duas câmeras, com revisão de nove técnicas. Um cliente de revisão falhou ao carregar ToastComponentAccessor
   durante builds simultâneos. Repetição sequencial concluída. Sem mudança de regras. Aprovação individual das 100,
   desempenho e legibilidade em grupo continuam em aberto. As validações de 17/12 referem-se ao JAR anterior.
+
+- Novo passe artístico solicitado pelo usuário: acompanhar [ROADMAP_HABILIDADES.md](ROADMAP_HABILIDADES.md). Planejamento pronto, primeira tarefa 001 aguardando pedido de implementação.
