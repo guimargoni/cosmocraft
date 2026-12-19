@@ -2,9 +2,9 @@
 
 ## Retomada
 
-**Próxima tarefa: 001 — Meteoro de Pégaso.** Iniciar apenas quando o usuário solicitar a implementação. Este documento é o roteiro específico do novo passe artístico, mantendo o histórico de 17 e 18/12 na [matriz](TECHNIQUE_MATRIX.md). A ordem escolhida consolida primeiro os três conjuntos já capturados e depois avança pelas demais armaduras. Todos os 100 golpes têm o mesmo padrão de qualidade.
+**Próxima tarefa — 004 · Rolling Crash.** Este documento é o roteiro específico do novo passe artístico, mantendo o histórico de 17 e 18/12 na [matriz](TECHNIQUE_MATRIX.md). A ordem escolhida consolida primeiro os três conjuntos já capturados e depois avança pelas demais armaduras. Todos os 100 golpes têm o mesmo padrão de qualidade.
 
-**Progresso inicial: 0/100 concluídos neste novo passe.** Há 9 técnicas com capturas de revisão, 6 com capturas do estudo intermediário e 85 ainda sem captura específica dessa rodada. Os recursos compartilhados remodelados já estão no código e devem ser reaproveitados. O build anterior foi aprovado e a aprovação artística individual continua pendente.
+**Progresso — 4/100 neste passe.** Na abertura do roteiro, havia 9 técnicas com capturas de revisão, 6 com capturas do estudo intermediário e 85 ainda sem captura específica dessa rodada. Os recursos compartilhados remodelados já estão no código e devem ser reaproveitados. O build anterior foi aprovado e a aprovação artística individual continua pendente.
 
 ## Critérios para marcar cada golpe
 
@@ -13,7 +13,7 @@
 - Use o ClientAutoTest em perfil descartável para capturas dos momentos principais, depois experimente o golpe pelo fluxo normal quando possível. Para buffs e passivas, observe também ativação e término. Registre o tipo de evidência e as limitações.
 - Preserve dano, alcance, cooldown, custo, duração, progressão e demais regras. Respeite opções de qualidade, câmera e desempenho. Evite brilho excessivo e excesso de partículas.
 - Atualize a caixa do golpe apenas após revisão satisfatória documentada. Registre os arquivos alterados, capturas antes/depois, build e pendências. Caso a aparência já esteja satisfatória, preserve e registre a evidência. Faça commit ao concluir a etapa.
-- Ao receber "continue o roadmap de habilidades", abra este arquivo, encontre a primeira caixa aberta na ordem abaixo e retome. O pedido atual limita-se ao planejamento. Em futuras sessões, siga o escopo solicitado e atualize o próximo ponto de retomada antes de encerrar.
+- Ao receber "continue o roadmap de habilidades", abra este arquivo, encontre a primeira caixa aberta na ordem abaixo e retome. Em futuras sessões, siga o escopo solicitado e atualize o próximo ponto de retomada antes de encerrar.
 
 ## Legenda
 
@@ -21,11 +21,11 @@
 
 ## Pégaso
 
-- [ ] 001 · T1 — **Meteoro de Pégaso** (R) — preserve os 42 socos de luz. Cada soco deverá ter forma de punho reconhecível, com núcleo claro, contorno azul e rastro alongado. Organize a rajada paralela sem esconder a mira. Impactos principais devem corresponder aos contatos reais.
-- [ ] 002 · T2 — **Investida de Pégaso** (R) — asas luminosas abrem nas costas no início da investida. Durante o deslocamento, asas se retraem parcialmente e deixam penas azuis e linhas de velocidade. Dissolva as asas ao finalizar.
-- [ ] 003 · T3 — **Cometa de Pégaso** (E) — pequenos meteoros convergem em um núcleo central azul-prateado. O cometa deverá ter forma alongada de corpo celeste com cauda extensa e filamentos luminosos. Explosão localizada no contato, com anéis concêntricos.
+- [x] 001 · T1 — **Meteoro de Pégaso** (R) — preserve os 42 socos de luz. Cada soco deverá ter forma de punho reconhecível, com núcleo claro, contorno azul e rastro alongado. Organize a rajada paralela sem esconder a mira. Impactos principais devem corresponder aos contatos reais.
+- [x] 002 · T2 — **Investida de Pégaso** (R) — asas luminosas abrem nas costas no início da investida. Durante o deslocamento, asas se retraem parcialmente e deixam penas azuis e linhas de velocidade. Dissolva as asas ao finalizar.
+- [x] 003 · T3 — **Cometa de Pégaso** (E) — pequenos meteoros convergem em um núcleo central azul-prateado. O cometa deverá ter forma alongada de corpo celeste com cauda extensa e filamentos luminosos. Explosão localizada no contato, com anéis concêntricos.
 - [ ] 004 · T4 — **Rolling Crash** (E) — espiral dupla de Cosmo acompanha os corpos durante agarrão e elevação. A queda gera um anel de pressão e fragmentos temporários no ponto de contato. Não represente impacto no chão antes da aterrissagem.
-- [ ] 005 · T5 — **Cosmo Ardente** (R) — asas de luz e um Pégaso tridimensional surgem atrás e acima do personagem no despertar. A criatura dissolve gradualmente, deixando chamas azuis estilizadas e penas durante o buff.
+- [x] 005 · T5 — **Cosmo Ardente** (R) — asas de luz e um Pégaso tridimensional surgem atrás e acima do personagem no despertar. A criatura dissolve gradualmente, deixando chamas azuis estilizadas e penas durante o buff.
 
 ## Fênix
 
@@ -190,3 +190,15 @@
 | Data | Técnicas aceitas | Evidência e alterações | Próxima tarefa |
 | --- | --- | --- | --- |
 | 18/12/2026 | 0/100 | Planejamento com base na remodelagem anterior e nas 15 técnicas capturadas | 001 — Meteoro de Pégaso |
+| 18/12/2026 | 001 | 42 punhos em 14 ondas, sem explosões artificiais no fim do rastro. Cenário meteor aprovado em 2 verificações. | 002 — Investida de Pégaso |
+| 18/12/2026 | 002, 003, 005 | Revisão em duas câmeras após ajustes. 004 em validação. | 004 — Rolling Crash |
+
+### Pégaso — observações da revisão
+
+- **001**. Quatro dedos, polegar e punho em perspectiva, com contorno azul e cauda tripla. A distribuição por ângulo áureo reduz sobreposição. Os 42 socos visuais acompanham a velocidade dos projéteis. O servidor dispara 15 pares. Só os contatos do jogo comandam os impactos. No cenário preparado com HUD, 3,2% de branco intenso no centro em média e 157 objetos visuais em primeira pessoa no palco plano. Também foram inspecionados quadros no Santuário e em terceira pessoa. Os alvos próximos podem encobrir parte da rajada.
+- **002**. As asas azul-prateadas abrem e recolhem ao longo dos seis ticks da investida. Na primeira captura uma pena atravessou a mira. A revisão deslocou penas e rastros para as laterais. Mira livre nas imagens de primeira pessoa. Abertura e retração visíveis na sequência externa.
+- **003**. Quatorze rastros convergem em torno do núcleo alongado. Cinco filamentos acompanham o projétil e encolhem perto da câmera. A primeira versão saturava o núcleo. A redução das partículas revelou a espiral em primeira pessoa. Em terceira pessoa, o alinhamento com a cabeça do jogador ainda dificulta a leitura frontal.
+- **004 em aberto**. A dupla espiral agora depende do evento de agarrão confirmado. A camada de pedras e anéis consulta o solo. Na imagem externa do tick 24, o clarão ainda aparece acima do jogador. O teste usa alvo com IA desligada. O servidor dispara a onda e a explosão em tempo fixo. Próxima ação — verificar a queda com alvo móvel e observar o contato de lado, inclusive em desnível, antes de fechar a sincronização visual.
+- **005**. O espírito de Pégaso ficou mais distante e ligeiramente mais baixo para caber no enquadramento. As duas câmeras mostram o cavalo e a armadura no despertar. A soltura de penas começa no tick 43 pelo código. A última captura do cenário ocorre no tick 24, portanto ainda falta observar a dissipação em movimento.
+
+**Evidências locais** em `artifacts/roadmap-habilidades/pegasus/` e `revisao/`. Comparação anterior em `artifacts/vfx-20261218/`. Cenários preparados meteor e moves, este último com capturas sem asserções. Build aprovado. Malhas em CosmoForms e Meshes, coreografia em ObjectScripts e VfxManager, voo em CosmoProjectileRenderer e ProjectileVisuals. Revisão de quadros estáticos. Áudio, fluidez e combate em grupo permanecem para validação em jogo.

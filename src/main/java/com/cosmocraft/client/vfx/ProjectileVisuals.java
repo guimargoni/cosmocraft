@@ -34,16 +34,10 @@ public final class ProjectileVisuals {
                 P.add(P.spark(0xFFFFFF, 0.6f), pos, back.scale(-0.02));
             }
             case CosmoProjectile.COMET -> {
-                for (int i = 0; i < P.n(8, own); i++) {
-                    P.add(P.glow(i % 3 == 0 ? 0xFFFFFF : color, 2.2f), pos.add(P.onSphere(size * 0.5)));
-                }
-                for (int i = 0; i < P.n(6, own); i++) {
-                    Vec3 tail = pos.subtract(back.scale(0.5 + P.R.nextDouble() * 2.5)).add(P.onSphere(0.3));
-                    P.add(P.spark(0xFFFFFF, 0.6f), tail, back.scale(-0.05));
-                    P.add(P.glow(color, 1.4f), tail);
-                }
-                if (t % 2 == 0) {
-                    P.add(ParticleTypes.FIREWORK, pos, P.onSphere(0.05));
+                // Keep the helix visible between a few chips of silver at its leading edge.
+                for (int i = 0; i < P.n(3, own); i++) {
+                    Vec3 offset = P.onSphere(size * .43);
+                    P.add(P.spark(i == 0 ? 0xFFFFFF : color, .39f), pos.add(offset), offset.scale(.08));
                 }
             }
             case CosmoProjectile.DRAGON -> {

@@ -25,8 +25,12 @@ final class CosmoForms {
 
     // Broad strokes with a split highlight. Use the same spine for the two luminous margins.
     private static void silk(Mesh.Builder b, boolean rim, float[]... path) {
+        silk(b, rim, 0xFFBA68, 0xFFF0AD, path);
+    }
+
+    private static void silk(Mesh.Builder b, boolean rim, int shade, int light, float[]... path) {
         if (!rim) {
-            fold(b, 0xFFBA68, 0xFFF0AD, path);
+            fold(b, shade, light, path);
             return;
         }
         for (int i = 1; i < path.length; i++) {
@@ -129,6 +133,52 @@ final class CosmoForms {
             fold(b, 0xFFB52A, 0xFFF4AB, p(0, 0, .03f, 0, 0), p(-.024f, h * .22f, .085f, .079f, .03f),
                     p(.048f, h * .44f, .064f, .031f, .016f), p(.063f, h * .63f, .028f, 0, 0));
             b.pop();
+        }
+        return b.build();
+    }
+
+    // Foreshortened gauntlet seen down the flight axis. A scalloped ridge separates
+    // the four curled fingers even when the caster looks straight along the trail.
+    static Mesh meteorFist(boolean rim) {
+        Mesh.Builder b = Mesh.builder();
+        silk(b, rim, 0x438BEE, 0xD6F9FF, p(0, -.33f, -.32f, .185f, .04f), p(0, -.21f, -.19f, .235f, .083f),
+                p(0, -.11f, -.09f, .297f, .12f), p(0, .108f, .02f, .306f, .15f));
+        for (int i = 0; i < 4; i++) {
+            float height = .29f - .031f * (i - 1) * (i - 1);
+            float x = (i - 1.5f) * .154f;
+            silk(b, rim, 0x438BEE, 0xD6F9FF, p(x, -.046f, -.105f, .049f, .024f), p(x, .018f, -.144f, .071f, .04f),
+                    p(x, height - .062f, .021f, .075f, .071f), p(x, height, .123f, .043f, .036f),
+                    p(x, height - .022f, .24f, .045f, .023f), p(x, .012f, .304f, .065f, .02f));
+        }
+        b.push().translate(-.295f, -.115f, -.126f).rotateZ(-55);
+        silk(b, rim, 0x438BEE, 0xD6F9FF, p(0, -.073f, 0, .052f, .021f), p(0, .037f, -.025f, .107f, .039f),
+                p(.017f, .229f, -.083f, .07f, .04f), p(.022f, .271f, -.059f, .028f, .03f));
+        return b.pop().build();
+    }
+
+    // A folded band with needle tips. The comet streams along -Z, the throw climbs around Y.
+    static Mesh stream(boolean comet) {
+        Mesh.Builder b = Mesh.builder();
+        Vector3f[] previous = null;
+        for (int i = 0; i <= 36; i++) {
+            float t = i / 36f;
+            float envelope = (float) Math.sin(t * Math.PI);
+            double angle = t * Math.PI * (comet ? 1.18 : 2.35);
+            float x = (float) Math.cos(angle), y = (float) Math.sin(angle);
+            float r = comet ? .16f + .39f * (float) Math.sin(Math.sqrt(t) * Math.PI) : 1 + .09f * envelope;
+            float width = (comet ? .095f : .13f) * envelope;
+            Vector3f[] row = new Vector3f[3];
+            for (int side = -1; side <= 1; side++) {
+                float radius = r + (side == 0 ? width * .55f : 0);
+                row[side + 1] = comet
+                        ? new Vector3f(x * radius - side * y * width, y * radius + side * x * width, .43f - 4.86f * t)
+                        : new Vector3f(x * radius, 3.12f * t + width * side, y * radius);
+            }
+            if (previous != null) {
+                b.quad(previous[0], previous[1], row[1], row[0], 0x319AFF);
+                b.quad(previous[1], previous[2], row[2], row[1], 0xC7FAFF);
+            }
+            previous = row;
         }
         return b.build();
     }

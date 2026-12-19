@@ -82,3 +82,4 @@ Ao retomar, siga o primeiro item aberto. Registre bloqueios com a causa exata e 
   desempenho e legibilidade em grupo continuam em aberto. As validações de 17/12 referem-se ao JAR anterior.
 
 - Novo passe artístico solicitado pelo usuário: acompanhar [ROADMAP_HABILIDADES.md](ROADMAP_HABILIDADES.md). Planejamento pronto, primeira tarefa 001 aguardando pedido de implementação.
+- 18/12/2026 — Pégaso, 001, 002, 003 e 005 revisadas em duas câmeras. Build aprovado, meteor 2/2. Retomar [004 — Rolling Crash](ROADMAP_HABILIDADES.md) para conferir o impacto na queda.

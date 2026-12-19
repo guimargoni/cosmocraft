@@ -122,6 +122,7 @@ public final class VfxManager {
         boolean own = player != null && v.entityId() == player.getId();
         double dist = player == null ? 999 : player.position().distanceTo(pos);
         switch (v.vfxType()) {
+            case SPIRAL -> com.cosmocraft.client.fx3d.ObjectScripts.rollingCrash(v);
             case ULTIMATE_TITLE -> {
                 ScreenFx.darken(55);
                 ScreenFx.flash(c, 0.45f);

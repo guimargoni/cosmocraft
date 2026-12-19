@@ -120,6 +120,7 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
         float pulse = 1 + 0.12f * (float) Math.sin(time * 0.9f);
         float core = switch (style) {
             case CosmoProjectile.METEOR -> 1.5f * size;
+            case CosmoProjectile.COMET -> .68f * size;
             case CosmoProjectile.ICE_SHARD, CosmoProjectile.STAR -> 0.6f;
             case CosmoProjectile.LIGHTNING -> 0.55f;
             case CosmoProjectile.FIRE_BIRD, CosmoProjectile.DRAGON, CosmoProjectile.EAGLE -> 0.45f * size;
@@ -208,8 +209,16 @@ public class CosmoProjectileRenderer extends EntityRenderer<CosmoProjectile> {
                 com.cosmocraft.client.fx3d.Meshes.SHARD.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.SOLID), m, 0xE6FAFF, 0.85f * fade);
             }
             case CosmoProjectile.COMET -> {
-                org.joml.Matrix4f m = at.apply(center, size * 1.1f).rotateY(time * 0.2f).rotateX(time * 0.13f);
-                com.cosmocraft.client.fx3d.Meshes.SPHERE.draw(buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW), m, p.color(), 0.7f * fade);
+                var core = at.apply(center, size).scale(.76f, .76f, 1.54f);
+                var light = buffers.getBuffer(com.cosmocraft.client.fx3d.FxRenderTypes.GLOW);
+                com.cosmocraft.client.fx3d.Meshes.SPHERE.draw(light, core, 0xA0DCFF, .51f * fade);
+                // Clip the tail to the distance travelled, including close-range shots.
+                double available = Math.max(0, entityRenderDispatcher.camera.getPosition().distanceTo(origin) - 2);
+                float length = (float) Math.min(1, Math.min(available, time * .9) / (4.86 * size));
+                for (int k = 0; k < 5; k++) {
+                    var stream = at.apply(center, size).rotateZ(time * .32f + k * 1.256637f).scale(1, 1, length);
+                    com.cosmocraft.client.fx3d.Meshes.COMET_STREAM.draw(light, stream, k % 2 == 0 ? 0x77DAFF : 0xFFFFFF, .87f * fade);
+                }
             }
             case CosmoProjectile.GALAXY -> {
                 org.joml.Matrix4f m = at.apply(center, size * 1.0f).rotateY(time * 0.3f);

@@ -292,6 +292,10 @@ public final class Meshes {
     public static final Mesh PALM = CosmoForms.palm(false);
     public static final Mesh PALM_LINES = CosmoForms.palm(true);
     public static final Mesh HALO = CosmoForms.halo();
+    public static final Mesh COMET_STREAM = CosmoForms.stream(true);
+    public static final Mesh CRASH_SPIRAL = CosmoForms.stream(false);
+    public static final Mesh METEOR_FIST = CosmoForms.meteorFist(false);
+    public static final Mesh METEOR_RIM = CosmoForms.meteorFist(true);
     public static final Mesh METEOR = CosmoForms.meteor();
 
     // ------------------------------------------------------------------ Andromeda: translucent chains with glowing edges
