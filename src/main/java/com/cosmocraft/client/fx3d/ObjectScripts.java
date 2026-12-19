@@ -289,19 +289,14 @@ public final class ObjectScripts {
             }
             Vec3 f = flat(dir(v));
             // the spirit appears over the battlefield, in profile, rearing: seen in first and in third person
-            Vec3 spirit = e.position().add(f.scale(8.3)).add(side(f).scale(2.35)).add(0, 1.6, 0);
-            FxObject horse = FxObjects.solid(Meshes.HORSE, spirit).tint(Mesh.lighten(v.color(), .48f)).edge(Meshes.HORSE, v.color(), .65f).face(side(f).scale(-1)).scale(0.6f).growTo(1.9f, 0.12f).life(60).fade(6, 16);
-            horse.alpha = .68f;
-            horse.rotate(-30, 0, 0);
-            // the wing rises from its back, seen from the side
-            FxObject horseWing = FxObjects.glow(Meshes.WING_BACK, spirit.add(0, 2.4, 0)).tint(v.color()).face(f).scale(0.3f).growTo(1.3f, 0.12f)
-                    .life(60).fade(6, 16);
-            horseWing.alpha = .37f;
-            horseWing.bloom = false;
-            horseWing.rotate(0, 0, 55);
+            Vec3 spirit = e.position().add(f.scale(9.2)).add(side(f).scale(2.9)).add(0, 1.62, 0);
+            FxObject horse = FxObjects.solid(Meshes.HORSE, spirit).tint(Mesh.lighten(v.color(), .48f)).edge(Meshes.HORSE, v.color(), .28f).face(side(f).scale(-1)).scale(0.6f).growTo(1.9f, 0.12f).life(60).fade(6, 16);
+            horse.alpha = .85f;
+            horse.rotate(-23, 0, 0);
             // Release feathers from the dissolving wing before the last glints fade.
             for (int i = 0; i < 12; i++) {
-                Vec3 root = spirit.add(0, 2.62 + r(.47), 0).add(side(f).scale(r(1.43)));
+                Vec3 root = spirit.add(0, 3.8 + r(.86), 0).add(side(f).scale(.55 + r(1.12)))
+                        .add(f.scale((i % 2 == 0 ? 1 : -1) * 1.48));
                 FxObjects.solid(Meshes.FEATHER, root).tint(i % 3 == 0 ? 0xFFFFFF : 0x7FCEFF)
                         .rotate(30, i * 29, 10).spin(3, 6, 2).vel(f.scale(.052).add(0, -.04, 0))
                         .gravity(.004).scale(.58f).life(24).delay(43 + i).fade(3, 12);

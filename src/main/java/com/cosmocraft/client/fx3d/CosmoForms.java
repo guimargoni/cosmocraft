@@ -383,6 +383,77 @@ final class CosmoForms {
         return b.build();
     }
 
+    // Equine pose in local space: +Z is forward, Y is height. Sections run down
+    // from the shoulder or hip. The whole spirit pitches up as a single unit.
+    private static void horseLeg(Mesh.Builder b, int side, boolean front) {
+        boolean leading = side > 0;
+        b.push().translate(side * .219f, 1.22f, front ? .49f : -.53f).rotateX(90);
+        float ankle, drop;
+        if (front) {
+            // Elbow behind the chest, carpus lifted forward, cannon folded under it.
+            float knee = leading ? .63f : .39f;
+            float bend = leading ? .43f : .59f;
+            ankle = leading ? .41f : .09f;
+            drop = leading ? .81f : .95f;
+            loft(b, 9, WHITE, p(0, .02f, -.16f, .085f, .13f), p(0, .035f, .06f, .173f, .217f),
+                    p(0, -.025f, .29f, .125f, .166f), p(0, knee * .5f, bend - .055f, .103f, .134f),
+                    p(0, knee, bend, .094f, .115f), p(0, knee - .025f, bend + .094f, .073f, .081f),
+                    p(0, ankle, drop - .043f, .049f, .058f), p(0, ankle, drop, .067f, .078f));
+        } else {
+            // Broad thigh, forward stifle, projecting hock and a long rear cannon.
+            float hock = leading ? -.51f : -.28f;
+            ankle = leading ? -.78f : -.32f;
+            drop = leading ? 1.18f : 1.31f;
+            loft(b, 10, WHITE, p(0, -.04f, -.29f, .069f, .094f), p(0, -.06f, -.103f, .164f, .241f),
+                    p(0, -.04f, .126f, .197f, .302f), p(0, .092f, .37f, .149f, .211f),
+                    p(0, hock * .37f, .566f, .103f, .158f), p(0, hock, .742f, .089f, .115f),
+                    p(0, hock - .009f, .835f, .061f, .07f), p(0, ankle, drop - .061f, .05f, .059f),
+                    p(0, ankle, drop, .069f, .076f));
+        }
+        float toe = ankle + (front ? .045f : .09f);
+        loft(b, 8, 0xBCE9FF, p(0, ankle, drop, .068f, .078f), p(0, toe, drop + .104f, .056f, .061f));
+        loft(b, 8, 0x609BE3, p(0, toe, drop + .092f, .065f, .079f),
+                p(0, toe + .025f, drop + .193f, .086f, .115f), p(0, toe + .025f, drop + .194f, 0, 0));
+        b.pop();
+    }
+
+    // Each feather has a curved shaft and two tapered vanes, swept behind the shoulder.
+    private static void horseWing(Mesh.Builder b, int side) {
+        Vector3f root = new Vector3f(side * .234f, 1.33f, .304f);
+        Vector3f elbow = new Vector3f(side * .52f, 1.78f, .066f);
+        Vector3f wrist = new Vector3f(side * .87f, 2.25f, -.135f);
+        for (int layer = 0; layer < 2; layer++) {
+            for (int i = 0; i < 10; i++) {
+                float t = i / 9f;
+                Vector3f base = t < .5f ? new Vector3f(root).lerp(elbow, t * 2)
+                        : new Vector3f(elbow).lerp(wrist, 2 * t - 1);
+                Vector3f tip = new Vector3f(side * (.58f + 1.15f * t),
+                        1.82f + t * (side > 0 ? 1.48f : 1.85f), -.82f - 1.01f * t);
+                if (layer == 1) {
+                    tip.lerp(base, .52f);
+                    base.x += side * .054f;
+                    tip.x += side * .085f;
+                }
+                Vector3f[] prev = null;
+                for (int k = 0; k <= 7; k++) {
+                    float u = k / 7f;
+                    float curve = (float) Math.sin(u * Math.PI);
+                    Vector3f spine = new Vector3f(base).lerp(tip, u);
+                    spine.y -= (.11f + .096f * t) * curve;
+                    float width = (.064f * (1 - u) + .098f * curve) * (layer == 0 ? 1 : .79f);
+                    Vector3f[] row = {new Vector3f(spine).add(0, -width, -.35f * width),
+                            new Vector3f(spine).add(side * width * .45f, 0, 0),
+                            new Vector3f(spine).add(0, width, width * .35f)};
+                    if (prev != null) {
+                        b.quad(prev[0], prev[1], row[1], row[0], layer == 0 ? 0x498AD9 : 0x83C7FA);
+                        b.quad(prev[1], prev[2], row[2], row[1], layer == 0 ? 0xBBE6FF : WHITE);
+                    }
+                    prev = row;
+                }
+            }
+        }
+    }
+
     static Mesh charge(boolean bull) {
         Mesh.Builder b = Mesh.builder();
         float girth = bull ? .519f : .346f;
@@ -412,7 +483,11 @@ final class CosmoForms {
             b.push().translate(s * (bull ? .226f : .137f), bull ? 1.16f : 1.856f, bull ? 1.21f : 1.002f).rotateY(52 * s).rotateZ(-61 * s);
             fold(b, 0x33152D, 0x441D21, p(0, -.062f, 0, 0, 0), p(0, 0, .019f, .035f, 0), p(0, .105f, .02f, 0, 0));
             b.pop();
-            for (int end:new int[]{-1, 1}) {
+            if (!bull) {
+                horseLeg(b, s, true);
+                horseLeg(b, s, false);
+                horseWing(b, s);
+            } else for (int end:new int[]{-1, 1}) {
                 // Uneven strides: the near knee folds up while the far leg reaches.
                 float stride = end * s * .23f;
                 b.push().translate(s * girth * .674f, 1.162f, end * .518f).rotateX(90);
